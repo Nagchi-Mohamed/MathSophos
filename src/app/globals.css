@@ -595,3 +595,26 @@ iframe[class*="VIpgJd"],
   left: -9999px !important;
   top: -9999px !important;
 }
+
+/* 15. Academic KaTeX variation tables, matrices & responsive display math */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.45rem 0.25rem;
+  max-width: 100%;
+}
+
+.katex-display .katex .arraycolsep {
+  width: 0.65em;
+}
+
+.katex .hline {
+  border-bottom-width: 1.25px !important;
+  border-color: currentColor !important;
+  opacity: 0.72;
+}
+
+.katex .vertical-separator {
+  border-color: currentColor !important;
+  opacity: 0.55;
+}

@@ -93,7 +93,7 @@ export function repairLatexJsonBeforeParse(jsonString: string): string {
         }
         // Valid JSON escapes that collide with LaTeX commands (\neq, \frac, \text, \times, \theta, \beta, \right)
         if (next === "n") {
-          if (/^(?:eq(?![a-zA-Z])|abla(?![a-zA-Z])|ewline(?![a-zA-Z])|otin(?![a-zA-Z])|u(?![a-zA-Z])|atural|eighbor)/.test(restAfterNext)) {
+          if (/^(?:eq(?![a-zA-Z])|earrow(?![a-zA-Z])|abla(?![a-zA-Z])|ewline(?![a-zA-Z])|otin(?![a-zA-Z])|u(?![a-zA-Z])|atural|eighbor|less|gtr|mid|parallel)/.test(restAfterNext)) {
             out += "\\\\n";
           } else {
             out += "\\n";
@@ -111,7 +111,7 @@ export function repairLatexJsonBeforeParse(jsonString: string): string {
           continue;
         }
         if (next === "t") {
-          if (/^(?:ext|imes|heta|an(?![a-zA-Z])|au(?![a-zA-Z])|o(?![a-zA-Z])|riangle|op)/.test(restAfterNext)) {
+          if (/^(?:ext|imes|heta|h(?![a-zA-Z])|an(?![a-zA-Z])|au(?![a-zA-Z])|o(?![a-zA-Z])|riangle|op)/.test(restAfterNext)) {
             out += "\\\\t";
           } else {
             out += "\\t";
@@ -244,9 +244,21 @@ function repairMathSegment(inner: string, isDisplay: boolean): string {
   fixed = fixed
     .replace(/\x0c(?=[a-zA-Z])/g, "\\f")
     .replace(/\x08(?=[a-zA-Z])/g, "\\b")
-    .replace(/\x09(?=(?:ext|imes|heta|an|au|o\b|riangle|op))/g, "\\t")
+    .replace(/\x09(?=(?:ext|imes|heta|h\b|an|au|o\b|riangle|op))/g, "\\t")
     .replace(/\x0d(?=(?:ight|ho|angle))/g, "\\r")
-    .replace(/\r?\n\s*(?=(?:eq\b|abla\b|otin\b))/g, "\\n");
+    .replace(/\r?\n\s*(?=(?:eq\b|earrow\b|abla\b|otin\b|ewline\b|atural\b))/g, "\\n");
+
+  // Repair corrupted infinity signs (-^\infty or +^\infty -> -\infty / +\infty)
+  fixed = fixed.replace(/([+-])\^\s*\\infty\b/g, "$1\\infty");
+
+  // Repair single-backslash matrix/cases row breaks (\begin{pmatrix} 1 \ -2 \ 3 \end{pmatrix} -> \\)
+  fixed = fixed.replace(
+    /\\begin\{(pmatrix|bmatrix|vmatrix|Bmatrix|Vmatrix|cases)\}([\s\S]*?)\\end\{\1\}/g,
+    (_m, env, body) => {
+      const fixedBody = String(body).replace(/(?<!\\)\\\s+(?=[^a-zA-Z\s\\])/g, "\\\\ ");
+      return `\\begin{${env}}${fixedBody}\\end{${env}}`;
+    }
+  );
 
   // Repair )eq or ]eq or }eq or var\neq missing backslash (e.g. g(x)eq 0)
   fixed = fixed.replace(/([)\]}\d])\s*eq(?=\s*[\d\-+a-zA-Z(\\[{])/g, "$1 \\neq ");
@@ -344,12 +356,12 @@ export function repairCorruptedLatex(input: string): string {
     return `__MS_DISPLAY_MATH_${idx}__`;
   });
 
-  // 5a. Repair genuinely split single-newline inline math: $\n\mathbb{R}$ or $g(x)\n eq 0$
+  // 5a. Repair genuinely split single-newline inline math: $\n\mathbb{R}$, $g(x)\n eq 0$, $1\n otin A$, etc.
   out = out
     .replace(/(?<!\$)\$(?!\$)\s*\r?\n\s*(\\[a-zA-Z][^$\n]{0,160}?)(?<!\$)\$(?!\$)/g, (_, inner) => {
       return `$${repairMathSegment(inner, false)}$`;
     })
-    .replace(/(?<!\$)\$(?!\$)([^$\n]{1,160}?)\r?\n\s*(eq\b[^$\n]{0,100}?)(?<!\$)\$(?!\$)/g, (_, a, b) => {
+    .replace(/(?<!\$)\$(?!\$)([^$\n]{1,160}?)\r?\n\s*((?:eq|otin|earrow|abla|ewline|atural)\b[^$\n]{0,100}?)(?<!\$)\$(?!\$)/g, (_, a, b) => {
       return `$${repairMathSegment(`${a}\n${b}`, false)}$`;
     });
 
@@ -358,6 +370,8 @@ export function repairCorruptedLatex(input: string): string {
     .split("\n")
     .map((line) => {
       let fixedLine = line;
+      // Fix glued French text eating adjacent math delimiters like "$1 \notin A$car l'équation$1 - \frac{1}{n}$" or missing space
+      fixedLine = fixedLine.replace(/\$([a-zàâäéèêëîïôöùûüç]{2,})\s+/gi, "$ $1 ");
       const singleCount = (fixedLine.match(/(?<!\\|\$)\$(?!\$)/g) || []).length;
       if (singleCount % 2 === 1) {
         // Fix misplaced $ glued to French connectors (e.g. "$|u_n-l|<\varepsilon pour tout$n \ge N$" -> "$|u_n-l|<\varepsilon$ pour tout $n \ge N$")
@@ -365,6 +379,10 @@ export function repairCorruptedLatex(input: string): string {
           /\s+(pour tout|tels? ques?|ce qui prouve que|ce qui donne|avec|donc|alors|soit)\s*\$(?=[a-zA-Z\\(])/gi,
           (_, kw) => `$ ${kw} $`
         );
+      }
+      // Wrap bare \mathbb{X} inside Markdown headings so it renders in KaTeX instead of literal \mathbb{R}
+      if (/^#{1,4}\s/.test(fixedLine) && fixedLine.includes("\\mathbb{") && !fixedLine.includes("$")) {
+        fixedLine = fixedLine.replace(/\\mathbb\{([A-Z])\}/g, "$\\mathbb{$1}$");
       }
       return fixedLine.replace(/(?<!\$)\$(?!\$)([^$\n]{1,400}?)(?<!\$)\$(?!\$)/g, (_, inner) => {
         return `$${repairMathSegment(inner, false)}$`;

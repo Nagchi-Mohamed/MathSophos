@@ -39,12 +39,13 @@ import {
 const MINISTER_GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-pro"];
 let ministerKeyCursor = 0;
 
-const MATH_FIGURE_PROMPT_GUIDE = `FIGURES & GRAPHIQUES GÉOGÉBRA HAUTE PRÉCISION (OBLIGATOIRE LORSQUE LE CONTENU S'Y PRÊTE) :
-Pour toute leçon, exercice, examen ou fiche comportant géométrie, courbes, intervalles, arbres ou diagrammes :
+const MATH_FIGURE_PROMPT_GUIDE = `FIGURES & GRAPHIQUES GÉOGÉBRA HAUTE PRÉCISION (OBLIGATOIRE — INTERDICTION D'ÉVITER LES FIGURES) :
+Pour TOUTE leçon, série d'exercices, contrôle/examen ou fiche pédagogique portant sur la géométrie, l'analyse (fonctions, limites, continuité, dérivabilité, courbes, tangentes, intégrales, suites u_{n+1}=f(u_n)), les intervalles/ordre, les complexes, les probabilités ou les statistiques :
+- TU DOIS OBLIGATOIREMENT INCLURE AU MOINS 2 À 4 FIGURES (dans les leçons et séries) ET 1 À 2 FIGURES (dans les contrôles et fiches) ! Ne contourne JAMAIS le besoin visuel par de simples mots.
 - MÉTHODE RECOMMANDÉE (DÉLÉGATION À L'ARCHITECTE GEOGEBRA DÉDIÉ) :
   Écris un marqueur déclencheur caché (il sera remplacé automatiquement par une construction GeoGebra vérifiée et ne sera JAMAIS affiché brut aux visiteurs) :
   [[FIGURE_TRIGGER:{"type":"geometry","title":"Triangle rectangle et hauteur","caption":"Triangle ABC rectangle en A avec hauteur AH","description":"Triangle ABC rectangle en A avec AB=3, AC=4, BC=5. Placer H le pied de la hauteur issue de A sur l'hypoténuse [BC]. Coder l'angle droit en A et en H."}]]
-  Note : Décris TOUS les sommets exacts, angle droit (en quel sommet ?), longueurs données, projetés orthogonaux, milieux, parallèles et cercles dans "description" sans jamais deviner de coordonnées approximatives !
+  Note : Décris TOUS les sommets exacts, angle droit (en quel sommet ?), longueurs données, projetés orthogonaux, milieux, parallèles, bornes ouvertes/fermées d'intervalles ou expressions f(x) en syntaxe mathjs (en x uniquement) dans "description" sans jamais deviner de coordonnées approximatives !
 - SI TU FOURNIS UN BLOC \`\`\`mathfigure ... \`\`\` DIRECT : utilise exclusivement l'un des 5 types valides ("plot" 2D en x uniquement, "geometry" avec "ggbCommands" ou "constructions", "numberline", "tree", "chart") en JSON ASCII pur (pas de $ ni \\\\ dans le JSON) et en vérifiant que chaque étiquette et chaque angle droit correspond exactement à l'énoncé.`;
 
 function sanitizeMathFigureBlocks(text: string, contextText = ""): string {
@@ -209,6 +210,7 @@ export async function callMinisterAI(params: {
           { role: "user", content: userPrompt },
         ],
         temperature,
+        maxOutputTokens: Math.min(16384, maxOutputTokens),
       });
       if (res.text) {
         return { text: res.text, providerUsed: "deepseek:deepseek-chat" };
@@ -231,6 +233,7 @@ export async function callMinisterAI(params: {
           { role: "user", content: userPrompt },
         ],
         temperature,
+        maxOutputTokens: Math.min(16384, maxOutputTokens),
       });
       if (res.text) {
         return { text: res.text, providerUsed: "openai:gpt-4o-mini" };
@@ -686,25 +689,31 @@ TU DOIS RÉPONDRE UNIQUEMENT AVEC UN OBJET JSON VALIDE (sans \`\`\`json autour) 
   ],
   "summary": "- Point clé 1 à retenir\\n- Point clé 2 à retenir\\n- Formule essentielle ..."
 }
-NOTE SUR "figure" : omets le champ "figure" (ou mets null) uniquement si aucune illustration graphique/géométrique n'est pertinente ; sinon fournis SOIT un objet déclencheur {"type":"geometry","title":"...","caption":"...","description":"Description géométrique complète sans deviner les coordonnées..."} (traité automatiquement par notre Architecte GeoGebra) SOIT un objet GeoGebra validé (avec "ggbCommands" ou "constructions" ou "plot" 2D en x uniquement).`;
+NOTE SUR "figure" : N'OMETS PAS le champ "figure" lorsque le chapitre comporte géométrie, courbes, fonctions, complexes, suites ou intervalles ! Fournis dans ce cas SOIT un objet déclencheur {"type":"geometry","title":"...","caption":"...","description":"Description géométrique complète sans deviner les coordonnées..."} (traité automatiquement par notre Architecte GeoGebra) SOIT un objet GeoGebra validé (avec "ggbCommands" ou "constructions" ou "plot" 2D en x uniquement).`;
 
   let userPrompt = `${ministerialContext}
 
 ${refSnippets ? `EXTRAITS DES DOCUMENTS DE RÉFÉRENCE OFFICIELS :\n${refSnippets}\n\n` : ""}
-MISSION DU MINISTRE IA (QUALITÉ SUPÉRIEURE À ALLOSCHOOL ET BIBMATH) :
-Rédige intégralement la leçon officielle : "${lesson.titleFr}"
+MISSION DU MINISTRE IA (TRAITÉ COMPLET & EXHAUSTIF — INTERDICTION DE RÉSUMER OU ABRÉGER) :
+Rédige intégralement et sans aucune concision la leçon officielle : "${lesson.titleFr}"
 Niveau : ${lesson.level} | Filière : ${lesson.stream} | Semestre : ${lesson.semester}
-EXIGENCES D'EXCELLENCE :
+QUOTAS DE PROFONDEUR OBLIGATOIRES :
 - Activité d'approche concrète (style AlloSchool / Al Moufid) menant aux définitions ;
-- Définitions rigoureuses + Exemples + Contre-exemples (style BibMath) ;
-- Théorèmes et propriétés avec Démonstration complète (dès le Lycée / SM / Supérieur ou propriétés géométriques démontrables du Collège) et Méthodes types ("Comment montrer que...") ;
-- Exemples résolus étape par étape et Exercices d'application progressifs avec solutions modèles ;
-- Aucune erreur de figure géométrique (délégation GeoGebra via "description" détaillée ou "ggbCommands").
-${spec ? `Utilise les capacités attendues officielles (${spec.capacities.length} capacités) et couvre TOUS les contenus du programme (${spec.programContents.length} points).` : ""}
+- Au moins 5 à 7 définitions rigoureuses + exemple immédiat + contre-exemple explicite ;
+- Au moins 5 à 7 théorèmes/propriétés majeurs CHACUN AVEC SA DÉMONSTRATION COMPLÈTE ÉTAPE PAR ÉTAPE (dans le champ "proof", jamais 2 phrases vagues ou "on vérifie aisément"), puis application directe ;
+- Au moins 3 à 5 méthodes types ("Comment montrer que...") en étapes numérotées ;
+- Au moins 5 à 6 exemples résolus étape par étape (chaque ligne de calcul explicitée) et 5 à 6 exercices d'application progressifs avec solutions modèles complètes ;
+- Au moins 2 à 4 figures GeoGebra/courbes/droites réelles via "figure" ou [[FIGURE_TRIGGER:{...}]].
+${isUniversity ? `
+EXIGENCE SPÉCIALE SUPÉRIEUR (STANDARD BIBMATH CPGE MPSI/MP / LICENCE SMA-MIP) :
+- Rigueur axiomatique et quantificateurs ($\\forall, \\exists, \\varepsilon$) irréprochables ;
+- Chaque théorème fondamental DOIT comporter sa **DÉMONSTRATION INTÉGRALE RIGOUREUSE** (équivalente à un cours complet BibMath.net) ;
+- Contre-exemples célèbres explicites et méthodes types de concours (CNC, Centrale, X, Mines-Ponts).` : ""}
+${spec ? `Utilise TOUTES les capacités attendues officielles (${spec.capacities.length} capacités) et couvre TOUS les contenus du programme (${spec.programContents.length} points).` : ""}
 
 RAPPELS CRITIQUES :
-1. Inclure au moins 2-4 définitions, 3-5 théorèmes/propriétés, 2-3 méthodes types, 3-4 exemples entièrement résolus, 3 exercices d'application directe, 3 erreurs fréquentes et un résumé clair.
-2. N'utilise JAMAIS \\latex{...}. Utilise UNIQUEMENT $...$ et $$...$$.
+1. Développe un cours de référence exhaustif (JAMAIS abrégé pour économiser des tokens) : 5-7 définitions, 5-7 théorèmes avec démonstrations complètes, 3-5 méthodes, 5-6 exemples résolus détaillés, 5-6 exercices progressifs, 4-6 erreurs fréquentes et un formulaire récapitulatif complet.
+2. N'utilise JAMAIS \\latex{...}. Utilise UNIQUEMENT $...$ et $$...$$. Tableaux de variations uniquement en \\begin{array} (JAMAIS tabular).
 3. Respecte à 100% les INTERDICTIONS HORS-PROGRAMME ci-dessus.`;
 
   let finalMarkdown = "";
@@ -819,11 +828,12 @@ PROGRESSION OBLIGATOIRE :
 - Exercices 6 et 7 : Approfondissement et démonstrations (${isUniversity ? "niveau Oral / Écrit CPGE / CNC" : "type Contrôle Continu / Examen"}).
 - Exercice ${count} : Problème de synthèse enchaîné (5 à 7 questions progressives).
 
-CONFORMITÉ STRICTE :
+CONFORMITÉ STRICTE ET PROFONDEUR EXHAUSTIVE :
 - Verbes d'action : Calculer, Vérifier que, Montrer que, En déduire, Déterminer, Résoudre.
+- NE RÉSUME JAMAIS LES SOLUTIONS : rédige chaque étape de calcul, démonstration et justification complète (interdiction d'écrire "de même", "calcul évident", "on vérifie facilement"). Chaque solution d'exercice de niveau moyen/synthèse doit être aussi détaillée qu'une fiche BibMath/AlloSchool.
 - UNIQUEMENT $...$ et $$...$$ pour les formules KaTeX (jamais \\latex{...}).
-- Tableaux de variations uniquement avec \\begin{array}.
-- Inclus au moins 1 ou 2 blocs \`\`\`mathfigure\`\`\` si le chapitre comporte des courbes, géométrie, probabilités ou intervalles.
+- Tableaux de variations uniquement avec \\begin{array} (JAMAIS tabular).
+- FIGURES OBLIGATOIRES : inclus au moins 2 à 3 exercices avec un déclencheur [[FIGURE_TRIGGER:{...}]] (ou bloc \`\`\`mathfigure\`\`\`) dès que le chapitre comporte géométrie, courbes, suites u_{n+1}=f(u_n), complexes, probabilités, statistiques ou intervalles !
 - AUCUNE notion hors-programme !`;
 
   const { data: parsed, providerUsed } = await callMinisterJsonAI<{
@@ -998,12 +1008,12 @@ RÉPONDS UNIQUEMENT AVEC UN OBJET JSON VALIDE :
 ${themesLine}
 ${directive ? `• LIMITES HORS-PROGRAMME STRICTES :\n${directive.strictBoundaries.map((b) => `  - ⛔ ${b}`).join("\n")}` : "• Rigueur totale : niveau CPGE Maroc / CNC / Partiel Universitaire."}
 
-RÈGLES IMPÉRATIVES :
+RÈGLES IMPÉRATIVES (PROFONDEUR & ZÉRO RACCOURCI) :
 1. La somme exacte de "points" sur tous les exercices doit être ÉGALE à 20.
-2. Chaque exercice comporte des sous-questions progressives numérotées avec leurs points partiels indiqués.
-3. Inclure des exercices indépendants + un problème de synthèse structuré (Partie I / Partie II).
-4. Formatage KaTeX strict ($...$ et $$...$$ uniquement, tableaux de variations en \\begin{array}).
-5. Inclus un bloc \`\`\`mathfigure\`\`\` si une géométrie, courbe ou loi de probabilité est pertinente.`;
+2. Chaque exercice comporte des sous-questions progressives numérotées avec leurs points partiels indiqués (0.5 pt, 1 pt, 1.5 pt...).
+3. Inclure des exercices indépendants + un problème de synthèse structuré (Partie I / Partie II) avec corrigé officiel exhaustif (toutes les étapes intermédiaires rédigées, sans aucune ellipse).
+4. Formatage KaTeX strict ($...$ et $$...$$ uniquement, tableaux de variations en \\begin{array} uniquement).
+5. FIGURES OBLIGATOIRES : inclus au moins 1 à 2 déclencheurs [[FIGURE_TRIGGER:{...}]] (ou blocs \`\`\`mathfigure\`\`\`) dès qu'une géométrie, courbe, fonction, complexe ou loi de probabilité est au programme de l'épreuve.`;
 
   const { data: parsed, providerUsed } = await callMinisterJsonAI<{
     title: string;
@@ -1584,6 +1594,9 @@ export async function inspectAndHealPlatformContent(options?: {
           level: lesson.level,
           stream: lesson.stream,
         });
+        const isMissingSupProof =
+          lesson.level === "UNIVERSITY" &&
+          !/d[ée]monstration|preuve/i.test(repaired);
         const invalidFigs = findInvalidFiguresInText(repaired, lesson.titleFr);
         if (!evalRes.compliant) {
           flaggedLessonIds.push({
@@ -1596,6 +1609,12 @@ export async function inspectAndHealPlatformContent(options?: {
             id: lesson.id,
             title: lesson.titleFr,
             reason: `Figure géométrique invalide: ${invalidFigs.slice(0, 2).join(", ")}`,
+          });
+        } else if (isMissingSupProof) {
+          flaggedLessonIds.push({
+            id: lesson.id,
+            title: lesson.titleFr,
+            reason: "Leçon Supérieur incomplète : absence de démonstrations rigoureuses (standard BibMath)",
           });
         } else if (hasSevereContentIssues(repaired)) {
           flaggedLessonIds.push({

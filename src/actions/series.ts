@@ -283,7 +283,7 @@ export async function generateSeriesWithAI(params: {
       
       RÈGLES CRITIQUES SUR LA QUANTITÉ :
       - Tu DOIS générer EXACTEMENT ${count} exercices. C'est la priorité absolue.
-      - Si le nombre d'exercices est élevé, sois plus concis dans chaque exercice pour ne pas dépasser la limite de longueur.
+      - NE SOIS JAMAIS CONCIS ET N'ABRÉGE AUCUNE RÉDACTION : chaque solution doit détailler TOUTES les étapes (jamais de raccourci "de même" ou "évident"). Inclus au moins 2 à 3 blocs [[FIGURE_TRIGGER:{...}]] si le chapitre s'y prête.
       - Ne t'arrête jamais avant d'avoir atteint ${count} exercices.
 
       RÈGLES DE STRUCTURE (CRITIQUE) :

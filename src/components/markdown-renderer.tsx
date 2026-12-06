@@ -143,20 +143,26 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
               </h2>
             );
           },
-          // Custom styling for tables (variation tables, etc.)
+          // Custom styling for Markdown & variation tables
           table: ({ node, ...props }) => (
             <div
-              className="overflow-x-auto my-6 rounded-lg border border-border shadow-sm print:border-gray-800 print:shadow-none break-inside-avoid"
+              className="overflow-x-auto my-6 rounded-xl border border-border bg-card shadow-sm print:border-gray-800 print:shadow-none break-inside-avoid"
               data-source-line={node?.position?.start?.line}
             >
-              <table className="min-w-full divide-y divide-border bg-card print:divide-gray-800 print:bg-transparent" {...props} />
+              <table className="min-w-full border-collapse text-sm bg-card print:bg-transparent" {...props} />
             </div>
           ),
+          thead: ({ node, ...props }) => (
+            <thead className="bg-primary/10 dark:bg-primary/15 border-b-2 border-primary/30" {...props} />
+          ),
+          tr: ({ node, ...props }) => (
+            <tr className="even:bg-muted/35 hover:bg-muted/50 transition-colors border-b border-border/70 last:border-b-0" {...props} />
+          ),
           th: ({ node, ...props }) => (
-            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider bg-muted/50 print:text-black print:bg-transparent print:font-bold print:border-b print:border-gray-800" {...props} />
+            <th className="px-4 py-3 text-left text-xs font-bold text-foreground uppercase tracking-wider border-r border-border/60 last:border-r-0 print:text-black print:border-gray-800" {...props} />
           ),
           td: ({ node, ...props }) => (
-            <td className="px-4 py-3 whitespace-nowrap text-sm text-foreground border-t border-border print:text-black print:border-gray-800" {...props} />
+            <td className="px-4 py-3 whitespace-normal leading-relaxed text-sm text-foreground border-r border-border/50 last:border-r-0 align-top print:text-black print:border-gray-800" {...props} />
           ),
           // Custom blockquote styling
           blockquote: ({ node, ...props }) => (

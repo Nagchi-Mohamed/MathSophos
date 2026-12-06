@@ -36,24 +36,25 @@ export function FicheContentRenderer({ content }: FicheContentRendererProps) {
       })
       // Strip display math wrappers around arrays/tabulars
       .replace(/(?:\$\$|\\\[)\s*(\\begin\{(?:array|tabular)\}[\s\S]*?\\end\{(?:array|tabular)\})\s*(?:\$\$|\\\])/g, '$1')
-      // Convert LaTeX arrays/tabulars to HTML tables
+      // Convert LaTeX arrays/tabulars to styled responsive HTML tables
       .replace(/\\begin\{(array|tabular)\}(?:\{.*?\})?([\s\S]*?)\\end\{\1\}/g, (match: string, env: string, tableContent: string) => {
         const rows = tableContent.split('\\\\').filter((r: string) => r.replace(/\\hline/g, '').trim());
 
         if (rows.length === 0) return match;
 
-        const htmlRows = rows.map((row: string) => {
+        const htmlRows = rows.map((row: string, rIdx: number) => {
           let cleanRow = row.replace(/\\hline/g, '').trim();
           if (!cleanRow) return '';
           const cols = cleanRow.split('&');
-          return '<tr>' + cols.map((col: string) => {
+          const tag = rIdx === 0 && env === 'tabular' ? 'th' : 'td';
+          return `<tr class="${rIdx === 0 && env === 'tabular' ? 'bg-primary/10 font-semibold' : 'even:bg-muted/30'}">` + cols.map((col: string) => {
             const cContent = col.trim();
             const finalContent = (env === 'array' && cContent) ? `$${cContent}$` : cContent;
-            return `<td style="border: 1px solid #C9D2DC; padding: 6px; text-align: center;">${finalContent}</td>`;
+            return `<${tag} style="border: 1px solid var(--border); padding: 8px 12px; text-align: center;">${finalContent}</${tag}>`;
           }).join('') + '</tr>';
         }).join('');
 
-        return `<table style="border-collapse: collapse; margin: 10px auto; width: 100%; border: 1px solid #C9D2DC;"><tbody>${htmlRows}</tbody></table>`;
+        return `<div style="overflow-x:auto; margin: 14px 0;"><table style="border-collapse: collapse; width: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;"><tbody>${htmlRows}</tbody></table></div>`;
       })
     : '';
 
@@ -91,7 +92,7 @@ export function FicheContentRenderer({ content }: FicheContentRendererProps) {
   return (
     <div
       ref={containerRef}
-      className="fiche-content text-gray-900 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_img]:rounded-lg [&_img]:border [&_img]:border-gray-300"
+      className="fiche-content text-foreground [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_img]:rounded-lg [&_img]:border [&_img]:border-border"
       dangerouslySetInnerHTML={{ __html: processedContent }}
     />
   );
