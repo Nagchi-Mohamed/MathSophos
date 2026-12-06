@@ -206,18 +206,17 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
               </div>
             )
           },
-          // details/summary styling - enforce open for print
+          // details/summary styling - collapsed by default until clicked by the student
           details: ({ node, ...props }: any) => (
             <details
-              className="group border border-border rounded-lg bg-card overflow-hidden mb-4 open:bg-card/90 transition-all print:block print:open print:border-gray-300 print:bg-transparent break-inside-avoid"
-              open
+              className="group border border-border rounded-xl bg-card/80 overflow-hidden mb-4 transition-all [&>*:not(summary)]:px-5 [&>*:not(summary)]:pt-3 [&>*:not(summary)]:pb-2 print:border-gray-300 print:bg-transparent break-inside-avoid"
               data-source-line={node?.position?.start?.line}
               {...props}
             />
           ),
           summary: ({ node, ...props }: any) => (
-            <summary className="cursor-pointer p-4 font-semibold text-primary hover:bg-muted/50 transition-colors list-none flex items-center gap-2 select-none group-open:border-b group-open:border-border print:text-black print:border-gray-300">
-              <span className="transform transition-transform group-open:rotate-90 print:hidden">▶</span>
+            <summary className="cursor-pointer px-4 py-3 font-semibold text-sm text-primary hover:bg-muted/50 transition-colors list-none flex items-center gap-2 select-none group-open:border-b group-open:border-border print:text-black print:border-gray-300">
+              <span className="inline-block text-xs transform transition-transform group-open:rotate-90 print:hidden">▶</span>
               {props.children}
             </summary>
           ),
