@@ -54,6 +54,26 @@ export type GeometryPointRef =
   | [number, number]
   | { x: number; y: number };
 
+export type GeometryConstruction =
+  | { op: "triangleSSS"; pts: [string, string, string]; ab: number; ac: number; bc: number; origin?: [number, number] }
+  | { op: "rightTriangle"; pts: [string, string, string]; len1: number; len2: number; origin?: [number, number] }
+  | { op: "isoscelesTriangle"; pts: [string, string, string]; base: number; height: number; origin?: [number, number] }
+  | { op: "equilateralTriangle"; pts: [string, string, string]; side: number; origin?: [number, number] }
+  | { op: "onSegment"; out: string; from: GeometryPointRef; to: GeometryPointRef; ratio?: number; distance?: number }
+  | { op: "midpoint"; out: string; a: GeometryPointRef; b: GeometryPointRef }
+  | { op: "parallelIntersect"; out: string; through: GeometryPointRef; parallelTo: [GeometryPointRef, GeometryPointRef]; line: [GeometryPointRef, GeometryPointRef] }
+  | { op: "intersectLines"; out: string; l1: [GeometryPointRef, GeometryPointRef]; l2: [GeometryPointRef, GeometryPointRef] }
+  | { op: "orthoproject"; out: string; point: GeometryPointRef; line: [GeometryPointRef, GeometryPointRef] }
+  | { op: "perpendicular"; out: string; at: GeometryPointRef; to: [GeometryPointRef, GeometryPointRef]; length: number }
+  | { op: "circumcircle"; outCenter: string; pts: [GeometryPointRef, GeometryPointRef, GeometryPointRef]; draw?: boolean; dashed?: boolean; stroke?: string }
+  | { op: "incircle"; outCenter: string; pts: [GeometryPointRef, GeometryPointRef, GeometryPointRef]; draw?: boolean; dashed?: boolean; stroke?: string }
+  | { op: "reflectPoint"; out: string; point: GeometryPointRef; center: GeometryPointRef }
+  | { op: "reflectLine"; out: string; point: GeometryPointRef; line: [GeometryPointRef, GeometryPointRef] }
+  | { op: "rotate"; out: string; point: GeometryPointRef; center: GeometryPointRef; angleDeg: number }
+  | { op: "translate"; out: string; point: GeometryPointRef; vec: [GeometryPointRef, GeometryPointRef] }
+  | { op: "homothety"; out: string; point: GeometryPointRef; center: GeometryPointRef; k: number }
+  | { op: "circlePointAngle"; out: string; center: GeometryPointRef; radius: number; angleDeg: number };
+
 export interface GeometrySpec {
   type: "geometry";
   title?: string;
@@ -62,6 +82,7 @@ export interface GeometrySpec {
   yRange?: [number, number];
   showGrid?: boolean;
   showAxes?: boolean;
+  constructions?: GeometryConstruction[];
   points?: Record<
     string,
     | [number, number]
@@ -496,12 +517,14 @@ function renderPlotSvg(spec: PlotSpec): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="w-full max-w-[600px] h-auto mx-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white shadow-sm">${parts.join("")}</svg>`;
 }
 
-function renderGeometrySvg(spec: GeometrySpec): string {
-  const W = 560;
-  const H = 340;
-  const pad = 40;
-  const padT = spec.title ? 46 : pad;
-
+/**
+ * Symbolic GeoGebra-grade constraint solver: resolves `constructions` into exact coordinates
+ * and derived circles before SVG rendering, validation, or interactive GeoGebra export.
+ */
+export function resolveGeometrySpec(spec: GeometrySpec): {
+  pointMap: Map<string, { x: number; y: number; label?: string; offset?: [number, number]; hollow?: boolean; color?: string }>;
+  circles: NonNullable<GeometrySpec["circles"]>;
+} {
   const pointMap = new Map<string, { x: number; y: number; label?: string; offset?: [number, number]; hollow?: boolean; color?: string }>();
   if (spec.points) {
     for (const [k, v] of Object.entries(spec.points)) {
@@ -519,6 +542,246 @@ function renderGeometrySvg(spec: GeometrySpec): string {
       }
     }
   }
+
+  const circles = Array.isArray(spec.circles) ? [...spec.circles] : [];
+
+  const resolvePt = (ref: GeometryPointRef): { x: number; y: number } | null => {
+    if (Array.isArray(ref) && ref.length >= 2) return { x: Number(ref[0]), y: Number(ref[1]) };
+    if (typeof ref === "string") {
+      const found = pointMap.get(ref);
+      return found ? { x: found.x, y: found.y } : null;
+    }
+    if (ref && typeof ref === "object" && "x" in ref && "y" in ref) {
+      return { x: Number(ref.x), y: Number(ref.y) };
+    }
+    return null;
+  };
+
+  const setPoint = (name: string, x: number, y: number) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const prev = pointMap.get(name);
+    pointMap.set(name, {
+      ...(prev || {}),
+      x,
+      y,
+      label: prev?.label !== undefined ? prev.label : name,
+    });
+  };
+
+  const lineIntersect = (
+    p1: { x: number; y: number },
+    p2: { x: number; y: number },
+    q1: { x: number; y: number },
+    q2: { x: number; y: number }
+  ): { x: number; y: number } | null => {
+    const a1 = p2.y - p1.y, b1 = p1.x - p2.x, c1 = a1 * p1.x + b1 * p1.y;
+    const a2 = q2.y - q1.y, b2 = q1.x - q2.x, c2 = a2 * q1.x + b2 * q1.y;
+    const det = a1 * b2 - a2 * b1;
+    if (Math.abs(det) < 1e-10) return null;
+    return { x: (b2 * c1 - b1 * c2) / det, y: (a1 * c2 - a2 * c1) / det };
+  };
+
+  for (const op of Array.isArray(spec.constructions) ? spec.constructions : []) {
+    if (!op || typeof op !== "object") continue;
+    switch (op.op) {
+      case "triangleSSS": {
+        const [ox, oy] = op.origin || [0, 0];
+        const ab = Number(op.ab), ac = Number(op.ac), bc = Number(op.bc);
+        if (ab > 0 && ac > 0 && bc > 0) {
+          // Place B at origin, C along +x axis (BC = bc), and A at upper apex by Law of Cosines
+          const bx = ox, by = oy;
+          const cx = ox + bc, cy = oy;
+          const xA = (ab * ab + bc * bc - ac * ac) / (2 * bc);
+          const yA2 = Math.max(0.01, ab * ab - xA * xA);
+          setPoint(op.pts[0], bx + xA, by + Math.sqrt(yA2));
+          setPoint(op.pts[1], bx, by);
+          setPoint(op.pts[2], cx, cy);
+        }
+        break;
+      }
+      case "rightTriangle": {
+        const [ox, oy] = op.origin || [0, 0];
+        setPoint(op.pts[0], ox, oy);
+        setPoint(op.pts[1], ox + Number(op.len1 || 4), oy);
+        setPoint(op.pts[2], ox, oy + Number(op.len2 || 3));
+        break;
+      }
+      case "isoscelesTriangle": {
+        const [ox, oy] = op.origin || [0, 0];
+        const half = Number(op.base || 6) / 2;
+        const h = Number(op.height || 4);
+        setPoint(op.pts[0], ox, oy + h);
+        setPoint(op.pts[1], ox - half, oy);
+        setPoint(op.pts[2], ox + half, oy);
+        break;
+      }
+      case "equilateralTriangle": {
+        const [ox, oy] = op.origin || [0, 0];
+        const s = Number(op.side || 5);
+        setPoint(op.pts[0], ox, oy + (s * Math.sqrt(3)) / 2);
+        setPoint(op.pts[1], ox - s / 2, oy);
+        setPoint(op.pts[2], ox + s / 2, oy);
+        break;
+      }
+      case "onSegment": {
+        const p1 = resolvePt(op.from), p2 = resolvePt(op.to);
+        if (p1 && p2) {
+          const len = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+          const t = typeof op.distance === "number" ? op.distance / len : Number(op.ratio ?? 0.5);
+          setPoint(op.out, p1.x + t * (p2.x - p1.x), p1.y + t * (p2.y - p1.y));
+        }
+        break;
+      }
+      case "midpoint": {
+        const a = resolvePt(op.a), b = resolvePt(op.b);
+        if (a && b) setPoint(op.out, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        break;
+      }
+      case "parallelIntersect": {
+        const thr = resolvePt(op.through);
+        const pa = resolvePt(op.parallelTo[0]), pb = resolvePt(op.parallelTo[1]);
+        const q1 = resolvePt(op.line[0]), q2 = resolvePt(op.line[1]);
+        if (thr && pa && pb && q1 && q2) {
+          const thr2 = { x: thr.x + (pb.x - pa.x), y: thr.y + (pb.y - pa.y) };
+          const hit = lineIntersect(thr, thr2, q1, q2);
+          if (hit) setPoint(op.out, hit.x, hit.y);
+        }
+        break;
+      }
+      case "intersectLines": {
+        const p1 = resolvePt(op.l1[0]), p2 = resolvePt(op.l1[1]);
+        const q1 = resolvePt(op.l2[0]), q2 = resolvePt(op.l2[1]);
+        if (p1 && p2 && q1 && q2) {
+          const hit = lineIntersect(p1, p2, q1, q2);
+          if (hit) setPoint(op.out, hit.x, hit.y);
+        }
+        break;
+      }
+      case "orthoproject": {
+        const p = resolvePt(op.point), a = resolvePt(op.line[0]), b = resolvePt(op.line[1]);
+        if (p && a && b) {
+          const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+          if (l2 > 1e-10) {
+            const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2;
+            setPoint(op.out, a.x + t * dx, a.y + t * dy);
+          }
+        }
+        break;
+      }
+      case "perpendicular": {
+        const at = resolvePt(op.at), a = resolvePt(op.to[0]), b = resolvePt(op.to[1]);
+        if (at && a && b) {
+          const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+          setPoint(op.out, at.x - (dy / len) * op.length, at.y + (dx / len) * op.length);
+        }
+        break;
+      }
+      case "circumcircle": {
+        const a = resolvePt(op.pts[0]), b = resolvePt(op.pts[1]), c = resolvePt(op.pts[2]);
+        if (a && b && c) {
+          const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+          if (Math.abs(d) > 1e-9) {
+            const a2 = a.x * a.x + a.y * a.y, b2 = b.x * b.x + b.y * b.y, c2 = c.x * c.x + c.y * c.y;
+            const ux = (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / d;
+            const uy = (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d;
+            setPoint(op.outCenter, ux, uy);
+            if (op.draw !== false) {
+              circles.push({
+                center: op.outCenter,
+                radius: Math.hypot(a.x - ux, a.y - uy),
+                dashed: op.dashed,
+                stroke: op.stroke || "#2563eb",
+              });
+            }
+          }
+        }
+        break;
+      }
+      case "incircle": {
+        const a = resolvePt(op.pts[0]), b = resolvePt(op.pts[1]), c = resolvePt(op.pts[2]);
+        if (a && b && c) {
+          const la = Math.hypot(b.x - c.x, b.y - c.y);
+          const lb = Math.hypot(a.x - c.x, a.y - c.y);
+          const lc = Math.hypot(a.x - b.x, a.y - b.y);
+          const perim = la + lb + lc;
+          if (perim > 1e-9) {
+            const ix = (la * a.x + lb * b.x + lc * c.x) / perim;
+            const iy = (la * a.y + lb * b.y + lc * c.y) / perim;
+            setPoint(op.outCenter, ix, iy);
+            const area2 = Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y));
+            const r = area2 / perim;
+            if (op.draw !== false && r > 0) {
+              circles.push({
+                center: op.outCenter,
+                radius: r,
+                dashed: op.dashed,
+                stroke: op.stroke || "#059669",
+              });
+            }
+          }
+        }
+        break;
+      }
+      case "reflectPoint": {
+        const p = resolvePt(op.point), c = resolvePt(op.center);
+        if (p && c) setPoint(op.out, 2 * c.x - p.x, 2 * c.y - p.y);
+        break;
+      }
+      case "reflectLine": {
+        const p = resolvePt(op.point), a = resolvePt(op.line[0]), b = resolvePt(op.line[1]);
+        if (p && a && b) {
+          const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+          if (l2 > 1e-10) {
+            const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2;
+            const hx = a.x + t * dx, hy = a.y + t * dy;
+            setPoint(op.out, 2 * hx - p.x, 2 * hy - p.y);
+          }
+        }
+        break;
+      }
+      case "rotate": {
+        const p = resolvePt(op.point), c = resolvePt(op.center);
+        if (p && c) {
+          const rad = (Number(op.angleDeg) * Math.PI) / 180;
+          const dx = p.x - c.x, dy = p.y - c.y;
+          setPoint(op.out, c.x + dx * Math.cos(rad) - dy * Math.sin(rad), c.y + dx * Math.sin(rad) + dy * Math.cos(rad));
+        }
+        break;
+      }
+      case "translate": {
+        const p = resolvePt(op.point), u = resolvePt(op.vec[0]), v = resolvePt(op.vec[1]);
+        if (p && u && v) setPoint(op.out, p.x + (v.x - u.x), p.y + (v.y - u.y));
+        break;
+      }
+      case "homothety": {
+        const p = resolvePt(op.point), c = resolvePt(op.center);
+        if (p && c) {
+          const k = Number(op.k);
+          setPoint(op.out, c.x + k * (p.x - c.x), c.y + k * (p.y - c.y));
+        }
+        break;
+      }
+      case "circlePointAngle": {
+        const c = resolvePt(op.center);
+        if (c) {
+          const rad = (Number(op.angleDeg) * Math.PI) / 180;
+          setPoint(op.out, c.x + Number(op.radius) * Math.cos(rad), c.y + Number(op.radius) * Math.sin(rad));
+        }
+        break;
+      }
+    }
+  }
+
+  return { pointMap, circles };
+}
+
+function renderGeometrySvg(spec: GeometrySpec): string {
+  const W = 560;
+  const H = 340;
+  const pad = 40;
+  const padT = spec.title ? 46 : pad;
+
+  const { pointMap, circles: resolvedCircles } = resolveGeometrySpec(spec);
 
   const resolvePt = (ref: GeometryPointRef): { x: number; y: number } | null => {
     if (Array.isArray(ref) && ref.length >= 2) return { x: Number(ref[0]), y: Number(ref[1]) };
@@ -543,7 +806,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
       if (!spec.xRange) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); }
       if (!spec.yRange) { minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }
     }
-    for (const c of spec.circles || []) {
+    for (const c of resolvedCircles) {
       const cp = resolvePt(c.center);
       if (cp) {
         if (!spec.xRange) { minX = Math.min(minX, cp.x - c.radius); maxX = Math.max(maxX, cp.x + c.radius); }
@@ -608,7 +871,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
   }
 
   // Circles
-  for (const c of spec.circles || []) {
+  for (const c of resolvedCircles) {
     const cp = resolvePt(c.center);
     if (!cp || !Number.isFinite(c.radius)) continue;
     const cx = toPxX(cp.x);
@@ -962,4 +1225,123 @@ export function convertMathFigureBlocksToHtml(text: string): string {
     const html = renderMathFigureHtml(body);
     return html || match;
   });
+}
+
+/**
+ * Validates mathematical consistency of a figure before storing or displaying it:
+ * checks right-angle orthogonality (2D), Thales collinearity, positive radii, and plottable expressions.
+ */
+export function validateMathFigureSpec(specOrRaw: MathFigureSpec | string): {
+  valid: boolean;
+  issues: string[];
+} {
+  const spec = typeof specOrRaw === "string" ? tryParseMathFigureSpec(specOrRaw) : specOrRaw;
+  if (!spec) return { valid: false, issues: ["JSON mathfigure invalide"] };
+
+  const issues: string[] = [];
+  if (spec.type === "geometry") {
+    const { pointMap, circles } = resolveGeometrySpec(spec);
+    const resolvePt = (r: GeometryPointRef) =>
+      Array.isArray(r) ? { x: Number(r[0]), y: Number(r[1]) } : typeof r === "string" ? pointMap.get(r) : r;
+
+    const meta = `${spec.title || ""} ${spec.caption || ""}`
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+    const is3D = /\b(cube|pave|pyramide|prisme|tetraedre|cone|cylindre|espace)\b/.test(meta);
+
+    if (!is3D) {
+      for (const ra of spec.rightAngles || []) {
+        const a = resolvePt(ra.a), v = resolvePt(ra.vertex), c = resolvePt(ra.c);
+        if (a && v && c) {
+          const ux = a.x - v.x, uy = a.y - v.y, wx = c.x - v.x, wy = c.y - v.y;
+          const nu = Math.hypot(ux, uy), nw = Math.hypot(wx, wy);
+          if (nu > 0 && nw > 0) {
+            const cos = Math.abs((ux * wx + uy * wy) / (nu * nw));
+            if (cos > 0.06) issues.push(`Angle droit non orthogonal (cos=${cos.toFixed(2)})`);
+          }
+        }
+      }
+      if ((meta.includes("thales") || meta.includes("milieux")) && pointMap.has("A") && pointMap.has("B") && pointMap.has("C")) {
+        const A = pointMap.get("A")!, B = pointMap.get("B")!, C = pointMap.get("C")!;
+        const isMilieux = meta.includes("milieux") && !meta.includes("thales");
+        const distToEdge = (P: { x: number; y: number }, P1: { x: number; y: number }, P2: { x: number; y: number }) => {
+          const dx = P2.x - P1.x, dy = P2.y - P1.y, l2 = dx * dx + dy * dy;
+          if (!l2) return Math.hypot(P.x - P1.x, P.y - P1.y);
+          // Thales allows points on extended lines (ray [AB) or butterfly); milieux requires segment
+          if (!isMilieux) {
+            return Math.abs((P.x - P1.x) * dy - (P.y - P1.y) * dx) / Math.sqrt(l2);
+          }
+          const t = Math.max(0, Math.min(1, ((P.x - P1.x) * dx + (P.y - P1.y) * dy) / l2));
+          return Math.hypot(P.x - (P1.x + t * dx), P.y - (P1.y + t * dy));
+        };
+        for (const nm of ["M", "N", "I", "J"]) {
+          const P = pointMap.get(nm);
+          if (P) {
+            const d = Math.min(distToEdge(P, A, B), distToEdge(P, A, C), distToEdge(P, B, C));
+            if (d > 0.08) issues.push(`Point ${nm} hors des droites supports du triangle (d=${d.toFixed(2)})`);
+          }
+        }
+      }
+    }
+    for (const c of circles) {
+      if (!c.radius || c.radius <= 0) issues.push("Rayon de cercle invalide");
+    }
+  } else if (spec.type === "plot") {
+    const svg = renderPlotSvg(spec);
+    if (!svg.includes("<path")) issues.push("Aucune courbe valide tracée");
+  }
+
+  return { valid: issues.length === 0, issues };
+}
+
+/**
+ * Translates any resolved GeometrySpec or PlotSpec into native GeoGebra Classic commands
+ * so students can inspect and manipulate the exact construction in the GeoGebra applet.
+ */
+export function toGeoGebraCommands(spec: MathFigureSpec): string[] {
+  const cmds: string[] = [];
+  if (spec.type === "geometry") {
+    const { pointMap, circles } = resolveGeometrySpec(spec);
+    const fmt = (n: number) => Number(n.toFixed(4));
+    for (const [name, p] of pointMap.entries()) {
+      const safeName = name.replace(/[^a-zA-Z0-9_']/g, "");
+      if (safeName) cmds.push(`${safeName} = (${fmt(p.x)}, ${fmt(p.y)})`);
+    }
+    const refToGgb = (ref: GeometryPointRef): string | null => {
+      if (typeof ref === "string") return ref.replace(/[^a-zA-Z0-9_']/g, "");
+      if (Array.isArray(ref) && ref.length >= 2) return `(${fmt(ref[0])}, ${fmt(ref[1])})`;
+      if (ref && typeof ref === "object" && "x" in ref && "y" in ref) return `(${fmt(ref.x)}, ${fmt(ref.y)})`;
+      return null;
+    };
+    for (const poly of spec.polygons || []) {
+      const pts = (poly.points || []).map(refToGgb).filter(Boolean);
+      if (pts.length >= 3) cmds.push(`Polygon(${pts.join(", ")})`);
+    }
+    for (const s of spec.segments || []) {
+      const a = refToGgb(s.from), b = refToGgb(s.to);
+      if (a && b) cmds.push(`Segment(${a}, ${b})`);
+    }
+    for (const l of spec.lines || []) {
+      const a = refToGgb(l.from), b = refToGgb(l.to);
+      if (a && b) cmds.push(`Line(${a}, ${b})`);
+    }
+    for (const v of spec.vectors || []) {
+      const a = refToGgb(v.from), b = refToGgb(v.to);
+      if (a && b) cmds.push(`Vector(${a}, ${b})`);
+    }
+    for (const c of circles) {
+      const center = refToGgb(c.center);
+      if (center && Number.isFinite(c.radius)) cmds.push(`Circle(${center}, ${fmt(c.radius)})`);
+    }
+  } else if (spec.type === "plot") {
+    (spec.functions || []).forEach((f, idx) => {
+      const expr = normalizeMathExpr(f.expr).replace(/\blog\(/g, "ln(");
+      cmds.push(`f_${idx + 1}(x) = ${expr}`);
+    });
+    for (const p of spec.points || []) {
+      cmds.push(`(${Number(p.x.toFixed(4))}, ${Number(p.y.toFixed(4))})`);
+    }
+  }
+  return cmds;
 }

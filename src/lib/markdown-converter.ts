@@ -1,4 +1,4 @@
-import { tryParseMathFigureSpec } from "@/lib/math-figure-svg";
+import { tryParseMathFigureSpec, validateMathFigureSpec } from "@/lib/math-figure-svg";
 
 /**
  * Markdown conversion utilities — Produces TextbookReader-compatible Markdown with KaTeX math.
@@ -18,6 +18,8 @@ export function formatMathFigureFence(fig: any): string {
   const raw = typeof fig === "string" ? fig : JSON.stringify(fig);
   const spec = tryParseMathFigureSpec(raw);
   if (!spec) return "";
+  const check = validateMathFigureSpec(spec);
+  if (!check.valid) return "";
   return `\n\`\`\`mathfigure\n${JSON.stringify(spec)}\n\`\`\`\n\n`;
 }
 

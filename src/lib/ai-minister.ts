@@ -9,7 +9,7 @@ import {
   parseGoogleAIError,
 } from "@/lib/google-ai";
 import { repairCorruptedLatex, repairLatexJsonBeforeParse } from "@/lib/latex-repair";
-import { renderMathFigureSvg, tryParseMathFigureSpec } from "@/lib/math-figure-svg";
+import { renderMathFigureSvg, tryParseMathFigureSpec, validateMathFigureSpec } from "@/lib/math-figure-svg";
 import {
   buildSuperieurPromptContext,
   getSuperieurLessonSpec,
@@ -40,11 +40,13 @@ let ministerKeyCursor = 0;
 
 const MATH_FIGURE_PROMPT_GUIDE = `FIGURES & GRAPHIQUES VECTORIELS (OBLIGATOIRE LORSQUE LA LEÇON S'Y PRÊTE) :
 Pour toute leçon de géométrie, d'analyse (courbes, limites, dérivées, tangentes, intégrales), d'ordre/intervalles, de complexes, de probabilités ou de statistiques, INCLUS des blocs \`\`\`mathfigure ... \`\`\` (ou le champ JSON "figure") contenant un JSON STRICTEMENT VALIDE selon l'un de ces 5 types :
-1) "plot" (courbes/tangentes/asymptotes/aires) :
+1) "plot" (courbes 2D y=f(x), tangentes, asymptotes, aires — UNIQUEMENT en fonction de la variable x, JAMAIS de surface 3D f(x,y)) :
    {"type":"plot","title":"Courbe de f","caption":"Tangente au point A","xMin":-4,"xMax":4,"yMin":-2,"yMax":6,"functions":[{"expr":"x^2 - 2*x + 2","label":"f(x)","color":"#2563eb"}],"asymptotes":[{"axis":"x","value":1,"label":"x=1"}],"tangents":[{"at":2,"label":"T"}],"integrals":[{"from":0,"to":2}],"points":[{"x":1,"y":1,"label":"S(1,1)"}]}
-   NOTE : expressions mathjs standard (*, ^, sin, cos, exp, log, sqrt, abs). Pas de LaTeX dans "expr".
-2) "geometry" (triangles, cercles, vecteurs, angles droits, repères) :
-   {"type":"geometry","title":"Triangle rectangle","caption":"Illustration de Pythagore","points":{"A":[0,0],"B":[4,0],"C":[0,3]},"polygons":[{"points":["A","B","C"]}],"segments":[{"from":"A","to":"B","label":"4"},{"from":"A","to":"C","label":"3"},{"from":"B","to":"C","label":"5"}],"rightAngles":[{"a":"B","vertex":"A","c":"C"}],"vectors":[],"circles":[]}
+   NOTE : expressions mathjs standard (*, ^, sin, cos, exp, log, sqrt, abs). Pas de LaTeX ni de variable y dans "expr".
+2) "geometry" (triangles, cercles, Thalès, Pythagore, projections, vecteurs, angles droits, repères — UTILISE "constructions" POUR UNE PRÉCISION MATHÉMATIQUE EXACTE AU LIEU DE DEVINER LES COORDONNÉES !) :
+   - Exemple Thalès exact : {"type":"geometry","title":"Configuration de Thalès","caption":"Triangle ABC et parallèle (MN)","points":{"A":[0,4],"B":[-3,0],"C":[3,0]},"constructions":[{"op":"onSegment","from":"A","to":"B","ratio":0.6,"out":"M"},{"op":"parallelIntersect","through":"M","parallelTo":["B","C"],"line":["A","C"],"out":"N"}],"polygons":[{"points":["A","B","C"]}],"segments":[{"from":"M","to":"N","label":""}]}
+   - Opérations "constructions" supportées : "triangleSSS", "rightTriangle", "isoscelesTriangle", "equilateralTriangle", "onSegment" (ratio ou distance), "midpoint", "parallelIntersect", "intersectLines", "orthoproject", "perpendicular", "circumcircle", "incircle", "reflectPoint", "reflectLine", "rotate", "translate", "homothety", "circlePointAngle".
+   - RÈGLE STRICTE : Vérifie toujours que chaque angle droit {"a":"...","vertex":"...","c":"..."} est réellement orthogonal au sommet vertex, et que M,N de Thalès sont calculés via "constructions" (onSegment + parallelIntersect ou homothety).
 3) "numberline" (intervalles dans R / ordre / solutions d'inéquations) :
    {"type":"numberline","title":"Intervalle solution","min":-5,"max":5,"intervals":[{"from":-2,"to":3,"leftClosed":true,"rightClosed":false,"label":"[-2, 3["}]}
 4) "tree" (arbre pondéré de probabilités) :
@@ -55,13 +57,29 @@ IMPORTANT : Le JSON de chaque figure doit être valide en ASCII pur dans \`\`\`m
 
 function sanitizeMathFigureBlocks(text: string): string {
   if (!text) return text;
-  return text.replace(/```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi, (match, body) => {
+  return text.replace(/```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi, (_match, body) => {
     const spec = tryParseMathFigureSpec(body);
     if (!spec) return "";
+    const check = validateMathFigureSpec(spec);
+    if (!check.valid) return "";
     const svg = renderMathFigureSvg(spec);
     if (!svg) return "";
     return `\`\`\`mathfigure\n${JSON.stringify(spec)}\n\`\`\``;
   });
+}
+
+function findInvalidFiguresInText(text: string): string[] {
+  if (!text) return [];
+  const errors: string[] = [];
+  const re = /```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    const res = validateMathFigureSpec(m[1]);
+    if (!res.valid) {
+      errors.push(...res.issues);
+    }
+  }
+  return errors;
 }
 
 function slugify(text: string): string {
@@ -1530,11 +1548,18 @@ export async function inspectAndHealPlatformContent(options?: {
           level: lesson.level,
           stream: lesson.stream,
         });
+        const invalidFigs = findInvalidFiguresInText(repaired);
         if (!evalRes.compliant) {
           flaggedLessonIds.push({
             id: lesson.id,
             title: lesson.titleFr,
             reason: `Non conforme OP: ${evalRes.reasons.join(", ")}`,
+          });
+        } else if (invalidFigs.length > 0) {
+          flaggedLessonIds.push({
+            id: lesson.id,
+            title: lesson.titleFr,
+            reason: `Figure géométrique invalide: ${invalidFigs.slice(0, 2).join(", ")}`,
           });
         } else if (hasSevereContentIssues(repaired)) {
           flaggedLessonIds.push({
