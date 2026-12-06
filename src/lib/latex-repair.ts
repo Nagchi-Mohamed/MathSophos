@@ -196,8 +196,6 @@ const BARE_LATEX_COMMANDS = [
   "neq",
   "leq",
   "geq",
-  "le",
-  "ge",
   "pm",
   "mp",
   "cup",
@@ -298,9 +296,19 @@ export function repairCorruptedLatex(input: string): string {
     .replace(/\\latex\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, "$$$1$$");
 
   // 2. Strip markdown backticks wrapping $...$ or $$...$$ (including optional inner spaces)
-  out = out.replace(/`\s*(\$\$[\s\S]*?\$\$|\$[^`\n$]+?\$)\s*`/g, "$1");
+  // Also strip orphan backticks directly glued before/after math delimiters (`$ABC$ or `$$AC=4$$)
+  out = out
+    .replace(/`\s*(\$\$[\s\S]*?\$\$|\$[^`\n$]+?\$)\s*`/g, "$1")
+    .replace(/`+(?=\$\$?[^\s`$])/g, "")
+    .replace(/(?<=[^\s`$]\$\$?)`+/g, "");
   // Fix unclosed math inside backticks like `$-2 < 0` -> $-2 < 0$
   out = out.replace(/`\s*(?<!\$)\$(?!\$)([^`$\n]{1,120}?)\s*`/g, (_, inner) => `$${inner.trim()}$`);
+
+  // 2b. Repair corrupted "\le <French noun>" produced outside math delimiters
+  out = out.replace(
+    /(?<![a-zA-Z])\\le\s+(pied|segment|triangle|c[oô]t[eé]|rapport|th[eé]or[eè]me|calcul|point|milieu|cercle|rayon|diam[eè]tre|plan|carr[eé]|produit|syst[eè]me|cas|reste|quotient|graphe|sommet|bord|vecteur|nombre|polyn[oô]me|premier|second|plus|m[eê]me|centre|p[eé]rim[eè]tre|volume|aire)/gi,
+    "le $1"
+  );
 
   // 3. Repair raw ASCII control characters anywhere
   out = out
@@ -385,7 +393,8 @@ export function formatFicheHtmlText(content: string): string {
   if (!content) return "";
 
   const svgBlocks: string[] = [];
-  let prepped = repairCorruptedLatex(content);
+  let prepped = repairCorruptedLatex(content)
+    .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:\s*[\s\S]*?\]\](?:\s*-->)?/gi, "");
   // Render ```mathfigure``` blocks to crisp vector <figure><svg> and protect them from <br> injection
   prepped = convertMathFigureBlocksToHtml(prepped).replace(/<figure[\s\S]*?<\/figure>/g, (m) => {
     const idx = svgBlocks.length;

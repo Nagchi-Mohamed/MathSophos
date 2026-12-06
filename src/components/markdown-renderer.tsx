@@ -67,8 +67,13 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
   const processedContent = useMemo(() => {
     if (!content) return ''
 
+    // Step 0: Never leak unresolved internal AI figure triggers to visitors
+    const visibleContent = content
+      .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:\s*[\s\S]*?\]\](?:\s*-->)?/gi, "")
+      .replace(/\n{3,}/g, "\n\n");
+
     // Step 1: Convert LaTeX document commands to Markdown
-    let processed = latexDocumentPreprocessor.convertToMarkdown(content)
+    let processed = latexDocumentPreprocessor.convertToMarkdown(visibleContent)
 
     // Step 2: Normalize math delimiters
     processed = latexPreprocessor.normalizeDelimiters(processed)

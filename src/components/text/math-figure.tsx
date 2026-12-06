@@ -2,12 +2,13 @@
 
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
+  getMathFigureBounds,
   MathFigureSpec,
   renderMathFigureSvg,
   toGeoGebraCommands,
   tryParseMathFigureSpec,
 } from "@/lib/math-figure-svg";
-import { Compass, X } from "lucide-react";
+import { Compass, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 
 interface MathFigureProps {
   spec: MathFigureSpec | string;
@@ -45,6 +46,16 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
   const [ggbOpen, setGgbOpen] = useState(false);
   const [ggbLoading, setGgbLoading] = useState(false);
   const [ggbError, setGgbError] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{ active: boolean; startX: number; startY: number; origX: number; origY: number }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    origX: 0,
+    origY: 0,
+  });
+
   const ggbId = useId().replace(/[:]/g, "_");
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -67,6 +78,7 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
     setGgbError(null);
 
     const commands = toGeoGebraCommands(parsed);
+    const bounds = getMathFigureBounds(parsed);
 
     loadGeoGebraScript()
       .then(() => {
@@ -76,21 +88,26 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
           {
             id: `ggb_${ggbId}`,
             appName: parsed.type === "plot" ? "graphing" : "geometry",
-            width: 560,
-            height: 360,
+            width: 580,
+            height: 380,
             showToolBar: true,
             showAlgebraInput: false,
             showMenuBar: false,
             enableShiftDragZoom: true,
             showZoomButtons: true,
+            showResetIcon: true,
             language: "fr",
             appletOnLoad: (api: any) => {
               if (!cancelled && api && typeof api.evalCommand === "function") {
                 try {
                   api.setGridVisible?.(true);
-                  api.setAxesVisible?.(parsed.type === "plot", parsed.type === "plot");
+                  const showAxes = parsed.type === "plot" || Boolean((parsed as any).showAxes);
+                  api.setAxesVisible?.(showAxes, showAxes);
                   for (const cmd of commands) {
                     api.evalCommand(cmd);
+                  }
+                  if (typeof api.setCoordSystem === "function") {
+                    api.setCoordSystem(bounds[0], bounds[1], bounds[2], bounds[3]);
                   }
                 } catch (err) {
                   console.warn("[MathFigure] GeoGebra command error:", err);
@@ -119,21 +136,76 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
     return null;
   }
 
+  const clampZoom = (z: number) => Math.min(4, Math.max(0.5, Number(z.toFixed(2))));
+
+  const handleResetView = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
+  const handleWheel: React.WheelEventHandler<HTMLDivElement> = (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.2 : -0.2;
+    setZoom((prev) => clampZoom(prev + delta));
+  };
+
+  const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (e) => {
+    if (zoom <= 1) return;
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: pan.x,
+      origY: pan.y,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (e) => {
+    if (!dragRef.current.active) return;
+    setPan({
+      x: dragRef.current.origX + (e.clientX - dragRef.current.startX),
+      y: dragRef.current.origY + (e.clientY - dragRef.current.startY),
+    });
+  };
+
+  const handlePointerUp: React.PointerEventHandler<HTMLDivElement> = () => {
+    dragRef.current.active = false;
+  };
+
   return (
     <figure
       className={`my-5 flex flex-col items-center justify-center break-inside-avoid ${className}`}
     >
       {!ggbOpen ? (
-        <div
-          className="w-full flex justify-center"
-          dangerouslySetInnerHTML={{ __html: svgHtml }}
-        />
+        <div className="w-full max-w-[580px] flex flex-col items-center">
+          <div
+            onWheel={handleWheel}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className={`w-full overflow-hidden rounded-lg flex justify-center select-none ${
+              zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""
+            }`}
+            title={zoom > 1 ? "Glisser pour déplacer • Ctrl+Molette pour zoomer" : "Utilisez + / − pour zoomer"}
+          >
+            <div
+              className="w-full flex justify-center transition-transform duration-100 ease-out origin-center"
+              style={{
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+              }}
+              dangerouslySetInnerHTML={{ __html: svgHtml }}
+            />
+          </div>
+        </div>
       ) : (
-        <div className="w-full max-w-[580px] rounded-xl border border-blue-200 dark:border-blue-800 bg-white p-2 shadow-sm">
+        <div className="w-full max-w-[600px] rounded-xl border border-blue-200 dark:border-blue-800 bg-white p-2 shadow-sm">
           <div className="flex items-center justify-between px-2 pb-2 text-xs text-slate-600">
             <span className="font-semibold flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-blue-600" />
-              GeoGebra Interactif — Déplacez ou zoomez la figure
+              GeoGebra Interactif — Molette / boutons pour zoomer et déplacer
             </span>
             <button
               type="button"
@@ -145,7 +217,7 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
             </button>
           </div>
           {ggbLoading && (
-            <div className="h-[360px] flex items-center justify-center text-xs text-slate-500">
+            <div className="h-[380px] flex items-center justify-center text-xs text-slate-500">
               Chargement de GeoGebra...
             </div>
           )}
@@ -160,12 +232,52 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
         </div>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-3 max-w-xl">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2 max-w-xl">
         {parsed.caption && (
-          <figcaption className="text-xs md:text-sm text-center text-muted-foreground italic">
+          <figcaption className="text-xs md:text-sm text-center text-muted-foreground italic mr-1">
             {parsed.caption}
           </figcaption>
         )}
+
+        {!ggbOpen && (
+          <div className="print:hidden inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-900/70 px-1.5 py-0.5 text-[11px] text-slate-700 dark:text-slate-300 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setZoom((z) => clampZoom(z - 0.25))}
+              disabled={zoom <= 0.5}
+              className="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-40"
+              aria-label="Zoom arrière"
+              title="Zoom arrière"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <span className="px-1.5 font-mono text-[10px] min-w-[38px] text-center">
+              {Math.round(zoom * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => clampZoom(z + 0.25))}
+              disabled={zoom >= 4}
+              className="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-40"
+              aria-label="Zoom avant"
+              title="Zoom avant"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+            {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
+              <button
+                type="button"
+                onClick={handleResetView}
+                className="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 text-blue-600 dark:text-blue-400"
+                aria-label="Réinitialiser le zoom"
+                title="Réinitialiser (100%)"
+              >
+                <RotateCcw className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+        )}
+
         {supportsGgb && !ggbOpen && (
           <button
             type="button"

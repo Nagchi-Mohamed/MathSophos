@@ -10,6 +10,7 @@ import {
 } from "@/lib/google-ai";
 import { repairCorruptedLatex, repairLatexJsonBeforeParse } from "@/lib/latex-repair";
 import { renderMathFigureSvg, tryParseMathFigureSpec, validateMathFigureSpec } from "@/lib/math-figure-svg";
+import { healInvalidFiguresInTextWithAI, resolveFigureTriggersInText } from "@/lib/ai-figure-architect";
 import {
   buildSuperieurPromptContext,
   getSuperieurLessonSpec,
@@ -38,29 +39,22 @@ import {
 const MINISTER_GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-pro"];
 let ministerKeyCursor = 0;
 
-const MATH_FIGURE_PROMPT_GUIDE = `FIGURES & GRAPHIQUES VECTORIELS (OBLIGATOIRE LORSQUE LA LEÇON S'Y PRÊTE) :
-Pour toute leçon de géométrie, d'analyse (courbes, limites, dérivées, tangentes, intégrales), d'ordre/intervalles, de complexes, de probabilités ou de statistiques, INCLUS des blocs \`\`\`mathfigure ... \`\`\` (ou le champ JSON "figure") contenant un JSON STRICTEMENT VALIDE selon l'un de ces 5 types :
-1) "plot" (courbes 2D y=f(x), tangentes, asymptotes, aires — UNIQUEMENT en fonction de la variable x, JAMAIS de surface 3D f(x,y)) :
-   {"type":"plot","title":"Courbe de f","caption":"Tangente au point A","xMin":-4,"xMax":4,"yMin":-2,"yMax":6,"functions":[{"expr":"x^2 - 2*x + 2","label":"f(x)","color":"#2563eb"}],"asymptotes":[{"axis":"x","value":1,"label":"x=1"}],"tangents":[{"at":2,"label":"T"}],"integrals":[{"from":0,"to":2}],"points":[{"x":1,"y":1,"label":"S(1,1)"}]}
-   NOTE : expressions mathjs standard (*, ^, sin, cos, exp, log, sqrt, abs). Pas de LaTeX ni de variable y dans "expr".
-2) "geometry" (triangles, cercles, Thalès, Pythagore, projections, vecteurs, angles droits, repères — UTILISE "constructions" POUR UNE PRÉCISION MATHÉMATIQUE EXACTE AU LIEU DE DEVINER LES COORDONNÉES !) :
-   - Exemple Thalès exact : {"type":"geometry","title":"Configuration de Thalès","caption":"Triangle ABC et parallèle (MN)","points":{"A":[0,4],"B":[-3,0],"C":[3,0]},"constructions":[{"op":"onSegment","from":"A","to":"B","ratio":0.6,"out":"M"},{"op":"parallelIntersect","through":"M","parallelTo":["B","C"],"line":["A","C"],"out":"N"}],"polygons":[{"points":["A","B","C"]}],"segments":[{"from":"M","to":"N","label":""}]}
-   - Opérations "constructions" supportées : "triangleSSS", "rightTriangle", "isoscelesTriangle", "equilateralTriangle", "onSegment" (ratio ou distance), "midpoint", "parallelIntersect", "intersectLines", "orthoproject", "perpendicular", "circumcircle", "incircle", "reflectPoint", "reflectLine", "rotate", "translate", "homothety", "circlePointAngle".
-   - RÈGLE STRICTE : Vérifie toujours que chaque angle droit {"a":"...","vertex":"...","c":"..."} est réellement orthogonal au sommet vertex, et que M,N de Thalès sont calculés via "constructions" (onSegment + parallelIntersect ou homothety).
-3) "numberline" (intervalles dans R / ordre / solutions d'inéquations) :
-   {"type":"numberline","title":"Intervalle solution","min":-5,"max":5,"intervals":[{"from":-2,"to":3,"leftClosed":true,"rightClosed":false,"label":"[-2, 3["}]}
-4) "tree" (arbre pondéré de probabilités) :
-   {"type":"tree","title":"Arbre pondéré","root":{"label":"Ω","children":[{"label":"A","prob":"0.4","children":[{"label":"B","prob":"0.7"},{"label":"B̄","prob":"0.3"}]},{"label":"Ā","prob":"0.6"}]}}
-5) "chart" (diagramme statistique / histogramme) :
-   {"type":"chart","title":"Effectifs","labels":["[0,5[","[5,10[","[10,15["],"values":[4,9,6],"chartType":"histogram"}
-IMPORTANT : Le JSON de chaque figure doit être valide en ASCII pur dans \`\`\`mathfigure\\n{...}\\n\`\`\` (pas de $ ni \\\\ dans le JSON).`;
+const MATH_FIGURE_PROMPT_GUIDE = `FIGURES & GRAPHIQUES GÉOGÉBRA HAUTE PRÉCISION (OBLIGATOIRE LORSQUE LE CONTENU S'Y PRÊTE) :
+Pour toute leçon, exercice, examen ou fiche comportant géométrie, courbes, intervalles, arbres ou diagrammes :
+- MÉTHODE RECOMMANDÉE (DÉLÉGATION À L'ARCHITECTE GEOGEBRA DÉDIÉ) :
+  Écris un marqueur déclencheur caché (il sera remplacé automatiquement par une construction GeoGebra vérifiée et ne sera JAMAIS affiché brut aux visiteurs) :
+  [[FIGURE_TRIGGER:{"type":"geometry","title":"Triangle rectangle et hauteur","caption":"Triangle ABC rectangle en A avec hauteur AH","description":"Triangle ABC rectangle en A avec AB=3, AC=4, BC=5. Placer H le pied de la hauteur issue de A sur l'hypoténuse [BC]. Coder l'angle droit en A et en H."}]]
+  Note : Décris TOUS les sommets exacts, angle droit (en quel sommet ?), longueurs données, projetés orthogonaux, milieux, parallèles et cercles dans "description" sans jamais deviner de coordonnées approximatives !
+- SI TU FOURNIS UN BLOC \`\`\`mathfigure ... \`\`\` DIRECT : utilise exclusivement l'un des 5 types valides ("plot" 2D en x uniquement, "geometry" avec "ggbCommands" ou "constructions", "numberline", "tree", "chart") en JSON ASCII pur (pas de $ ni \\\\ dans le JSON) et en vérifiant que chaque étiquette et chaque angle droit correspond exactement à l'énoncé.`;
 
-function sanitizeMathFigureBlocks(text: string): string {
+function sanitizeMathFigureBlocks(text: string, contextText = ""): string {
   if (!text) return text;
-  return text.replace(/```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi, (_match, body) => {
+  return text.replace(/```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi, (_match, body, offset) => {
     const spec = tryParseMathFigureSpec(body);
     if (!spec) return "";
-    const check = validateMathFigureSpec(spec);
+    const idx = typeof offset === "number" ? offset : 0;
+    const localCtx = `${contextText}\n${text.slice(Math.max(0, idx - 700), idx)}`.trim();
+    const check = validateMathFigureSpec(spec, localCtx);
     if (!check.valid) return "";
     const svg = renderMathFigureSvg(spec);
     if (!svg) return "";
@@ -68,13 +62,15 @@ function sanitizeMathFigureBlocks(text: string): string {
   });
 }
 
-function findInvalidFiguresInText(text: string): string[] {
+function findInvalidFiguresInText(text: string, docContext = ""): string[] {
   if (!text) return [];
   const errors: string[] = [];
   const re = /```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
-    const res = validateMathFigureSpec(m[1]);
+    const start = m.index ?? 0;
+    const localCtx = `${docContext}\n${text.slice(Math.max(0, start - 700), start)}`.trim();
+    const res = validateMathFigureSpec(m[1], localCtx);
     if (!res.valid) {
       errors.push(...res.issues);
     }
@@ -728,7 +724,9 @@ RAPPELS CRITIQUES :
     markdown = latexPreprocessor.normalizeDelimiters(markdown);
 
     const sanitized = ContentValidator.sanitizeContent(markdown);
-    markdown = sanitizeMathFigureBlocks(sanitized.sanitized);
+    const trigRes = await resolveFigureTriggersInText(sanitized.sanitized, lesson.titleFr);
+    const healedRes = await healInvalidFiguresInTextWithAI(trigRes.text, lesson.titleFr);
+    markdown = sanitizeMathFigureBlocks(healedRes.text, lesson.titleFr);
 
     const scopeCheck = ContentValidator.validateScope(markdown, lesson.level, lesson.stream);
     if (scopeCheck.isWithinScope || attempt === 3) {
@@ -836,26 +834,32 @@ CONFORMITÉ STRICTE :
     throw new Error("La série générée ne contient aucun exercice.");
   }
 
-  const normalizedExercises = parsed.exercises.map((ex, idx) => {
-    const cleanProb = sanitizeMathFigureBlocks(
-      ContentValidator.sanitizeContent(
+  const normalizedExercises = await Promise.all(
+    parsed.exercises.map(async (ex, idx) => {
+      const probSan = ContentValidator.sanitizeContent(
         latexPreprocessor.normalizeDelimiters(ex.problemTextFr || "")
-      ).sanitized
-    );
-    const cleanSol = sanitizeMathFigureBlocks(
-      ContentValidator.sanitizeContent(
+      ).sanitized;
+      const probTrig = await resolveFigureTriggersInText(probSan, lesson.titleFr);
+      const probHeal = await healInvalidFiguresInTextWithAI(probTrig.text, lesson.titleFr);
+      const cleanProb = sanitizeMathFigureBlocks(probHeal.text, probHeal.text);
+
+      const solSan = ContentValidator.sanitizeContent(
         latexPreprocessor.normalizeDelimiters(ex.solutionFr || "")
-      ).sanitized
-    );
-    return {
-      slugSuffix: `ex-${idx + 1}-${Date.now().toString(36)}`,
-      problemTextFr: cleanProb,
-      solutionFr: cleanSol,
-      hints: Array.isArray(ex.hints) ? ex.hints.map((h) => repairCorruptedLatex(String(h || ""))) : [],
-      order: idx + 1,
-      lessonId: lesson.id,
-    };
-  });
+      ).sanitized;
+      const solTrig = await resolveFigureTriggersInText(solSan, cleanProb);
+      const solHeal = await healInvalidFiguresInTextWithAI(solTrig.text, cleanProb);
+      const cleanSol = sanitizeMathFigureBlocks(solHeal.text, cleanProb);
+
+      return {
+        slugSuffix: `ex-${idx + 1}-${Date.now().toString(36)}`,
+        problemTextFr: cleanProb,
+        solutionFr: cleanSol,
+        hints: Array.isArray(ex.hints) ? ex.hints.map((h) => repairCorruptedLatex(String(h || ""))) : [],
+        order: idx + 1,
+        lessonId: lesson.id,
+      };
+    })
+  );
 
   let seriesId = "";
   const existingSeriesId = lesson.series[0]?.id;
@@ -1018,18 +1022,28 @@ RÈGLES IMPÉRATIVES :
     throw new Error("Aucun exercice généré pour cet examen.");
   }
 
-  // Clean LaTeX & MathFigures across exercises
-  const cleanedExercises = parsed.exercises.map((ex) => ({
-    ...ex,
-    title: repairCorruptedLatex(ex.title || ""),
-    problem: sanitizeMathFigureBlocks(
-      ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(ex.problem || "")).sanitized
-    ),
-    solution: sanitizeMathFigureBlocks(
-      ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(ex.solution || "")).sanitized
-    ),
-    spaceLines: ex.spaceLines ?? 0,
-  }));
+  // Clean LaTeX, resolve FIGURE_TRIGGER markers via GeoGebra Architect, & sanitize MathFigures across exercises
+  const cleanedExercises = await Promise.all(
+    parsed.exercises.map(async (ex) => {
+      const pSan = ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(ex.problem || "")).sanitized;
+      const pTrig = await resolveFigureTriggersInText(pSan, blueprint.title);
+      const pHeal = await healInvalidFiguresInTextWithAI(pTrig.text, `${blueprint.title}\n${pTrig.text}`);
+      const problem = sanitizeMathFigureBlocks(pHeal.text, pHeal.text);
+
+      const sSan = ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(ex.solution || "")).sanitized;
+      const sTrig = await resolveFigureTriggersInText(sSan, `${blueprint.title}\n${problem}`);
+      const sHeal = await healInvalidFiguresInTextWithAI(sTrig.text, `${blueprint.title}\n${problem}`);
+      const solution = sanitizeMathFigureBlocks(sHeal.text, problem);
+
+      return {
+        ...ex,
+        title: repairCorruptedLatex(ex.title || ""),
+        problem,
+        solution,
+        spaceLines: ex.spaceLines ?? 0,
+      };
+    })
+  );
 
   const computedTotal = cleanedExercises.reduce((acc, e) => acc + (Number(e.points) || 0), 0);
   const contentJson = {
@@ -1178,20 +1192,24 @@ Exigences :
     temperature: 0.45,
   });
   const sessions = Array.isArray(parsed.content)
-    ? parsed.content.map((s: any, idx: number) => ({
-        id: `session-${idx + 1}`,
-        title: repairCorruptedLatex(s.title || `Séance ${idx + 1}`),
-        duration: s.duration || "2 h",
-        demarche: sanitizeMathFigureBlocks(
-          ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(s.demarche || "")).sanitized
-        ),
-        traceEcrite: sanitizeMathFigureBlocks(
-          ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(s.traceEcrite || "")).sanitized
-        ),
-        evaluation: sanitizeMathFigureBlocks(
-          ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(s.evaluation || "")).sanitized
-        ),
-      }))
+    ? await Promise.all(
+        parsed.content.map(async (s: any, idx: number) => {
+          const processSessionField = async (rawVal: string) => {
+            const san = ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(rawVal || "")).sanitized;
+            const trig = await resolveFigureTriggersInText(san, lesson.titleFr);
+            const healed = await healInvalidFiguresInTextWithAI(trig.text, lesson.titleFr);
+            return sanitizeMathFigureBlocks(healed.text, healed.text);
+          };
+          return {
+            id: `session-${idx + 1}`,
+            title: repairCorruptedLatex(s.title || `Séance ${idx + 1}`),
+            duration: s.duration || "2 h",
+            demarche: await processSessionField(s.demarche || ""),
+            traceEcrite: await processSessionField(s.traceEcrite || ""),
+            evaluation: await processSessionField(s.evaluation || ""),
+          };
+        })
+      )
     : [];
 
   const ficheData = {
@@ -1548,7 +1566,7 @@ export async function inspectAndHealPlatformContent(options?: {
           level: lesson.level,
           stream: lesson.stream,
         });
-        const invalidFigs = findInvalidFiguresInText(repaired);
+        const invalidFigs = findInvalidFiguresInText(repaired, lesson.titleFr);
         if (!evalRes.compliant) {
           flaggedLessonIds.push({
             id: lesson.id,

@@ -15,6 +15,9 @@ const normalizeNewlines = (text: string): string => {
 
 export function formatMathFigureFence(fig: any): string {
   if (!fig) return "";
+  if (typeof fig === "object" && typeof fig.description === "string" && !fig.points && !fig.constructions && !fig.ggbCommands && !fig.functions) {
+    return `\n[[FIGURE_TRIGGER:${JSON.stringify(fig)}]]\n\n`;
+  }
   const raw = typeof fig === "string" ? fig : JSON.stringify(fig);
   const spec = tryParseMathFigureSpec(raw);
   if (!spec) return "";

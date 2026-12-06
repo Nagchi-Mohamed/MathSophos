@@ -1,4 +1,5 @@
 import { compile, EvalFunction } from "mathjs";
+import { compileGeoGebraCommands } from "@/lib/geogebra-compiler";
 
 export interface PlotFunctionSpec {
   expr: string;
@@ -17,6 +18,7 @@ export interface PlotSpec {
   yMin?: number;
   yMax?: number;
   grid?: boolean;
+  ggbCommands?: string[];
   functions?: PlotFunctionSpec[];
   asymptotes?: Array<{
     axis?: "x" | "y";
@@ -82,6 +84,7 @@ export interface GeometrySpec {
   yRange?: [number, number];
   showGrid?: boolean;
   showAxes?: boolean;
+  ggbCommands?: string[];
   constructions?: GeometryConstruction[];
   points?: Record<
     string,
@@ -524,6 +527,12 @@ function renderPlotSvg(spec: PlotSpec): string {
 export function resolveGeometrySpec(spec: GeometrySpec): {
   pointMap: Map<string, { x: number; y: number; label?: string; offset?: [number, number]; hollow?: boolean; color?: string }>;
   circles: NonNullable<GeometrySpec["circles"]>;
+  polygons: NonNullable<GeometrySpec["polygons"]>;
+  segments: NonNullable<GeometrySpec["segments"]>;
+  lines: NonNullable<GeometrySpec["lines"]>;
+  vectors: NonNullable<GeometrySpec["vectors"]>;
+  rightAngles: NonNullable<GeometrySpec["rightAngles"]>;
+  ggbErrors: string[];
 } {
   const pointMap = new Map<string, { x: number; y: number; label?: string; offset?: [number, number]; hollow?: boolean; color?: string }>();
   if (spec.points) {
@@ -544,6 +553,74 @@ export function resolveGeometrySpec(spec: GeometrySpec): {
   }
 
   const circles = Array.isArray(spec.circles) ? [...spec.circles] : [];
+  const polygons = Array.isArray(spec.polygons) ? [...spec.polygons] : [];
+  const segments = Array.isArray(spec.segments) ? [...spec.segments] : [];
+  const lines = Array.isArray(spec.lines) ? [...spec.lines] : [];
+  const vectors = Array.isArray(spec.vectors) ? [...spec.vectors] : [];
+  const rightAngles = Array.isArray(spec.rightAngles) ? [...spec.rightAngles] : [];
+  const ggbErrors: string[] = [];
+
+  // Execute explicit GeoGebra commands first so all symbolic objects resolve deterministically
+  if (Array.isArray(spec.ggbCommands) && spec.ggbCommands.length > 0) {
+    const compiled = compileGeoGebraCommands(spec.ggbCommands, pointMap);
+    ggbErrors.push(...compiled.errors);
+    for (const [k, pt] of compiled.points.entries()) {
+      const prev = pointMap.get(k);
+      pointMap.set(k, {
+        ...(prev || {}),
+        x: pt.x,
+        y: pt.y,
+        label: prev?.label !== undefined ? prev.label : pt.label ?? k,
+      });
+    }
+    for (const c of compiled.circles) {
+      const exists = circles.some(
+        (ec) => Math.abs(ec.radius - c.radius) < 1e-4
+      );
+      if (!exists) {
+        circles.push({
+          center: c.centerName || [c.center.x, c.center.y],
+          radius: c.radius,
+          stroke: c.stroke || "#2563eb",
+          dashed: c.dashed,
+        });
+      }
+    }
+    for (const p of compiled.polygons) {
+      const key = p.points.join(",");
+      if (!polygons.some((ep) => ep.points.join(",") === key)) {
+        polygons.push({ points: p.points });
+      }
+    }
+    for (const s of compiled.segments) {
+      if (s.fromName && s.toName) {
+        const dup = segments.some(
+          (es) =>
+            (es.from === s.fromName && es.to === s.toName) ||
+            (es.from === s.toName && es.to === s.fromName)
+        );
+        if (!dup) segments.push({ from: s.fromName, to: s.toName });
+      }
+    }
+    for (const l of compiled.lines) {
+      lines.push({
+        from: l.fromName || [l.p1.x, l.p1.y],
+        to: l.toName || [l.p2.x, l.p2.y],
+        dashed: l.dashed,
+        color: l.color,
+      });
+    }
+    for (const v of compiled.vectors) {
+      if (v.fromName && v.toName) {
+        const dup = vectors.some((ev) => ev.from === v.fromName && ev.to === v.toName);
+        if (!dup) vectors.push({ from: v.fromName, to: v.toName });
+      }
+    }
+    for (const ra of compiled.rightAngles) {
+      const dup = rightAngles.some((er) => er.vertex === ra.vertex);
+      if (!dup) rightAngles.push(ra);
+    }
+  }
 
   const resolvePt = (ref: GeometryPointRef): { x: number; y: number } | null => {
     if (Array.isArray(ref) && ref.length >= 2) return { x: Number(ref[0]), y: Number(ref[1]) };
@@ -772,7 +849,7 @@ export function resolveGeometrySpec(spec: GeometrySpec): {
     }
   }
 
-  return { pointMap, circles };
+  return { pointMap, circles, polygons, segments, lines, vectors, rightAngles, ggbErrors };
 }
 
 function renderGeometrySvg(spec: GeometrySpec): string {
@@ -781,7 +858,15 @@ function renderGeometrySvg(spec: GeometrySpec): string {
   const pad = 40;
   const padT = spec.title ? 46 : pad;
 
-  const { pointMap, circles: resolvedCircles } = resolveGeometrySpec(spec);
+  const {
+    pointMap,
+    circles: resolvedCircles,
+    polygons: resolvedPolygons,
+    segments: resolvedSegments,
+    lines: resolvedLines,
+    vectors: resolvedVectors,
+    rightAngles: resolvedRightAngles,
+  } = resolveGeometrySpec(spec);
 
   const resolvePt = (ref: GeometryPointRef): { x: number; y: number } | null => {
     if (Array.isArray(ref) && ref.length >= 2) return { x: Number(ref[0]), y: Number(ref[1]) };
@@ -860,7 +945,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
   }
 
   // Polygons
-  for (const poly of Array.isArray(spec.polygons) ? spec.polygons : []) {
+  for (const poly of resolvedPolygons) {
     if (!poly || !Array.isArray(poly.points)) continue;
     const coords = poly.points.map(resolvePt).filter(Boolean) as Array<{ x: number; y: number }>;
     if (coords.length < 3) continue;
@@ -886,7 +971,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
   }
 
   // Extended lines
-  for (const l of spec.lines || []) {
+  for (const l of resolvedLines) {
     const p1 = resolvePt(l.from);
     const p2 = resolvePt(l.to);
     if (!p1 || !p2) continue;
@@ -905,7 +990,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
   }
 
   // Right angle markers
-  for (const ra of spec.rightAngles || []) {
+  for (const ra of resolvedRightAngles) {
     const a = resolvePt(ra.a);
     const v = resolvePt(ra.vertex);
     const c = resolvePt(ra.c);
@@ -951,7 +1036,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
   }
 
   // Segments
-  for (const s of spec.segments || []) {
+  for (const s of resolvedSegments) {
     const p1 = resolvePt(s.from);
     const p2 = resolvePt(s.to);
     if (!p1 || !p2) continue;
@@ -977,7 +1062,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
   }
 
   // Vectors
-  for (const v of spec.vectors || []) {
+  for (const v of resolvedVectors) {
     const p1 = resolvePt(v.from);
     const p2 = resolvePt(v.to);
     if (!p1 || !p2) continue;
@@ -1229,9 +1314,14 @@ export function convertMathFigureBlocksToHtml(text: string): string {
 
 /**
  * Validates mathematical consistency of a figure before storing or displaying it:
- * checks right-angle orthogonality (2D), Thales collinearity, positive radii, and plottable expressions.
+ * checks GeoGebra command compilation, right-angle orthogonality (2D),
+ * contextual vertex/altitude/midpoint/length consistency, Thales collinearity,
+ * positive radii, and plottable 2D expressions.
  */
-export function validateMathFigureSpec(specOrRaw: MathFigureSpec | string): {
+export function validateMathFigureSpec(
+  specOrRaw: MathFigureSpec | string,
+  contextText?: string
+): {
   valid: boolean;
   issues: string[];
 } {
@@ -1240,18 +1330,31 @@ export function validateMathFigureSpec(specOrRaw: MathFigureSpec | string): {
 
   const issues: string[] = [];
   if (spec.type === "geometry") {
-    const { pointMap, circles } = resolveGeometrySpec(spec);
+    const {
+      pointMap,
+      circles,
+      polygons,
+      segments,
+      rightAngles,
+      ggbErrors,
+    } = resolveGeometrySpec(spec);
+
+    if (ggbErrors.length > 0) {
+      issues.push(...ggbErrors);
+    }
+
     const resolvePt = (r: GeometryPointRef) =>
       Array.isArray(r) ? { x: Number(r[0]), y: Number(r[1]) } : typeof r === "string" ? pointMap.get(r) : r;
 
-    const meta = `${spec.title || ""} ${spec.caption || ""}`
+    const rawContext = `${spec.title || ""} ${spec.caption || ""} ${contextText || ""}`;
+    const meta = rawContext
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
     const is3D = /\b(cube|pave|pyramide|prisme|tetraedre|cone|cylindre|espace)\b/.test(meta);
 
     if (!is3D) {
-      for (const ra of spec.rightAngles || []) {
+      for (const ra of rightAngles) {
         const a = resolvePt(ra.a), v = resolvePt(ra.vertex), c = resolvePt(ra.c);
         if (a && v && c) {
           const ux = a.x - v.x, uy = a.y - v.y, wx = c.x - v.x, wy = c.y - v.y;
@@ -1262,13 +1365,116 @@ export function validateMathFigureSpec(specOrRaw: MathFigureSpec | string): {
           }
         }
       }
+
+      // Context check 1: "rectangle en X" -> rightAngle vertex must match X AND angle at X must be 90 deg
+      const rectMatch = `${spec.title || ""} ${spec.caption || ""}`
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .match(/\brectangle\s+en\s+\$?([A-Z])\$?\b/i);
+      if (rectMatch) {
+        const vName = rectMatch[1].toUpperCase();
+        if (pointMap.has(vName)) {
+          const hasMarkerAtV = rightAngles.some(
+            (ra) => typeof ra.vertex === "string" && ra.vertex.toUpperCase() === vName
+          );
+          if (!hasMarkerAtV && rightAngles.length > 0) {
+            issues.push(`Titre/légende indique rectangle en ${vName} mais l'angle droit est marqué ailleurs`);
+          }
+          const triPoly = polygons.find(
+            (p) => p.points.length === 3 && p.points.some((nm) => nm === vName)
+          );
+          if (triPoly) {
+            const others = triPoly.points.filter((nm) => nm !== vName).map(resolvePt);
+            const vPt = pointMap.get(vName)!;
+            if (others.length === 2 && others[0] && others[1]) {
+              const ux = others[0].x - vPt.x, uy = others[0].y - vPt.y;
+              const wx = others[1].x - vPt.x, wy = others[1].y - vPt.y;
+              const nu = Math.hypot(ux, uy), nw = Math.hypot(wx, wy);
+              if (nu > 0 && nw > 0) {
+                const cos = Math.abs((ux * wx + uy * wy) / (nu * nw));
+                if (cos > 0.06) {
+                  issues.push(`Triangle annoncé rectangle en ${vName} mais angle(${vName}) non droit (cos=${cos.toFixed(2)})`);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Context check 2: "hauteur AH" / "avec hauteur [AH]" -> foot point (e.g. H) must lie on opposite side line & be perpendicular
+      const altMatch = `${spec.title || ""} ${spec.caption || ""}`
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .match(/\bhauteur\s+\[?([A-Z])([A-Z])\]?\b/);
+      if (altMatch) {
+        const p1Name = altMatch[1], p2Name = altMatch[2];
+        const triPoly = polygons.find((p) => p.points.length === 3);
+        if (triPoly && pointMap.has(p1Name) && pointMap.has(p2Name)) {
+          const vSet = new Set(triPoly.points.map((x) => (typeof x === "string" ? x : "")));
+          let apexName: string | null = null;
+          let footName: string | null = null;
+          if (vSet.has(p1Name) && !vSet.has(p2Name)) {
+            apexName = p1Name;
+            footName = p2Name;
+          } else if (vSet.has(p2Name) && !vSet.has(p1Name)) {
+            apexName = p2Name;
+            footName = p1Name;
+          }
+          if (apexName && footName) {
+            const baseNames = triPoly.points.filter((nm): nm is string => typeof nm === "string" && nm !== apexName);
+            if (baseNames.length === 2 && pointMap.has(baseNames[0]) && pointMap.has(baseNames[1])) {
+              const B1 = pointMap.get(baseNames[0])!;
+              const B2 = pointMap.get(baseNames[1])!;
+              const Apx = pointMap.get(apexName)!;
+              const H = pointMap.get(footName)!;
+              const dx = B2.x - B1.x, dy = B2.y - B1.y, len = Math.hypot(dx, dy);
+              if (len > 1e-6) {
+                const distToBaseLine = Math.abs((H.x - B1.x) * dy - (H.y - B1.y) * dx) / len;
+                if (distToBaseLine > 0.08) {
+                  issues.push(`Pied de hauteur ${footName} hors de la droite (${baseNames[0]}${baseNames[1]}) (d=${distToBaseLine.toFixed(2)})`);
+                }
+                const ax = H.x - Apx.x, ay = H.y - Apx.y, alen = Math.hypot(ax, ay);
+                if (alen > 1e-6) {
+                  const cos = Math.abs((ax * dx + ay * dy) / (alen * len));
+                  if (cos > 0.06) {
+                    issues.push(`Hauteur [${apexName}${footName}] non perpendiculaire à (${baseNames[0]}${baseNames[1]})`);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Context check 3: numeric segment labels must match Euclidean scale uniformly
+      const scaleSamples: Array<{ label: string; ratio: number }> = [];
+      for (const seg of segments) {
+        const lbl = (seg.label || "").trim().replace(",", ".");
+        if (!/^\d+(?:\.\d+)?$/.test(lbl)) continue;
+        const val = Number(lbl);
+        if (!(val > 0)) continue;
+        const p1 = resolvePt(seg.from), p2 = resolvePt(seg.to);
+        if (p1 && p2) {
+          const len = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          if (len > 1e-6) scaleSamples.push({ label: lbl, ratio: len / val });
+        }
+      }
+      if (scaleSamples.length >= 2) {
+        const minR = Math.min(...scaleSamples.map((s) => s.ratio));
+        const maxR = Math.max(...scaleSamples.map((s) => s.ratio));
+        if (minR > 0 && maxR / minR > 1.08) {
+          issues.push(
+            `Longueurs étiquetées incohérentes avec les coordonnées (${scaleSamples.map((s) => s.label).join(", ")})`
+          );
+        }
+      }
+
       if ((meta.includes("thales") || meta.includes("milieux")) && pointMap.has("A") && pointMap.has("B") && pointMap.has("C")) {
         const A = pointMap.get("A")!, B = pointMap.get("B")!, C = pointMap.get("C")!;
         const isMilieux = meta.includes("milieux") && !meta.includes("thales");
         const distToEdge = (P: { x: number; y: number }, P1: { x: number; y: number }, P2: { x: number; y: number }) => {
           const dx = P2.x - P1.x, dy = P2.y - P1.y, l2 = dx * dx + dy * dy;
           if (!l2) return Math.hypot(P.x - P1.x, P.y - P1.y);
-          // Thales allows points on extended lines (ray [AB) or butterfly); milieux requires segment
           if (!isMilieux) {
             return Math.abs((P.x - P1.x) * dy - (P.y - P1.y) * dx) / Math.sqrt(l2);
           }
@@ -1296,13 +1502,60 @@ export function validateMathFigureSpec(specOrRaw: MathFigureSpec | string): {
 }
 
 /**
- * Translates any resolved GeometrySpec or PlotSpec into native GeoGebra Classic commands
- * so students can inspect and manipulate the exact construction in the GeoGebra applet.
+ * Computes tight world bounds for centering interactive GeoGebra coordinate views.
  */
-export function toGeoGebraCommands(spec: MathFigureSpec): string[] {
-  const cmds: string[] = [];
+export function getMathFigureBounds(spec: MathFigureSpec): [number, number, number, number] {
+  if (spec.type === "plot") {
+    return [
+      Number.isFinite(spec.xMin) ? Number(spec.xMin) : -6,
+      Number.isFinite(spec.xMax) ? Number(spec.xMax) : 6,
+      Number.isFinite(spec.yMin) ? Number(spec.yMin) : -5,
+      Number.isFinite(spec.yMax) ? Number(spec.yMax) : 6,
+    ];
+  }
   if (spec.type === "geometry") {
     const { pointMap, circles } = resolveGeometrySpec(spec);
+    let minX = spec.xRange ? spec.xRange[0] : Infinity;
+    let maxX = spec.xRange ? spec.xRange[1] : -Infinity;
+    let minY = spec.yRange ? spec.yRange[0] : Infinity;
+    let maxY = spec.yRange ? spec.yRange[1] : -Infinity;
+    if (!spec.xRange || !spec.yRange) {
+      for (const p of pointMap.values()) {
+        if (!spec.xRange) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); }
+        if (!spec.yRange) { minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }
+      }
+      for (const c of circles) {
+        const cp = Array.isArray(c.center)
+          ? { x: Number(c.center[0]), y: Number(c.center[1]) }
+          : typeof c.center === "string"
+            ? pointMap.get(c.center)
+            : c.center;
+        if (cp) {
+          if (!spec.xRange) { minX = Math.min(minX, cp.x - c.radius); maxX = Math.max(maxX, cp.x + c.radius); }
+          if (!spec.yRange) { minY = Math.min(minY, cp.y - c.radius); maxY = Math.max(maxY, cp.y + c.radius); }
+        }
+      }
+    }
+    if (!Number.isFinite(minX)) return [-6, 6, -5, 5];
+    const padX = Math.max(0.8, (maxX - minX) * 0.22);
+    const padY = Math.max(0.8, (maxY - minY) * 0.22);
+    return [minX - padX, maxX + padX, minY - padY, maxY + padY];
+  }
+  return [-6, 6, -5, 5];
+}
+
+/**
+ * Translates any GeometrySpec or PlotSpec into native GeoGebra Classic commands
+ * (preserving authored symbolic `ggbCommands` when present) so students can
+ * inspect, zoom, and manipulate the exact dynamic construction in GeoGebra.
+ */
+export function toGeoGebraCommands(spec: MathFigureSpec): string[] {
+  if ((spec.type === "geometry" || spec.type === "plot") && Array.isArray(spec.ggbCommands) && spec.ggbCommands.length > 0) {
+    return spec.ggbCommands;
+  }
+  const cmds: string[] = [];
+  if (spec.type === "geometry") {
+    const { pointMap, circles, polygons, segments, lines, vectors, rightAngles } = resolveGeometrySpec(spec);
     const fmt = (n: number) => Number(n.toFixed(4));
     for (const [name, p] of pointMap.entries()) {
       const safeName = name.replace(/[^a-zA-Z0-9_']/g, "");
@@ -1314,25 +1567,29 @@ export function toGeoGebraCommands(spec: MathFigureSpec): string[] {
       if (ref && typeof ref === "object" && "x" in ref && "y" in ref) return `(${fmt(ref.x)}, ${fmt(ref.y)})`;
       return null;
     };
-    for (const poly of spec.polygons || []) {
+    for (const poly of polygons) {
       const pts = (poly.points || []).map(refToGgb).filter(Boolean);
       if (pts.length >= 3) cmds.push(`Polygon(${pts.join(", ")})`);
     }
-    for (const s of spec.segments || []) {
+    for (const s of segments) {
       const a = refToGgb(s.from), b = refToGgb(s.to);
       if (a && b) cmds.push(`Segment(${a}, ${b})`);
     }
-    for (const l of spec.lines || []) {
+    for (const l of lines) {
       const a = refToGgb(l.from), b = refToGgb(l.to);
       if (a && b) cmds.push(`Line(${a}, ${b})`);
     }
-    for (const v of spec.vectors || []) {
+    for (const v of vectors) {
       const a = refToGgb(v.from), b = refToGgb(v.to);
       if (a && b) cmds.push(`Vector(${a}, ${b})`);
     }
     for (const c of circles) {
       const center = refToGgb(c.center);
       if (center && Number.isFinite(c.radius)) cmds.push(`Circle(${center}, ${fmt(c.radius)})`);
+    }
+    for (const ra of rightAngles) {
+      const a = refToGgb(ra.a), v = refToGgb(ra.vertex), c = refToGgb(ra.c);
+      if (a && v && c) cmds.push(`Angle(${a}, ${v}, ${c})`);
     }
   } else if (spec.type === "plot") {
     (spec.functions || []).forEach((f, idx) => {
