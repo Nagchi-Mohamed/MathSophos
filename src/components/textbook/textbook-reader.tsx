@@ -25,7 +25,7 @@ import { LessonAnnotation, AnnotationImage } from './lesson-annotation-image';
 const MemoizedMarkdownRenderer = React.memo(MarkdownRenderer);
 
 // ─── HELPER: SPLIT TEXT INTO RESPONSIVE LINES / SEGMENTS ─────────────────────
-// Never splits inside $$...$$, \begin{...}...\end{...}, or Markdown tables.
+// Never splits inside $$...$$, \begin{...}...\end{...}, <details>...</details>, or Markdown tables.
 export function splitTextIntoSegments(rawText: string): string[] {
   if (!rawText) return [];
   const lines = rawText.split('\n');
@@ -34,6 +34,7 @@ export function splitTextIntoSegments(rawText: string): string[] {
   let inDisplayMath = false;
   let inCodeFence = false;
   let envDepth = 0;
+  let detailsDepth = 0;
 
   const flush = () => {
     const joined = buffer.join('\n').trim();
@@ -59,9 +60,14 @@ export function splitTextIntoSegments(rawText: string): string[] {
       const begins = (trimmed.match(/\\begin\{[a-zA-Z*]+\}/g) || []).length;
       const ends = (trimmed.match(/\\end\{[a-zA-Z*]+\}/g) || []).length;
       envDepth = Math.max(0, envDepth + begins - ends);
+
+      // Keep <details>...</details> blocks atomic so remarkCollapsibleDetails sees the whole block
+      const detailsOpens = (trimmed.match(/<details(?:\s[^>]*)?>/gi) || []).length;
+      const detailsCloses = (trimmed.match(/<\/details>/gi) || []).length;
+      detailsDepth = Math.max(0, detailsDepth + detailsOpens - detailsCloses);
     }
 
-    if (!trimmed && !inDisplayMath && !inCodeFence && envDepth === 0) {
+    if (!trimmed && !inDisplayMath && !inCodeFence && envDepth === 0 && detailsDepth === 0) {
       flush();
     } else {
       buffer.push(line);
