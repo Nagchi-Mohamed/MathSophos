@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { TextbookSection } from '@/types/textbook';
-import { BookOpen, ChevronDown, List } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, List, Printer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -11,9 +12,10 @@ interface TextbookTOCProps {
   hasSummary?: boolean;
   hasExercises?: boolean;
   hasSelfAssessment?: boolean;
+  linkedSeriesId?: string;
 }
 
-export function TextbookTOC({ sections, hasSummary, hasExercises, hasSelfAssessment }: TextbookTOCProps) {
+export function TextbookTOC({ sections, hasSummary, hasExercises, linkedSeriesId }: TextbookTOCProps) {
   const [activeId, setActiveId] = useState<string>('');
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -163,6 +165,27 @@ export function TextbookTOC({ sections, hasSummary, hasExercises, hasSelfAssessm
             </li>
           )}
         </ul>
+
+        <div className="pt-3 border-t border-border/70 space-y-2">
+          {linkedSeriesId && (
+            <Link href={`/exercises/${linkedSeriesId}`} className="block">
+              <Button size="sm" className="w-full justify-between text-xs font-semibold gap-1.5">
+                <span>Série d'exercices liée</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
+            </Link>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => window.print()}
+            className="w-full text-xs gap-1.5"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            Imprimer le cours
+          </Button>
+        </div>
       </nav>
     </>
   );

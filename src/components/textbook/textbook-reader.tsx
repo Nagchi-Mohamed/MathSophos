@@ -682,6 +682,28 @@ export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: T
       </div>
 
       <div className="container mx-auto px-4 py-8 md:py-12 max-w-7xl">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground print:hidden">
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/lessons?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}
+              className="inline-flex items-center gap-1.5 hover:text-primary font-medium transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Toutes les leçons du programme</span>
+            </Link>
+            <span>/</span>
+            <span className="text-foreground font-medium truncate max-w-[240px] md:max-w-md">{lesson.title}</span>
+          </div>
+          {linkedSeries.length > 0 && (
+            <Link
+              href={`/exercises/${linkedSeries[0].id}`}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              <span>Série d'exercices du cours</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <main className="lg:col-span-9 max-w-4xl mx-auto w-full">
             <TextbookHeader lesson={lesson} />
@@ -831,6 +853,7 @@ export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: T
               sections={lesson.sections}
               hasSummary={!!lesson.summary}
               hasExercises={!!(lesson.exercises && lesson.exercises.length > 0)}
+              linkedSeriesId={linkedSeries[0]?.id}
             />
           </aside>
         </div>

@@ -90,6 +90,7 @@ export function SeriesExercisesView({ series, isAdmin }: SeriesViewProps) {
   const [paperMode, setPaperMode] = useState(false);
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
+  const [tierFilter, setTierFilter] = useState<string>("ALL");
 
   useEffect(() => {
     const saved = localStorage.getItem("mathsophos-paper-mode");
@@ -293,33 +294,54 @@ export function SeriesExercisesView({ series, isAdmin }: SeriesViewProps) {
                   )}
 
                 {/* Controls Toolbar */}
-                <div className="mt-6 pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-3 print:hidden">
-                  <div className="text-xs text-muted-foreground">
-                    Par{" "}
-                    <span className="font-semibold text-foreground">
-                      {process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof. Mohamed Nagchi"}
-                    </span>{" "}
-                    • Difficulté progressive du cours vers la synthèse
+                <div className="mt-6 pt-4 border-t border-border/70 space-y-3 print:hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-xs text-muted-foreground">
+                      Par{" "}
+                      <span className="font-semibold text-foreground">
+                        {(process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof. Mohamed Nagchi").replace(/^Prof:/i, "Prof. ")}
+                      </span>{" "}
+                      • Difficulté progressive du cours vers la synthèse
+                    </div>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={toggleAllSolutions}
+                      className="gap-1.5 text-xs font-semibold"
+                    >
+                      {allExpanded ? (
+                        <>
+                          <EyeOff className="w-3.5 h-3.5" />
+                          Masquer toutes les solutions
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3.5 h-3.5" />
+                          Afficher toutes les solutions
+                        </>
+                      )}
+                    </Button>
                   </div>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={toggleAllSolutions}
-                    className="gap-1.5 text-xs font-semibold"
-                  >
-                    {allExpanded ? (
-                      <>
-                        <EyeOff className="w-3.5 h-3.5" />
-                        Masquer toutes les solutions
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="w-3.5 h-3.5" />
-                        Afficher toutes les solutions
-                      </>
-                    )}
-                  </Button>
+
+                  {series.exercises.length >= 4 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {["ALL", "Application directe", "Consolidation", "Approfondissement", "Problème de synthèse"].map((tierName) => (
+                        <button
+                          key={tierName}
+                          type="button"
+                          onClick={() => setTierFilter(tierName)}
+                          className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                            tierFilter === tierName
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-muted/50 text-muted-foreground border-border hover:bg-muted"
+                          }`}
+                        >
+                          {tierName === "ALL" ? `Tous (${series.exercises.length})` : tierName}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </header>
@@ -328,6 +350,7 @@ export function SeriesExercisesView({ series, isAdmin }: SeriesViewProps) {
             <div className="space-y-8">
               {series.exercises.map((exercise, index) => {
                 const tier = getDifficultyTier(index, series.exercises.length);
+                if (tierFilter !== "ALL" && tier.label !== tierFilter) return null;
                 const isSolOpen = Boolean(openSolutions[exercise.id]);
                 const isHintsOpen = Boolean(openHints[exercise.id]);
                 const numLabel = String(index + 1).padStart(2, "0");

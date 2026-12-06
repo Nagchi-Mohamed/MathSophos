@@ -56,7 +56,7 @@ export function TextbookHeader({ lesson }: TextbookHeaderProps) {
               {formatLevel(lesson.level as any)}
             </Badge>
 
-            {lesson.stream && (
+            {lesson.stream && String(lesson.stream) !== "NONE" && formatStream(lesson.stream as any) && (
               <Badge variant="outline" className="border-slate-600 text-slate-200 px-3 py-1">
                 {formatStream(lesson.stream as any)}
               </Badge>

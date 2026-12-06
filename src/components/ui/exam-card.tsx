@@ -1,163 +1,174 @@
-import Link from "next/link"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { ExamPdfDownloadButton } from "@/components/exams/exam-pdf-download-button"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { FileText, Clock, Download, Eye, Calendar, Award, BookOpen } from "lucide-react"
-import { formatDistanceToNow } from "date-fns"
-import { fr } from "date-fns/locale"
+import Link from "next/link";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { ExamPdfDownloadButton } from "@/components/exams/exam-pdf-download-button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { FileText, Clock, Eye, Calendar, Award, BookOpen, ArrowRight } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { fr } from "date-fns/locale";
 
 interface ExamCardProps {
   exam: {
-    id: string
-    title: string
-    subtitle: string | null
-    type: string
-    examType: string | null
-    controlNumber: number | null
-    semester: number
-    createdAt: Date
-    content?: any
-  }
-  showAdminActions?: boolean
+    id: string;
+    title: string;
+    subtitle: string | null;
+    type: string;
+    examType: string | null;
+    controlNumber: number | null;
+    semester: number;
+    createdAt: Date;
+    content?: any;
+  };
+  showAdminActions?: boolean;
 }
 
 export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
   const getTypeLabel = () => {
     if (exam.type === "EXAM") {
-      if (exam.examType === "NATIONAL") return "Examen National"
-      if (exam.examType === "REGIONAL") return "Examen Régional"
-      if (exam.examType === "LOCAL") return "Examen Local"
-      return "Examen"
+      if (exam.examType === "NATIONAL") return "Examen National";
+      if (exam.examType === "REGIONAL") return "Examen Régional";
+      if (exam.examType === "LOCAL") return "Examen Local";
+      return "Examen";
     }
-    return `Contrôle N°${exam.controlNumber || 1}`
-  }
-
-  const getTypeBadgeVariant = () => {
-    if (exam.type === "EXAM") {
-      if (exam.examType === "NATIONAL") return "default"
-      if (exam.examType === "REGIONAL") return "secondary"
-      return "outline"
-    }
-    return "outline"
-  }
+    return `Contrôle N°${exam.controlNumber || 1}`;
+  };
 
   const getTypeStyles = () => {
     if (exam.type === "EXAM") {
-      if (exam.examType === "NATIONAL") return {
-        card: "bg-gradient-to-br from-blue-50 to-white dark:from-blue-950/40 dark:to-slate-950 border-blue-200 dark:border-blue-800",
-        badge: "bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900/50 dark:text-blue-300",
-        icon: "text-blue-600 dark:text-blue-400"
+      if (exam.examType === "NATIONAL") {
+        return {
+          bar: "from-blue-600 to-indigo-600",
+          badge: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
+          icon: "text-blue-600 dark:text-blue-400",
+        };
       }
-      if (exam.examType === "REGIONAL") return {
-        card: "bg-gradient-to-br from-purple-50 to-white dark:from-purple-950/40 dark:to-slate-950 border-purple-200 dark:border-purple-800",
-        badge: "bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-900/50 dark:text-purple-300",
-        icon: "text-purple-600 dark:text-purple-400"
+      if (exam.examType === "REGIONAL") {
+        return {
+          bar: "from-purple-600 to-fuchsia-600",
+          badge: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30",
+          icon: "text-purple-600 dark:text-purple-400",
+        };
       }
       return {
-        card: "bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-950 border-emerald-200 dark:border-emerald-800",
-        badge: "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-900/50 dark:text-emerald-300",
-        icon: "text-emerald-600 dark:text-emerald-400"
-      }
+        bar: "from-emerald-600 to-teal-500",
+        badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+        icon: "text-emerald-600 dark:text-emerald-400",
+      };
     }
     return {
-      card: "bg-gradient-to-br from-amber-50 to-white dark:from-amber-950/40 dark:to-slate-950 border-amber-200 dark:border-amber-800",
-      badge: "bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-amber-900/50 dark:text-amber-300",
-      icon: "text-amber-600 dark:text-amber-400"
-    }
-  }
+      bar: "from-amber-500 to-orange-500",
+      badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+      icon: "text-amber-600 dark:text-amber-400",
+    };
+  };
 
-  const styles = getTypeStyles()
+  const styles = getTypeStyles();
+  const exerciseCount = exam.content?.exercises?.length || 0;
+  const totalPoints = exam.content?.totalPoints || 20;
+  const duration = exam.content?.duration || "2h";
+  const lessonWeights: Array<{ titleFr: string; percentage: number }> =
+    Array.isArray(exam.content?.metadata?.lessonWeights)
+      ? exam.content.metadata.lessonWeights
+      : [];
 
-  // Extract exercise count and total points from content if available
-  const exerciseCount = exam.content?.exercises?.length || 0
-  const totalPoints = exam.content?.totalPoints || 20
-  const duration = exam.content?.duration || "2h"
-
-  // Determine the view link based on admin or public context
-  const viewLink = showAdminActions ? `/admin/exams/${exam.id}/edit` : `/exams-controls/${exam.id}`
-  const downloadLink = showAdminActions ? `/api/exams/${exam.id}/pdf` : `/exams-controls/${exam.id}?download=true`
+  const viewLink = showAdminActions ? `/admin/exams/${exam.id}/edit` : `/exams-controls/${exam.id}`;
 
   return (
-    <Card className={`group flex flex-col h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border ${styles.card}`}>
+    <Card className="group flex flex-col h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-border/80 hover:border-primary/40 overflow-hidden bg-card">
+      <div className={`h-1.5 bg-gradient-to-r ${styles.bar} group-hover:h-2 transition-all duration-300`} />
+
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-2 mb-3">
-          <Badge className={`font-semibold border-none ${styles.badge}`}>
+        <div className="flex items-start justify-between gap-2 mb-2.5">
+          <Badge variant="outline" className={`font-semibold text-[11px] ${styles.badge}`}>
             {getTypeLabel()}
           </Badge>
-          <Badge variant="outline" className="text-xs bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+          <Badge variant="outline" className="text-[11px] font-medium">
             Semestre {exam.semester}
           </Badge>
         </div>
-        <CardTitle className="text-xl font-bold line-clamp-2 group-hover:text-primary transition-colors">
+
+        <CardTitle className="text-base md:text-lg font-serif font-bold line-clamp-2 leading-snug group-hover:text-primary transition-colors">
           {exam.title}
         </CardTitle>
         {exam.subtitle && (
-          <p className="text-sm text-muted-foreground mt-1 line-clamp-1">{exam.subtitle}</p>
+          <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{exam.subtitle}</p>
         )}
       </CardHeader>
 
-      <CardContent className="flex-1 pb-3">
-        <div className="grid grid-cols-2 gap-y-3 gap-x-4 text-sm bg-white/60 dark:bg-slate-900/60 p-3 rounded-lg border border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-            <BookOpen className={`h-4 w-4 flex-shrink-0 ${styles.icon}`} />
-            <span className="truncate font-medium">{exerciseCount} exercice{exerciseCount > 1 ? 's' : ''}</span>
+      <CardContent className="flex-1 pb-3 space-y-3">
+        <div className="grid grid-cols-2 gap-y-2.5 gap-x-3 text-xs bg-muted/40 p-3 rounded-xl border border-border/50">
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <BookOpen className={`h-3.5 w-3.5 shrink-0 ${styles.icon}`} />
+            <span className="truncate font-medium text-foreground/85">
+              {exerciseCount} exercice{exerciseCount > 1 ? "s" : ""}
+            </span>
           </div>
-          <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-            <Award className={`h-4 w-4 flex-shrink-0 ${styles.icon}`} />
-            <span className="truncate font-medium">{totalPoints} points</span>
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Award className={`h-3.5 w-3.5 shrink-0 ${styles.icon}`} />
+            <span className="truncate font-medium text-foreground/85">{totalPoints} pts</span>
           </div>
-          <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-            <Clock className={`h-4 w-4 flex-shrink-0 ${styles.icon}`} />
-            <span className="truncate font-medium">{duration}</span>
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Clock className={`h-3.5 w-3.5 shrink-0 ${styles.icon}`} />
+            <span className="truncate font-medium text-foreground/85">{duration}</span>
           </div>
-          <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-            <Calendar className={`h-4 w-4 flex-shrink-0 ${styles.icon}`} />
-            <span className="truncate text-xs font-medium">
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Calendar className={`h-3.5 w-3.5 shrink-0 ${styles.icon}`} />
+            <span className="truncate text-[11px]">
               {formatDistanceToNow(new Date(exam.createdAt), { addSuffix: true, locale: fr })}
             </span>
           </div>
         </div>
+
+        {lessonWeights.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {lessonWeights.slice(0, 3).map((lw, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-1 rounded-md bg-muted/70 px-2 py-0.5 text-[10px] font-medium text-muted-foreground border border-border/50 max-w-full"
+              >
+                <span className="truncate max-w-[130px]">{lw.titleFr}</span>
+                <span className="font-mono text-primary font-semibold">{lw.percentage}%</span>
+              </span>
+            ))}
+            {lessonWeights.length > 3 && (
+              <span className="text-[10px] text-muted-foreground px-1">
+                +{lessonWeights.length - 3} leçons
+              </span>
+            )}
+          </div>
+        )}
       </CardContent>
 
-      <CardFooter className="pt-3 border-t bg-white/40 dark:bg-slate-900/40 backdrop-blur-sm">
+      <CardFooter className="pt-3 border-t border-border/60 bg-muted/20">
         <div className="flex gap-2 w-full">
           {showAdminActions ? (
             <>
               <Link href={`/admin/exams/${exam.id}`} className="flex-1">
-                <Button className="w-full gap-2 shadow-sm group-hover:shadow-md transition-all bg-white text-slate-900 border hover:bg-slate-50 dark:bg-slate-800 dark:text-white dark:border-slate-700 dark:hover:bg-slate-700">
-                  <Eye className={`h-4 w-4 ${styles.icon}`} />
+                <Button variant="secondary" size="sm" className="w-full gap-1.5">
+                  <Eye className={`h-3.5 w-3.5 ${styles.icon}`} />
                   Voir
                 </Button>
               </Link>
               <Link href={`/admin/exams/${exam.id}/edit`} className="flex-1">
-                <Button variant="outline" className="w-full gap-2">
-                  <FileText className={`h-4 w-4 ${styles.icon}`} />
+                <Button variant="outline" size="sm" className="w-full gap-1.5">
+                  <FileText className={`h-3.5 w-3.5 ${styles.icon}`} />
                   Modifier
                 </Button>
               </Link>
             </>
           ) : (
             <Link href={viewLink} className="flex-1">
-              <Button className="w-full gap-2 shadow-sm group-hover:shadow-md transition-all bg-white text-slate-900 border hover:bg-slate-50 dark:bg-slate-800 dark:text-white dark:border-slate-700 dark:hover:bg-slate-700">
-                <Eye className={`h-4 w-4 ${styles.icon}`} />
-                Consulter
+              <Button size="sm" className="w-full gap-2 group/btn font-semibold">
+                <span>Consulter le sujet & corrigé</span>
+                <ArrowRight className="h-3.5 w-3.5 group-hover/btn:translate-x-1 transition-transform" />
               </Button>
             </Link>
           )}
           {showAdminActions && (
-            <div className="ml-1">
-              <ExamPdfDownloadButton
-                examId={exam.id}
-                examTitle={exam.title}
-                variant="outline"
-                size="icon"
-                className="bg-transparent border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800"
-              />
-            </div>
+            <ExamPdfDownloadButton examId={exam.id} examTitle={exam.title} />
           )}
         </div>
       </CardFooter>
     </Card>
-  )
+  );
 }

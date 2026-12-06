@@ -99,6 +99,14 @@ export async function getPaginatedSeries(
         include: {
           _count: {
             select: { exercises: true }
+          },
+          lesson: {
+            select: {
+              id: true,
+              titleFr: true,
+              slug: true,
+              order: true,
+            }
           }
         },
       }),
