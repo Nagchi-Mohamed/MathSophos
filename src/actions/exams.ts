@@ -1069,7 +1069,7 @@ export async function getPaginatedExams(filters: ExamFilters, limit = 12, offset
     }
 
     // Determine sort order
-    let orderBy: Prisma.ExamOrderByWithRelationInput = { createdAt: 'desc' }
+    let orderBy: Prisma.ExamOrderByWithRelationInput | Prisma.ExamOrderByWithRelationInput[] = [{ semester: 'asc' }, { type: 'asc' }, { controlNumber: 'asc' }, { createdAt: 'asc' }]
     if (filters.sortBy === 'oldest') {
       orderBy = { createdAt: 'asc' }
     } else if (filters.sortBy === 'title') {

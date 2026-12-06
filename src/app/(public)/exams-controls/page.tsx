@@ -48,7 +48,7 @@ export default async function ExamsControlsPage({ searchParams }: PageProps) {
   const { cycle, level, stream, semester, type, examType, search, sortBy, page, streamId, moduleId, lessonId } = resolvedParams
 
   const currentPage = Number(page) || 1
-  const limit = 12
+  const limit = 24
   const offset = (currentPage - 1) * limit
 
   // Determine if we should show the list or the navigation

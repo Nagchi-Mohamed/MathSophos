@@ -61,7 +61,7 @@ export default async function LessonsPage({ searchParams }: PageProps) {
   const { cycle, level, stream, semester, category, page, search, streamId, moduleId, lessonId } = resolvedParams;
 
   const currentPage = Number(page) || 1;
-  const limit = 12;
+  const limit = 24;
   const offset = (currentPage - 1) * limit;
 
   // Determine if we should show the list, chapters, or the navigation

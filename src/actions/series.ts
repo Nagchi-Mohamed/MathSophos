@@ -90,7 +90,10 @@ export async function getPaginatedSeries(
     const dataPromise = Promise.all([
       prisma.series.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: [
+          { lesson: { order: "asc" } },
+          { createdAt: "asc" }
+        ],
         skip: offset,
         take: safeLimit,
         include: {

@@ -686,14 +686,20 @@ TU DOIS RÉPONDRE UNIQUEMENT AVEC UN OBJET JSON VALIDE (sans \`\`\`json autour) 
   ],
   "summary": "- Point clé 1 à retenir\\n- Point clé 2 à retenir\\n- Formule essentielle ..."
 }
-NOTE SUR "figure" : omets le champ "figure" (ou mets null) uniquement si aucune illustration graphique/géométrique n'est pertinente ; sinon fournis un objet mathfigure valide (plot | geometry | numberline | tree | chart) !`;
+NOTE SUR "figure" : omets le champ "figure" (ou mets null) uniquement si aucune illustration graphique/géométrique n'est pertinente ; sinon fournis SOIT un objet déclencheur {"type":"geometry","title":"...","caption":"...","description":"Description géométrique complète sans deviner les coordonnées..."} (traité automatiquement par notre Architecte GeoGebra) SOIT un objet GeoGebra validé (avec "ggbCommands" ou "constructions" ou "plot" 2D en x uniquement).`;
 
   let userPrompt = `${ministerialContext}
 
 ${refSnippets ? `EXTRAITS DES DOCUMENTS DE RÉFÉRENCE OFFICIELS :\n${refSnippets}\n\n` : ""}
-MISSION DU MINISTRE IA :
+MISSION DU MINISTRE IA (QUALITÉ SUPÉRIEURE À ALLOSCHOOL ET BIBMATH) :
 Rédige intégralement la leçon officielle : "${lesson.titleFr}"
 Niveau : ${lesson.level} | Filière : ${lesson.stream} | Semestre : ${lesson.semester}
+EXIGENCES D'EXCELLENCE :
+- Activité d'approche concrète (style AlloSchool / Al Moufid) menant aux définitions ;
+- Définitions rigoureuses + Exemples + Contre-exemples (style BibMath) ;
+- Théorèmes et propriétés avec Démonstration complète (dès le Lycée / SM / Supérieur ou propriétés géométriques démontrables du Collège) et Méthodes types ("Comment montrer que...") ;
+- Exemples résolus étape par étape et Exercices d'application progressifs avec solutions modèles ;
+- Aucune erreur de figure géométrique (délégation GeoGebra via "description" détaillée ou "ggbCommands").
 ${spec ? `Utilise les capacités attendues officielles (${spec.capacities.length} capacités) et couvre TOUS les contenus du programme (${spec.programContents.length} points).` : ""}
 
 RAPPELS CRITIQUES :
@@ -1055,6 +1061,15 @@ RÈGLES IMPÉRATIVES :
     ),
     exercises: cleanedExercises,
     totalPoints: computedTotal || 20,
+    ...(isOfficial
+      ? {
+          metadata: {
+            lessonTitlesCovered: blueprint.lessonTitlesCovered,
+            lessonWeights: (blueprint as OfficialExamBlueprint).lessonWeights,
+            cadreReferenceWeights: blueprint.cadreReferenceWeights,
+          },
+        }
+      : {}),
   } as any;
 
   const existingExam = await prisma.exam.findFirst({
@@ -1173,17 +1188,20 @@ RÉPONDS UNIQUEMENT AVEC UN OBJET JSON VALIDE :
 
   const userPrompt = `${ministerialContext}
 
-Génère la Fiche Pédagogique officielle complète pour :
+Génère la Fiche Pédagogique officielle complète STRICTEMENT CONFORME AUX ORIENTATIONS PÉDAGOGIQUES MENPS pour :
 - Leçon : "${lesson.titleFr}"
 - Niveau : ${directive?.label || lesson.level}
 - Semestre : ${lesson.semester}
-- Manuel de référence : ${spec?.textbookRef || "Manuel officiel marocain"}
+- Manuel de référence : ${spec?.textbookRef || "Manuel officiel marocain (Al Moufid / Maxi Maths / Étincelle)"}
 - Volume horaire officiel : ${spec?.officialHours || "8h"}
+${spec?.capacities?.length ? `- Capacités attendues officielles à reprendre fidèlement :\n  • ${spec.capacities.join("\n  • ")}` : ""}
+${spec?.programContents?.length ? `- Contenus du programme officiel :\n  • ${spec.programContents.join("\n  • ")}` : ""}
+${spec?.pedagogicalGuidelines?.length ? `- Orientations et recommandations pédagogiques officielles à respecter :\n  • ${spec.pedagogicalGuidelines.join("\n  • ")}` : ""}
 
-Exigences :
-- Découpe la leçon en 3 à 5 séances réalistes couvrant le volume horaire officiel.
-- Chaque séance doit avoir : Démarche & Activités détaillées, Trace écrite rigoureuse avec formules KaTeX ($...$, $$...$$), et Évaluation formative.
-- Inclus 1 ou 2 schémas/courbes \`\`\`mathfigure\`\`\` dans la trace écrite ou démarche si le chapitre comporte des graphes, géométrie, probabilités ou intervalles.
+Exigences strictes MENPS :
+- Découpe la leçon en 3 à 5 séances réalistes dont la somme des durées correspond exactement à ${spec?.officialHours || "8h"}.
+- Chaque séance doit contenir : Activité préparatoire & Démarche didactique détaillée (rôles Professeur / Élèves), Trace écrite rigoureuse avec formules KaTeX ($...$, $$...$$), et Évaluation formative ciblant les capacités attendues.
+- Inclus des déclencheurs [[FIGURE_TRIGGER:{"type":"geometry|plot","title":"...","caption":"...","description":"..."}]] dès qu'une figure géométrique ou courbe GeoGebra est utile à l'activité ou à la trace écrite.
 - Respecte STRICTEMENT le programme officiel (zéro hors-programme, jamais de backticks \` autour du LaTeX).`;
 
   const { data: parsed, providerUsed } = await callMinisterJsonAI<any>({
@@ -1814,12 +1832,16 @@ export async function inspectAndHealPlatformContent(options?: {
         if (usedRebuilds >= budget) break;
         try {
           stats.aiAuditedCount++;
-          const auditPrompt = `Analyse cette leçon marocaine (${candidate.level} - ${candidate.stream}) intitulée "${candidate.title}" selon les Orientations Pédagogiques MENPS.
+          const auditPrompt = `Inspecte en profondeur cette leçon (${candidate.level} - ${candidate.stream}) intitulée "${candidate.title}" au regard :
+1) Des Orientations Pédagogiques officielles du Maroc (MENPS — capacités, limites hors-programme, ordre chronologique).
+2) Du standard d'excellence AlloSchool (Collège/Lycée : activité préparatoire concrète, clarté pas-à-pas) ET BibMath (Lycée SM/Supérieur : rigueur axiomatique, théorèmes avec démonstrations complètes, méthodes types, contre-exemples, exercices résolus).
+3) De la qualité LaTeX ($...$ / $$...$$) et de la justesse des figures GeoGebra.
+
 Extrait (début & structure) :
-${candidate.contentFr.slice(0, 3500)}
+${candidate.contentFr.slice(0, 4000)}
 
 Réponds UNIQUEMENT en JSON : { "score": number (0-100), "needsRewrite": boolean, "reason": "string court" }.
-Mets "needsRewrite": true uniquement si : notion hors-programme grave, absence d'exercices/exemples corrigés, ou erreurs mathématiques/LaTeX sérieuses.`;
+Mets "needsRewrite": true si : notion hors-programme, cours trop superficiel par rapport à BibMath/AlloSchool, absence de démonstrations/méthodes/exemples détaillés ou d'exercices d'application corrigés, ou erreurs mathématiques/LaTeX/figures.`;
 
           const { data: review } = await callMinisterJsonAI<{
             score: number;

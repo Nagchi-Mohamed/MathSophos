@@ -780,25 +780,48 @@ export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: T
               </section>
             )}
 
-            {/* Navigation */}
-            <div className="mt-14 pt-8 border-t border-border flex flex-wrap items-center justify-between gap-4 print:hidden">
-              <Link href="/lessons">
-                <Button variant="outline" className="flex items-center gap-2">
-                  <ArrowLeft className="w-4 h-4" /><span>Tous les cours</span>
-                </Button>
-              </Link>
-              <div className="flex flex-wrap gap-3">
-                <Link href={`/exams-controls?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}>
+            {/* Course End Navigation & Linked Exercise Series Card */}
+            <div className="mt-14 pt-8 border-t border-border space-y-4 print:hidden">
+              {linkedSeries.length > 0 && (
+                <div className="rounded-2xl border border-blue-500/30 bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-emerald-500/10 p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">
+                      Passage à la pratique — Série associée à ce cours
+                    </p>
+                    <h3 className="text-base md:text-lg font-bold font-serif text-foreground">
+                      {linkedSeries[0].title.replace(/^Série d'Exercices Corrigés\s*:\s*/i, "")}
+                    </h3>
+                  </div>
+                  <Link href={`/exercises/${linkedSeries[0].id}`} className="shrink-0">
+                    <Button className="flex items-center gap-2 bg-primary text-primary-foreground shadow-sm">
+                      <span>Accéder à la série d'exercices</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <Link href="/lessons">
                   <Button variant="outline" className="flex items-center gap-2">
-                    <span>Contrôles & Examens</span>
+                    <ArrowLeft className="w-4 h-4" /><span>Tous les cours</span>
                   </Button>
                 </Link>
-                <Link href={linkedSeries.length > 0 ? `/exercises/${linkedSeries[0].id}` : `/exercises?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}>
-                  <Button className="flex items-center gap-2 bg-primary text-primary-foreground">
-                    <span>{linkedSeries.length > 0 ? `Série d'exercices : ${linkedSeries[0].title}` : "Voir les séries d'exercices corrigés"}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </Link>
+                <div className="flex flex-wrap gap-3">
+                  <Link href={`/exams-controls?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}>
+                    <Button variant="outline" className="flex items-center gap-2">
+                      <span>Contrôles & Examens</span>
+                    </Button>
+                  </Link>
+                  {linkedSeries.length === 0 && (
+                    <Link href={`/exercises?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}>
+                      <Button className="flex items-center gap-2 bg-primary text-primary-foreground">
+                        <span>Voir les séries d'exercices corrigés</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
           </main>

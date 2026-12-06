@@ -119,6 +119,24 @@ export default async function ExamDetailPage({ params, searchParams }: PageProps
             )}
           </div>
 
+          {(Array.isArray(metadata?.lessonWeights) && metadata.lessonWeights.length > 0) && (
+            <div className="mb-6 bg-background/70 p-4 rounded-lg border border-primary/20">
+              <p className="text-xs text-muted-foreground uppercase tracking-wide font-semibold mb-2">
+                Programme couvert & Pondération officielle (Orientations Pédagogiques MENPS)
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {metadata.lessonWeights.map((lw: { titleFr: string; percentage: number; points: number }, idx: number) => (
+                  <Badge key={idx} variant="secondary" className="text-xs font-medium py-1 px-2.5">
+                    {lw.titleFr} — {lw.percentage}% (~{lw.points} pts)
+                  </Badge>
+                ))}
+              </div>
+              {metadata.cadreReferenceWeights && (
+                <p className="text-xs text-muted-foreground mt-2">{metadata.cadreReferenceWeights}</p>
+              )}
+            </div>
+          )}
+
           {/* Exam Type Badge */}
           <div className="bg-primary text-primary-foreground p-6 rounded-lg shadow-md">
             {streamName && lessonName ? (

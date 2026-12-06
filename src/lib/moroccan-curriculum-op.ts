@@ -31,6 +31,7 @@ export interface OfficialExamBlueprint {
   semester: 1 | 2;
   duration: string;
   lessonTitlesCovered: string[];
+  lessonWeights?: Array<{ titleFr: string; percentage: number; points: number }>;
   cadreReferenceWeights: string;
   structureNotes: string;
 }
@@ -4011,28 +4012,67 @@ export function buildMinisterialPromptContext(
 export function getOfficialExamBlueprints(): OfficialExamBlueprint[] {
   const blueprints: OfficialExamBlueprint[] = [];
 
+  const parseHours = (h?: string): number => {
+    const m = String(h || "").match(/(\d+(?:[.,]\d+)?)/);
+    return m ? Math.max(2, Number(m[1].replace(",", "."))) : 6;
+  };
+
+  const computeLessonWeights = (chunk: OfficialLessonOP[]) => {
+    if (chunk.length === 0) return [];
+    const totalH = chunk.reduce((acc, l) => acc + parseHours(l.officialHours), 0) || chunk.length * 6;
+    let remainingPct = 100;
+    let remainingPts = 20;
+    return chunk.map((l, idx) => {
+      const isLast = idx === chunk.length - 1;
+      const pct = isLast
+        ? Math.max(10, remainingPct)
+        : Math.max(10, Math.round((parseHours(l.officialHours) / totalH) * 100));
+      remainingPct -= pct;
+      const pts = isLast
+        ? Math.max(2, Number(remainingPts.toFixed(1)))
+        : Math.max(2, Math.round(((pct / 100) * 20) * 2) / 2);
+      remainingPts -= pts;
+      return { titleFr: l.titleFr, percentage: pct, points: pts };
+    });
+  };
+
   for (const directive of STREAM_DIRECTIVES) {
-    const lessons = getOfficialLessonsForTrack(directive.level, directive.stream);
-    const s1 = lessons.filter((l) => l.semester === 1);
-    const s2 = lessons.filter((l) => l.semester === 2);
+    // Strictly respect chronological official lesson order per semester
+    const lessons = getOfficialLessonsForTrack(directive.level, directive.stream)
+      .slice()
+      .sort((a, b) => a.semester - b.semester || a.order - b.order);
+    const s1 = lessons.filter((l) => l.semester === 1).sort((a, b) => a.order - b.order);
+    const s2 = lessons.filter((l) => l.semester === 2).sort((a, b) => a.order - b.order);
 
     const isCollege = directive.level.startsWith("COLLEGE_");
+    const isLettres =
+      directive.stream === Stream.TC_LETTRES || directive.stream === Stream.LETTRES_HUMAINES;
     const cycle: "COLLEGE" | "LYCEE" = isCollege ? "COLLEGE" : "LYCEE";
-    const controlDuration = isCollege ? "1h" : "2h";
+    const controlDuration = isCollege ? "1h" : isLettres ? "1h30" : "2h";
+    // Note Ministérielle 142-05 / 142-13 : 3 DS/semestre (Collège + Lycée Sciences/Tech/Éco), 2 DS/semestre (Lettres)
+    const controlsPerSemester = isCollege ? 3 : isLettres ? 2 : 3;
 
-    // Helper to chunk lessons into up to 3 Contrôles Continus per semester
-    const chunkLessons = (list: OfficialLessonOP[], count: number): OfficialLessonOP[][] => {
+    const chunkLessons = (list: OfficialLessonOP[], desiredCount: number): OfficialLessonOP[][] => {
       if (list.length === 0) return [];
-      const size = Math.max(1, Math.ceil(list.length / count));
+      const count = Math.min(desiredCount, list.length);
       const chunks: OfficialLessonOP[][] = [];
-      for (let i = 0; i < list.length; i += size) {
-        chunks.push(list.slice(i, i + size));
+      let cursor = 0;
+      for (let i = 0; i < count; i++) {
+        const remainingItems = list.length - cursor;
+        const remainingBuckets = count - i;
+        const take = Math.ceil(remainingItems / remainingBuckets);
+        chunks.push(list.slice(cursor, cursor + take));
+        cursor += take;
       }
-      return chunks.slice(0, count);
+      return chunks;
     };
 
-    const s1Chunks = chunkLessons(s1, isCollege ? 3 : 2);
+    const s1Chunks = chunkLessons(s1, controlsPerSemester);
     s1Chunks.forEach((chunk, idx) => {
+      const weights = computeLessonWeights(chunk);
+      const weightText = weights
+        .map((w) => `${w.titleFr} (${w.percentage}% ≈ ${w.points} pts)`)
+        .join(" ; ");
       blueprints.push({
         code: `${directive.level}-${directive.stream}-S1-DS${idx + 1}`,
         title: `Contrôle Continu N°${idx + 1} — Semestre 1`,
@@ -4045,13 +4085,18 @@ export function getOfficialExamBlueprints(): OfficialExamBlueprint[] {
         semester: 1,
         duration: controlDuration,
         lessonTitlesCovered: chunk.map((l) => l.titleFr),
-        cadreReferenceWeights: "Application directe (30%), Raisonnement et démonstration (45%), Problème de synthèse (25%).",
-        structureNotes: "3 à 4 exercices progressifs notés sur 20 points avec sous-questions numérotées et barème détaillé."
+        lessonWeights: weights,
+        cadreReferenceWeights: `Répartition officielle par leçon : ${weightText}. Compétences OP : Application directe (30%), Raisonnement & démonstration (45%), Résolution de problèmes (25%).`,
+        structureNotes: "3 à 4 exercices progressifs ordonnés notés sur 20 points avec sous-questions numérotées et barème détaillé conforme aux OP."
       });
     });
 
-    const s2Chunks = chunkLessons(s2, isCollege ? 3 : 2);
+    const s2Chunks = chunkLessons(s2, controlsPerSemester);
     s2Chunks.forEach((chunk, idx) => {
+      const weights = computeLessonWeights(chunk);
+      const weightText = weights
+        .map((w) => `${w.titleFr} (${w.percentage}% ≈ ${w.points} pts)`)
+        .join(" ; ");
       blueprints.push({
         code: `${directive.level}-${directive.stream}-S2-DS${idx + 1}`,
         title: `Contrôle Continu N°${idx + 1} — Semestre 2`,
@@ -4064,8 +4109,9 @@ export function getOfficialExamBlueprints(): OfficialExamBlueprint[] {
         semester: 2,
         duration: controlDuration,
         lessonTitlesCovered: chunk.map((l) => l.titleFr),
-        cadreReferenceWeights: "Application directe (30%), Raisonnement et démonstration (45%), Problème de synthèse (25%).",
-        structureNotes: "3 à 4 exercices progressifs notés sur 20 points avec sous-questions numérotées et barème détaillé."
+        lessonWeights: weights,
+        cadreReferenceWeights: `Répartition officielle par leçon : ${weightText}. Compétences OP : Application directe (30%), Raisonnement & démonstration (45%), Résolution de problèmes (25%).`,
+        structureNotes: "3 à 4 exercices progressifs ordonnés notés sur 20 points avec sous-questions numérotées et barème détaillé conforme aux OP."
       });
     });
 

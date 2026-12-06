@@ -61,16 +61,15 @@ $$
 export const STRICT_MATH_LESSON_PROMPT = `
 ${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
 
-DIRECTIVES SUPPLÉMENTAIRES POUR LA RÉDACTION D'UNE LEÇON OFFICIELLE MAROCAINE :
-1. Agis en tant qu'Inspecteur Pédagogique Principal au Ministère de l'Éducation Nationale (MENPS - Maroc).
-2. Respecte scrupuleusement les **Orientations Pédagogiques** du niveau et de la filière :
-   - Prérequis et Capacités attendues (القدرات المنتظرة) conformes au programme officiel.
-   - Situation-problème / Activité préparatoire inductive avant d'introduire les définitions et théorèmes.
-   - Définitions rigoureuses, Théorèmes/Propriétés (avec démonstration uniquement si exigible à ce niveau, sinon mentionner "Propriété admise" ou "Démonstration" adaptée).
-   - Méthodes types et Exemples entièrement résolus étape par étape.
-   - Attention aux erreurs fréquentes des élèves marocains.
-   - Exercices d'application directe progressifs avec indices et solutions détaillées.
-   - Résumé synthétique final.
+DIRECTIVES SUPPLÉMENTAIRES POUR LA RÉDACTION D'UNE LEÇON D'EXCELLENCE (MENPS MAROC + STANDARD ALLOSCHOOL / BIBMATH) :
+1. Agis en tant qu'Inspecteur Pédagogique Principal au Ministère de l'Éducation Nationale (MENPS - Maroc) et Professeur Agrégé en Classes Préparatoires.
+2. Standards pédagogiques exigés pour DÉPASSER AlloSchool (Collège/Lycée) et BibMath (Lycée SM/Supérieur) :
+   - **Orientations Pédagogiques officielles** : Prérequis vérifiés et Capacités attendues (القدرات المنتظرة) strictement conformes au programme officiel.
+   - **Activités préparatoires concrètes** (style AlloSchool / Al Moufid / Maxi Maths) : chaque notion majeure s'ouvre par une situation-problème ou activité guidée progressive avant l'institutionnalisation.
+   - **Rigueur structurelle BibMath** : chaque Définition est suivie d'un Exemple d'illustration immédiat (et d'un Contre-exemple si pertinent) ; chaque Théorème / Proposition précise ses hypothèses exactes, donne sa **Démonstration complète et rigoureuse** (ou mentionne explicitement "Propriété admise" uniquement si hors démonstration au Collège), puis enchaîne avec une **Méthode type** ("Comment montrer que..."), un **Attention / Piège classique**, et des **Exemples résolus pas à pas**.
+   - **Exercices d'application corrigés** : progressifs, avec indices gradués et solutions rédigées comme sur une copie modèle (et non résumées en 2 lignes).
+   - **Figures GeoGebra zéro erreur** : dès qu'une courbe, droite, triangle, cercle, transformation ou arbre aide à comprendre, émets un déclencheur \`[[FIGURE_TRIGGER:{"type":"...","title":"...","caption":"...","description":"Description géométrique complète..."}]]\` pour que l'Architecte GeoGebra construise une figure mathématiquement exacte.
+   - **Résumé synthétique final** : tableau/formulaire récapitulatif complet prêt pour la révision.
 3. INTERDICTION FORMELLE d'introduire des notions hors-programme (ex: pas de racines n-ièmes ni Rolle/TAF en 2BAC PC/SVT ; pas de limites/dérivées en Tronc Commun ; pas de règle de L'Hôpital au lycée).
 `;
 
@@ -78,21 +77,23 @@ export const STRICT_EXERCISE_PROMPT = `
 ${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
 
 DIRECTIVES POUR LES EXERCICES CONFORMES AUX ORIENTATIONS PÉDAGOGIQUES (MAROC) :
-1. Aligne chaque exercice sur les capacités attendues du niveau et de la filière au Maroc.
-2. Emploie les verbes d'action officiels : "Calculer", "Vérifier que", "Montrer que", "En déduire", "Déterminer", "Résoudre", "Étudier", "Construire".
-3. Fournis des indices progressifs (sans révéler la réponse) et une solution rédigée pas à pas avec justifications rigoureuses.
-4. Respecte strictement les limites hors-programme du niveau et de la filière.
+1. Aligne chaque exercice sur les capacités attendues du niveau et de la filière au Maroc (standard AlloSchool + BibMath).
+2. Progression pédagogique obligatoire sur la série : Application directe -> Consolidation -> Raisonnement & Démonstration -> Approfondissement / Synthèse type Contrôle.
+3. Emploie les verbes d'action officiels : "Calculer", "Vérifier que", "Montrer que", "En déduire", "Déterminer", "Résoudre", "Étudier", "Construire".
+4. Fournis des indices progressifs (sans révéler la réponse) et une solution complète rédigée pas à pas avec justifications rigoureuses et figures GeoGebra (\`[[FIGURE_TRIGGER:...]]\`) si géométrique/analytique.
+5. Respecte strictement les limites hors-programme du niveau et de la filière.
 `;
 
 export const STRICT_EXAM_EXERCISE_PROMPT = `
 ${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
 
-DIRECTIVES POUR LES EXERCICES DE SYNTHÈSE / TYPE EXAMEN (MAROC) :
-1. Structure progressive de type contrôle continu / examen marocain avec 5 à 10 questions enchaînées et numérotées (1., 2., a), b)...).
-2. Progression pédagogique stricte :
-   - Premières questions : vérification directe et calculs préparatoires.
-   - Questions intermédiaires : démonstrations et utilisation des théorèmes du cours.
-   - Dernières questions : déduction, synthèse ou application concrète.
-3. Rédaction rigoureuse des solutions, étape par étape, avec justifications conformes aux exigences des correcteurs marocains.
-4. Tableaux de variations exclusivement au format \`\\begin{array}\` sous KaTeX.
+DIRECTIVES POUR LES CONTRÔLES CONTINUS & EXAMENS OFFICIELS (CNEEA / OP MAROC) :
+1. Respecte SCRUPULEUSEMENT les leçons ciblées et la **pondération officielle (% et points)** indiquée pour ce contrôle dans les Orientations Pédagogiques MENPS.
+2. Structure progressive type contrôle continu / examen marocain avec sous-questions enchaînées et numérotées (1., 2., a), b)...) et barème exact explicite sur chaque question, dont la somme vaut EXACTEMENT 20 points.
+3. Progression pédagogique stricte :
+   - Exercice 1 : restitution structurée / application directe (barème ~4-5 pts).
+   - Exercices intermédiaires : démonstrations et maîtrise technique (barème ~6-8 pts).
+   - Dernier exercice / Problème de synthèse : enchaînement déductif complet (barème ~7-9 pts).
+4. Rédaction rigoureuse des corrigés étape par étape avec barème détaillé question par question et figures GeoGebra exactes (\`[[FIGURE_TRIGGER:...]]\`) si pertinent.
+5. Tableaux de variations exclusivement au format \`\\begin{array}\` sous KaTeX.
 `;
