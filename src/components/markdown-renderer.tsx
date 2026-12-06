@@ -16,6 +16,104 @@ import { VideoPlayerTrigger } from "@/components/content/video-player-trigger";
 import { MathFigure } from "@/components/text/math-figure";
 import { Copy, Check } from "lucide-react";
 
+/**
+ * Remark plugin that groups HTML `<details><summary>...</summary> ...markdown... </details>`
+ * blocks spanning blank lines into a single collapsible MDAST `<details>` node so lists,
+ * math formulas, and figures stay inside `<details>` (and remain closed until clicked).
+ */
+const remarkCollapsibleDetails = () => {
+  return (tree: any) => {
+    if (!tree || !Array.isArray(tree.children)) return;
+    const result: any[] = [];
+    const nodes = tree.children;
+
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const val = node?.type === "html" ? String(node.value || "") : "";
+      const hasOpen = /<details(?:\s[^>]*)?>/i.test(val);
+      const hasClose = /<\/details>/i.test(val);
+
+      if (hasOpen && !hasClose) {
+        let summaryText = "";
+        const sumMatch = val.match(/<summary(?:\s[^>]*)?>([\s\S]*?)<\/summary>/i);
+        if (sumMatch) {
+          summaryText = sumMatch[1].replace(/<[^>]+>/g, "").trim();
+        }
+
+        const bodyNodes: any[] = [];
+        let j = i + 1;
+        let closed = false;
+        while (j < nodes.length) {
+          const cur = nodes[j];
+          if (cur?.type === "html") {
+            const curVal = String(cur.value || "");
+            if (!summaryText) {
+              const sm = curVal.match(/<summary(?:\s[^>]*)?>([\s\S]*?)<\/summary>/i);
+              if (sm) {
+                summaryText = sm[1].replace(/<[^>]+>/g, "").trim();
+                if (!/<\/details>/i.test(curVal)) {
+                  j++;
+                  continue;
+                }
+              }
+            }
+            if (/<\/details>/i.test(curVal)) {
+              const beforeClose = curVal.replace(/<\/details>[\s\S]*$/i, "").trim();
+              if (beforeClose) {
+                bodyNodes.push({ type: "html", value: beforeClose });
+              }
+              closed = true;
+              break;
+            }
+          }
+          bodyNodes.push(cur);
+          j++;
+        }
+
+        if (closed) {
+          const cleanLabel = summaryText || "Détails";
+          const isHint = /indice/i.test(cleanLabel);
+          const isSol = /solution|corrig/i.test(cleanLabel);
+          result.push({
+            type: "wrapper",
+            data: {
+              hName: "details",
+              hProperties: {
+                className: isHint
+                  ? "ms-details-hint"
+                  : isSol
+                    ? "ms-details-sol"
+                    : "ms-details-default",
+              },
+            },
+            children: [
+              {
+                type: "wrapper",
+                data: { hName: "summary" },
+                children: [{ type: "text", value: cleanLabel }],
+              },
+              {
+                type: "wrapper",
+                data: {
+                  hName: "div",
+                  hProperties: { className: "ms-details-body" },
+                },
+                children: bodyNodes,
+              },
+            ],
+          });
+          i = j;
+          continue;
+        }
+      }
+
+      result.push(node);
+    }
+
+    tree.children = result;
+  };
+};
+
 function CodeCopyButton({ code }: { code: string }) {
   const [copied, setCopied] = React.useState(false);
   const handleCopy = () => {
@@ -84,7 +182,7 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
   return (
     <div className={cn("markdown-content notranslate", className)} translate="no">
       <ReactMarkdown
-        remarkPlugins={[remarkMath, remarkGfm, remarkSectionize, remarkLatexImages, remarkBreaks]}
+        remarkPlugins={[remarkMath, remarkGfm, remarkCollapsibleDetails, remarkSectionize, remarkLatexImages, remarkBreaks]}
         rehypePlugins={[rehypeRaw, [rehypeKatex, { throwOnError: false, errorColor: "#ef4444" }]]}
         components={{
           // Handle the custom 'section' wrapper created by remarkSectionize
@@ -207,15 +305,23 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
             )
           },
           // details/summary styling - collapsed by default until clicked by the student
-          details: ({ node, ...props }: any) => (
-            <details
-              className="group border border-border rounded-xl bg-card/80 overflow-hidden mb-4 transition-all [&>*:not(summary)]:px-5 [&>*:not(summary)]:pt-3 [&>*:not(summary)]:pb-2 print:border-gray-300 print:bg-transparent break-inside-avoid"
-              data-source-line={node?.position?.start?.line}
-              {...props}
-            />
-          ),
+          details: ({ node, className, ...props }: any) => {
+            const cls = String(className || "");
+            const themeCls = cls.includes("ms-details-hint")
+              ? "border-amber-500/35 bg-amber-500/5"
+              : cls.includes("ms-details-sol")
+                ? "border-emerald-500/35 bg-emerald-500/5"
+                : "border-border bg-card/80";
+            return (
+              <details
+                className={`group border rounded-xl overflow-hidden mb-3 transition-all [&_.ms-details-body]:px-5 [&_.ms-details-body]:py-4 [&_.ms-details-body]:border-t [&_.ms-details-body]:border-border/60 print:border-gray-300 print:bg-transparent break-inside-avoid ${themeCls}`}
+                data-source-line={node?.position?.start?.line}
+                {...props}
+              />
+            );
+          },
           summary: ({ node, ...props }: any) => (
-            <summary className="cursor-pointer px-4 py-3 font-semibold text-sm text-primary hover:bg-muted/50 transition-colors list-none flex items-center gap-2 select-none group-open:border-b group-open:border-border print:text-black print:border-gray-300">
+            <summary className="cursor-pointer px-4 py-3 font-semibold text-sm text-primary hover:bg-muted/50 transition-colors list-none flex items-center gap-2 select-none print:text-black">
               <span className="inline-block text-xs transform transition-transform group-open:rotate-90 print:hidden">▶</span>
               {props.children}
             </summary>
