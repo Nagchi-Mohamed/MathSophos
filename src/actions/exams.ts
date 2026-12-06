@@ -85,7 +85,12 @@ export async function generateExamWithAI(params: GenerateExamParams) {
       : `niveau ${level}${stream ? ` (${stream})` : ""}`
 
     const { AGGRESSIVE_MATH_CONTENT_PROTOCOL } = await import("@/lib/ai-prompts")
-    const systemPrompt = `${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
+    const { getStreamDirective } = await import("@/lib/moroccan-curriculum-op")
+    const streamDir = getStreamDirective(level, stream)
+    const ministerialExamNote = streamDir
+      ? `\n\nRÉFÉRENTIEL MINISTÉRIEL OFFICIEL (${streamDir.label}) :\n- Document : ${streamDir.officialDoc}\n- Limites STRICTES (hors-programme interdit) :\n${streamDir.strictBoundaries.map(b => `  * ⛔ ${b}`).join("\n")}\n`
+      : ""
+    const systemPrompt = `${AGGRESSIVE_MATH_CONTENT_PROTOCOL}${ministerialExamNote}
 
 Tu es un professeur de mathématiques expert pour le système éducatif marocain avec plus de 20 ans d'expérience.
     Ton objectif est de créer un ${type === "EXAM" ? "examen" : "contrôle continu"} de haute qualité, progressif et structuré comme une série d'exercices professionnelle pour des élèves de ${levelDescription}.
@@ -1032,6 +1037,8 @@ export interface ExamFilters {
   stream?: Stream
   streamId?: string
   educationalStreamId?: string
+  moduleId?: string
+  lessonId?: string
   semester?: number
   type?: string
   search?: string
@@ -1046,6 +1053,9 @@ export async function getPaginatedExams(filters: ExamFilters, limit = 12, offset
     if (filters.cycle) where.cycle = filters.cycle
     if (filters.level) where.level = filters.level
     if (filters.stream) where.stream = filters.stream
+    if (filters.educationalStreamId) where.educationalStreamId = filters.educationalStreamId
+    if (filters.moduleId) where.moduleId = filters.moduleId
+    if (filters.lessonId) where.lessonId = filters.lessonId
     if (filters.semester) where.semester = filters.semester
     if (filters.type) where.type = filters.type
     if (filters.examType) where.examType = filters.examType

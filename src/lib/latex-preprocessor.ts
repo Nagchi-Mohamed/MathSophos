@@ -1,3 +1,5 @@
+import { repairCorruptedLatex } from "@/lib/latex-repair";
+
 // Node.js LaTeX Preprocessor
 export const latexPreprocessor = {
   /**
@@ -29,7 +31,7 @@ export const latexPreprocessor = {
       .replace(/\\neq\s*1/g, '\\neq 1'); // Ensure spacing
 
     // Convert tabular to array for KaTeX compatibility
-    normalized = latexPreprocessor.convertTabularToArray(normalized);
+    normalized = repairCorruptedLatex(latexPreprocessor.convertTabularToArray(normalized));
 
     return normalized;
   },

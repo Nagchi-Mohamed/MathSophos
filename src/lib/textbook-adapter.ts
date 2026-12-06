@@ -1,6 +1,7 @@
-import { TextbookLesson, TextbookSection, ContentBlock, ExerciseBlock } from '@/types/textbook';
+import { TextbookLesson, TextbookSection, ContentBlock, ExerciseBlock, SummaryBlock } from '@/types/textbook';
 import { convertLessonJsonToMarkdown } from '@/lib/markdown-converter';
 import { stripChapterHeader } from '@/lib/strip-chapter-header';
+import { getOfficialLessonSpec } from '@/lib/moroccan-curriculum-op';
 
 interface RawDbLesson {
   id: string;
@@ -77,9 +78,33 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
     currentBlock = null;
   };
 
+  let inCodeFence = false;
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmedLine = line.trim();
+
+    if (trimmedLine.startsWith('```')) {
+      inCodeFence = !inCodeFence;
+      if (currentBlock) {
+        currentBlock[currentBlock.activeTarget] = (currentBlock[currentBlock.activeTarget] || '') + line + '\n';
+      } else {
+        currentBlock = {
+          id: `sec-${sectionNumber}-b-${blocks.length}`,
+          type: 'paragraph',
+          content: line + '\n',
+          activeTarget: 'content'
+        };
+      }
+      continue;
+    }
+
+    if (inCodeFence) {
+      if (currentBlock) {
+        currentBlock[currentBlock.activeTarget] = (currentBlock[currentBlock.activeTarget] || '') + line + '\n';
+      }
+      continue;
+    }
 
     if (!trimmedLine) {
       if (currentBlock && currentBlock[currentBlock.activeTarget] !== undefined) {
@@ -88,13 +113,35 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
       continue;
     }
 
+    const cleanHeaderTitle = (raw?: string) =>
+      raw
+        ? raw
+            .replace(/^[\s*_:]+/, '')
+            .replace(/(?:\*\*|__|\*|_)+$/, '')
+            .trim()
+        : undefined;
+
+    // Helper: matches explicit block headers (### heading, **bold**/*italic* prefix, or keyword + number/colon)
+    // so ordinary prose like "Propriété admise découlant..." stays inside the current block.
+    const matchHeader = (keywords: string) => {
+      const re = new RegExp(
+        `^(?:(?:#{3,4}\\s+|(?:\\*\\*|__|\\*|_)+\\s*)(${keywords})\\b\\s*(?:[0-9.]+)?[\\s*_:]*|(${keywords})\\s*(?:[0-9.]+\\s*:?|:)\\s*|(${keywords})\\s*(?:\\*\\*|__|\\*|_)*$)(.*)$`,
+        'i'
+      );
+      const m = trimmedLine.match(re);
+      if (!m) return null;
+      return {
+        keyword: m[1] || m[2] || m[3] || '',
+        rest: m[4] || '',
+      };
+    };
+
     // 1. Definition check
-    const defMatch = trimmedLine.match(/^(?:#{3,4}|\*\*|\*|_)*\s*(?:Définition|Definition)\s*(?:[0-9.]*)\s*:?\s*(.*)$/i);
-    if (defMatch) {
+    const defHeader = matchHeader('Définition|Definition');
+    if (defHeader) {
       flushCurrentBlock();
       defCount++;
-      let title = defMatch[1] ? defMatch[1].replace(/^(?:\*\*|\*|_)+|(?:\*\*|\*|_)+$/g, '').trim() : undefined;
-      if (title && title.startsWith(':')) title = title.substring(1).trim();
+      const title = cleanHeaderTitle(defHeader.rest);
 
       currentBlock = {
         id: `sec-${sectionNumber}-b-${blocks.length}`,
@@ -108,15 +155,14 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
     }
 
     // 2. Theorem / Proposition / Lemma / Corollary check
-    const thmMatch = trimmedLine.match(/^(?:#{3,4}|\*\*|\*|_)*\s*(Théorème|Theorem|Proposition|Propriété|Lemme|Corollaire)\s*(?:[0-9.]*)\s*:?\s*(.*)$/i);
-    if (thmMatch) {
+    const thmHeader = matchHeader('Théorème|Theorem|Proposition|Propriété|Lemme|Corollaire');
+    if (thmHeader) {
       flushCurrentBlock();
       thmCount++;
-      const matchedKey = thmMatch[1];
+      const matchedKey = thmHeader.keyword;
       const isProp = /Proposition|Propriété/i.test(matchedKey);
       const type = isProp ? 'proposition' : /Lemme/i.test(matchedKey) ? 'lemma' : /Corollaire/i.test(matchedKey) ? 'corollary' : 'theorem';
-      let title = thmMatch[2] ? thmMatch[2].replace(/^(?:\*\*|\*|_)+|(?:\*\*|\*|_)+$/g, '').trim() : undefined;
-      if (title && title.startsWith(':')) title = title.substring(1).trim();
+      const title = cleanHeaderTitle(thmHeader.rest);
 
       currentBlock = {
         id: `sec-${sectionNumber}-b-${blocks.length}`,
@@ -131,12 +177,11 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
     }
 
     // 3. Example / Application check
-    const exMatch = trimmedLine.match(/^(?:#{3,4}|\*\*|\*|_)*\s*(Exemple|Application)\s*(?:[0-9.]*)\s*:?\s*(.*)$/i);
-    if (exMatch) {
+    const exHeader = matchHeader('Exemple|Application');
+    if (exHeader) {
       flushCurrentBlock();
       exCount++;
-      let title = exMatch[2] ? exMatch[2].replace(/^(?:\*\*|\*|_)+|(?:\*\*|\*|_)+$/g, '').trim() : undefined;
-      if (title && title.startsWith(':')) title = title.substring(1).trim();
+      const title = cleanHeaderTitle(exHeader.rest);
 
       currentBlock = {
         id: `sec-${sectionNumber}-b-${blocks.length}`,
@@ -151,10 +196,10 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
     }
 
     // 4. Method check
-    const methodMatch = trimmedLine.match(/^(?:#{3,4}|\*\*|\*|_)*\s*(?:Méthode|Method)\s*:?\s*(.*)$/i);
-    if (methodMatch) {
+    const methodHeader = matchHeader('Méthode|Method');
+    if (methodHeader) {
       flushCurrentBlock();
-      let title = methodMatch[1] ? methodMatch[1].replace(/^(?:\*\*|\*|_)+|(?:\*\*|\*|_)+$/g, '').trim() : undefined;
+      const title = cleanHeaderTitle(methodHeader.rest);
       currentBlock = {
         id: `sec-${sectionNumber}-b-${blocks.length}`,
         type: 'method',
@@ -167,12 +212,12 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
     }
 
     // 5. Remark / Warning / Important check
-    const remMatch = trimmedLine.match(/^(?:#{3,4}|\*\*|\*|_)*\s*(Remarque|Important|Attention|Warning)\s*:?\s*(.*)$/i);
-    if (remMatch) {
+    const remHeader = matchHeader('Remarque|Important|Attention|Warning');
+    if (remHeader) {
       flushCurrentBlock();
-      const matchedKey = remMatch[1];
+      const matchedKey = remHeader.keyword;
       const type = /Attention|Warning/i.test(matchedKey) ? 'warning' : /Important/i.test(matchedKey) ? 'important' : 'remark';
-      let content = remMatch[2] ? remMatch[2].replace(/^(?:\*\*|\*|_)+|(?:\*\*|\*|_)+$/g, '').trim() : '';
+      const content = cleanHeaderTitle(remHeader.rest) || '';
 
       currentBlock = {
         id: `sec-${sectionNumber}-b-${blocks.length}`,
@@ -184,21 +229,25 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
     }
 
     // 6. Sub-section marker: Démonstration / Preuve
-    const proofMarker = trimmedLine.match(/^(?:#{3,4}|\*\*|\*|_)*\s*(?:Démonstration|Preuve|Proof)\s*:?\s*(.*)$/i);
+    const proofMarker = trimmedLine.match(
+      /^(?:(?:#{3,4}\s+|(?:\*\*|__|\*|_)+\s*)(?:Démonstration|Preuve|Proof)[\s*_:]*|(?:Démonstration|Preuve|Proof)\s*(?::|\*\*|__|[*_]+|$)[\s*_]*)(.*)$/i
+    );
+    const cleanMarkerBody = (s?: string) => (s ? s.replace(/^[\s*_:]+/, '').trim() : '');
     if (proofMarker) {
+      const proofBody = cleanMarkerBody(proofMarker[1]);
       if (currentBlock && ['theorem', 'proposition', 'lemma', 'corollary'].includes(currentBlock.type)) {
         currentBlock.activeTarget = 'proof';
-        if (proofMarker[1]) currentBlock.proof += proofMarker[1] + '\n';
+        if (proofBody) currentBlock.proof += proofBody + '\n';
         continue;
       } else if (currentBlock && currentBlock.type === 'example') {
         currentBlock.activeTarget = 'solution';
-        if (proofMarker[1]) currentBlock.solution += proofMarker[1] + '\n';
+        if (proofBody) currentBlock.solution += proofBody + '\n';
         continue;
       } else {
         // Attach to previous theorem if valid
         const lastBlock = blocks[blocks.length - 1] as any;
         if (lastBlock && ['theorem', 'proposition', 'lemma', 'corollary'].includes(lastBlock.type) && !lastBlock.proof) {
-          lastBlock.proof = proofMarker[1] || '';
+          lastBlock.proof = proofBody;
           currentBlock = lastBlock;
           currentBlock.activeTarget = 'proof';
           blocks.pop();
@@ -208,7 +257,7 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
           currentBlock = {
             id: `sec-${sectionNumber}-b-${blocks.length}`,
             type: 'proof',
-            content: proofMarker[1] || '',
+            content: proofBody,
             activeTarget: 'content'
           };
           continue;
@@ -217,30 +266,36 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
     }
 
     // 7. Sub-section marker: Solution / Résolution / Correction
-    const solMarker = trimmedLine.match(/^(?:#{3,4}|\*\*|\*|_)*\s*(?:Solution|Résolution|Correction)\s*:?\s*(.*)$/i);
+    const solMarker = trimmedLine.match(
+      /^(?:(?:#{3,4}\s+|(?:\*\*|__|\*|_)+\s*)(?:Solution|Résolution|Correction)[\s*_:]*|(?:Solution|Résolution|Correction)\s*(?::|\*\*|__|[*_]+|$)[\s*_]*)(.*)$/i
+    );
     if (solMarker) {
+      const solBody = cleanMarkerBody(solMarker[1]);
       if (currentBlock && (currentBlock.type === 'example' || currentBlock.type === 'exercise')) {
         currentBlock.activeTarget = 'solution';
-        if (solMarker[1]) currentBlock.solution += solMarker[1] + '\n';
+        if (solBody) currentBlock.solution += solBody + '\n';
         continue;
       } else if (currentBlock && ['theorem', 'proposition', 'lemma', 'corollary'].includes(currentBlock.type)) {
         currentBlock.activeTarget = 'proof';
-        if (solMarker[1]) currentBlock.proof += solMarker[1] + '\n';
+        if (solBody) currentBlock.proof += solBody + '\n';
         continue;
       }
     }
 
     // 8. Sub-section marker: Problème / Énoncé
-    const probMarker = trimmedLine.match(/^(?:#{3,4}|\*\*|\*|_)*\s*(?:Problème|Énoncé)\s*:?\s*(.*)$/i);
+    const probMarker = trimmedLine.match(
+      /^(?:(?:#{3,4}\s+|(?:\*\*|__|\*|_)+\s*)(?:Problème|Énoncé)[\s*_:]*|(?:Problème|Énoncé)\s*(?::|\*\*|__|[*_]+|$)[\s*_]*)(.*)$/i
+    );
     if (probMarker) {
+      const probBody = cleanMarkerBody(probMarker[1]);
       if (currentBlock && (currentBlock.type === 'example' || currentBlock.type === 'exercise')) {
         currentBlock.activeTarget = 'problem';
-        if (probMarker[1]) currentBlock.problem += 'Problème : ' + probMarker[1] + '\n';
+        if (probBody) currentBlock.problem += 'Problème : ' + probBody + '\n';
         else currentBlock.problem += 'Problème : ';
         continue;
       } else if (currentBlock && ['theorem', 'proposition', 'lemma', 'corollary', 'definition'].includes(currentBlock.type)) {
         currentBlock.activeTarget = 'statement';
-        if (probMarker[1]) currentBlock.statement += probMarker[1] + '\n';
+        if (probBody) currentBlock.statement += probBody + '\n';
         continue;
       }
     }
@@ -318,23 +373,24 @@ export function toTextbookLesson(lesson: RawDbLesson): TextbookLesson {
 
   markdown = stripChapterHeader(markdown);
 
-  // 3. Extract metadata, objectives, prerequisites
+  // 3. Extract metadata, objectives, prerequisites, summary
   const objectives: string[] = [];
   const prerequisites: string[] = [];
   const vocabulary: { term: string; definition: string }[] = [];
+  let extractedSummary: SummaryBlock | undefined;
 
-  const objMatch = markdown.match(/(?:#+|\*\*)\s*(?:Objectifs|Objectifs d'apprentissage)[^\n]*\n([\s\S]*?)(?=\n#+|\n\*\*|\n\n[A-Z]|$)/i);
+  const objMatch = markdown.match(/(?:^|\n)#{1,2}\s*(?:Objectifs(?:\s+d'apprentissage)?|Capacit[ée]s\s+attendues)[^\n]*\n([\s\S]*?)(?=\n#{1,2}\s|$)/i);
   if (objMatch) {
     objMatch[1].split('\n').forEach(line => {
-      const clean = line.replace(/^[\s*-]+/, '').trim();
+      const clean = line.replace(/^[\s*•-]+/, '').trim();
       if (clean) objectives.push(clean);
     });
   }
 
-  const preMatch = markdown.match(/(?:#+|\*\*)\s*(?:Prérequis|Prerequisites)[^\n]*\n([\s\S]*?)(?=\n#+|\n\*\*|\n\n[A-Z]|$)/i);
+  const preMatch = markdown.match(/(?:^|\n)#{1,2}\s*(?:Pr[ée]requis|Prerequisites)[^\n]*\n([\s\S]*?)(?=\n#{1,2}\s|$)/i);
   if (preMatch) {
     preMatch[1].split('\n').forEach(line => {
-      const clean = line.replace(/^[\s*-]+/, '').trim();
+      const clean = line.replace(/^[\s*•-]+/, '').trim();
       if (clean) prerequisites.push(clean);
     });
   }
@@ -357,8 +413,26 @@ export function toTextbookLesson(lesson: RawDbLesson): TextbookLesson {
       body = trimmed.replace(/^#{1,2}\s+.+$/m, '').trim();
     }
 
-    if (/^(Objectifs|Prérequis|Prerequisites)/i.test(sectionTitle)) {
+    if (/^(Objectifs|Capacit[ée]s|Pr[ée]requis|Prerequisites)/i.test(sectionTitle)) {
       return;
+    }
+
+    if (/^R[ée]sum[ée](\s+du\s+cours)?$/i.test(sectionTitle) && body) {
+      const keyPoints = body
+        .split('\n')
+        .map(l => l.replace(/^[\s*•-]+/, '').trim())
+        .filter(Boolean);
+      if (keyPoints.length > 0) {
+        const keyDefinitions = keyPoints.filter(p => /définition|notation|ensemble|domaine/i.test(p));
+        const keyResults = keyPoints.filter(p => !keyDefinitions.includes(p));
+        extractedSummary = {
+          id: 'summary-block',
+          type: 'summary',
+          keyDefinitions: keyDefinitions.length > 0 ? keyDefinitions : undefined,
+          keyResults: keyResults.length > 0 ? keyResults : keyPoints,
+        };
+        return;
+      }
     }
 
     sectionCounter++;
@@ -397,6 +471,8 @@ export function toTextbookLesson(lesson: RawDbLesson): TextbookLesson {
     });
   }
 
+  const opSpec = getOfficialLessonSpec(lesson.level, lesson.stream, lesson.titleFr);
+
   return {
     schemaVersion: 2,
     id: lesson.id,
@@ -410,14 +486,15 @@ export function toTextbookLesson(lesson: RawDbLesson): TextbookLesson {
     fileUrl: lesson.fileUrl,
     metadata: {
       professorName: process.env.NEXT_PUBLIC_PROFESSOR_NAME || 'Prof: Mohamed Nagchi',
-      estimatedDuration: '2h 30min',
+      estimatedDuration: opSpec?.officialHours || '2h 30min',
       difficulty: 'Fondamental',
-      objectives: objectives.length > 0 ? objectives : ['Comprendre les notions fondamentales du chapitre', 'Savoir appliquer les définitions et théorèmes principaux', 'Résoudre les exercices d\'application directe'],
-      prerequisites: prerequisites.length > 0 ? prerequisites : ['Rappels des niveaux précédents'],
+      objectives: objectives.length > 0 ? objectives : (opSpec?.capacities || ['Comprendre les notions fondamentales du chapitre', 'Savoir appliquer les définitions et théorèmes principaux', 'Résoudre les exercices d\'application directe']),
+      prerequisites: prerequisites.length > 0 ? prerequisites : (opSpec?.prerequisites || ['Rappels des niveaux précédents']),
       vocabulary: vocabulary,
     },
     sections,
     exercises: exercises.length > 0 ? exercises : undefined,
+    summary: extractedSummary,
     rawMarkdownFallback: markdown,
   };
 }

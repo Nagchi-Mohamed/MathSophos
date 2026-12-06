@@ -22,49 +22,63 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { LessonAnnotation, AnnotationImage } from './lesson-annotation-image';
 
+const MemoizedMarkdownRenderer = React.memo(MarkdownRenderer);
+
 // ─── HELPER: SPLIT TEXT INTO RESPONSIVE LINES / SEGMENTS ─────────────────────
+// Never splits inside $$...$$, \begin{...}...\end{...}, or Markdown tables.
 export function splitTextIntoSegments(rawText: string): string[] {
   if (!rawText) return [];
-  // 1. If multiple paragraphs exist (\n\n)
-  const paragraphs = rawText.split(/\n\s*\n/).filter(s => s.trim().length > 0);
-  if (paragraphs.length > 1) {
-    return paragraphs;
-  }
-  // 2. If multiple newlines exist (\n)
-  const lines = rawText.split(/\n+/).filter(s => s.trim().length > 0);
-  if (lines.length > 1) {
-    return lines;
-  }
-  // 3. Split by sentence endings (". ") outside of math ($...$)
-  const sentences: string[] = [];
-  let current = '';
-  let inMath = false;
+  const lines = rawText.split('\n');
+  const paragraphs: string[] = [];
+  let buffer: string[] = [];
+  let inDisplayMath = false;
+  let inCodeFence = false;
+  let envDepth = 0;
 
-  for (let i = 0; i < rawText.length; i++) {
-    const char = rawText[i];
-    if (char === '$') {
-      inMath = !inMath;
-    }
-    current += char;
-    if (!inMath && char === '.' && rawText[i + 1] === ' ' && /[A-ZÀ-ÖØ-ß]/.test(rawText[i + 2] || '')) {
-      sentences.push(current.trim());
-      current = '';
-      i++; // skip space
-    }
-  }
-  if (current.trim()) {
-    sentences.push(current.trim());
-  }
+  const flush = () => {
+    const joined = buffer.join('\n').trim();
+    if (joined) paragraphs.push(joined);
+    buffer = [];
+  };
 
-  return sentences.length > 1 ? sentences : [rawText];
+  for (const line of lines) {
+    const trimmed = line.trim();
+
+    if (trimmed.startsWith('```')) {
+      inCodeFence = !inCodeFence;
+    }
+
+    if (!inCodeFence) {
+      // Track display math $$ toggles on the line (even count cancels out)
+      const ddCount = (trimmed.match(/(?<!\\)\$\$/g) || []).length;
+      if (ddCount % 2 === 1) {
+        inDisplayMath = !inDisplayMath;
+      }
+
+      // Track LaTeX environments like \begin{array}...\end{array}
+      const begins = (trimmed.match(/\\begin\{[a-zA-Z*]+\}/g) || []).length;
+      const ends = (trimmed.match(/\\end\{[a-zA-Z*]+\}/g) || []).length;
+      envDepth = Math.max(0, envDepth + begins - ends);
+    }
+
+    if (!trimmed && !inDisplayMath && !inCodeFence && envDepth === 0) {
+      flush();
+    } else {
+      buffer.push(line);
+    }
+  }
+  flush();
+
+  return paragraphs.length > 0 ? paragraphs : [rawText];
 }
 
 interface TextbookReaderProps {
   lesson: TextbookLesson;
   isAdmin?: boolean;
+  linkedSeries?: { id: string; title: string; slug?: string | null }[];
 }
 
-export function TextbookReader({ lesson, isAdmin = false }: TextbookReaderProps) {
+export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: TextbookReaderProps) {
   const [paperMode, setPaperMode] = useState<boolean>(false);
   const [annotations, setAnnotations] = useState<LessonAnnotation[]>([]);
 
@@ -435,7 +449,7 @@ export function TextbookReader({ lesson, isAdmin = false }: TextbookReaderProps)
                 }}
                 className="relative my-2 leading-relaxed text-foreground/90 font-serif"
               >
-                <MarkdownRenderer content={segment} />
+                <MemoizedMarkdownRenderer content={segment} />
               </div>
             </React.Fragment>
           );
@@ -683,7 +697,11 @@ export function TextbookReader({ lesson, isAdmin = false }: TextbookReaderProps)
                         Objectifs d'apprentissage
                       </h3>
                       <ul className="space-y-1.5 text-sm text-foreground/90 font-serif list-disc pl-5">
-                        {lesson.metadata.objectives.map((obj, i) => <li key={i}>{obj}</li>)}
+                        {lesson.metadata.objectives.map((obj, i) => (
+                          <li key={i}>
+                            <MarkdownRenderer content={obj} className="inline [&>p]:inline" />
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   )}
@@ -694,7 +712,11 @@ export function TextbookReader({ lesson, isAdmin = false }: TextbookReaderProps)
                         Prérequis recommandés
                       </h3>
                       <ul className="space-y-1.5 text-sm text-foreground/90 font-serif list-disc pl-5">
-                        {lesson.metadata.prerequisites.map((p, i) => <li key={i}>{p}</li>)}
+                        {lesson.metadata.prerequisites.map((p, i) => (
+                          <li key={i}>
+                            <MarkdownRenderer content={p} className="inline [&>p]:inline" />
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   )}
@@ -765,11 +787,19 @@ export function TextbookReader({ lesson, isAdmin = false }: TextbookReaderProps)
                   <ArrowLeft className="w-4 h-4" /><span>Tous les cours</span>
                 </Button>
               </Link>
-              <Link href="/exercises">
-                <Button className="flex items-center gap-2 bg-primary text-primary-foreground">
-                  <span>Voir les séries d'exercices corrigés</span><ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
+              <div className="flex flex-wrap gap-3">
+                <Link href={`/exams-controls?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}>
+                  <Button variant="outline" className="flex items-center gap-2">
+                    <span>Contrôles & Examens</span>
+                  </Button>
+                </Link>
+                <Link href={linkedSeries.length > 0 ? `/exercises/${linkedSeries[0].id}` : `/exercises?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}>
+                  <Button className="flex items-center gap-2 bg-primary text-primary-foreground">
+                    <span>{linkedSeries.length > 0 ? `Série d'exercices : ${linkedSeries[0].title}` : "Voir les séries d'exercices corrigés"}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+              </div>
             </div>
           </main>
 

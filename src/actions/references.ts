@@ -6,6 +6,7 @@ import { unlink, readFile } from "fs/promises"
 import path from "path"
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import { generateText } from "@/lib/ai-utils"
+import { getRotatedAdminClient, getAdminKeyCount } from "@/lib/google-ai"
 
 export async function getReferences() {
   try {
@@ -188,11 +189,13 @@ export async function extractReferenceContent(referenceId: string) {
 
     let text = "";
     let retries = 0;
-    const maxRetries = 3;
+    const maxRetries = Math.max(3, getAdminKeyCount());
 
     while (true) {
       try {
-        const result = await model.generateContent([
+        const rotatedClient = getRotatedAdminClient(retries);
+        const rotatedModel = rotatedClient.getGenerativeModel({ model: "gemini-2.5-flash" });
+        const result = await rotatedModel.generateContent([
           prompt,
           {
             inlineData: {

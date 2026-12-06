@@ -7,6 +7,8 @@ import { Lesson, Exercise } from "@/types/content"
 import { prisma } from "@/lib/prisma"
 import { latexPreprocessor } from "@/lib/latex-preprocessor"
 import { googleGenAIAdmin, parseGoogleAIError, getRotatedAdminClient, getAdminKeyCount } from "@/lib/google-ai"
+import { buildMinisterialPromptContext } from "@/lib/moroccan-curriculum-op"
+import { generateAIReply as realGenerateAIReply } from "@/actions/ai-generate"
 
 // Configure Google Gemini provider (Vercel AI SDK - kept for compatibility)
 // Use admin key for content generation
@@ -155,7 +157,8 @@ Tu es un professeur de mathématiques expert pour le système éducatif marocain
        $ troisième équation $"
        (Remarque: les vraies newlines entre les équations)`
 
-      const userPrompt = `Génère un contenu de type "${contentType}" sur le sujet : "${topic}".
+      const ministerialContext = buildMinisterialPromptContext(gradeLevel, stream, topic);
+      const userPrompt = `${ministerialContext}\n\nGénère un contenu de type "${contentType}" sur le sujet : "${topic}".
     Niveau de difficulté : ${difficulty}
     ${gradeLevel ? `Niveau éducatif : ${gradeLevel}` : ""}
     ${stream ? `Filière/Stream : ${stream}` : ""}
@@ -470,5 +473,5 @@ export async function generateAIReply(postContent: string, contextId?: string) {
   // Default system prompt
 
   // NOTE: For development, return a placeholder reply
-  return { data: "(AI reply placeholder)" };
+  return realGenerateAIReply(postContent, contextId);
 }

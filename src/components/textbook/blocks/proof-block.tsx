@@ -16,8 +16,7 @@ export function ProofBlock({ block, children }: ProofBlockProps) {
         Démonstration.
       </span>
       <div className="not-italic relative clearfix">
-        {children}
-        <MarkdownRenderer content={block.content} />
+        {children ?? <MarkdownRenderer content={block.content} />}
       </div>
       <div className="flex justify-end mt-2">
         <span className="text-slate-500 font-bold text-base select-none" title="Quod Erat Demonstrandum (CQFD)">■</span>

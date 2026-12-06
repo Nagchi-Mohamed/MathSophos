@@ -1,6 +1,7 @@
 import { generateText as aiGenerateText } from "ai"
 import { google } from "@ai-sdk/google"
 import { openai } from "@ai-sdk/openai"
+import { repairLatexJsonBeforeParse } from "./latex-repair"
 
 export interface ModelConfig {
   provider: 'google' | 'openai' | 'anthropic'
@@ -58,76 +59,12 @@ export const LATEX_FORMATTING_SYSTEM_PROMPT = `# STRICT LaTeX FORMATTING RULES -
 FAILURE TO FOLLOW THESE RULES WILL CAUSE RENDERING ERRORS.
 `;
 
-
 /**
- * Improves raw AI response text by fixing common LaTeX vs JSON escaping issues.
- * Handles ALL invalid JSON escape sequences generically by double-escaping lone backslashes.
- * Also sanitizes unescaped control characters (newlines, tabs) INSIDE string literals.
+ * Improves raw AI response text by fixing common LaTeX vs JSON escaping issues
+ * before JSON parsing, preserving valid escapes while escaping LaTeX commands.
  */
 export function fixLatexJsonEscapes(jsonString: string): string {
-  if (!jsonString) return jsonString;
-
-  let out = "";
-  let i = 0;
-  let inString = false;
-  const len = jsonString.length;
-
-  while (i < len) {
-    const char = jsonString[i];
-
-    // Handle quotes to toggle string state
-    if (char === '"') {
-      // Count preceding backslashes to determine if quote is escaped
-      let backslashCount = 0;
-      let j = i - 1;
-      while (j >= 0 && jsonString[j] === '\\') { backslashCount++; j--; }
-      // Even number of backslashes = real unescaped quote
-      if (backslashCount % 2 === 0) inString = !inString;
-      out += char;
-      i++;
-      continue;
-    }
-
-    if (inString) {
-      // Escape raw control characters that are invalid inside JSON strings
-      if (char === '\n') { out += '\\n'; i++; continue; }
-      if (char === '\r') { out += '\\r'; i++; continue; }
-      if (char === '\t') { out += '\\t'; i++; continue; }
-      if (char === '\b') { out += '\\b'; i++; continue; }
-      if (char === '\f') { out += '\\f'; i++; continue; }
-
-      // Handle backslashes: valid JSON escapes pass through; everything else gets double-escaped
-      if (char === '\\' && i + 1 < len) {
-        const next = jsonString[i + 1];
-        // Valid JSON escape characters: " \ / b f n r t u
-        if ('"\\\/bfnrtu'.includes(next)) {
-          // Valid — copy both chars and advance
-          out += char + next;
-          i += 2;
-          continue;
-        } else {
-          // Invalid JSON escape (LaTeX commands: \frac, \lim, \sum, \alpha, \cdot, etc.)
-          // Double-escape the backslash so it becomes a literal backslash in the parsed string
-          out += '\\\\';
-          i++;
-          continue;
-        }
-      }
-
-      // Trailing backslash at end of string
-      if (char === '\\' && i + 1 === len) {
-        out += '\\\\';
-        i++;
-        continue;
-      }
-    }
-
-    // Default: copy char as-is
-    out += char;
-    i++;
-  }
-
-  return out;
+  return repairLatexJsonBeforeParse(jsonString)
 }
 
 export const generateText = aiGenerateText

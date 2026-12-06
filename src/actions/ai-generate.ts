@@ -12,6 +12,8 @@ import { latexPreprocessor } from "@/lib/latex-preprocessor"
 // Replace normalizeLatex(content) with latexPreprocessor.normalizeDelimiters(content)
 
 import { STRICT_EXAM_EXERCISE_PROMPT, STRICT_MATH_LESSON_PROMPT, AGGRESSIVE_MATH_CONTENT_PROTOCOL } from "@/lib/ai-prompts"
+import { buildMinisterialPromptContext } from "@/lib/moroccan-curriculum-op"
+import { callMinisterAI } from "@/lib/ai-minister"
 
 export interface ModelConfig {
   provider: 'google' | 'openai' | 'anthropic'
@@ -75,6 +77,7 @@ ${referenceResult.data.map((ref: any) => `### DOCUMENT: ${ref.title}\n${ref.snip
         }
       } catch (err) { console.warn(err) }
 
+      const ministerialContext = buildMinisterialPromptContext(level, undefined, topic)
       // Build the prompt with strict LaTeX formatting instructions
       const prompt = `${LATEX_FORMATTING_SYSTEM_PROMPT}
 
@@ -82,7 +85,9 @@ ${systemPrompt}
 
 ${referenceSection}
 
-Génère une leçon complète sur le sujet: "${topic}"
+${ministerialContext}
+
+Génère une leçon complète conforme aux Orientations Pédagogiques marocaines sur le sujet: "${topic}"
 
 Spécifications:
 - Niveau : ${level} (Système Éducatif Marocain)
@@ -94,6 +99,12 @@ ${extractedText.substring(0, 2000)}` : ""
 STRUCTURE ATTENDUE(JSON) :
 {
   "title": "Titre de la leçon",
+  "objectives": ["Capacité attendue 1", "Capacité attendue 2"],
+  "prerequisites": ["Prérequis 1", "Prérequis 2"],
+  "preparatoryActivity": { "title": "Activité d'approche", "problem": "...", "solution": "..." },
+  "methods": [{ "title": "Méthode type", "steps": ["Étape 1", "Étape 2"] }],
+  "commonMistakes": ["Erreur fréquente à éviter"],
+  "summary": "- Point clé 1\\n- Point clé 2",
     "introduction": "Introduction engageante avec contexte réel",
       "definitions": [
         {
@@ -294,7 +305,7 @@ export async function generateExerciseContent(
 
 ${systemPrompt}
 
-Génère un exercice de mathématiques sur le sujet: "${topic}"
+Génère un exercice de mathématiques conforme aux Orientations Pédagogiques marocaines sur le sujet: "${topic}"
 
 Spécifications:
 - Contexte : Système Éducatif Marocain
@@ -456,6 +467,27 @@ Réponds à l'élève en utilisant les délimiteurs LaTeX corrects ($...$ pour i
 
   // NOTE: For development, return a placeholder reply to avoid external AI calls while we
   // stabilize the code. Replace this with the real AI invocation when ready.
-  return { data: "(AI reply placeholder)" };
+  try {
+    const system = `${LATEX_FORMATTING_SYSTEM_PROMPT}
+
+${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
+
+${systemPrompt}
+
+Réponds à l'élève en français clair en utilisant uniquement les délimiteurs LaTeX $...$ (inline) et $$...$$ (bloc).`
+    const res = await callMinisterAI({
+      systemPrompt: system,
+      userPrompt: `Question de l'élève sur le forum :\n\n${postContent}`,
+      expectJson: false,
+      temperature: 0.5,
+      maxOutputTokens: 4096,
+    })
+    const cleaned = ContentValidator.sanitizeContent(
+      latexPreprocessor.normalizeDelimiters(res.text)
+    ).sanitized
+    return { data: cleaned }
+  } catch (error: any) {
+    return { error: error?.message || "Impossible de générer la réponse IA." }
+  }
 
 }

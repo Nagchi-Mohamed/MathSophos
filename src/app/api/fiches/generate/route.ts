@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { LATEX_FORMATTING_SYSTEM_PROMPT, fixLatexJsonEscapes } from "@/lib/ai-utils"
 import { getRotatedAdminClient, googleGenAIAdmin, getAdminKeyCount, parseGoogleAIError } from "@/lib/google-ai"
+import { buildMinisterialPromptContext } from "@/lib/moroccan-curriculum-op"
 
 export const maxDuration = 60
 
@@ -75,7 +76,12 @@ export async function POST(req: Request) {
       }
     }
 
-    const fullPrompt = `${LATEX_FORMATTING_SYSTEM_PROMPT}
+    const { gradeLevel, stream, lessonTitle } = body
+    const ministerialContext = (gradeLevel || lessonTitle)
+      ? `\n\n${buildMinisterialPromptContext(gradeLevel || "LYCEE_TC", stream, lessonTitle || prompt || "")}\n`
+      : ""
+
+    const fullPrompt = `${LATEX_FORMATTING_SYSTEM_PROMPT}${ministerialContext}
 
 Tu es un inspecteur et pédagogue expert en mathématiques dans le système éducatif marocain.
 Ta mission est de transformer tout document source ou consigne en une "Fiche Pédagogique" (Plan de séquence / Scénario pédagogique) conforme au modèle officiel marocain (déroulement en 4 colonnes : Séance, Démarche & Activités, Trace écrite, Évaluation & Applications).

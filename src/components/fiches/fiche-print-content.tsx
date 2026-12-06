@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react"
 import { FicheContentRenderer } from "./fiche-content-renderer"
 import { latexPreprocessor } from "@/lib/latex-preprocessor"
+import { formatFicheHtmlText } from "@/lib/latex-repair"
 import 'katex/dist/katex.min.css'
 import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -16,16 +17,7 @@ interface FichePrintContentProps {
 function LatexText({ content, className }: { content: string; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const clean = content
-    ? content
-        .replace(/\\'[Ee]/g, 'é')
-        .replace(/\\`[Ee]/g, 'è')
-        .replace(/\\'[Aa]/g, 'á')
-        .replace(/\\`[Aa]/g, 'à')
-        .replace(/\\\^[Ee]/g, 'ê')
-        .replace(/\\textbf\{([^}]+)\}/g, '<strong>$1</strong>')
-    : ""
-
+  const clean = formatFicheHtmlText(content || "")
   const normalized = clean ? latexPreprocessor.normalizeLatex(clean) : ""
 
   useEffect(() => {

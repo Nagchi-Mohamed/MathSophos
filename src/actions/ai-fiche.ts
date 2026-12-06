@@ -45,7 +45,7 @@ export async function generateFicheInternal(prompt: string, context?: string, fi
       }
 
       const googleProvider = createGoogleGenerativeAI({ apiKey });
-      const model = googleProvider('gemini-2.0-flash');
+      const model = googleProvider('gemini-2.5-flash');
 
       // Handle File Content
       if (fileData && mimeType) {

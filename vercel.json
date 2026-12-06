@@ -4,6 +4,14 @@
       "maxDuration": 300,
       "memory": 1024
     },
+    "src/app/api/admin/minister/run/route.ts": {
+      "maxDuration": 300,
+      "memory": 1024
+    },
+    "src/app/api/cron/minister-audit/route.ts": {
+      "maxDuration": 300,
+      "memory": 1024
+    },
     "src/app/api/admin/videos/upload/route.ts": {
       "maxDuration": 60,
       "memory": 1024
@@ -17,6 +25,10 @@
     {
       "path": "/api/keep-alive",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/minister-audit",
+      "schedule": "0 3 * * 0"
     }
   ]
 }

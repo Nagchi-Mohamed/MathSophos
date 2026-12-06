@@ -56,7 +56,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   return (
     <div className="relative">
       {/* Textbook Reader with inline annotation support for admin/teachers */}
-      <TextbookReader lesson={textbookLesson} isAdmin={isAdmin} />
+      <TextbookReader lesson={textbookLesson} isAdmin={isAdmin} linkedSeries={(lesson as any).series || []} />
 
       {/* Admin Floating Downloads / Controls */}
       <div className="container max-w-7xl mx-auto px-4 pb-8 flex flex-wrap gap-4 justify-end items-center print:hidden">

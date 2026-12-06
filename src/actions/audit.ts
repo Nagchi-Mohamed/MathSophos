@@ -10,6 +10,9 @@ import { generateText, LATEX_FORMATTING_SYSTEM_PROMPT } from "@/lib/ai-utils"
 import { revalidatePath } from "next/cache"
 import { ContentValidator } from "@/lib/content-validator"
 import { convertLessonJsonToMarkdown } from "@/lib/markdown-converter"
+import { buildMinisterialPromptContext } from "@/lib/moroccan-curriculum-op"
+import { getRotatedAdminClient, getAdminKeyCount } from "@/lib/google-ai"
+import { latexPreprocessor } from "@/lib/latex-preprocessor"
 
 export async function getReviewCandidates(filters: {
   level?: string
@@ -104,7 +107,8 @@ Structure JSON attendue:
     // 3. Construct Final Prompt
     // userContent initialized above
 
-    userContent.push({ text: `ANALYSE DE LA LEÇON: "${lesson.titleFr}"\n\nCONTENU ACTUEL:\n${lesson.contentFr || "(Vide)"}` });
+    const ministerialContext = buildMinisterialPromptContext(lesson.level, lesson.stream, lesson.titleFr);
+    userContent.push({ text: `${ministerialContext}\n\nANALYSE DE LA LEÇON: "${lesson.titleFr}"\n\nCONTENU ACTUEL:\n${lesson.contentFr || "(Vide)"}` });
 
     if (referenceIds.length > 0) {
       if (!refTitleList) refTitleList = []
@@ -158,8 +162,9 @@ Structure JSON attendue:
       text: `${basePromptInstructions}\n\n${specificInstructions}`
     });
 
-    // 4. Call AI
-    const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY || "");
+    // 4. Call AI (with key rotation across all admin keys)
+    const maxRetries = Math.max(3, getAdminKeyCount());
+    const genAI = getRotatedAdminClient(0);
     const model = genAI.getGenerativeModel({
       model: "gemini-2.5-flash",
       systemInstruction: LATEX_FORMATTING_SYSTEM_PROMPT
@@ -167,11 +172,15 @@ Structure JSON attendue:
 
     let generatedJson = "";
     let retries = 0;
-    const maxRetries = 3;
 
     while (true) {
       try {
-        const result = await model.generateContent(userContent);
+        const rotatedClient = getRotatedAdminClient(retries);
+        const rotatedModel = rotatedClient.getGenerativeModel({
+          model: "gemini-2.5-flash",
+          systemInstruction: LATEX_FORMATTING_SYSTEM_PROMPT
+        });
+        const result = await rotatedModel.generateContent(userContent);
         generatedJson = result.response.text();
         console.log("AI Generation Successful. Length:", generatedJson.length);
         break;
@@ -227,8 +236,7 @@ Structure JSON attendue:
     await prisma.lesson.update({
       where: { id: lessonId },
       data: {
-        contentFr: contentToSave,
-        updatedAt: new Date() // force update
+
       }
     })
 

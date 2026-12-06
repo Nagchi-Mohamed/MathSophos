@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { BookOpen, Users, MessageSquare, Activity, Plus, Settings, FileText } from "lucide-react"
+import { BookOpen, Users, MessageSquare, Activity, Plus, Settings, FileText, ShieldCheck } from "lucide-react"
 import { getAdminStats, getRecentForumPosts } from "@/actions/admin"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
@@ -131,6 +131,15 @@ export default async function AdminDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
+            <Link href="/admin/ai-minister">
+              <Button variant="outline" className="w-full justify-start h-auto py-4 border-purple-300 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-950/20">
+                <ShieldCheck className="mr-2 h-5 w-5 text-purple-600" />
+                <div className="flex flex-col items-start">
+                  <span className="font-medium">Ministre IA (Autopilote)</span>
+                  <span className="text-xs text-muted-foreground">Générer et publier tout selon les OP Maroc</span>
+                </div>
+              </Button>
+            </Link>
             <Link href="/admin/lessons">
               <Button variant="outline" className="w-full justify-start h-auto py-4">
                 <BookOpen className="mr-2 h-5 w-5" />

@@ -2,12 +2,15 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { fixLatexJsonEscapes } from "@/lib/ai-utils";
 import { getNextAdminClient, getRotatedAdminClient, getAdminKeyCount, parseGoogleAIError } from "@/lib/google-ai";
+import { buildMinisterialPromptContext } from "@/lib/moroccan-curriculum-op";
+import { ContentValidator } from "@/lib/content-validator";
+import { latexPreprocessor } from "@/lib/latex-preprocessor";
 
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
 // Candidate models for fallback: gemini-1.5-flash has 1,500 free requests/day (15 RPM)
-const CANDIDATE_MODELS = ["gemini-1.5-flash", "gemini-1.5-pro", "gemini-2.5-flash"];
+const CANDIDATE_MODELS = ["gemini-2.5-flash", "gemini-2.5-pro"];
 
 // Helper to build SSE message
 function sseMessage(event: string, data: object): string {
@@ -80,7 +83,8 @@ FORMAT JSON DE SORTIE EXCLUSIF :
       const client = getRotatedAdminClient(keyIndex);
       const model = client.getGenerativeModel({ model: modelName });
 
-      const promptText = `LEÇON (${lesson.titleFr} - Niveau: ${lesson.level}) :\n\n${lesson.contentFr || ""}\n\nRéviser et corriger le contenu.`;
+      const ministerialContext = buildMinisterialPromptContext(lesson.level, lesson.stream, lesson.titleFr);
+      const promptText = `${ministerialContext}\n\nLEÇON (${lesson.titleFr} - Niveau: ${lesson.level} - Filière: ${lesson.stream}) :\n\n${lesson.contentFr || ""}\n\nRéviser, corriger (supprimer tout hors-programme !) et structurer avec ## Objectifs d'apprentissage, ## Prérequis, ### Définition, ### Théorème, ### Méthode, ### Exemple, ### Attention, ## Résumé.`;
       const response = await model.generateContent([systemPrompt, promptText]);
       const text = response.response.text();
 
@@ -94,9 +98,12 @@ FORMAT JSON DE SORTIE EXCLUSIF :
 
       const parsed = JSON.parse(cleanText);
       if (parsed.refinedContent) {
+        const cleanRefined = ContentValidator.sanitizeContent(
+          latexPreprocessor.normalizeDelimiters(parsed.refinedContent)
+        ).sanitized;
         await prisma.lesson.update({
           where: { id: lesson.id },
-          data: { contentFr: parsed.refinedContent },
+          data: { contentFr: cleanRefined, status: "PUBLISHED" },
         });
         return {
           success: true,

@@ -170,7 +170,7 @@ export async function getPaginatedLessons(limit: number = 12, offset: number = 0
     }
 
     const [lessons, total] = await Promise.all([
-      prisma.lesson.findMany({
+      prisma.lesson.findMany({ include: { _count: { select: { chapters: true } } },
         where,
         orderBy: [
           { order: "asc" }, // Order by manual order first
@@ -274,6 +274,17 @@ export async function getLessonBySlug(slug: string) {
         updatedAt: true,
         educationalStreamId: true,
         moduleId: true,
+        series: {
+          where: { public: true },
+          select: { id: true, title: true, slug: true },
+          take: 3,
+          orderBy: { createdAt: "desc" }
+        },
+        exercises: {
+          where: { seriesId: null },
+          orderBy: { order: "asc" },
+          take: 5,
+        },
       }
     });
 

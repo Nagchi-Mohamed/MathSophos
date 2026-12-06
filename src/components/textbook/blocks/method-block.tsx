@@ -16,7 +16,12 @@ export function MethodBlock({ block }: MethodBlockProps) {
         <div className="flex items-center gap-2 text-sky-900 dark:text-sky-200 font-bold text-sm tracking-wide uppercase">
           <Target className="w-4 h-4 text-sky-600 dark:text-sky-400" />
           <span>MÉTHODE {block.number ? `${block.number}` : ''}</span>
-          {block.title && <span className="font-semibold text-sky-800 dark:text-sky-300 normal-case">— {block.title}</span>}
+          {block.title && (
+            <span className="font-semibold text-sky-800 dark:text-sky-300 normal-case flex items-center gap-1">
+              <span>—</span>
+              <MarkdownRenderer content={block.title} className="inline [&>p]:inline" />
+            </span>
+          )}
         </div>
       </div>
       <div className="p-5 space-y-3">

@@ -421,18 +421,24 @@ model Exam {
   level         EducationalLevel
   stream        Stream           @default(NONE)
   semester      Int              @default(1)
-  type          String
-  examType      String?
-  controlNumber Int?
-  createdById   String
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  type                String
+  examType            String?
+  controlNumber       Int?
+  educationalStreamId String?
+  moduleId            String?
+  lessonId            String?
+  createdById         String
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
   // Relations
   createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([level])
   @@index([createdById])
+  @@index([educationalStreamId])
+  @@index([moduleId])
+  @@index([lessonId])
 }
 
 model Report {
@@ -476,6 +482,31 @@ model Announcement {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model AiAuditConfig {
+  id                  String    @id @default("singleton")
+  enabled             Boolean   @default(true)
+  intervalDays        Int       @default(7) // 7 (weekly) or 14 (bi-weekly)
+  maxAiRebuildsPerRun Int       @default(8)
+  lastRunAt           DateTime?
+  updatedAt           DateTime  @updatedAt
+}
+
+model AiAuditRun {
+  id                 String    @id @default(cuid())
+  trigger            String    @default("MANUAL") // CRON | MANUAL | CLI
+  intervalDays       Int       @default(7)
+  status             String    @default("RUNNING") // RUNNING | COMPLETED | SKIPPED | FAILED
+  scannedCount       Int       @default(0)
+  repairedLatexCount Int       @default(0)
+  regeneratedCount   Int       @default(0)
+  report             Json?
+  errorMessage       String?
+  createdAt          DateTime  @default(now())
+  completedAt        DateTime?
+
+  @@index([createdAt])
 }
 
 model PedagogicalSheet {

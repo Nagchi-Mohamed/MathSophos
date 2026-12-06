@@ -17,12 +17,16 @@ export function DefinitionBlock({ block, children }: DefinitionBlockProps) {
         <div className="flex items-center gap-2 text-rose-800 dark:text-rose-300 font-bold text-sm tracking-wide uppercase">
           <BookOpen className="w-4 h-4 text-rose-600 dark:text-rose-400" />
           <span>DÉFINITION {block.number ? `${block.number}` : ''}</span>
-          {block.title && <span className="font-semibold text-rose-700 dark:text-rose-300 normal-case">— {block.title}</span>}
+          {block.title && (
+            <span className="font-semibold text-rose-700 dark:text-rose-300 normal-case flex items-center gap-1">
+              <span>—</span>
+              <MarkdownRenderer content={block.title} className="inline [&>p]:inline" />
+            </span>
+          )}
         </div>
       </div>
       <div className="p-5 text-foreground/90 leading-relaxed font-serif text-base md:text-lg relative clearfix">
-        {children}
-        <MarkdownRenderer content={block.statement} />
+        {children ?? <MarkdownRenderer content={block.statement} />}
       </div>
     </div>
   );

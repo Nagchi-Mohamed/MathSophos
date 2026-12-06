@@ -38,8 +38,7 @@ export function ExerciseBlock({ block, children }: ExerciseBlockProps) {
       </div>
 
       <div className="p-6 text-foreground/90 leading-relaxed font-serif text-base md:text-lg relative clearfix">
-        {children}
-        <MarkdownRenderer content={block.statement} />
+        {children ?? <MarkdownRenderer content={block.statement} />}
       </div>
 
       {/* Hints & Solution Section */}

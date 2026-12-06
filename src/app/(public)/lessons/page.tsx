@@ -355,7 +355,7 @@ export default async function LessonsPage({ searchParams }: PageProps) {
               <div className="text-center py-20 bg-muted/30 rounded-lg border border-dashed">
                 <BookOpen className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-xl font-semibold mb-2"><T k="common.noChapter" fallback="Aucun chapitre" /></h3>
-                <p className="text-muted-foreground">Aucun chapitre disponible pour cette leçon.</p>
+                <p className="text-muted-foreground mb-4">Aucun chapitre disponible pour cette leçon.{currentLesson?.slug && (<> <Link href={`/lessons/${currentLesson.slug}`} className="text-primary underline font-semibold ml-1">Ouvrir le cours complet directement →</Link></>)}</p>
               </div>
             )}
           </div>
@@ -384,13 +384,14 @@ export default async function LessonsPage({ searchParams }: PageProps) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {lessonsData.data?.lessons?.map((lesson) => {
+              {lessonsData.data?.lessons?.map((lesson: any) => {
                 // For SUPERIEUR lessons, use folder-style card (lessons act like folders, lead to chapters)
                 if (cycle === "SUPERIEUR" && lesson.level === EducationalLevel.UNIVERSITY) {
+                  const hasChapters = (lesson._count?.chapters || 0) > 0;
                   return (
                     <Link
                       key={lesson.id}
-                      href={`/lessons?cycle=SUPERIEUR&streamId=${streamId}&moduleId=${moduleId}&lessonId=${lesson.id}`}
+                      href={hasChapters ? `/lessons?cycle=SUPERIEUR&streamId=${streamId}&moduleId=${moduleId}&lessonId=${lesson.id}` : `/lessons/${lesson.slug}`}
                       className="block h-full"
                     >
                       <div className="p-6 h-full flex flex-col items-center justify-center text-center bg-card hover:bg-accent/50 border rounded-xl transition-all hover:shadow-md hover:border-primary/50 group">

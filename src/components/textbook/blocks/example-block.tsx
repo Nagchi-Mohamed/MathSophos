@@ -20,12 +20,16 @@ export function ExampleBlock({ block, children }: ExampleBlockProps) {
         <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold text-sm tracking-wide uppercase">
           <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           <span>EXEMPLE {block.number ? `${block.number}` : ''}</span>
-          {block.title && <span className="font-semibold text-amber-800 dark:text-amber-300 normal-case">— {block.title}</span>}
+          {block.title && (
+            <span className="font-semibold text-amber-800 dark:text-amber-300 normal-case flex items-center gap-1">
+              <span>—</span>
+              <MarkdownRenderer content={block.title} className="inline [&>p]:inline" />
+            </span>
+          )}
         </div>
       </div>
       <div className="p-5 text-foreground/90 leading-relaxed font-serif text-base md:text-lg relative clearfix">
-        {children}
-        <MarkdownRenderer content={block.problem} />
+        {children ?? <MarkdownRenderer content={block.problem} />}
       </div>
 
       {block.solution && (

@@ -26,12 +26,16 @@ export function TheoremBlock({ block, children }: TheoremBlockProps) {
         <div className={`flex items-center gap-2 ${textColor} font-bold text-sm tracking-wide uppercase`}>
           {isProp ? <Layers className={`w-4 h-4 ${iconColor}`} /> : <Award className={`w-4 h-4 ${iconColor}`} />}
           <span>{label} {block.number ? `${block.number}` : ''}</span>
-          {block.title && <span className="font-semibold opacity-90 normal-case">— {block.title}</span>}
+          {block.title && (
+            <span className="font-semibold opacity-90 normal-case flex items-center gap-1">
+              <span>—</span>
+              <MarkdownRenderer content={block.title} className="inline [&>p]:inline" />
+            </span>
+          )}
         </div>
       </div>
       <div className="p-5 text-foreground/90 leading-relaxed font-serif text-base md:text-lg relative clearfix">
-        {children}
-        <MarkdownRenderer content={block.statement} />
+        {children ?? <MarkdownRenderer content={block.statement} />}
       </div>
       {block.proof && (
         <div className="px-5 pb-5 pt-2 border-t border-blue-200/60 dark:border-blue-900/40 bg-blue-50/30 dark:bg-blue-950/10">

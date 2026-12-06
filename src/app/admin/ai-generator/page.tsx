@@ -7,11 +7,13 @@ import { Loader2, Wand2, Save, RefreshCw, FileJson } from "lucide-react"
 export default function AIGeneratorPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [generatedContent, setGeneratedContent] = useState<any>(null)
+  const [showJson, setShowJson] = useState(false)
   const [formData, setFormData] = useState({
     contentType: "lesson" as "lesson" | "exercise",
     topic: "",
-    difficulty: "intermediate",
-    gradeLevel: "high",
+    difficulty: "medium",
+    gradeLevel: "LYCEE_2BAC",
+    stream: "SC_PHYSIQUE",
     additionalInstructions: "",
     includeExamples: true,
     includeVisuals: true
@@ -27,6 +29,7 @@ export default function AIGeneratorPage() {
         topic: formData.topic,
         difficulty: formData.difficulty,
         gradeLevel: formData.gradeLevel,
+        stream: formData.stream === "NONE" ? undefined : formData.stream,
         additionalInstructions: formData.additionalInstructions,
         includeExamples: formData.includeExamples,
         includeVisuals: formData.includeVisuals
@@ -50,7 +53,7 @@ export default function AIGeneratorPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
           <Wand2 className="w-8 h-8 text-purple-600" />
-          Générateur de Contenu IA
+          Générateur de Contenu IA (Conforme OP Maroc)
         </h1>
       </div>
 
@@ -74,35 +77,62 @@ export default function AIGeneratorPage() {
               </div>
 
               <div>
+                <label className="block text-sm font-medium mb-1">Niveau (Maroc)</label>
+                <select
+                  className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent"
+                  value={formData.gradeLevel}
+                  onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })}
+                >
+                  <option value="COLLEGE_1AC">1ère Année Collège</option>
+                  <option value="COLLEGE_2AC">2ème Année Collège</option>
+                  <option value="COLLEGE_3AC">3ème Année Collège</option>
+                  <option value="LYCEE_TC">Tronc Commun</option>
+                  <option value="LYCEE_1BAC">1ère Bac</option>
+                  <option value="LYCEE_2BAC">2ème Bac</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">Filière</label>
+                <select
+                  className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent"
+                  value={formData.stream}
+                  onChange={(e) => setFormData({ ...formData, stream: e.target.value })}
+                >
+                  <option value="NONE">Collège (Tronc unique)</option>
+                  <option value="TC_SCIENCES">TC Sciences</option>
+                  <option value="TC_TECHNOLOGIE">TC Technologie</option>
+                  <option value="TC_LETTRES">TC Lettres</option>
+                  <option value="SC_MATH_A">Sciences Math A</option>
+                  <option value="SC_MATH_B">Sciences Math B</option>
+                  <option value="SC_EXPERIMENTAL">1BAC Sc. Expérimentales</option>
+                  <option value="SC_PHYSIQUE">2BAC Sc. Physiques (PC)</option>
+                  <option value="SC_VIE_TERRE">2BAC SVT</option>
+                  <option value="SC_ECONOMIE">Sciences Économiques</option>
+                  <option value="LETTRES_HUMAINES">Lettres & Sc. Humaines</option>
+                </select>
+              </div>
+
+              <div>
                 <label className="block text-sm font-medium mb-1">Sujet</label>
                 <input
                   type="text"
-                  placeholder="Ex: Équations quadratiques"
+                  placeholder="Ex: Nombres complexes (Partie 2)"
                   className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent"
                   value={formData.topic}
                   onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
                 />
               </div>
 
-              <div className="space-y-2">
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.includeExamples}
-                    onChange={(e) => setFormData({ ...formData, includeExamples: e.target.checked })}
-                    className="rounded border-gray-300"
-                  />
-                  <span className="text-sm">Inclure des exemples</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.includeVisuals}
-                    onChange={(e) => setFormData({ ...formData, includeVisuals: e.target.checked })}
-                    className="rounded border-gray-300"
-                  />
-                  <span className="text-sm">Suggérer des éléments visuels</span>
-                </label>
+              <div>
+                <label className="block text-sm font-medium mb-1">Instructions supplémentaires</label>
+                <textarea
+                  rows={3}
+                  placeholder="Précisions pédagogiques..."
+                  className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent text-sm"
+                  value={formData.additionalInstructions}
+                  onChange={(e) => setFormData({ ...formData, additionalInstructions: e.target.value })}
+                />
               </div>
 
               <button
@@ -133,15 +163,19 @@ export default function AIGeneratorPage() {
               <h2 className="font-semibold">Aperçu du contenu</h2>
               {generatedContent && (
                 <div className="flex gap-2">
-                  <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg" title="Régénérer">
+                  <button
+                    onClick={handleGenerate}
+                    className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+                    title="Régénérer"
+                  >
                     <RefreshCw className="w-4 h-4" />
                   </button>
-                  <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg" title="Voir JSON">
+                  <button
+                    onClick={() => setShowJson((v) => !v)}
+                    className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+                    title="Voir JSON"
+                  >
                     <FileJson className="w-4 h-4" />
-                  </button>
-                  <button className="py-2 px-4 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium flex items-center gap-2">
-                    <Save className="w-4 h-4" />
-                    Sauvegarder
                   </button>
                 </div>
               )}
@@ -149,14 +183,19 @@ export default function AIGeneratorPage() {
 
             <div className="flex-1 p-6 overflow-y-auto min-h-[500px]">
               {generatedContent ? (
-                <div className="prose dark:prose-invert max-w-none">
-                  {/* Render based on content type */}
-                  {formData.contentType === "lesson" ? (
-                    <LessonPreview lesson={generatedContent.lesson} />
-                  ) : (
-                    <ExercisePreview exercise={generatedContent.exercise} />
-                  )}
-                </div>
+                showJson ? (
+                  <pre className="text-xs overflow-x-auto bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
+                    {JSON.stringify(generatedContent, null, 2)}
+                  </pre>
+                ) : (
+                  <div className="prose dark:prose-invert max-w-none">
+                    {formData.contentType === "lesson" ? (
+                      <LessonPreview lesson={generatedContent.lesson || generatedContent} />
+                    ) : (
+                      <ExercisePreview exercise={generatedContent.exercise || generatedContent} />
+                    )}
+                  </div>
+                )
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-gray-400">
                   <Wand2 className="w-16 h-16 mb-4 opacity-20" />
@@ -172,83 +211,96 @@ export default function AIGeneratorPage() {
 }
 
 function LessonPreview({ lesson }: { lesson: any }) {
+  const title = lesson?.metadata?.title || lesson?.title || "Leçon générée"
+  const intro = lesson?.content?.introduction?.hook || lesson?.introduction || ""
+  const definitions = lesson?.content?.theory?.definitions || lesson?.definitions || []
+  const theorems = lesson?.theorems || []
+  const examples = lesson?.content?.examples || lesson?.examples || []
+
   return (
     <div className="space-y-8">
       <div className="border-b pb-4">
-        <h1 className="text-3xl font-bold mb-2">{lesson.metadata.title}</h1>
-        <div className="flex gap-2 text-sm text-gray-500">
-          <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full">{lesson.metadata.difficulty}</span>
-          <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded-full">{lesson.metadata.grade_level}</span>
-          <span className="px-2 py-1 bg-gray-100 text-gray-800 rounded-full">{lesson.metadata.estimated_duration} min</span>
-        </div>
+        <h1 className="text-3xl font-bold mb-2">{title}</h1>
       </div>
 
-      <section>
-        <h2 className="text-xl font-semibold mb-3 text-purple-600">Introduction</h2>
-        <p className="mb-4">{lesson.content.introduction.hook}</p>
-        <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border-l-4 border-blue-500">
-          <h4 className="font-medium text-blue-700 dark:text-blue-300 mb-1">Application réelle</h4>
-          <p className="text-sm">{lesson.content.introduction.real_world_connection}</p>
-        </div>
-      </section>
+      {intro && (
+        <section>
+          <h2 className="text-xl font-semibold mb-3 text-purple-600">Introduction</h2>
+          <p className="mb-4 whitespace-pre-wrap">{intro}</p>
+        </section>
+      )}
 
-      <section>
-        <h2 className="text-xl font-semibold mb-3 text-purple-600">Théorie et Concepts</h2>
-        <div className="space-y-4">
-          {lesson.content.theory.definitions.map((def: any, i: number) => (
-            <div key={i} className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg">
-              <span className="font-bold text-gray-900 dark:text-white">{def.term} :</span> {def.definition}
-              <p className="text-sm text-gray-500 mt-1 italic">Ex: {def.example}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold mb-3 text-purple-600">Exemples</h2>
-        <div className="grid gap-4">
-          {lesson.content.examples.map((ex: any, i: number) => (
-            <div key={i} className="border rounded-lg p-4">
-              <h3 className="font-medium mb-2">{ex.title}</h3>
-              <p className="mb-2">{ex.problem}</p>
-              <div className="bg-gray-50 dark:bg-gray-900 p-3 rounded text-sm font-mono">
-                {Object.entries(ex.solution).map(([step, desc]: any) => (
-                  <div key={step} className="mb-1">
-                    <span className="font-bold text-purple-500">{step}:</span> {desc}
-                  </div>
-                ))}
+      {definitions.length > 0 && (
+        <section>
+          <h2 className="text-xl font-semibold mb-3 text-purple-600">Définitions</h2>
+          <div className="space-y-4">
+            {definitions.map((def: any, i: number) => (
+              <div key={i} className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg">
+                <span className="font-bold text-gray-900 dark:text-white">{def.term} :</span> {def.definition}
+                {def.example && <p className="text-sm text-gray-500 mt-1 italic">Ex: {def.example}</p>}
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {theorems.length > 0 && (
+        <section>
+          <h2 className="text-xl font-semibold mb-3 text-purple-600">Théorèmes et Propriétés</h2>
+          <div className="space-y-4">
+            {theorems.map((t: any, i: number) => (
+              <div key={i} className="border rounded-lg p-4">
+                <h3 className="font-semibold mb-1">{t.name}</h3>
+                <p className="whitespace-pre-wrap">{t.statement}</p>
+                {t.proof && <p className="text-sm text-muted-foreground mt-2 whitespace-pre-wrap">Démonstration : {t.proof}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {examples.length > 0 && (
+        <section>
+          <h2 className="text-xl font-semibold mb-3 text-purple-600">Exemples</h2>
+          <div className="grid gap-4">
+            {examples.map((ex: any, i: number) => (
+              <div key={i} className="border rounded-lg p-4">
+                <h3 className="font-medium mb-2">{ex.title}</h3>
+                <p className="mb-2 whitespace-pre-wrap">{ex.problem}</p>
+                <div className="bg-gray-50 dark:bg-gray-900 p-3 rounded text-sm font-mono whitespace-pre-wrap">
+                  {typeof ex.solution === "string"
+                    ? ex.solution
+                    : Object.entries(ex.solution || {}).map(([step, desc]: any) => (
+                        <div key={step} className="mb-1">
+                          <span className="font-bold text-purple-500">{step}:</span> {String(desc)}
+                        </div>
+                      ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
 
 function ExercisePreview({ exercise }: { exercise: any }) {
+  const title = exercise?.metadata?.title || exercise?.title || "Exercice généré"
+  const statement = exercise?.problem?.statement || exercise?.problem || ""
+
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
-        <h1 className="text-2xl font-bold mb-2">{exercise.metadata.title}</h1>
-        <div className="flex gap-2 text-sm">
-          <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full">{exercise.metadata.points} points</span>
-        </div>
+        <h1 className="text-2xl font-bold mb-2">{title}</h1>
       </div>
 
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border shadow-sm">
-        <p className="text-lg mb-6">{exercise.problem.statement}</p>
-
-        {exercise.components.multiple_choice && (
-          <div className="space-y-3">
-            {exercise.components.multiple_choice.options.map((opt: any) => (
-              <div key={opt.value} className={`p-3 border rounded-lg flex items-center gap-3 ${opt.value === exercise.components.multiple_choice.correct_option ? 'border-green-500 bg-green-50 dark:bg-green-900/20' : ''}`}>
-                <div className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700 font-bold">
-                  {opt.value}
-                </div>
-                <span>{opt.text}</span>
-              </div>
-            ))}
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border shadow-sm space-y-4">
+        <p className="text-lg whitespace-pre-wrap">{statement}</p>
+        {exercise?.solution && (
+          <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg text-sm whitespace-pre-wrap">
+            <strong>Solution :</strong>
+            <div className="mt-1">{exercise.solution}</div>
           </div>
         )}
       </div>

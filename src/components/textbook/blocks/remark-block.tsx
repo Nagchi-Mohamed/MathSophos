@@ -27,8 +27,7 @@ export function RemarkBlock({ block, children }: RemarkBlockProps) {
         <span>{label}</span>
       </div>
       <div className="text-foreground/90 font-serif text-sm md:text-base leading-relaxed relative clearfix">
-        {children}
-        <MarkdownRenderer content={block.content} />
+        {children ?? <MarkdownRenderer content={block.content} />}
       </div>
     </div>
   );

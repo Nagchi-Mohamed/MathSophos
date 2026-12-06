@@ -260,8 +260,11 @@ export async function generateSeriesWithAI(params: {
     // 3. Build AI prompt
     const contentLabel = isChapter ? "chapitre" : "leçon"
     const { AGGRESSIVE_MATH_CONTENT_PROTOCOL } = await import("@/lib/ai-prompts")
+    const { buildMinisterialPromptContext } = await import("@/lib/moroccan-curriculum-op")
+    const ministerialContext = buildMinisterialPromptContext(params.level, params.stream, titleToUse)
     const prompt = `
       ${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
+      ${ministerialContext}
       
       Rôle : Expert en pédagogie des mathématiques pour le système éducatif marocain (Cycle: ${params.cycle}, Niveau: ${params.level}, Filière: ${params.stream || "Indéfinie"}).
 

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { remarkSectionize } from "@/lib/remark-sectionize";
 import { remarkLatexImages } from "@/lib/remark-latex-images";
 import { VideoPlayerTrigger } from "@/components/content/video-player-trigger";
+import { MathFigure } from "@/components/text/math-figure";
 import { Copy, Check } from "lucide-react";
 
 function CodeCopyButton({ code }: { code: string }) {
@@ -161,9 +162,20 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
             />
           ),
           // Code block styling
-          pre: ({ node, ...props }) => <pre className="bg-transparent p-0 m-0 print:whitespace-pre-wrap break-inside-avoid" data-source-line={node?.position?.start?.line} {...props} />,
+          pre: ({ node, children, ...props }: any) => {
+            const childClass = String((node as any)?.children?.[0]?.properties?.className || '');
+            if (childClass.includes('language-mathfigure') || childClass.includes('language-figure')) {
+              return <div data-source-line={node?.position?.start?.line}>{children}</div>;
+            }
+            return <pre className="bg-transparent p-0 m-0 print:whitespace-pre-wrap break-inside-avoid" data-source-line={node?.position?.start?.line} {...props}>{children}</pre>;
+          },
           code: ({ node, className, children, ...props }: any) => {
             const match = /language-(\w+)/.exec(className || '')
+            const lang = match?.[1]?.toLowerCase()
+            const rawCode = (Array.isArray(children) ? children.join('') : String(children ?? '')).replace(/\n$/, '')
+            if (lang === 'mathfigure' || lang === 'figure') {
+              return <MathFigure spec={rawCode} />
+            }
             const isInline = !match
             return isInline ? (
               <code className="bg-muted rounded px-1.5 py-0.5 text-sm text-orange-600 dark:text-orange-200 font-mono print:bg-gray-100 print:text-black print:border print:border-gray-300" {...props}>
