@@ -150,7 +150,7 @@ export function FichesList({
     if (/SVT/i.test(raw)) return Stream.SC_VIE_TERRE;
     if (/EXP/i.test(raw)) return Stream.SC_EXPERIMENTAL;
     if (/ÉCO|ECO|GESTION/i.test(raw)) return Stream.SC_ECONOMIE;
-    if (/LETTRES/i.test(raw)) return Stream.LETTRES;
+    if (/LETTRES/i.test(raw)) return Stream.LETTRES_HUMAINES;
     return null;
   };
 
