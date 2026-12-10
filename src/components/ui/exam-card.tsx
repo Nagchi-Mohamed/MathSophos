@@ -1,9 +1,23 @@
 import Link from "next/link";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { ExamPdfDownloadButton } from "@/components/exams/exam-pdf-download-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Clock, Eye, Calendar, Award, BookOpen, ArrowRight } from "lucide-react";
+import {
+  FileText,
+  Clock,
+  Eye,
+  Calendar,
+  Award,
+  BookOpen,
+  ArrowRight,
+} from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 
@@ -15,6 +29,8 @@ interface ExamCardProps {
     type: string;
     examType: string | null;
     controlNumber: number | null;
+    cycle: string;
+    level: string;
     semester: number;
     createdAt: Date;
     content?: any;
@@ -38,26 +54,30 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
       if (exam.examType === "NATIONAL") {
         return {
           bar: "from-blue-600 to-indigo-600",
-          badge: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
+          badge:
+            "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
           icon: "text-blue-600 dark:text-blue-400",
         };
       }
       if (exam.examType === "REGIONAL") {
         return {
           bar: "from-purple-600 to-fuchsia-600",
-          badge: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30",
+          badge:
+            "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30",
           icon: "text-purple-600 dark:text-purple-400",
         };
       }
       return {
         bar: "from-emerald-600 to-teal-500",
-        badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+        badge:
+          "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
         icon: "text-emerald-600 dark:text-emerald-400",
       };
     }
     return {
       bar: "from-amber-500 to-orange-500",
-      badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+      badge:
+        "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
       icon: "text-amber-600 dark:text-amber-400",
     };
   };
@@ -71,18 +91,25 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
       ? exam.content.metadata.lessonWeights
       : [];
 
-  const viewLink = showAdminActions ? `/admin/exams/${exam.id}/edit` : `/exams-controls/${exam.id}`;
+  const viewLink = showAdminActions
+    ? `/admin/exams/${exam.id}/edit`
+    : `/exams-controls/${exam.id}`;
 
   return (
     <Card className="group flex flex-col h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-border/80 hover:border-primary/40 overflow-hidden bg-card">
-      <div className={`h-1.5 bg-gradient-to-r ${styles.bar} group-hover:h-2 transition-all duration-300`} />
+      <div
+        className={`h-1.5 bg-gradient-to-r ${styles.bar} group-hover:h-2 transition-all duration-300`}
+      />
 
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2 mb-2.5">
-          <Badge variant="outline" className={`font-semibold text-[11px] ${styles.badge}`}>
+          <Badge
+            variant="outline"
+            className={`font-semibold text-[11px] ${styles.badge}`}
+          >
             {getTypeLabel()}
           </Badge>
-          {exam.level !== 'UNIVERSITY' && exam.cycle !== 'SUPERIEUR' && (
+          {exam.level !== "UNIVERSITY" && exam.cycle !== "SUPERIEUR" && (
             <Badge variant="outline" className="text-[11px] font-medium">
               Semestre {exam.semester}
             </Badge>
@@ -93,7 +120,9 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
           {exam.title}
         </CardTitle>
         {exam.subtitle && (
-          <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{exam.subtitle}</p>
+          <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
+            {exam.subtitle}
+          </p>
         )}
       </CardHeader>
 
@@ -107,16 +136,23 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Award className={`h-3.5 w-3.5 shrink-0 ${styles.icon}`} />
-            <span className="truncate font-medium text-foreground/85">{totalPoints} pts</span>
+            <span className="truncate font-medium text-foreground/85">
+              {totalPoints} pts
+            </span>
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Clock className={`h-3.5 w-3.5 shrink-0 ${styles.icon}`} />
-            <span className="truncate font-medium text-foreground/85">{duration}</span>
+            <span className="truncate font-medium text-foreground/85">
+              {duration}
+            </span>
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Calendar className={`h-3.5 w-3.5 shrink-0 ${styles.icon}`} />
             <span className="truncate text-[11px]">
-              {formatDistanceToNow(new Date(exam.createdAt), { addSuffix: true, locale: fr })}
+              {formatDistanceToNow(new Date(exam.createdAt), {
+                addSuffix: true,
+                locale: fr,
+              })}
             </span>
           </div>
         </div>
@@ -129,7 +165,9 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
                 className="inline-flex items-center gap-1 rounded-md bg-muted/70 px-2 py-0.5 text-[10px] font-medium text-muted-foreground border border-border/50 max-w-full"
               >
                 <span className="truncate max-w-[130px]">{lw.titleFr}</span>
-                <span className="font-mono text-primary font-semibold">{lw.percentage}%</span>
+                <span className="font-mono text-primary font-semibold">
+                  {lw.percentage}%
+                </span>
               </span>
             ))}
             {lessonWeights.length > 3 && (
@@ -146,7 +184,11 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
           {showAdminActions ? (
             <>
               <Link href={`/admin/exams/${exam.id}`} className="flex-1">
-                <Button variant="secondary" size="sm" className="w-full gap-1.5">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-full gap-1.5"
+                >
                   <Eye className={`h-3.5 w-3.5 ${styles.icon}`} />
                   Voir
                 </Button>
@@ -160,7 +202,10 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
             </>
           ) : (
             <Link href={viewLink} className="flex-1">
-              <Button size="sm" className="w-full gap-2 group/btn font-semibold">
+              <Button
+                size="sm"
+                className="w-full gap-2 group/btn font-semibold"
+              >
                 <span>Consulter le sujet & corrigé</span>
                 <ArrowRight className="h-3.5 w-3.5 group-hover/btn:translate-x-1 transition-transform" />
               </Button>

@@ -8,9 +8,19 @@ import {
   getRotatedAdminClient,
   parseGoogleAIError,
 } from "@/lib/google-ai";
-import { repairCorruptedLatex, repairLatexJsonBeforeParse } from "@/lib/latex-repair";
-import { renderMathFigureSvg, tryParseMathFigureSpec, validateMathFigureSpec } from "@/lib/math-figure-svg";
-import { healInvalidFiguresInTextWithAI, resolveFigureTriggersInText } from "@/lib/ai-figure-architect";
+import {
+  repairCorruptedLatex,
+  repairLatexJsonBeforeParse,
+} from "@/lib/latex-repair";
+import {
+  renderMathFigureSvg,
+  tryParseMathFigureSpec,
+  validateMathFigureSpec,
+} from "@/lib/math-figure-svg";
+import {
+  healInvalidFiguresInTextWithAI,
+  resolveFigureTriggersInText,
+} from "@/lib/ai-figure-architect";
 import {
   buildSuperieurPromptContext,
   getSuperieurLessonSpec,
@@ -50,17 +60,21 @@ Pour TOUTE leçon, série d'exercices, contrôle/examen ou fiche pédagogique po
 
 function sanitizeMathFigureBlocks(text: string, contextText = ""): string {
   if (!text) return text;
-  return text.replace(/```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi, (_match, body, offset) => {
-    const spec = tryParseMathFigureSpec(body);
-    if (!spec) return "";
-    const idx = typeof offset === "number" ? offset : 0;
-    const localCtx = `${contextText}\n${text.slice(Math.max(0, idx - 700), idx)}`.trim();
-    const check = validateMathFigureSpec(spec, localCtx);
-    if (!check.valid) return "";
-    const svg = renderMathFigureSvg(spec);
-    if (!svg) return "";
-    return `\`\`\`mathfigure\n${JSON.stringify(spec)}\n\`\`\``;
-  });
+  return text.replace(
+    /```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi,
+    (_match, body, offset) => {
+      const spec = tryParseMathFigureSpec(body);
+      if (!spec) return "";
+      const idx = typeof offset === "number" ? offset : 0;
+      const localCtx =
+        `${contextText}\n${text.slice(Math.max(0, idx - 700), idx)}`.trim();
+      const check = validateMathFigureSpec(spec, localCtx);
+      if (!check.valid) return "";
+      const svg = renderMathFigureSvg(spec);
+      if (!svg) return "";
+      return `\`\`\`mathfigure\n${JSON.stringify(spec)}\n\`\`\``;
+    },
+  );
 }
 
 function findInvalidFiguresInText(text: string, docContext = ""): string[] {
@@ -70,7 +84,8 @@ function findInvalidFiguresInText(text: string, docContext = ""): string[] {
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     const start = m.index ?? 0;
-    const localCtx = `${docContext}\n${text.slice(Math.max(0, start - 700), start)}`.trim();
+    const localCtx =
+      `${docContext}\n${text.slice(Math.max(0, start - 700), start)}`.trim();
     const res = validateMathFigureSpec(m[1], localCtx);
     if (!res.valid) {
       errors.push(...res.issues);
@@ -268,7 +283,10 @@ async function callMinisterJsonAI<T = any>(params: {
       lastError = err;
     }
   }
-  throw lastError || new Error("Impossible de parser la réponse JSON générée par l'IA.");
+  throw (
+    lastError ||
+    new Error("Impossible de parser la réponse JSON générée par l'IA.")
+  );
 }
 
 export async function getSystemAdminUserId(): Promise<string> {
@@ -280,7 +298,9 @@ export async function getSystemAdminUserId(): Promise<string> {
   if (admin) return admin.id;
   const anyUser = await prisma.user.findFirst({ select: { id: true } });
   if (!anyUser) {
-    throw new Error("Aucun utilisateur administrateur trouvé dans la base de données.");
+    throw new Error(
+      "Aucun utilisateur administrateur trouvé dans la base de données.",
+    );
   }
   return anyUser.id;
 }
@@ -296,7 +316,11 @@ export function evaluateLessonOPCompliance(lesson: {
   const reasons: string[] = [];
   const content = lesson.contentFr || "";
 
-  if (!content || content.trim().length < 800 || content.includes("bientôt disponible")) {
+  if (
+    !content ||
+    content.trim().length < 800 ||
+    content.includes("bientôt disponible")
+  ) {
     reasons.push("Contenu absent, placeholder ou trop court.");
     return { compliant: false, reasons };
   }
@@ -307,14 +331,24 @@ export function evaluateLessonOPCompliance(lesson: {
   if (!/Pr[ée]requis/i.test(content)) {
     reasons.push("Section 'Prérequis' manquante.");
   }
-  if (!/###\s+(?:D[ée]finition|Th[ée]or[eè]me|Propri[ée]t[ée]|Exemple)/i.test(content)) {
-    reasons.push("Blocs structurés TextbookReader (### Définition / Théorème / Exemple) absents.");
+  if (
+    !/###\s+(?:D[ée]finition|Th[ée]or[eè]me|Propri[ée]t[ée]|Exemple)/i.test(
+      content,
+    )
+  ) {
+    reasons.push(
+      "Blocs structurés TextbookReader (### Définition / Théorème / Exemple) absents.",
+    );
   }
   if (/\\latex\{/.test(content)) {
     reasons.push("Contient des macros obsolètes \\latex{...}.");
   }
 
-  const scope = ContentValidator.validateScope(content, lesson.level, lesson.stream);
+  const scope = ContentValidator.validateScope(
+    content,
+    lesson.level,
+    lesson.stream,
+  );
   if (!scope.isWithinScope) {
     reasons.push(...scope.violations);
   }
@@ -328,7 +362,9 @@ export function evaluateLessonOPCompliance(lesson: {
  * - Aligns semester & order on existing matched lessons
  * - Seeds official AiContext presets if empty
  */
-export async function syncMoroccanCurriculum(options?: { publishExisting?: boolean }) {
+export async function syncMoroccanCurriculum(options?: {
+  publishExisting?: boolean;
+}) {
   let lessonsCreated = 0;
   let lessonsAligned = 0;
   let lessonsPublished = 0;
@@ -338,38 +374,45 @@ export async function syncMoroccanCurriculum(options?: { publishExisting?: boole
   const ministerialContexts = [
     {
       name: "Ministre IA — Inspecteur Collège (OP Août 2009)",
-      description: "Inspecteur pédagogique officiel pour la 1AC, 2AC et 3AC (APIC) au Maroc.",
+      description:
+        "Inspecteur pédagogique officiel pour la 1AC, 2AC et 3AC (APIC) au Maroc.",
       systemPrompt:
         "Tu es Inspecteur Pédagogique Principal des Mathématiques au Cycle Collégial (MENPS Maroc, OP Août 2009). Respecte l'approche par situations-problèmes, la progressivité géométrique/numérique et les limites strictes du programme du collège.",
     },
     {
       name: "Ministre IA — Inspecteur Lycée (OP Nov 2007)",
-      description: "Inspecteur pédagogique officiel pour TC, 1BAC et 2BAC toutes filières au Maroc.",
+      description:
+        "Inspecteur pédagogique officiel pour TC, 1BAC et 2BAC toutes filières au Maroc.",
       systemPrompt:
         "Tu es Inspecteur Pédagogique Principal des Mathématiques au Cycle Secondaire Qualifiant (MENPS Maroc, OP Nov 2007). Respecte scrupuleusement les capacités attendues, la rigueur démonstrative adaptée à la filière et les interdictions hors-programme.",
     },
     {
       name: "Ministre IA — Professeur Supérieur & CPGE (BibMath / CNC)",
-      description: "Référentiel académique Supérieur (CPGE MPSI/MP, FST MIP, Licence SMA).",
+      description:
+        "Référentiel académique Supérieur (CPGE MPSI/MP, FST MIP, Licence SMA).",
       systemPrompt:
         "Tu es Professeur Agrégé de Chaire Supérieure (CPGE Maroc MPSI/MP & Licence SMA). Rédige des cours d'une rigueur mathématique irréprochable avec démonstrations complètes, contre-exemples et figures géométriques/analytiques précises.",
     },
     {
       name: "Générateur Examens — Cadre de Référence CNEEA",
-      description: "Concepteur officiel de contrôles continus et examens normalisés (20 pts).",
+      description:
+        "Concepteur officiel de contrôles continus et examens normalisés (20 pts).",
       systemPrompt:
         "Tu es membre de la commission nationale d'élaboration des sujets de mathématiques (CNEEA Maroc). Respecte le Cadre de Référence officiel, la pondération des domaines, le barème exact sur 20 points et les verbes d'action officiels.",
     },
     {
       name: "Tuteur Mathématiques Bienveillant",
-      description: "Assistant pédagogique socratique pour guider les élèves marocains.",
+      description:
+        "Assistant pédagogique socratique pour guider les élèves marocains.",
       systemPrompt:
         "Tu es un professeur de mathématiques marocain bienveillant. Guide l'élève étape par étape avec des méthodes conformes au programme marocain et des formules KaTeX claires ($...$, $$...$$).",
     },
   ];
 
   for (const ctx of ministerialContexts) {
-    const existingCtx = await prisma.aiContext.findUnique({ where: { name: ctx.name } });
+    const existingCtx = await prisma.aiContext.findUnique({
+      where: { name: ctx.name },
+    });
     if (!existingCtx) {
       await prisma.aiContext.create({ data: ctx });
       contextsCreated++;
@@ -408,7 +451,7 @@ export async function syncMoroccanCurriculum(options?: { publishExisting?: boole
   for (const spec of OFFICIAL_CURRICULUM_OP) {
     for (const targetStream of spec.streams) {
       const sameTrack = existingLessons.filter(
-        (l) => l.level === spec.level && l.stream === targetStream
+        (l) => l.level === spec.level && l.stream === targetStream,
       );
 
       // Find matching existing lesson
@@ -442,10 +485,14 @@ export async function syncMoroccanCurriculum(options?: { publishExisting?: boole
           if (shouldPublish) lessonsPublished++;
         }
       } else {
-        const baseSlug = slugify(`${spec.level}-${targetStream}-${spec.titleFr}`);
+        const baseSlug = slugify(
+          `${spec.level}-${targetStream}-${spec.titleFr}`,
+        );
         let uniqueSlug = baseSlug;
         let counter = 1;
-        while (await prisma.lesson.findUnique({ where: { slug: uniqueSlug } })) {
+        while (
+          await prisma.lesson.findUnique({ where: { slug: uniqueSlug } })
+        ) {
           uniqueSlug = `${baseSlug}-${counter++}`;
         }
 
@@ -505,7 +552,9 @@ export async function syncMoroccanCurriculum(options?: { publishExisting?: boole
       if (!modRow) {
         let uniqueModSlug = modSpec.slug;
         let mc = 1;
-        while (await prisma.module.findUnique({ where: { slug: uniqueModSlug } })) {
+        while (
+          await prisma.module.findUnique({ where: { slug: uniqueModSlug } })
+        ) {
           uniqueModSlug = `${modSpec.slug}-${mc++}`;
         }
         modRow = await prisma.module.create({
@@ -530,10 +579,14 @@ export async function syncMoroccanCurriculum(options?: { publishExisting?: boole
           },
         });
         if (!existingUni) {
-          const baseSlug = slugify(`sup-${stSpec.slug}-${modSpec.slug}-${lSpec.titleFr}`);
+          const baseSlug = slugify(
+            `sup-${stSpec.slug}-${modSpec.slug}-${lSpec.titleFr}`,
+          );
           let uniqueSlug = baseSlug;
           let lc = 1;
-          while (await prisma.lesson.findUnique({ where: { slug: uniqueSlug } })) {
+          while (
+            await prisma.lesson.findUnique({ where: { slug: uniqueSlug } })
+          ) {
             uniqueSlug = `${baseSlug}-${lc++}`;
           }
           await prisma.lesson.create({
@@ -552,7 +605,11 @@ export async function syncMoroccanCurriculum(options?: { publishExisting?: boole
             },
           });
           supLessonsCreated++;
-        } else if (options?.publishExisting && (existingUni.contentFr?.length || 0) > 500 && existingUni.status !== LessonStatus.PUBLISHED) {
+        } else if (
+          options?.publishExisting &&
+          (existingUni.contentFr?.length || 0) > 500 &&
+          existingUni.status !== LessonStatus.PUBLISHED
+        ) {
           await prisma.lesson.update({
             where: { id: existingUni.id },
             data: { status: LessonStatus.PUBLISHED },
@@ -578,7 +635,7 @@ export async function syncMoroccanCurriculum(options?: { publishExisting?: boole
  */
 export async function ministerGenerateLesson(
   lessonId: string,
-  options?: { force?: boolean; publish?: boolean }
+  options?: { force?: boolean; publish?: boolean },
 ) {
   const lesson = await prisma.lesson.findUnique({ where: { id: lessonId } });
   if (!lesson) throw new Error("Leçon introuvable");
@@ -586,20 +643,30 @@ export async function ministerGenerateLesson(
   if (!options?.force) {
     const check = evaluateLessonOPCompliance(lesson);
     if (check.compliant) {
-      if (options?.publish !== false && lesson.status !== LessonStatus.PUBLISHED) {
+      if (
+        options?.publish !== false &&
+        lesson.status !== LessonStatus.PUBLISHED
+      ) {
         await prisma.lesson.update({
           where: { id: lesson.id },
           data: { status: LessonStatus.PUBLISHED },
         });
       }
-      return { skipped: true, reason: "Déjà conforme aux Orientations Pédagogiques." };
+      return {
+        skipped: true,
+        reason: "Déjà conforme aux Orientations Pédagogiques.",
+      };
     }
   }
 
   const isUniversity = lesson.level === EducationalLevel.UNIVERSITY;
   const ministerialContext = isUniversity
     ? buildSuperieurPromptContext(lesson.titleFr)
-    : buildMinisterialPromptContext(lesson.level, lesson.stream, lesson.titleFr);
+    : buildMinisterialPromptContext(
+        lesson.level,
+        lesson.stream,
+        lesson.titleFr,
+      );
   const spec = isUniversity
     ? getSuperieurLessonSpec(lesson.titleFr)
     : getOfficialLessonSpec(lesson.level, lesson.stream, lesson.titleFr);
@@ -614,7 +681,10 @@ export async function ministerGenerateLesson(
     });
     if (refs.length > 0) {
       refSnippets = refs
-        .map((r) => `### Référence : ${r.title}\n${(r.textContent || "").slice(0, 2500)}`)
+        .map(
+          (r) =>
+            `### Référence : ${r.title}\n${(r.textContent || "").slice(0, 2500)}`,
+        )
         .join("\n\n");
     }
   } catch {
@@ -704,11 +774,15 @@ QUOTAS DE PROFONDEUR OBLIGATOIRES :
 - Au moins 3 à 5 méthodes types ("Comment montrer que...") en étapes numérotées ;
 - Au moins 5 à 6 exemples résolus étape par étape (chaque ligne de calcul explicitée) et 5 à 6 exercices d'application progressifs avec solutions modèles complètes ;
 - Au moins 2 à 4 figures GeoGebra/courbes/droites réelles via "figure" ou [[FIGURE_TRIGGER:{...}]].
-${isUniversity ? `
+${
+  isUniversity
+    ? `
 EXIGENCE SPÉCIALE SUPÉRIEUR (STANDARD BIBMATH CPGE MPSI/MP / LICENCE SMA-MIP) :
 - Rigueur axiomatique et quantificateurs ($\\forall, \\exists, \\varepsilon$) irréprochables ;
 - Chaque théorème fondamental DOIT comporter sa **DÉMONSTRATION INTÉGRALE RIGOUREUSE** (équivalente à un cours complet BibMath.net) ;
-- Contre-exemples célèbres explicites et méthodes types de concours (CNC, Centrale, X, Mines-Ponts).` : ""}
+- Contre-exemples célèbres explicites et méthodes types de concours (CNC, Centrale, X, Mines-Ponts).`
+    : ""
+}
 ${spec ? `Utilise TOUTES les capacités attendues officielles (${spec.capacities.length} capacités) et couvre TOUS les contenus du programme (${spec.programContents.length} points).` : ""}
 
 RAPPELS CRITIQUES :
@@ -739,15 +813,28 @@ RAPPELS CRITIQUES :
     markdown = latexPreprocessor.normalizeDelimiters(markdown);
 
     const sanitized = ContentValidator.sanitizeContent(markdown);
-    const trigRes = await resolveFigureTriggersInText(sanitized.sanitized, lesson.titleFr);
-    const healedRes = await healInvalidFiguresInTextWithAI(trigRes.text, lesson.titleFr);
+    const trigRes = await resolveFigureTriggersInText(
+      sanitized.sanitized,
+      lesson.titleFr,
+    );
+    const healedRes = await healInvalidFiguresInTextWithAI(
+      trigRes.text,
+      lesson.titleFr,
+    );
     markdown = sanitizeMathFigureBlocks(healedRes.text, lesson.titleFr);
 
-    const scopeCheck = ContentValidator.validateScope(markdown, lesson.level, lesson.stream);
+    const scopeCheck = ContentValidator.validateScope(
+      markdown,
+      lesson.level,
+      lesson.stream,
+    );
     if (scopeCheck.isWithinScope || attempt === 3) {
       finalMarkdown = markdown;
       if (!scopeCheck.isWithinScope) {
-        console.warn(`[AI Minister] Scope warning on ${lesson.titleFr}:`, scopeCheck.violations);
+        console.warn(
+          `[AI Minister] Scope warning on ${lesson.titleFr}:`,
+          scopeCheck.violations,
+        );
       }
       break;
     }
@@ -759,7 +846,10 @@ RAPPELS CRITIQUES :
     where: { id: lesson.id },
     data: {
       contentFr: finalMarkdown,
-      status: options?.publish !== false ? LessonStatus.PUBLISHED : LessonStatus.AI_GENERATED,
+      status:
+        options?.publish !== false
+          ? LessonStatus.PUBLISHED
+          : LessonStatus.AI_GENERATED,
       updatedAt: new Date(),
     },
   });
@@ -776,7 +866,7 @@ RAPPELS CRITIQUES :
  */
 export async function ministerGenerateSeries(
   lessonId: string,
-  options?: { exerciseCount?: number; force?: boolean }
+  options?: { exerciseCount?: number; force?: boolean },
 ) {
   const lesson = await prisma.lesson.findUnique({
     where: { id: lessonId },
@@ -798,7 +888,11 @@ export async function ministerGenerateSeries(
   const isUniversity = lesson.level === "UNIVERSITY";
   const ministerialContext = isUniversity
     ? buildSuperieurPromptContext(lesson.titleFr)
-    : buildMinisterialPromptContext(lesson.level, lesson.stream, lesson.titleFr);
+    : buildMinisterialPromptContext(
+        lesson.level,
+        lesson.stream,
+        lesson.titleFr,
+      );
 
   const systemPrompt = `${STRICT_EXAM_EXERCISE_PROMPT}
 
@@ -839,7 +933,11 @@ CONFORMITÉ STRICTE ET PROFONDEUR EXHAUSTIVE :
   const { data: parsed, providerUsed } = await callMinisterJsonAI<{
     title?: string;
     description?: string;
-    exercises: Array<{ problemTextFr: string; solutionFr: string; hints?: string[] }>;
+    exercises: Array<{
+      problemTextFr: string;
+      solutionFr: string;
+      hints?: string[];
+    }>;
   }>({
     systemPrompt,
     userPrompt,
@@ -853,28 +951,39 @@ CONFORMITÉ STRICTE ET PROFONDEUR EXHAUSTIVE :
   const normalizedExercises = await Promise.all(
     parsed.exercises.map(async (ex, idx) => {
       const probSan = ContentValidator.sanitizeContent(
-        latexPreprocessor.normalizeDelimiters(ex.problemTextFr || "")
+        latexPreprocessor.normalizeDelimiters(ex.problemTextFr || ""),
       ).sanitized;
-      const probTrig = await resolveFigureTriggersInText(probSan, lesson.titleFr);
-      const probHeal = await healInvalidFiguresInTextWithAI(probTrig.text, lesson.titleFr);
+      const probTrig = await resolveFigureTriggersInText(
+        probSan,
+        lesson.titleFr,
+      );
+      const probHeal = await healInvalidFiguresInTextWithAI(
+        probTrig.text,
+        lesson.titleFr,
+      );
       const cleanProb = sanitizeMathFigureBlocks(probHeal.text, probHeal.text);
 
       const solSan = ContentValidator.sanitizeContent(
-        latexPreprocessor.normalizeDelimiters(ex.solutionFr || "")
+        latexPreprocessor.normalizeDelimiters(ex.solutionFr || ""),
       ).sanitized;
       const solTrig = await resolveFigureTriggersInText(solSan, cleanProb);
-      const solHeal = await healInvalidFiguresInTextWithAI(solTrig.text, cleanProb);
+      const solHeal = await healInvalidFiguresInTextWithAI(
+        solTrig.text,
+        cleanProb,
+      );
       const cleanSol = sanitizeMathFigureBlocks(solHeal.text, cleanProb);
 
       return {
         slugSuffix: `ex-${idx + 1}-${Date.now().toString(36)}`,
         problemTextFr: cleanProb,
         solutionFr: cleanSol,
-        hints: Array.isArray(ex.hints) ? ex.hints.map((h) => repairCorruptedLatex(String(h || ""))) : [],
+        hints: Array.isArray(ex.hints)
+          ? ex.hints.map((h) => repairCorruptedLatex(String(h || "")))
+          : [],
         order: idx + 1,
         lessonId: lesson.id,
       };
-    })
+    }),
   );
 
   let seriesId = "";
@@ -886,10 +995,12 @@ CONFORMITÉ STRICTE ET PROFONDEUR EXHAUSTIVE :
     const updated = await prisma.series.update({
       where: { id: existingSeriesId },
       data: {
-        title: repairCorruptedLatex(parsed.title || `Série d'exercices : ${lesson.titleFr}`),
+        title: repairCorruptedLatex(
+          parsed.title || `Série d'exercices : ${lesson.titleFr}`,
+        ),
         description: repairCorruptedLatex(
           parsed.description ||
-            `Série progressive conforme aux exigences officielles — ${lesson.titleFr}`
+            `Série progressive conforme aux exigences officielles — ${lesson.titleFr}`,
         ),
         educationalStreamId: lesson.educationalStreamId || undefined,
         public: true,
@@ -910,16 +1021,20 @@ CONFORMITÉ STRICTE ET PROFONDEUR EXHAUSTIVE :
     const baseSlug = slugify(`serie-${lesson.slug}`);
     let uniqueSeriesSlug = baseSlug;
     let counter = 1;
-    while (await prisma.series.findUnique({ where: { slug: uniqueSeriesSlug } })) {
+    while (
+      await prisma.series.findUnique({ where: { slug: uniqueSeriesSlug } })
+    ) {
       uniqueSeriesSlug = `${baseSlug}-${counter++}`;
     }
 
     const series = await prisma.series.create({
       data: {
-        title: repairCorruptedLatex(parsed.title || `Série d'exercices : ${lesson.titleFr}`),
+        title: repairCorruptedLatex(
+          parsed.title || `Série d'exercices : ${lesson.titleFr}`,
+        ),
         description: repairCorruptedLatex(
           parsed.description ||
-            `Série progressive conforme aux exigences officielles — ${lesson.titleFr}`
+            `Série progressive conforme aux exigences officielles — ${lesson.titleFr}`,
         ),
         slug: uniqueSeriesSlug,
         cycle,
@@ -963,10 +1078,12 @@ export async function ministerGenerateExam(
     educationalStreamId?: string;
     moduleId?: string;
     lessonId?: string;
-  }
+  },
 ) {
   const isOfficial = "cadreReferenceWeights" in blueprint;
-  const directive = isOfficial ? getStreamDirective(blueprint.level, blueprint.stream) : null;
+  const directive = isOfficial
+    ? getStreamDirective(blueprint.level, blueprint.stream)
+    : null;
 
   const systemPrompt = `${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
 
@@ -1041,14 +1158,27 @@ RÈGLES IMPÉRATIVES (PROFONDEUR & ZÉRO RACCOURCI) :
   // Clean LaTeX, resolve FIGURE_TRIGGER markers via GeoGebra Architect, & sanitize MathFigures across exercises
   const cleanedExercises = await Promise.all(
     parsed.exercises.map(async (ex) => {
-      const pSan = ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(ex.problem || "")).sanitized;
+      const pSan = ContentValidator.sanitizeContent(
+        latexPreprocessor.normalizeDelimiters(ex.problem || ""),
+      ).sanitized;
       const pTrig = await resolveFigureTriggersInText(pSan, blueprint.title);
-      const pHeal = await healInvalidFiguresInTextWithAI(pTrig.text, `${blueprint.title}\n${pTrig.text}`);
+      const pHeal = await healInvalidFiguresInTextWithAI(
+        pTrig.text,
+        `${blueprint.title}\n${pTrig.text}`,
+      );
       const problem = sanitizeMathFigureBlocks(pHeal.text, pHeal.text);
 
-      const sSan = ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(ex.solution || "")).sanitized;
-      const sTrig = await resolveFigureTriggersInText(sSan, `${blueprint.title}\n${problem}`);
-      const sHeal = await healInvalidFiguresInTextWithAI(sTrig.text, `${blueprint.title}\n${problem}`);
+      const sSan = ContentValidator.sanitizeContent(
+        latexPreprocessor.normalizeDelimiters(ex.solution || ""),
+      ).sanitized;
+      const sTrig = await resolveFigureTriggersInText(
+        sSan,
+        `${blueprint.title}\n${problem}`,
+      );
+      const sHeal = await healInvalidFiguresInTextWithAI(
+        sTrig.text,
+        `${blueprint.title}\n${problem}`,
+      );
       const solution = sanitizeMathFigureBlocks(sHeal.text, problem);
 
       return {
@@ -1058,16 +1188,20 @@ RÈGLES IMPÉRATIVES (PROFONDEUR & ZÉRO RACCOURCI) :
         solution,
         spaceLines: ex.spaceLines ?? 0,
       };
-    })
+    }),
   );
 
-  const computedTotal = cleanedExercises.reduce((acc, e) => acc + (Number(e.points) || 0), 0);
+  const computedTotal = cleanedExercises.reduce(
+    (acc, e) => acc + (Number(e.points) || 0),
+    0,
+  );
   const contentJson = {
     title: blueprint.title,
     subtitle: blueprint.subtitle,
     duration: blueprint.duration,
     instructions: repairCorruptedLatex(
-      parsed.instructions || `Durée : ${blueprint.duration} — Barème : 20 points`
+      parsed.instructions ||
+        `Durée : ${blueprint.duration} — Barème : 20 points`,
     ),
     exercises: cleanedExercises,
     totalPoints: computedTotal || 20,
@@ -1098,7 +1232,9 @@ RÈGLES IMPÉRATIVES (PROFONDEUR & ZÉRO RACCOURCI) :
       data: {
         subtitle: blueprint.subtitle,
         content: contentJson,
-        ...(options?.educationalStreamId ? { educationalStreamId: options.educationalStreamId } : {}),
+        ...(options?.educationalStreamId
+          ? { educationalStreamId: options.educationalStreamId }
+          : {}),
         ...(options?.moduleId ? { moduleId: options.moduleId } : {}),
         ...(options?.lessonId ? { lessonId: options.lessonId } : {}),
       },
@@ -1138,12 +1274,14 @@ RÈGLES IMPÉRATIVES (PROFONDEUR & ZÉRO RACCOURCI) :
 export async function ministerGenerateFiche(
   lessonId: string,
   authorUserId: string,
-  options?: { force?: boolean }
+  options?: { force?: boolean },
 ) {
   const lesson = await prisma.lesson.findUnique({ where: { id: lessonId } });
   if (!lesson) throw new Error("Leçon introuvable");
   if (lesson.level === EducationalLevel.UNIVERSITY) {
-    throw new Error("Les fiches pédagogiques ne concernent que le Collège et le Lycée (pas le Supérieur).");
+    throw new Error(
+      "Les fiches pédagogiques ne concernent que le Collège et le Lycée (pas le Supérieur).",
+    );
   }
 
   const existing = await prisma.pedagogicalSheet.findFirst({
@@ -1155,20 +1293,23 @@ export async function ministerGenerateFiche(
     select: { id: true },
   });
   if (existing && !options?.force) {
-    return { skipped: true, reason: "Fiche pédagogique publique déjà existante." };
+    return {
+      skipped: true,
+      reason: "Fiche pédagogique publique déjà existante.",
+    };
   }
 
-  const isUniversity = lesson.level === EducationalLevel.UNIVERSITY;
-  if (isUniversity) {
-    throw new Error("Les fiches pédagogiques ne concernent que le Collège et le Lycée (pas le Supérieur).");
-  }
-  const spec = isUniversity
-    ? getSuperieurLessonSpec(lesson.titleFr)
-    : getOfficialLessonSpec(lesson.level, lesson.stream, lesson.titleFr);
-  const directive = isUniversity ? null : getStreamDirective(lesson.level, lesson.stream);
-  const ministerialContext = isUniversity
-    ? buildSuperieurPromptContext(lesson.titleFr)
-    : buildMinisterialPromptContext(lesson.level, lesson.stream, lesson.titleFr);
+  const spec = getOfficialLessonSpec(
+    lesson.level,
+    lesson.stream,
+    lesson.titleFr,
+  );
+  const directive = getStreamDirective(lesson.level, lesson.stream);
+  const ministerialContext = buildMinisterialPromptContext(
+    lesson.level,
+    lesson.stream,
+    lesson.titleFr,
+  );
 
   const systemPrompt = `${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
 
@@ -1229,9 +1370,14 @@ Exigences strictes MENPS :
     ? await Promise.all(
         parsed.content.map(async (s: any, idx: number) => {
           const processSessionField = async (rawVal: string) => {
-            const san = ContentValidator.sanitizeContent(latexPreprocessor.normalizeDelimiters(rawVal || "")).sanitized;
+            const san = ContentValidator.sanitizeContent(
+              latexPreprocessor.normalizeDelimiters(rawVal || ""),
+            ).sanitized;
             const trig = await resolveFigureTriggersInText(san, lesson.titleFr);
-            const healed = await healInvalidFiguresInTextWithAI(trig.text, lesson.titleFr);
+            const healed = await healInvalidFiguresInTextWithAI(
+              trig.text,
+              lesson.titleFr,
+            );
             return sanitizeMathFigureBlocks(healed.text, healed.text);
           };
           return {
@@ -1242,34 +1388,53 @@ Exigences strictes MENPS :
             traceEcrite: await processSessionField(s.traceEcrite || ""),
             evaluation: await processSessionField(s.evaluation || ""),
           };
-        })
+        }),
       )
     : [];
 
   const ficheData = {
     userId: authorUserId,
-    teacherName: process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Commission Pédagogique MENPS",
+    teacherName:
+      process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Commission Pédagogique MENPS",
     schoolName: "Plateforme MathSophos — Référentiel National",
     gradeLevel: lesson.level,
-    stream: directive?.label || (spec && "streamName" in spec ? spec.streamName : lesson.stream),
+    stream: String(
+      directive?.label ||
+        (spec && "streamName" in spec ? spec.streamName : lesson.stream) ||
+        "",
+    ),
     lessonTitle: lesson.titleFr,
     subject: "Mathématiques",
     schoolYear: "2025 – 2026",
     textbook: spec?.textbookRef || "Al Moufid / An-Najah",
     duration: parsed.duration || spec?.officialHours || "8 heures",
-    capacities: repairCorruptedLatex(parsed.capacities || spec?.capacities.map((c) => `• ${c}`).join("\n") || ""),
+    capacities: repairCorruptedLatex(
+      parsed.capacities ||
+        spec?.capacities.map((c) => `• ${c}`).join("\n") ||
+        "",
+    ),
     programContents: repairCorruptedLatex(
-      parsed.programContents || spec?.programContents.map((p) => `• ${p}`).join("\n") || ""
+      parsed.programContents ||
+        spec?.programContents.map((p) => `• ${p}`).join("\n") ||
+        "",
     ),
     pedagogicalGuidelines: repairCorruptedLatex(
-      parsed.pedagogicalGuidelines || spec?.pedagogicalGuidelines.join("\n") || ""
+      parsed.pedagogicalGuidelines ||
+        spec?.pedagogicalGuidelines.join("\n") ||
+        "",
     ),
-    prerequisites: repairCorruptedLatex(parsed.prerequisites || spec?.prerequisites.join(", ") || ""),
+    prerequisites: repairCorruptedLatex(
+      parsed.prerequisites || spec?.prerequisites.join(", ") || "",
+    ),
     extensions: repairCorruptedLatex(parsed.extensions || ""),
-    didacticTools: parsed.didacticTools || "Tableau, manuel scolaire officiel, calculatrice, GeoGebra",
+    didacticTools:
+      parsed.didacticTools ||
+      "Tableau, manuel scolaire officiel, calculatrice, GeoGebra",
     content: sessions,
     bilanSequence: repairCorruptedLatex(parsed.bilanSequence || ""),
-    difficultiesObserved: repairCorruptedLatex(parsed.difficultiesObserved || ""),
+    difficultiesObserved: repairCorruptedLatex(
+      parsed.difficultiesObserved || "",
+    ),
     remediationProposed: repairCorruptedLatex(parsed.remediationProposed || ""),
     observations: repairCorruptedLatex(parsed.observations || ""),
     semester: lesson.semester,
@@ -1331,15 +1496,17 @@ export async function getMinisterialCoverageReport() {
     select: { id: true, gradeLevel: true, lessonTitle: true, isPublic: true },
   });
 
-  const seriesByLesson = new Set(series.filter((s) => s.lessonId).map((s) => s.lessonId!));
+  const seriesByLesson = new Set(
+    series.filter((s) => s.lessonId).map((s) => s.lessonId!),
+  );
   const blueprints = getOfficialExamBlueprints();
 
   const tracks = STREAM_DIRECTIVES.map((dir) => {
     const trackLessons = lessons.filter(
-      (l) => l.level === dir.level && l.stream === dir.stream
+      (l) => l.level === dir.level && l.stream === dir.stream,
     );
     const officialExpected = OFFICIAL_CURRICULUM_OP.filter(
-      (o) => o.level === dir.level && o.streams.includes(dir.stream)
+      (o) => o.level === dir.level && o.streams.includes(dir.stream),
     ).length;
 
     let compliantCount = 0;
@@ -1353,7 +1520,10 @@ export async function getMinisterialCoverageReport() {
       if (seriesByLesson.has(l.id)) withSeriesCount++;
       if (
         fiches.some(
-          (f) => f.gradeLevel === l.level && f.lessonTitle === l.titleFr && f.isPublic
+          (f) =>
+            f.gradeLevel === l.level &&
+            f.lessonTitle === l.titleFr &&
+            f.isPublic,
         )
       ) {
         withFicheCount++;
@@ -1361,10 +1531,10 @@ export async function getMinisterialCoverageReport() {
     }
 
     const expectedExams = blueprints.filter(
-      (b) => b.level === dir.level && b.stream === dir.stream
+      (b) => b.level === dir.level && b.stream === dir.stream,
     ).length;
     const actualExams = exams.filter(
-      (e) => e.level === dir.level && e.stream === dir.stream
+      (e) => e.level === dir.level && e.stream === dir.stream,
     ).length;
 
     return {
@@ -1383,23 +1553,33 @@ export async function getMinisterialCoverageReport() {
   });
 
   const supExpectedLessons = SUPERIEUR_CURRICULUM_CATALOG.reduce(
-    (acc, st) => acc + st.modules.reduce((mAcc, m) => mAcc + m.lessons.length, 0),
-    0
+    (acc, st) =>
+      acc + st.modules.reduce((mAcc, m) => mAcc + m.lessons.length, 0),
+    0,
   );
-  const supLessons = lessons.filter((l) => l.level === EducationalLevel.UNIVERSITY);
+  const supLessons = lessons.filter(
+    (l) => l.level === EducationalLevel.UNIVERSITY,
+  );
   const supExpectedExams = SUPERIEUR_EXAM_BLUEPRINTS.length;
-  const supActualExams = exams.filter((e) => e.level === EducationalLevel.UNIVERSITY).length;
+  const supActualExams = exams.filter(
+    (e) => e.level === EducationalLevel.UNIVERSITY,
+  ).length;
   const supTrack = {
     level: EducationalLevel.UNIVERSITY,
     stream: Stream.NONE,
     label: "Supérieur (CPGE MPSI/MP, MIP, Licence SMA)",
     officialExpected: supExpectedLessons,
     dbLessons: supLessons.length,
-    publishedCount: supLessons.filter((l) => l.status === LessonStatus.PUBLISHED).length,
+    publishedCount: supLessons.filter(
+      (l) => l.status === LessonStatus.PUBLISHED,
+    ).length,
     compliantCount: supLessons.filter((l) => l.isOpCompliant).length,
     withSeriesCount: supLessons.filter((l) => seriesByLesson.has(l.id)).length,
     withFicheCount: supLessons.filter((l) =>
-      fiches.some((f) => f.gradeLevel === l.level && f.lessonTitle === l.titleFr && f.isPublic)
+      fiches.some(
+        (f) =>
+          f.gradeLevel === l.level && f.lessonTitle === l.titleFr && f.isPublic,
+      ),
     ).length,
     expectedExams: supExpectedExams,
     actualExams: supActualExams,
@@ -1408,9 +1588,13 @@ export async function getMinisterialCoverageReport() {
   const allTracks = [...tracks, supTrack];
 
   const totals = {
-    officialLessonsExpected: allTracks.reduce((a, t) => a + t.officialExpected, 0),
+    officialLessonsExpected: allTracks.reduce(
+      (a, t) => a + t.officialExpected,
+      0,
+    ),
     dbLessons: lessons.length,
-    publishedLessons: lessons.filter((l) => l.status === LessonStatus.PUBLISHED).length,
+    publishedLessons: lessons.filter((l) => l.status === LessonStatus.PUBLISHED)
+      .length,
     compliantLessons: lessons.filter((l) => l.isOpCompliant).length,
     totalSeries: series.length,
     lessonsWithSeries: lessons.filter((l) => seriesByLesson.has(l.id)).length,
@@ -1428,7 +1612,8 @@ export async function getMinisterialCoverageReport() {
  */
 function hasSevereContentIssues(text: string): boolean {
   if (!text || text.trim().length < 250) return true;
-  if (/bient[ôo]t disponible|en cours de r[ée]daction|\\latex\{/i.test(text)) return true;
+  if (/bient[ôo]t disponible|en cours de r[ée]daction|\\latex\{/i.test(text))
+    return true;
   // Ignore fenced code blocks (such as ```mathfigure```) and $$...$$ display math before parity check
   const withoutCode = text.replace(/```[\s\S]*?```/g, " ");
   const withoutDisplay = withoutCode.replace(/\$\$[\s\S]*?\$\$/g, " ");
@@ -1469,8 +1654,12 @@ export async function updateAuditScheduleConfig(input: {
     where: { id: "singleton" },
     update: {
       ...(typeof input.enabled === "boolean" ? { enabled: input.enabled } : {}),
-      ...(input.intervalDays !== undefined ? { intervalDays: safeInterval } : {}),
-      ...(safeRebuilds !== undefined ? { maxAiRebuildsPerRun: safeRebuilds } : {}),
+      ...(input.intervalDays !== undefined
+        ? { intervalDays: safeInterval }
+        : {}),
+      ...(safeRebuilds !== undefined
+        ? { maxAiRebuildsPerRun: safeRebuilds }
+        : {}),
     },
     create: {
       id: "singleton",
@@ -1507,7 +1696,9 @@ export async function inspectAndHealPlatformContent(options?: {
           intervalDays: config.intervalDays,
           status: "SKIPPED",
           completedAt: new Date(),
-          report: { reason: "Automatic periodic audit is disabled in configuration." },
+          report: {
+            reason: "Automatic periodic audit is disabled in configuration.",
+          },
         },
       });
       return { skipped: true, run: skipped, reason: "Disabled in config" };
@@ -1528,7 +1719,11 @@ export async function inspectAndHealPlatformContent(options?: {
             },
           },
         });
-        return { skipped: true, run: skipped, reason: "Interval not elapsed yet" };
+        return {
+          skipped: true,
+          run: skipped,
+          reason: "Interval not elapsed yet",
+        };
       }
     }
   }
@@ -1553,8 +1748,18 @@ export async function inspectAndHealPlatformContent(options?: {
     fichesScanned: 0,
     fichesLatexFixed: 0,
     aiAuditedCount: 0,
-    regeneratedItems: [] as Array<{ kind: string; id: string; title: string; reason: string }>,
-    flaggedItems: [] as Array<{ kind: string; id: string; title: string; reason: string }>,
+    regeneratedItems: [] as Array<{
+      kind: string;
+      id: string;
+      title: string;
+      reason: string;
+    }>,
+    flaggedItems: [] as Array<{
+      kind: string;
+      id: string;
+      title: string;
+      reason: string;
+    }>,
   };
 
   try {
@@ -1563,8 +1768,18 @@ export async function inspectAndHealPlatformContent(options?: {
       select: { id: true },
       orderBy: { updatedAt: "asc" },
     });
-    const flaggedLessonIds: Array<{ id: string; title: string; reason: string }> = [];
-    const staleLessonCandidates: Array<{ id: string; title: string; level: EducationalLevel; stream: Stream; contentFr: string }> = [];
+    const flaggedLessonIds: Array<{
+      id: string;
+      title: string;
+      reason: string;
+    }> = [];
+    const staleLessonCandidates: Array<{
+      id: string;
+      title: string;
+      level: EducationalLevel;
+      stream: Stream;
+      contentFr: string;
+    }> = [];
     const staleCutoff = Date.now() - config.intervalDays * 24 * 60 * 60 * 1000;
 
     for (let i = 0; i < lessonMeta.length; i += 40) {
@@ -1584,8 +1799,10 @@ export async function inspectAndHealPlatformContent(options?: {
       for (const lesson of batch) {
         stats.lessonsScanned++;
         const raw = lesson.contentFr || "";
-        const repaired = repairCorruptedLatex(raw)
-          .replace(/`+(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)`+/g, "$1");
+        const repaired = repairCorruptedLatex(raw).replace(
+          /`+(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)`+/g,
+          "$1",
+        );
 
         if (repaired !== raw) {
           await prisma.lesson.update({
@@ -1620,7 +1837,8 @@ export async function inspectAndHealPlatformContent(options?: {
           flaggedLessonIds.push({
             id: lesson.id,
             title: lesson.titleFr,
-            reason: "Leçon Supérieur incomplète : absence de démonstrations rigoureuses (standard BibMath)",
+            reason:
+              "Leçon Supérieur incomplète : absence de démonstrations rigoureuses (standard BibMath)",
           });
         } else if (hasSevereContentIssues(repaired)) {
           flaggedLessonIds.push({
@@ -1628,7 +1846,10 @@ export async function inspectAndHealPlatformContent(options?: {
             title: lesson.titleFr,
             reason: "Délimiteurs LaTeX $ déséquilibrés ou contenu incomplet",
           });
-        } else if (lesson.updatedAt.getTime() < staleCutoff && staleLessonCandidates.length < 10) {
+        } else if (
+          lesson.updatedAt.getTime() < staleCutoff &&
+          staleLessonCandidates.length < 10
+        ) {
           staleLessonCandidates.push({
             id: lesson.id,
             title: lesson.titleFr,
@@ -1641,34 +1862,46 @@ export async function inspectAndHealPlatformContent(options?: {
     }
 
     // ── 2. SCAN & REPAIR ALL EXERCISES ─────────────────────────────────────────
-    const exerciseMeta = await prisma.exercise.findMany({ select: { id: true } });
+    const exerciseMeta = await prisma.exercise.findMany({
+      select: { id: true },
+    });
     for (let i = 0; i < exerciseMeta.length; i += 100) {
       const ids = exerciseMeta.slice(i, i + 100).map((e) => e.id);
       const batch = await prisma.exercise.findMany({
         where: { id: { in: ids } },
-        select: { id: true, problemTextFr: true, solutionFr: true, hints: true },
+        select: {
+          id: true,
+          problemTextFr: true,
+          solutionFr: true,
+          hints: true,
+        },
       });
       for (const ex of batch) {
         stats.exercisesScanned++;
         const cleanProb = repairCorruptedLatex(ex.problemTextFr || "").replace(
           /`+(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)`+/g,
-          "$1"
+          "$1",
         );
         const cleanSol = repairCorruptedLatex(ex.solutionFr || "").replace(
           /`+(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)`+/g,
-          "$1"
+          "$1",
         );
         const cleanHints = Array.isArray(ex.hints)
           ? ex.hints.map((h) =>
               repairCorruptedLatex(String(h || "")).replace(
                 /`+(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)`+/g,
-                "$1"
-              )
+                "$1",
+              ),
             )
           : ex.hints;
 
-        const hintsChanged = JSON.stringify(cleanHints) !== JSON.stringify(ex.hints);
-        if (cleanProb !== ex.problemTextFr || cleanSol !== ex.solutionFr || hintsChanged) {
+        const hintsChanged =
+          JSON.stringify(cleanHints) !== JSON.stringify(ex.hints);
+        if (
+          cleanProb !== ex.problemTextFr ||
+          cleanSol !== ex.solutionFr ||
+          hintsChanged
+        ) {
           await prisma.exercise.update({
             where: { id: ex.id },
             data: {
@@ -1689,7 +1922,9 @@ export async function inspectAndHealPlatformContent(options?: {
     for (const s of allSeries) {
       stats.seriesScanned++;
       const cleanTitle = repairCorruptedLatex(s.title || "");
-      const cleanDesc = s.description ? repairCorruptedLatex(s.description) : s.description;
+      const cleanDesc = s.description
+        ? repairCorruptedLatex(s.description)
+        : s.description;
       if (cleanTitle !== s.title || cleanDesc !== s.description) {
         await prisma.series.update({
           where: { id: s.id },
@@ -1716,12 +1951,14 @@ export async function inspectAndHealPlatformContent(options?: {
       if (Array.isArray(updatedObj.exercises)) {
         updatedObj.exercises = updatedObj.exercises.map((ex: any) => ({
           ...ex,
-          ...(typeof ex.title === "string" ? { title: repairCorruptedLatex(ex.title) } : {}),
+          ...(typeof ex.title === "string"
+            ? { title: repairCorruptedLatex(ex.title) }
+            : {}),
           ...(typeof ex.problem === "string"
             ? {
                 problem: repairCorruptedLatex(ex.problem).replace(
                   /`+(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)`+/g,
-                  "$1"
+                  "$1",
                 ),
               }
             : {}),
@@ -1729,7 +1966,7 @@ export async function inspectAndHealPlatformContent(options?: {
             ? {
                 solution: repairCorruptedLatex(ex.solution).replace(
                   /`+(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)`+/g,
-                  "$1"
+                  "$1",
                 ),
               }
             : {}),
@@ -1766,9 +2003,16 @@ export async function inspectAndHealPlatformContent(options?: {
     const repairFicheField = (v: string | null) =>
       v === null
         ? null
-        : repairCorruptedLatex(v).replace(/`+(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)`+/g, "$1");
+        : repairCorruptedLatex(v).replace(
+            /`+(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)`+/g,
+            "$1",
+          );
 
-    const flaggedFicheTitles: Array<{ id: string; title: string; reason: string }> = [];
+    const flaggedFicheTitles: Array<{
+      id: string;
+      title: string;
+      reason: string;
+    }> = [];
 
     for (const fiche of allFiches) {
       stats.fichesScanned++;
@@ -1784,11 +2028,17 @@ export async function inspectAndHealPlatformContent(options?: {
         observations: repairFicheField(fiche.observations),
       };
 
-      const sessions = Array.isArray(fiche.content) ? (fiche.content as any[]) : [];
+      const sessions = Array.isArray(fiche.content)
+        ? (fiche.content as any[])
+        : [];
       const nextSessions = sessions.map((s) => ({
         ...s,
-        ...(typeof s.title === "string" ? { title: repairFicheField(s.title) } : {}),
-        ...(typeof s.demarche === "string" ? { demarche: repairFicheField(s.demarche) } : {}),
+        ...(typeof s.title === "string"
+          ? { title: repairFicheField(s.title) }
+          : {}),
+        ...(typeof s.demarche === "string"
+          ? { demarche: repairFicheField(s.demarche) }
+          : {}),
         ...(typeof s.traceEcrite === "string"
           ? { traceEcrite: repairFicheField(s.traceEcrite) }
           : {}),
@@ -1852,7 +2102,9 @@ export async function inspectAndHealPlatformContent(options?: {
       }
 
       // Inspect up to N oldest stale lessons with AI to verify quality & OP fidelity
-      const reviewCount = options?.aiReviewStaleSamples ?? Math.min(3, Math.max(0, budget - usedRebuilds));
+      const reviewCount =
+        options?.aiReviewStaleSamples ??
+        Math.min(3, Math.max(0, budget - usedRebuilds));
       for (const candidate of staleLessonCandidates.slice(0, reviewCount)) {
         if (usedRebuilds >= budget) break;
         try {
@@ -1873,13 +2125,20 @@ Mets "needsRewrite": true si : notion hors-programme, cours trop superficiel par
             needsRewrite: boolean;
             reason: string;
           }>({
-            systemPrompt: "Tu es Inspecteur Général de Mathématiques (MENPS Maroc). Réponds uniquement en JSON valide.",
+            systemPrompt:
+              "Tu es Inspecteur Général de Mathématiques (MENPS Maroc). Réponds uniquement en JSON valide.",
             userPrompt: auditPrompt,
             temperature: 0.2,
           });
 
-          if (review?.needsRewrite || (typeof review?.score === "number" && review.score < 65)) {
-            await ministerGenerateLesson(candidate.id, { force: true, publish: true });
+          if (
+            review?.needsRewrite ||
+            (typeof review?.score === "number" && review.score < 65)
+          ) {
+            await ministerGenerateLesson(candidate.id, {
+              force: true,
+              publish: true,
+            });
             usedRebuilds++;
             stats.regeneratedItems.push({
               kind: "lesson",
@@ -1895,7 +2154,10 @@ Mets "needsRewrite": true si : notion hors-programme, cours trop superficiel par
             });
           }
         } catch (err) {
-          console.error(`[AI Audit] Review error on lesson ${candidate.id}:`, err);
+          console.error(
+            `[AI Audit] Review error on lesson ${candidate.id}:`,
+            err,
+          );
         }
       }
     }
