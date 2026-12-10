@@ -320,7 +320,17 @@ export function FichesList({
         const response = await fetch("/api/admin/fiches/rewrite-all?limit=5", {
           method: "POST",
         });
-        const result = await response.json();
+        const responseText = await response.text();
+        let result: any;
+        try {
+          result = JSON.parse(responseText);
+        } catch {
+          throw new Error(
+            responseText.includes("<!DOCTYPE")
+              ? "Le serveur a retourné une erreur 500. Consultez les logs Vercel."
+              : "Réponse serveur invalide.",
+          );
+        }
         if (!response.ok)
           throw new Error(result.error || "Impossible de réécrire les fiches.");
 
