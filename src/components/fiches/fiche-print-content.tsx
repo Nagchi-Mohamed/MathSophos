@@ -5,8 +5,6 @@ import { FicheContentRenderer } from "./fiche-content-renderer";
 import { latexPreprocessor } from "@/lib/latex-preprocessor";
 import { formatFicheHtmlText } from "@/lib/latex-repair";
 import "katex/dist/katex.min.css";
-import { Printer } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 interface FichePrintContentProps {
   fiche: any;
@@ -94,10 +92,7 @@ function BulletList({ text }: { text: string }) {
   );
 }
 
-export function FichePrintContent({
-  fiche,
-  isPrintView = false,
-}: FichePrintContentProps) {
+export function FichePrintContent({ fiche }: FichePrintContentProps) {
   const [sessions, setSessions] = useState<any[]>([]);
   const [mounted, setMounted] = useState(false);
 
@@ -133,14 +128,39 @@ export function FichePrintContent({
 
   const teacherNameClean = fiche.teacherName || "";
 
-  // Chunk sessions into pages (2 sessions per page)
+  // Pack sessions according to their content so short sessions share a page
+  // and unusually dense sessions are moved before they can be cut off.
   const sessionChunks: any[][] = [];
   if (sessions.length === 0) {
     sessionChunks.push([]);
   } else {
-    for (let i = 0; i < sessions.length; i += 2) {
-      sessionChunks.push(sessions.slice(i, i + 2));
-    }
+    let currentChunk: any[] = [];
+    let estimatedCharacters = 0;
+
+    sessions.forEach((session) => {
+      const sessionCharacters = [
+        session.title,
+        session.duration,
+        session.demarche,
+        session.traceEcrite,
+        session.evaluation,
+      ].reduce((total, value) => total + String(value || "").length, 0);
+
+      if (
+        currentChunk.length > 0 &&
+        (estimatedCharacters + sessionCharacters > 2800 ||
+          currentChunk.length >= 6)
+      ) {
+        sessionChunks.push(currentChunk);
+        currentChunk = [];
+        estimatedCharacters = 0;
+      }
+
+      currentChunk.push(session);
+      estimatedCharacters += sessionCharacters;
+    });
+
+    if (currentChunk.length > 0) sessionChunks.push(currentChunk);
   }
 
   // Total pages = Page 1 (Admin/Pedagogical) + Session Pages
@@ -249,6 +269,14 @@ export function FichePrintContent({
         .a4-page-sheet.page-landscape table td,
         .a4-page-sheet.page-landscape table th {
           overflow-wrap: anywhere;
+        }
+
+        .a4-page-sheet tr,
+        .a4-page-sheet figure,
+        .a4-page-sheet .katex-display,
+        .a4-page-sheet .pedabox-container {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
         }
 
         .fiche-document-root table,
@@ -368,26 +396,6 @@ export function FichePrintContent({
           }
         }
       `}</style>
-
-      {/* Optional Print Action Header for /print/fiche/[id] */}
-      {isPrintView && (
-        <div className="print:hidden bg-white px-4 py-3 sticky top-0 z-50 flex items-center justify-between shadow-lg mb-4 border-b border-slate-300">
-          <div className="flex items-center gap-3">
-            <span className="font-semibold text-sm">Fiche Pédagogique</span>
-            <span className="text-xs" style={{ color: "#111111" }}>
-              Format A4 ({totalPages} pages)
-            </span>
-          </div>
-          <Button
-            size="sm"
-            onClick={() => window.print()}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Printer className="w-4 h-4 mr-2" /> Imprimer / Enregistrer en PDF
-            (A4)
-          </Button>
-        </div>
-      )}
 
       {/* =========================================================================
           PAGE 1 : CADRE ADMINISTRATIF & PÉDAGOGIQUE

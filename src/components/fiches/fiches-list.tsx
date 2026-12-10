@@ -78,7 +78,7 @@ export function FichesList({
     useState<PedagogicalSheet | null>(null);
   const [selectedPdfFiche, setSelectedPdfFiche] =
     useState<PedagogicalSheet | null>(null);
-  const [previewZoom, setPreviewZoom] = useState(90);
+  const [previewZoom, setPreviewZoom] = useState(75);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadFields, setDownloadFields] = useState({
     teacherName: "",
@@ -511,7 +511,7 @@ export function FichesList({
                         variant="outline"
                         className="flex-1"
                         onClick={() => {
-                          setPreviewZoom(90);
+                          setPreviewZoom(75);
                           setPreviewPdfFiche(fiche);
                         }}
                       >
@@ -642,15 +642,15 @@ export function FichesList({
           </div>
           <div className="flex-1 bg-slate-200 overflow-auto relative">
             {previewPdfFiche && (
-              <div className="min-w-full min-h-full p-4">
+              <div className="min-w-full min-h-full p-4 flex items-start justify-center">
                 <iframe
                   id="fiche-read-preview"
                   src={previewUrl}
-                  className="border-0 bg-white mx-auto block shadow-lg"
+                  className="border-0 bg-white block shadow-lg shrink-0"
                   title="Fiche Preview"
                   style={{
-                    width: "100%",
-                    height: "100%",
+                    width: "297mm",
+                    height: "297mm",
                     zoom: previewZoom / 100,
                   }}
                 />
