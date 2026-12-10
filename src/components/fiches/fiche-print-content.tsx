@@ -347,13 +347,19 @@ export function FichePrintContent({
 
           {/* 1. BANNIÈRE DE TITRE */}
           <div className="bg-[#1B3A5C] text-white rounded-lg p-3 text-center mb-4 shadow-sm">
-            <h1 className="text-base font-bold tracking-wide uppercase font-sans mb-0.5">
+            <h1
+              className="text-base font-bold tracking-wide uppercase font-sans mb-0.5"
+              style={{ color: "#ffffff" }}
+            >
               FICHE PÉDAGOGIQUE
             </h1>
-            <div className="text-sm font-semibold font-serif mb-0.5 text-blue-50">
+            <div
+              className="text-sm font-semibold font-serif mb-0.5"
+              style={{ color: "#ffffff" }}
+            >
               <LatexText content={fiche.lessonTitle || "Titre du chapitre"} />
             </div>
-            <div className="text-[11px] font-sans text-white">
+            <div className="text-[11px] font-sans" style={{ color: "#ffffff" }}>
               {fiche.stream ||
                 fiche.gradeLevel ||
                 "Tronc Commun Scientifique et Technique (TCSF)"}{" "}
