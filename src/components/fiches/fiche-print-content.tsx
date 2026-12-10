@@ -125,10 +125,6 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
     }
   }, [fiche.content]);
 
-  if (!mounted) return null;
-
-  const teacherNameClean = fiche.teacherName || "";
-
   useEffect(() => {
     if (sessions.length === 0) {
       setSessionChunks([[]]);
@@ -179,6 +175,10 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
 
     return () => window.clearTimeout(timer);
   }, [mounted, sessions]);
+
+  if (!mounted) return null;
+
+  const teacherNameClean = fiche.teacherName || "";
 
   // Total pages = Page 1 (Admin/Pedagogical) + Session Pages
   // If the last session page already has 2 sessions, we could have Bilan with it or on its own page
