@@ -145,11 +145,11 @@ export function FichesList({
     if (/TC\s*LETTRES/i.test(raw)) return Stream.TC_LETTRES;
     if (/MATHS?\s*B/i.test(raw)) return Stream.SC_MATH_B;
     if (/MATHS?\s*A/i.test(raw)) return Stream.SC_MATH_A;
-    if (/SC.*MATH/i.test(raw)) return Stream.SC_MATH;
-    if (/PHYSIQUE|PC/i.test(raw)) return Stream.PC;
-    if (/SVT/i.test(raw)) return Stream.SVT;
-    if (/EXP/i.test(raw)) return Stream.SC_EXP;
-    if (/ÉCO|ECO|GESTION/i.test(raw)) return Stream.SC_ECO;
+    if (/SC.*MATH/i.test(raw)) return Stream.SC_MATH_A;
+    if (/PHYSIQUE|PC/i.test(raw)) return Stream.SC_PHYSIQUE;
+    if (/SVT/i.test(raw)) return Stream.SC_VIE_TERRE;
+    if (/EXP/i.test(raw)) return Stream.SC_EXPERIMENTAL;
+    if (/ÉCO|ECO|GESTION/i.test(raw)) return Stream.SC_ECONOMIE;
     if (/LETTRES/i.test(raw)) return Stream.LETTRES;
     return null;
   };
