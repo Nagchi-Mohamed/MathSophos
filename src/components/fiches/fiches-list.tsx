@@ -1,18 +1,51 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import type { PedagogicalSheet } from "@prisma/client"
-import { EducationalLevel, Stream, LessonStatus } from "@/lib/enums"
-import { deleteFiche, updateFiche, toggleFichePublish, duplicateFiche } from "@/actions/fiches"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { FileText, Calendar, School, Trash2, Filter, Eye, Edit, Download, Printer, BookOpen, Loader2, Globe, Lock, Copy, Code } from "lucide-react"
-import { toast } from "sonner"
-import { InlineLatex } from "@/components/inline-latex"
-import { generateLatexForFiche } from "@/lib/latex-generator"
+import { useState } from "react";
+import Link from "next/link";
+import type { PedagogicalSheet } from "@prisma/client";
+import { EducationalLevel, Stream, LessonStatus } from "@/lib/enums";
+import {
+  deleteFiche,
+  updateFiche,
+  toggleFichePublish,
+  duplicateFiche,
+} from "@/actions/fiches";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  FileText,
+  Calendar,
+  School,
+  Trash2,
+  Filter,
+  Eye,
+  Edit,
+  Download,
+  Printer,
+  BookOpen,
+  Loader2,
+  Globe,
+  Lock,
+  Copy,
+  Code,
+} from "lucide-react";
+import { toast } from "sonner";
+import { InlineLatex } from "@/components/inline-latex";
+import { generateLatexForFiche } from "@/lib/latex-generator";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,110 +56,205 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
-import { formatLevel, formatStream } from "@/utils/formatters"
-import { useRouter } from "next/navigation"
+} from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { formatLevel, formatStream } from "@/utils/formatters";
+import { getOfficialLessonSpec } from "@/lib/moroccan-curriculum-op";
+import { useRouter } from "next/navigation";
 
-import { useSession } from "next-auth/react"
+import { useSession } from "next-auth/react";
 
 interface FichesListProps {
-  initialFiches: PedagogicalSheet[]
-  isAdmin?: boolean
-  isPublicView?: boolean
+  initialFiches: PedagogicalSheet[];
+  isAdmin?: boolean;
+  isPublicView?: boolean;
 }
 
-export function FichesList({ initialFiches, isAdmin = false, isPublicView = false }: FichesListProps) {
-  const [fiches, setFiches] = useState<PedagogicalSheet[]>(initialFiches)
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [selectedPdfFiche, setSelectedPdfFiche] = useState<PedagogicalSheet | null>(null)
-  const { data: session } = useSession()
+export function FichesList({
+  initialFiches,
+  isAdmin = false,
+  isPublicView = false,
+}: FichesListProps) {
+  const [fiches, setFiches] = useState<PedagogicalSheet[]>(initialFiches);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [selectedPdfFiche, setSelectedPdfFiche] =
+    useState<PedagogicalSheet | null>(null);
+  const { data: session } = useSession();
 
   // Helper to check if user can edit a fiche
   const canEdit = (fiche: PedagogicalSheet) => {
-    if (isAdmin) return true // Admin can edit everything
-    if (isPublicView) return false // Public view is read-only
-    return session?.user?.id === fiche.userId // Access ownership via userId
-  }
+    if (isAdmin) return true; // Admin can edit everything
+    if (isPublicView) return false; // Public view is read-only
+    return session?.user?.id === fiche.userId; // Access ownership via userId
+  };
 
   // Helper to check if user can delete
   const canDelete = (fiche: PedagogicalSheet) => {
-    if (isPublicView) return false
-    if (isAdmin) return true
-    return session?.user?.id === fiche.userId
-  }
+    if (isPublicView) return false;
+    if (isAdmin) return true;
+    return session?.user?.id === fiche.userId;
+  };
 
   // Filters
 
-  const [isDuplicating, setIsDuplicating] = useState<string | null>(null)
+  const [isDuplicating, setIsDuplicating] = useState<string | null>(null);
 
   const handleDuplicate = async (id: string) => {
     if (!session?.user) {
-      toast.error("Veuillez vous connecter pour personnaliser cette fiche")
-      return
+      toast.error("Veuillez vous connecter pour personnaliser cette fiche");
+      return;
     }
 
-    setIsDuplicating(id)
+    setIsDuplicating(id);
     try {
-      const res = await duplicateFiche(id)
+      const res = await duplicateFiche(id);
       if (!res || !res.success || !res.id) {
-        toast.error(res?.error || "Erreur lors de la duplication")
-        return
+        toast.error(res?.error || "Erreur lors de la duplication");
+        return;
       }
-      toast.success("Fiche copiée dans votre espace")
-      router.push(`/teacher/fiches/${res.id}/edit`)
+      toast.success("Fiche copiée dans votre espace");
+      router.push(`/teacher/fiches/${res.id}/edit`);
     } catch (error) {
-      toast.error("Erreur lors de la duplication")
-      console.error(error)
-      setIsDuplicating(null)
+      toast.error("Erreur lors de la duplication");
+      console.error(error);
+      setIsDuplicating(null);
     }
-  }
+  };
 
   // Filters
-  const [level, setLevel] = useState<string>("ALL")
-  const [stream, setStream] = useState<string>("ALL")
-  const [semester, setSemester] = useState<string>("ALL")
-  const router = useRouter()
+  const [cycle, setCycle] = useState<string>("ALL");
+  const [level, setLevel] = useState<string>("ALL");
+  const [stream, setStream] = useState<string>("ALL");
+  const [semester, setSemester] = useState<string>("ALL");
+  const router = useRouter();
 
-  const filteredFiches = fiches.filter(fiche => {
-    if (level !== "ALL" && fiche.gradeLevel !== level) return false
-    if (stream !== "ALL" && fiche.stream !== stream) return false
-    if (semester !== "ALL" && fiche.semester.toString() !== semester) return false
-    return true
-  })
+  const LEVEL_ORDER: Record<string, number> = {
+    COLLEGE_1AC: 1,
+    COLLEGE_2AC: 2,
+    COLLEGE_3AC: 3,
+    LYCEE_TC: 4,
+    LYCEE_1BAC: 5,
+    LYCEE_2BAC: 6,
+  };
+
+  const normalizeStreamForOP = (raw?: string | null): Stream | null => {
+    if (!raw || raw === "NONE") return null;
+    const upper = raw.toUpperCase();
+    if (upper in Stream) return upper as Stream;
+    if (/TC\s*SCIENTIFIQUE|TCSF|SCIENCES/i.test(raw)) return Stream.TC_SCIENCES;
+    if (/TC\s*LETTRES/i.test(raw)) return Stream.TC_LETTRES;
+    if (/MATHS?\s*B/i.test(raw)) return Stream.SC_MATH_B;
+    if (/MATHS?\s*A/i.test(raw)) return Stream.SC_MATH_A;
+    if (/SC.*MATH/i.test(raw)) return Stream.SC_MATH;
+    if (/PHYSIQUE|PC/i.test(raw)) return Stream.PC;
+    if (/SVT/i.test(raw)) return Stream.SVT;
+    if (/EXP/i.test(raw)) return Stream.SC_EXP;
+    if (/ÉCO|ECO|GESTION/i.test(raw)) return Stream.SC_ECO;
+    if (/LETTRES/i.test(raw)) return Stream.LETTRES;
+    return null;
+  };
+
+  // Fiches pédagogiques strictly exclude UNIVERSITY (Supérieur)
+  const nonUniversityFiches = fiches.filter(
+    (f) => f.gradeLevel !== EducationalLevel.UNIVERSITY,
+  );
+
+  const filteredFiches = nonUniversityFiches.filter((fiche) => {
+    if (cycle === "COLLEGE" && !fiche.gradeLevel.startsWith("COLLEGE"))
+      return false;
+    if (cycle === "LYCEE" && !fiche.gradeLevel.startsWith("LYCEE"))
+      return false;
+    if (level !== "ALL" && fiche.gradeLevel !== level) return false;
+    if (stream !== "ALL" && fiche.stream !== stream) return false;
+    if (semester !== "ALL" && fiche.semester.toString() !== semester)
+      return false;
+    return true;
+  });
+
+  // Sort strictly by Cycle -> Niveau -> Semestre -> OP chronological order
+  const sortedFiches = [...filteredFiches].sort((a, b) => {
+    const la = LEVEL_ORDER[a.gradeLevel] ?? 99;
+    const lb = LEVEL_ORDER[b.gradeLevel] ?? 99;
+    if (la !== lb) return la - lb;
+    if (a.semester !== b.semester) return a.semester - b.semester;
+    const specA = getOfficialLessonSpec(
+      a.gradeLevel,
+      normalizeStreamForOP(a.stream),
+      a.lessonTitle || "",
+    );
+    const specB = getOfficialLessonSpec(
+      b.gradeLevel,
+      normalizeStreamForOP(b.stream),
+      b.lessonTitle || "",
+    );
+    const oa = specA?.order ?? 999;
+    const ob = specB?.order ?? 999;
+    if (oa !== ob) return oa - ob;
+    return (a.lessonTitle || "").localeCompare(b.lessonTitle || "", "fr");
+  });
+
+  // Group organized by Niveau & Semestre
+  const groupedFiches = sortedFiches.reduce(
+    (acc, fiche) => {
+      const key = `${fiche.gradeLevel}__S${fiche.semester}`;
+      if (!acc[key]) {
+        acc[key] = {
+          key,
+          gradeLevel: fiche.gradeLevel,
+          semester: fiche.semester,
+          items: [] as PedagogicalSheet[],
+        };
+      }
+      acc[key].items.push(fiche);
+      return acc;
+    },
+    {} as Record<
+      string,
+      {
+        key: string;
+        gradeLevel: string;
+        semester: number;
+        items: PedagogicalSheet[];
+      }
+    >,
+  );
+  const ficheGroups = Object.values(groupedFiches);
 
   // Formatters if utils not imported correctly
-  const fmtLevel = (l: string) => formatLevel ? formatLevel(l) : l
-  const fmtStream = (s: string | null) => s && formatStream ? formatStream(s) : (s || "")
+  const fmtLevel = (l: string) => (formatLevel ? formatLevel(l) : l);
+  const fmtStream = (s: string | null) =>
+    s && formatStream ? formatStream(s) : s || "";
 
   const handleDelete = async (id: string) => {
-    setIsDeleting(true)
+    setIsDeleting(true);
     try {
-      const res = await deleteFiche(id)
+      const res = await deleteFiche(id);
       if (res && !res.success) {
-        toast.error(res.error || "Erreur lors de la suppression")
-        return
+        toast.error(res.error || "Erreur lors de la suppression");
+        return;
       }
-      setFiches(fiches.filter(f => f.id !== id))
-      toast.success("Fiche supprimée")
+      setFiches(fiches.filter((f) => f.id !== id));
+      toast.success("Fiche supprimée");
     } catch (error) {
-      toast.error("Erreur lors de la suppression")
-      console.error(error)
+      toast.error("Erreur lors de la suppression");
+      console.error(error);
     } finally {
-      setIsDeleting(false)
+      setIsDeleting(false);
     }
-  }
+  };
 
   const handleTogglePublish = async (id: string) => {
     try {
-      await toggleFichePublish(id)
-      setFiches(fiches.map(f => f.id === id ? { ...f, isPublic: !f.isPublic } : f))
-      toast.success("Statut mis à jour")
-      router.refresh()
+      await toggleFichePublish(id);
+      setFiches(
+        fiches.map((f) => (f.id === id ? { ...f, isPublic: !f.isPublic } : f)),
+      );
+      toast.success("Statut mis à jour");
+      router.refresh();
     } catch (e) {
-      toast.error("Erreur lors de la mise à jour")
+      toast.error("Erreur lors de la mise à jour");
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -137,15 +265,37 @@ export function FichesList({ initialFiches, isAdmin = false, isPublicView = fals
           <span className="text-sm font-medium">Filtrer par :</span>
         </div>
 
+        <Select
+          value={cycle}
+          onValueChange={(v) => {
+            setCycle(v);
+            setLevel("ALL");
+          }}
+        >
+          <SelectTrigger className="w-[170px]">
+            <SelectValue placeholder="Cycle" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">Tous les cycles</SelectItem>
+            <SelectItem value="COLLEGE">Collège</SelectItem>
+            <SelectItem value="LYCEE">Lycée</SelectItem>
+          </SelectContent>
+        </Select>
+
         <Select value={level} onValueChange={setLevel}>
           <SelectTrigger className="w-[200px]">
             <SelectValue placeholder="Niveau" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">Tous les niveaux</SelectItem>
-            {Object.values(EducationalLevel).map(l => (
-              <SelectItem key={l} value={l}>{fmtLevel(l)}</SelectItem>
-            ))}
+            {Object.values(EducationalLevel)
+              .filter((l) => l !== EducationalLevel.UNIVERSITY)
+              .filter((l) => cycle === "ALL" || l.startsWith(cycle))
+              .map((l) => (
+                <SelectItem key={l} value={l}>
+                  {fmtLevel(l)}
+                </SelectItem>
+              ))}
           </SelectContent>
         </Select>
 
@@ -155,8 +305,10 @@ export function FichesList({ initialFiches, isAdmin = false, isPublicView = fals
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">Toutes les filières</SelectItem>
-            {Object.values(Stream).map(s => (
-              <SelectItem key={s} value={s}>{fmtStream(s)}</SelectItem>
+            {Object.values(Stream).map((s) => (
+              <SelectItem key={s} value={s}>
+                {fmtStream(s)}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -172,11 +324,19 @@ export function FichesList({ initialFiches, isAdmin = false, isPublicView = fals
           </SelectContent>
         </Select>
 
-        {(level !== "ALL" || stream !== "ALL" || semester !== "ALL") && (
+        {(cycle !== "ALL" ||
+          level !== "ALL" ||
+          stream !== "ALL" ||
+          semester !== "ALL") && (
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => { setLevel("ALL"); setStream("ALL"); setSemester("ALL"); }}
+            onClick={() => {
+              setCycle("ALL");
+              setLevel("ALL");
+              setStream("ALL");
+              setSemester("ALL");
+            }}
             className="ml-auto"
           >
             Réinitialiser
@@ -184,139 +344,217 @@ export function FichesList({ initialFiches, isAdmin = false, isPublicView = fals
         )}
       </div>
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredFiches.length === 0 ? (
-          <div className="col-span-full text-center py-12 border-2 border-dashed rounded-lg bg-muted/20">
+      {/* Organized by Cycle -> Niveau -> Semestre (OP Order) */}
+      <div className="space-y-10">
+        {ficheGroups.length === 0 ? (
+          <div className="text-center py-12 border-2 border-dashed rounded-lg bg-muted/20">
             <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
             <h3 className="text-lg font-medium">Aucune fiche trouvée</h3>
-            <p className="text-muted-foreground mb-4">Essayez de modifier les filtres ou créez une nouvelle fiche.</p>
+            <p className="text-muted-foreground mb-4">
+              Essayez de modifier les filtres ou créez une nouvelle fiche.
+            </p>
           </div>
         ) : (
-          filteredFiches.map(fiche => (
-            <Card key={fiche.id} className="flex flex-col h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border-muted overflow-hidden group relative">
-              <div className="h-2 bg-gradient-to-r from-blue-500 to-green-500" />
-
-              <CardHeader className="pb-4">
-                <div className="flex flex-wrap gap-2 mb-3">
-                  <Badge variant="secondary" className="bg-primary/10 text-primary hover:bg-primary/20">
-                    {fmtLevel(fiche.gradeLevel)}
-                  </Badge>
-                  <Badge variant="outline" className="border-purple-500/30 text-purple-600 dark:text-purple-400">
-                    S{fiche.semester}
-                  </Badge>
-
-                  {/* Ownership/Status Badges */}
-                  {session?.user?.id === fiche.userId ? (
-                    <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20">Ma Fiche</Badge>
-                  ) : (
-                    <Badge variant="outline" className="bg-muted/50 text-muted-foreground">Public</Badge>
-                  )}
-
-                  {isAdmin && (
-                    <Badge className={`${fiche.isPublic ? 'bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'}`}>
-                      {fiche.isPublic ? 'Publié' : 'Brouillon'}
-                    </Badge>
-                  )}
-                </div>
-                <CardTitle className="line-clamp-2 text-xl group-hover:text-primary transition-colors pr-8">
-                  <InlineLatex content={fiche.lessonTitle || "Fiche sans titre"} />
-                </CardTitle>
-                <CardDescription className="flex flex-col gap-1 mt-2">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
-                    {new Date(fiche.createdAt).toLocaleDateString()}
-                    {fiche.stream && <span className="ml-auto font-medium text-foreground/80">{fmtStream(fiche.stream)}</span>}
-                  </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <School className="w-3 h-3" /> {fiche.schoolName}
-                  </div>
-                  <div className="font-semibold text-xs text-foreground/70">
-                    {fiche.teacherName}
-                  </div>
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="mt-auto pt-0 flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => setSelectedPdfFiche(fiche)}
-                >
-                  <FileText className="w-4 h-4 mr-2" /> PDF
-                </Button>
-
-                {/* Admin Publish Toggle */}
-                {isAdmin && (
-                  <Button
-                    variant={fiche.isPublic ? "default" : "secondary"}
-                    size="icon"
-                    onClick={() => handleTogglePublish(fiche.id)}
-                    className={fiche.isPublic ? "bg-green-600 hover:bg-green-700" : ""}
-                    title={fiche.isPublic ? "Publié (Cliquer pour dépublier)" : "Privé (Cliquer pour publier)"}
+          ficheGroups.map((group) => (
+            <section key={group.key} className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/70">
+                <div className="flex items-center gap-3">
+                  <Badge
+                    className={
+                      group.gradeLevel.startsWith("COLLEGE")
+                        ? "bg-teal-600 text-white"
+                        : "bg-blue-600 text-white"
+                    }
                   >
-                    {fiche.isPublic ? <Globe className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                  </Button>
-                )}
+                    {group.gradeLevel.startsWith("COLLEGE")
+                      ? "Collège"
+                      : "Lycée"}
+                  </Badge>
+                  <h2 className="text-xl font-bold tracking-tight text-foreground">
+                    {fmtLevel(group.gradeLevel)} — Semestre {group.semester}
+                  </h2>
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
+                  {group.items.length} fiche{group.items.length > 1 ? "s" : ""}{" "}
+                  (ordre OP)
+                </span>
+              </div>
 
-                {/* Edit Button - Checks Ownership */}
-                {canEdit(fiche) ? (
-                  <Link href={`/teacher/fiches/${fiche.id}/edit`} className="flex-1">
-                    <Button variant="secondary" className="w-full">
-                      <Edit className="w-4 h-4 mr-2" /> Editer
-                    </Button>
-                  </Link>
-                ) : (
-                  // Allow duplication for non-owners (if logged in)
-                  session?.user && (
-                    <Button
-                      variant="secondary"
-                      className="flex-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-                      onClick={() => handleDuplicate(fiche.id)}
-                      disabled={isDuplicating === fiche.id}
-                    >
-                      {isDuplicating === fiche.id ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      ) : (
-                        <Copy className="w-4 h-4 mr-2" />
-                      )}
-                      Personnaliser
-                    </Button>
-                  )
-                )}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {group.items.map((fiche) => (
+                  <Card
+                    key={fiche.id}
+                    className="flex flex-col h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border-muted overflow-hidden group relative"
+                  >
+                    <div className="h-2 bg-gradient-to-r from-blue-500 to-green-500" />
 
-                {/* Delete Button - Checks Ownership */}
-                {canDelete(fiche) && (
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="destructive" size="icon">
-                        <Trash2 className="h-4 w-4" />
+                    <CardHeader className="pb-4">
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        <Badge
+                          variant="secondary"
+                          className="bg-primary/10 text-primary hover:bg-primary/20"
+                        >
+                          {fmtLevel(fiche.gradeLevel)}
+                        </Badge>
+                        <Badge
+                          variant="outline"
+                          className="border-purple-500/30 text-purple-600 dark:text-purple-400"
+                        >
+                          S{fiche.semester}
+                        </Badge>
+
+                        {/* Ownership/Status Badges */}
+                        {session?.user?.id === fiche.userId ? (
+                          <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20">
+                            Ma Fiche
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant="outline"
+                            className="bg-muted/50 text-muted-foreground"
+                          >
+                            Public
+                          </Badge>
+                        )}
+
+                        {isAdmin && (
+                          <Badge
+                            className={`${fiche.isPublic ? "bg-green-500/10 text-green-600 dark:text-green-400" : "bg-amber-500/10 text-amber-600 dark:text-amber-400"}`}
+                          >
+                            {fiche.isPublic ? "Publié" : "Brouillon"}
+                          </Badge>
+                        )}
+                      </div>
+                      <CardTitle className="line-clamp-2 text-xl group-hover:text-primary transition-colors pr-8">
+                        <InlineLatex
+                          content={fiche.lessonTitle || "Fiche sans titre"}
+                        />
+                      </CardTitle>
+                      <CardDescription className="flex flex-col gap-1 mt-2">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4" />
+                          {new Date(fiche.createdAt).toLocaleDateString()}
+                          {fiche.stream && (
+                            <span className="ml-auto font-medium text-foreground/80">
+                              {fmtStream(fiche.stream)}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 text-xs">
+                          <School className="w-3 h-3" /> {fiche.schoolName}
+                        </div>
+                        <div className="font-semibold text-xs text-foreground/70">
+                          {fiche.teacherName}
+                        </div>
+                      </CardDescription>
+                    </CardHeader>
+
+                    <CardContent className="mt-auto pt-0 flex gap-2">
+                      <Button
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => setSelectedPdfFiche(fiche)}
+                      >
+                        <FileText className="w-4 h-4 mr-2" /> PDF
                       </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Supprimer la fiche ?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Cette action est irréversible.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Annuler</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDelete(fiche.id)} className="bg-destructive">
-                          Supprimer
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                )}
-              </CardContent>
-            </Card>
+
+                      {/* Admin Publish Toggle */}
+                      {isAdmin && (
+                        <Button
+                          variant={fiche.isPublic ? "default" : "secondary"}
+                          size="icon"
+                          onClick={() => handleTogglePublish(fiche.id)}
+                          className={
+                            fiche.isPublic
+                              ? "bg-green-600 hover:bg-green-700"
+                              : ""
+                          }
+                          title={
+                            fiche.isPublic
+                              ? "Publié (Cliquer pour dépublier)"
+                              : "Privé (Cliquer pour publier)"
+                          }
+                        >
+                          {fiche.isPublic ? (
+                            <Globe className="h-4 w-4" />
+                          ) : (
+                            <Lock className="h-4 w-4" />
+                          )}
+                        </Button>
+                      )}
+
+                      {/* Edit Button - Checks Ownership */}
+                      {canEdit(fiche) ? (
+                        <Link
+                          href={`/teacher/fiches/${fiche.id}/edit`}
+                          className="flex-1"
+                        >
+                          <Button variant="secondary" className="w-full">
+                            <Edit className="w-4 h-4 mr-2" /> Editer
+                          </Button>
+                        </Link>
+                      ) : (
+                        // Allow duplication for non-owners (if logged in)
+                        session?.user && (
+                          <Button
+                            variant="secondary"
+                            className="flex-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+                            onClick={() => handleDuplicate(fiche.id)}
+                            disabled={isDuplicating === fiche.id}
+                          >
+                            {isDuplicating === fiche.id ? (
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            ) : (
+                              <Copy className="w-4 h-4 mr-2" />
+                            )}
+                            Personnaliser
+                          </Button>
+                        )
+                      )}
+
+                      {/* Delete Button - Checks Ownership */}
+                      {canDelete(fiche) && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="destructive" size="icon">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Supprimer la fiche ?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Cette action est irréversible.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Annuler</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleDelete(fiche.id)}
+                                className="bg-destructive"
+                              >
+                                Supprimer
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </section>
           ))
         )}
       </div>
 
       {/* PDF View/Download Modal */}
-      <Dialog open={!!selectedPdfFiche} onOpenChange={(open) => !open && setSelectedPdfFiche(null)}>
+      <Dialog
+        open={!!selectedPdfFiche}
+        onOpenChange={(open) => !open && setSelectedPdfFiche(null)}
+      >
         <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0">
           <div className="p-4 pr-10 border-b flex justify-between items-center bg-muted/30">
             <DialogTitle className="font-semibold text-lg flex items-center gap-2 m-0">
@@ -324,32 +562,47 @@ export function FichesList({ initialFiches, isAdmin = false, isPublicView = fals
               <InlineLatex content={selectedPdfFiche?.lessonTitle || ""} />
             </DialogTitle>
             <div className="flex gap-2 items-center">
-              <Button variant="outline" size="sm" onClick={() => {
-                if (selectedPdfFiche) {
-                  const texContent = generateLatexForFiche(selectedPdfFiche)
-                  const blob = new Blob([texContent], { type: "text/x-tex;charset=utf-8" })
-                  const url = URL.createObjectURL(blob)
-                  const a = document.createElement("a")
-                  a.href = url
-                  a.download = `fiche-${selectedPdfFiche.id}.tex`
-                  a.click()
-                  URL.revokeObjectURL(url)
-                  toast.success("Fichier LaTeX (.tex) téléchargé")
-                }
-              }}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (selectedPdfFiche) {
+                    const texContent = generateLatexForFiche(selectedPdfFiche);
+                    const blob = new Blob([texContent], {
+                      type: "text/x-tex;charset=utf-8",
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `fiche-${selectedPdfFiche.id}.tex`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    toast.success("Fichier LaTeX (.tex) téléchargé");
+                  }
+                }}
+              >
                 <Code className="w-4 h-4 mr-2" /> Code LaTeX (.tex)
               </Button>
-              <Button variant="outline" size="sm" onClick={() => {
-                const iframe = document.getElementById('pdf-preview-iframe') as HTMLIFrameElement;
-                iframe?.contentWindow?.print();
-              }}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const iframe = document.getElementById(
+                    "pdf-preview-iframe",
+                  ) as HTMLIFrameElement;
+                  iframe?.contentWindow?.print();
+                }}
+              >
                 <Printer className="w-4 h-4 mr-2" /> Imprimer / PDF
               </Button>
-              <Link href={`/print/fiche/${selectedPdfFiche?.id}`} target="_blank">
+              <a
+                href={`/api/generate-fiche-pdf?id=${selectedPdfFiche?.id}`}
+                download={`fiche-${selectedPdfFiche?.id}.pdf`}
+              >
                 <Button size="sm">
                   <Download className="w-4 h-4 mr-2" /> Télécharger PDF
                 </Button>
-              </Link>
+              </a>
             </div>
           </div>
           <div className="flex-1 bg-muted relative">
@@ -365,5 +618,5 @@ export function FichesList({ initialFiches, isAdmin = false, isPublicView = fals
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }
