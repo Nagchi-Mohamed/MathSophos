@@ -226,7 +226,29 @@ export function FichePrintContent({
           height: 210mm;
           min-height: 210mm;
           max-height: 210mm;
-          padding: 9mm 10mm 8mm 10mm;
+          padding: 8mm 9mm 7mm 9mm;
+        }
+
+        .a4-page-sheet.page-landscape .pedabox-container {
+          margin: 7px 0 8px 0;
+          padding: 10px 8px 6px 8px;
+        }
+
+        .a4-page-sheet.page-landscape th {
+          font-size: 9px;
+          line-height: 1.18;
+          padding: 5px 4px;
+        }
+
+        .a4-page-sheet.page-landscape td {
+          font-size: 9.5px;
+          line-height: 1.28;
+          padding: 5px 6px;
+        }
+
+        .a4-page-sheet.page-landscape table td,
+        .a4-page-sheet.page-landscape table th {
+          overflow-wrap: anywhere;
         }
 
         .fiche-document-root table,
@@ -337,7 +359,7 @@ export function FichePrintContent({
             height: 210mm !important;
             min-height: 210mm !important;
             max-height: 210mm !important;
-            padding: 9mm 10mm 8mm 10mm !important;
+            padding: 8mm 9mm 7mm 9mm !important;
           }
 
           .a4-page-sheet:last-child {
@@ -629,10 +651,10 @@ export function FichePrintContent({
                   <table className="w-full text-xs font-sans border-collapse">
                     <tbody>
                       <tr className="border-b border-[#C9D2DC]">
-                        <td className="py-1.5 font-bold text-[#1B3A5C] w-1/4 align-top">
-                          Bilan de la séquence
+                        <td className="w-[12%] py-1.5 font-bold text-[#1B3A5C] align-top">
+                          Bilan
                         </td>
-                        <td className="py-1.5 min-h-[20px]">
+                        <td className="w-[38%] py-1.5 min-h-5 align-top">
                           <LatexText
                             content={
                               fiche.bilanSequence ||
@@ -640,12 +662,10 @@ export function FichePrintContent({
                             }
                           />
                         </td>
-                      </tr>
-                      <tr className="border-b border-[#C9D2DC]">
-                        <td className="py-1.5 font-bold text-[#1B3A5C] align-top">
-                          Difficultés constatées
+                        <td className="w-[12%] py-1.5 font-bold text-[#1B3A5C] align-top border-l border-[#C9D2DC]">
+                          Difficultés
                         </td>
-                        <td className="py-1.5 min-h-[20px]">
+                        <td className="w-[38%] py-1.5 min-h-5 align-top">
                           <LatexText
                             content={
                               fiche.difficultiesObserved ||
@@ -654,11 +674,11 @@ export function FichePrintContent({
                           />
                         </td>
                       </tr>
-                      <tr className="border-b border-[#C9D2DC]">
-                        <td className="py-1.5 font-bold text-[#1B3A5C] align-top">
-                          Remédiation proposée
+                      <tr>
+                        <td className="w-[12%] py-1.5 font-bold text-[#1B3A5C] align-top">
+                          Remédiation
                         </td>
-                        <td className="py-1.5 min-h-[20px]">
+                        <td className="w-[38%] py-1.5 min-h-5 align-top">
                           <LatexText
                             content={
                               fiche.remediationProposed ||
@@ -666,12 +686,10 @@ export function FichePrintContent({
                             }
                           />
                         </td>
-                      </tr>
-                      <tr>
-                        <td className="py-1.5 font-bold text-[#1B3A5C] align-top">
+                        <td className="w-[12%] py-1.5 font-bold text-[#1B3A5C] align-top border-l border-[#C9D2DC]">
                           Observations
                         </td>
-                        <td className="py-1.5 min-h-[20px]">
+                        <td className="w-[38%] py-1.5 min-h-5 align-top">
                           <LatexText
                             content={
                               fiche.observations ||

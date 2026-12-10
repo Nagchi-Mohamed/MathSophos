@@ -649,10 +649,9 @@ export function FichesList({
                   className="border-0 bg-white mx-auto block shadow-lg"
                   title="Fiche Preview"
                   style={{
-                    width: `${10000 / previewZoom}%`,
-                    height: `${10000 / previewZoom}%`,
-                    transform: `scale(${previewZoom / 100})`,
-                    transformOrigin: "top left",
+                    width: "100%",
+                    height: "100%",
+                    zoom: previewZoom / 100,
                   }}
                 />
               </div>
