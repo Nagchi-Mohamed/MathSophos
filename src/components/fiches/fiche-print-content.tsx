@@ -231,6 +231,7 @@ export function FichePrintContent({
 
         .fiche-document-root table {
           border-collapse: collapse;
+          table-layout: fixed;
           width: 100%;
         }
 
@@ -277,6 +278,12 @@ export function FichePrintContent({
         }
 
         .fiche-document-root .pedabox-title * {
+          color: #ffffff !important;
+        }
+
+        .fiche-document-root .bg-\[\#1B3A5C\],
+        .fiche-document-root .bg-\[\#1B3A5C\] * {
+          background-color: #1b3a5c !important;
           color: #ffffff !important;
         }
 
