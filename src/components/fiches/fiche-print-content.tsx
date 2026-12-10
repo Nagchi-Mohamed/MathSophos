@@ -363,7 +363,12 @@ export function FichePrintContent({
 
           {/* 2. FICHE TECHNIQUE */}
           <div className="pedabox-container">
-            <div className="pedabox-title">Fiche technique</div>
+            <div
+              className="pedabox-title"
+              style={{ color: "#ffffff", backgroundColor: "#1b3a5c" }}
+            >
+              Fiche technique
+            </div>
             <table className="w-full text-xs font-sans border-collapse">
               <tbody>
                 <tr className="border-b border-[#C9D2DC]">
@@ -414,7 +419,12 @@ export function FichePrintContent({
 
           {/* 3. CADRE PÉDAGOGIQUE */}
           <div className="pedabox-container">
-            <div className="pedabox-title">Cadre pédagogique</div>
+            <div
+              className="pedabox-title"
+              style={{ color: "#ffffff", backgroundColor: "#1b3a5c" }}
+            >
+              Cadre pédagogique
+            </div>
             <table className="w-full text-xs font-sans border-collapse">
               <tbody>
                 <tr className="border-b border-[#C9D2DC]">
@@ -567,7 +577,12 @@ export function FichePrintContent({
               {/* 5. BILAN DE LA SÉQUENCE (SUR LA DERNIÈRE PAGE) */}
               {isLastPage && (
                 <div className="pedabox-container mt-3">
-                  <div className="pedabox-title">Bilan de la séquence</div>
+                  <div
+                    className="pedabox-title"
+                    style={{ color: "#ffffff", backgroundColor: "#1b3a5c" }}
+                  >
+                    Bilan de la séquence
+                  </div>
                   <table className="w-full text-xs font-sans border-collapse">
                     <tbody>
                       <tr className="border-b border-[#C9D2DC]">
