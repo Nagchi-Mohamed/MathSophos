@@ -66,14 +66,22 @@ function LatexText({
 }
 
 function BulletList({ text }: { text: string }) {
-  if (!text) return <span className="text-gray-400 italic">Non spécifié</span>;
+  if (!text)
+    return (
+      <span className="italic" style={{ color: "#666666" }}>
+        Non spécifié
+      </span>
+    );
   const items = text
     .split("\n")
     .map((item) => item.trim())
     .filter(Boolean);
 
   return (
-    <ul className="list-disc list-inside space-y-1 text-xs text-gray-800">
+    <ul
+      className="list-disc list-inside space-y-1 text-xs"
+      style={{ color: "#111111" }}
+    >
       {items.map((item, idx) => (
         <li key={idx}>
           <LatexText
@@ -158,56 +166,130 @@ export function FichePrintContent({
 
   const renderFooter = (pageNumber: number) => (
     <div className="mt-auto pt-2 border-t border-[#C9D2DC] flex justify-between items-center text-[10px] font-sans text-[#1B3A5C]">
-      <span className="text-gray-500 font-normal">
+      <span className="font-normal" style={{ color: "#111111" }}>
         MathSophos — Plateforme Éducative
       </span>
-      <span className="font-bold bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200">
+      <span className="font-bold bg-white px-2 py-0.5 rounded border border-slate-300">
         Page {pageNumber} / {totalPages}
       </span>
-      <span className="text-gray-500 font-normal">{teacherNameClean}</span>
+      <span className="font-normal" style={{ color: "#111111" }}>
+        {teacherNameClean}
+      </span>
     </div>
   );
 
   return (
     <div
-      className="fiche-document-root text-gray-900 font-serif text-xs leading-relaxed"
+      className="fiche-document-root font-serif text-xs leading-relaxed"
       style={{ color: "#111111", backgroundColor: "#ffffff" }}
     >
       <style>{`
-        /* Hide exam layout borders */
-        #pdf-border-red, #pdf-border-black {
-          display: none !important;
+        #pdf-border-red, #pdf-border-black { display: none !important; }
+
+        .fiche-document-root,
+        .fiche-document-root * {
+          color: #111111;
         }
 
-        /* Screen Preview A4 Sheet */
+        .fiche-document-root {
+          width: 100%;
+          background: #ffffff;
+          font-family: Georgia, 'Times New Roman', serif;
+          font-size: 11px;
+          line-height: 1.42;
+        }
+
+        .fiche-document-root .katex,
+        .fiche-document-root .katex * {
+          color: #111111 !important;
+        }
+
         .a4-page-sheet {
           width: 210mm;
+          height: 297mm;
           min-height: 297mm;
-          background-color: #ffffff;
+          max-height: 297mm;
+          background: #ffffff;
           margin: 18px auto;
           padding: 12mm 12mm 10mm 12mm;
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
-          border: 1px solid #cbd5e1;
+          box-shadow: 0 4px 14px rgba(17, 17, 17, 0.12);
+          border: 1px solid #d6dde5;
           border-radius: 3px;
           box-sizing: border-box;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
           position: relative;
+          overflow: hidden;
         }
 
-        /* Print & PDF Generation rules */
+        .fiche-document-root table,
+        .fiche-document-root th,
+        .fiche-document-root td {
+          border-color: #b8c2ce;
+        }
+
+        .fiche-document-root table {
+          border-collapse: collapse;
+          width: 100%;
+        }
+
+        .fiche-document-root th {
+          background: #1b3a5c;
+          color: #ffffff !important;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 10px;
+          line-height: 1.25;
+          font-weight: 700;
+          padding: 7px 6px;
+          border: 1px solid #ffffff;
+        }
+
+        .fiche-document-root td {
+          font-size: 10.5px;
+          line-height: 1.38;
+          padding: 7px 8px;
+          vertical-align: top;
+        }
+
+        .fiche-document-root .pedabox-container {
+          background: #ffffff;
+          border: 1px solid #b8c2ce;
+          border-radius: 4px;
+          position: relative;
+          padding: 13px 10px 8px 10px;
+          margin: 8px 0 14px 0;
+        }
+
+        .fiche-document-root .pedabox-title {
+          position: absolute;
+          top: -11px;
+          left: 10px;
+          background: #1b3a5c;
+          color: #ffffff !important;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 10px;
+          line-height: 1;
+          font-weight: 700;
+          text-transform: uppercase;
+          padding: 5px 10px;
+          border-radius: 3px;
+        }
+
+        .fiche-document-root .pedabox-title * {
+          color: #ffffff !important;
+        }
+
         @media print {
-          @page {
-            size: A4 portrait;
-            margin: 0 !important;
-          }
+          @page { size: A4 portrait; margin: 0 !important; }
 
           html, body {
             width: 210mm !important;
+            min-height: 297mm !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
+            color: #111111 !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
@@ -234,36 +316,14 @@ export function FichePrintContent({
             break-after: auto !important;
           }
         }
-
-        .pedabox-container {
-          background-color: #F4F6F8;
-          border: 1px solid #C9D2DC;
-          border-radius: 6px;
-          position: relative;
-          padding: 14px 12px 10px 12px;
-          margin-bottom: 12px;
-        }
-
-        .pedabox-title {
-          position: absolute;
-          top: -11px;
-          left: 12px;
-          background-color: #1B3A5C;
-          color: white;
-          font-family: sans-serif;
-          font-weight: bold;
-          font-size: 11px;
-          padding: 2px 10px;
-          border-radius: 4px;
-        }
       `}</style>
 
       {/* Optional Print Action Header for /print/fiche/[id] */}
       {isPrintView && (
-        <div className="print:hidden bg-slate-900 text-white px-4 py-3 sticky top-0 z-50 flex items-center justify-between shadow-lg mb-4">
+        <div className="print:hidden bg-white px-4 py-3 sticky top-0 z-50 flex items-center justify-between shadow-lg mb-4 border-b border-slate-300">
           <div className="flex items-center gap-3">
             <span className="font-semibold text-sm">Fiche Pédagogique</span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs" style={{ color: "#111111" }}>
               Format A4 ({totalPages} pages)
             </span>
           </div>
@@ -293,7 +353,7 @@ export function FichePrintContent({
             <div className="text-sm font-semibold font-serif mb-0.5 text-blue-50">
               <LatexText content={fiche.lessonTitle || "Titre du chapitre"} />
             </div>
-            <div className="text-[11px] font-sans text-blue-200">
+            <div className="text-[11px] font-sans text-white">
               {fiche.stream ||
                 fiche.gradeLevel ||
                 "Tronc Commun Scientifique et Technique (TCSF)"}{" "}
@@ -439,7 +499,7 @@ export function FichePrintContent({
                     <span>
                       DÉROULEMENT DU PLAN DE SÉQUENCE (SCÉNARIO PÉDAGOGIQUE)
                     </span>
-                    <span className="text-[10px] text-blue-200 font-normal">
+                    <span className="text-[10px] text-white font-normal">
                       Partie {chunkIdx + 1} / {sessionChunks.length}
                     </span>
                   </div>
@@ -473,7 +533,10 @@ export function FichePrintContent({
                                 {session.title || `Séance ${sIdx + 1}`}
                               </div>
                               {session.duration && (
-                                <div className="text-[10px] text-gray-500 italic bg-slate-100 px-1.5 py-0.5 rounded inline-block">
+                                <div
+                                  className="text-[10px] italic bg-white px-1.5 py-0.5 rounded border border-slate-300 inline-block"
+                                  style={{ color: "#111111" }}
+                                >
                                   {session.duration}
                                 </div>
                               )}

@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
     await page.emulateMediaFeatures([
       { name: "prefers-color-scheme", value: "light" },
     ]);
-    await page.emulateMediaType("screen");
+    await page.emulateMediaType("print");
 
     await page.goto(url, { waitUntil: "networkidle0", timeout: 30000 });
 
@@ -74,6 +74,7 @@ export async function GET(req: NextRequest) {
         ".fiche-document-root",
       ) as HTMLElement | null;
       if (root) {
+        root.style.setProperty("background", "#ffffff", "important");
         root.style.setProperty("color", "#111111", "important");
         root.querySelectorAll(".katex, .katex *").forEach((element) => {
           (element as HTMLElement).style.setProperty(
@@ -96,6 +97,9 @@ export async function GET(req: NextRequest) {
     await page
       .waitForFunction(
         () => {
+          if (!document.querySelector(".fiche-document-root .a4-page-sheet")) {
+            return false;
+          }
           const elements = Array.from(
             document.querySelectorAll(".fiche-document-root .katex"),
           );

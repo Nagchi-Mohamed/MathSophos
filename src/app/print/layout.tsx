@@ -20,19 +20,14 @@ export default function PrintLayout({
       <style
         dangerouslySetInnerHTML={{
           __html: `
-          html.dark,
-          html.dark body,
-          body.dark {
-            background-color: #ffffff !important;
+          html,
+          body {
+            background: #ffffff !important;
             color: #111111 !important;
           }
 
-          .fiche-document-root,
-          .fiche-document-root *,
-          html.dark .fiche-document-root,
-          html.dark .fiche-document-root *,
-          body.dark .fiche-document-root,
-          body.dark .fiche-document-root * {
+          .fiche-document-root {
+            background: #ffffff !important;
             color: #111111 !important;
           }
 
@@ -64,13 +59,7 @@ export default function PrintLayout({
 
             .fiche-document-root,
             .fiche-document-root .katex,
-            .fiche-document-root .katex *,
-            html.dark .fiche-document-root,
-            html.dark .fiche-document-root .katex,
-            html.dark .fiche-document-root .katex *,
-            body.dark .fiche-document-root,
-            body.dark .fiche-document-root .katex,
-            body.dark .fiche-document-root .katex * {
+            .fiche-document-root .katex * {
               color: #111111 !important;
             }
 
