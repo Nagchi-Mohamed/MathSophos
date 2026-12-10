@@ -16,104 +16,6 @@ import { VideoPlayerTrigger } from "@/components/content/video-player-trigger";
 import { MathFigure } from "@/components/text/math-figure";
 import { Copy, Check } from "lucide-react";
 
-/**
- * Remark plugin that groups HTML `<details><summary>...</summary> ...markdown... </details>`
- * blocks spanning blank lines into a single collapsible MDAST `<details>` node so lists,
- * math formulas, and figures stay inside `<details>` (and remain closed until clicked).
- */
-const remarkCollapsibleDetails = () => {
-  return (tree: any) => {
-    if (!tree || !Array.isArray(tree.children)) return;
-    const result: any[] = [];
-    const nodes = tree.children;
-
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i];
-      const val = node?.type === "html" ? String(node.value || "") : "";
-      const hasOpen = /<details(?:\s[^>]*)?>/i.test(val);
-      const hasClose = /<\/details>/i.test(val);
-
-      if (hasOpen && !hasClose) {
-        let summaryText = "";
-        const sumMatch = val.match(/<summary(?:\s[^>]*)?>([\s\S]*?)<\/summary>/i);
-        if (sumMatch) {
-          summaryText = sumMatch[1].replace(/<[^>]+>/g, "").trim();
-        }
-
-        const bodyNodes: any[] = [];
-        let j = i + 1;
-        let closed = false;
-        while (j < nodes.length) {
-          const cur = nodes[j];
-          if (cur?.type === "html") {
-            const curVal = String(cur.value || "");
-            if (!summaryText) {
-              const sm = curVal.match(/<summary(?:\s[^>]*)?>([\s\S]*?)<\/summary>/i);
-              if (sm) {
-                summaryText = sm[1].replace(/<[^>]+>/g, "").trim();
-                if (!/<\/details>/i.test(curVal)) {
-                  j++;
-                  continue;
-                }
-              }
-            }
-            if (/<\/details>/i.test(curVal)) {
-              const beforeClose = curVal.replace(/<\/details>[\s\S]*$/i, "").trim();
-              if (beforeClose) {
-                bodyNodes.push({ type: "html", value: beforeClose });
-              }
-              closed = true;
-              break;
-            }
-          }
-          bodyNodes.push(cur);
-          j++;
-        }
-
-        if (closed) {
-          const cleanLabel = summaryText || "Détails";
-          const isHint = /indice/i.test(cleanLabel);
-          const isSol = /solution|corrig/i.test(cleanLabel);
-          result.push({
-            type: "wrapper",
-            data: {
-              hName: "details",
-              hProperties: {
-                className: isHint
-                  ? "ms-details-hint"
-                  : isSol
-                    ? "ms-details-sol"
-                    : "ms-details-default",
-              },
-            },
-            children: [
-              {
-                type: "wrapper",
-                data: { hName: "summary" },
-                children: [{ type: "text", value: cleanLabel }],
-              },
-              {
-                type: "wrapper",
-                data: {
-                  hName: "div",
-                  hProperties: { className: "ms-details-body" },
-                },
-                children: bodyNodes,
-              },
-            ],
-          });
-          i = j;
-          continue;
-        }
-      }
-
-      result.push(node);
-    }
-
-    tree.children = result;
-  };
-};
-
 function CodeCopyButton({ code }: { code: string }) {
   const [copied, setCopied] = React.useState(false);
   const handleCopy = () => {
@@ -159,6 +61,59 @@ interface MarkdownRendererProps {
  * Enhanced component that renders markdown with organized sections in numbered boxes.
  * Uses ReactMarkdown with MathJax support and allows raw HTML (details/summary).
  */
+const rehypeCollapsibleDetails = () => {
+  return (tree: any) => {
+    const visit = (node: any) => {
+      if (!node || !Array.isArray(node.children)) return;
+      if (node.type === "element" && node.tagName === "details") {
+        const props = node.properties || {};
+        if ("open" in props) delete props.open;
+
+        const summaryChild = node.children.find(
+          (c: any) => c.type === "element" && c.tagName === "summary"
+        );
+        const bodyChildren = node.children.filter((c: any) => c !== summaryChild);
+        const summaryText = JSON.stringify(summaryChild || "").toLowerCase();
+        const roleClass = /indice|indication|aide|hint/.test(summaryText)
+          ? "ms-details-hint"
+          : /solution|corrig/.test(summaryText)
+            ? "ms-details-sol"
+            : "";
+
+        const existingCls = Array.isArray(props.className)
+          ? props.className
+          : props.className
+            ? [String(props.className)]
+            : [];
+        if (roleClass && !existingCls.includes(roleClass)) existingCls.push(roleClass);
+        props.className = existingCls;
+        node.properties = props;
+
+        const hasBodyWrapper = bodyChildren.some(
+          (c: any) =>
+            c.type === "element" &&
+            c.tagName === "div" &&
+            Array.isArray(c.properties?.className) &&
+            c.properties.className.includes("ms-details-body")
+        );
+        if (!hasBodyWrapper && bodyChildren.length > 0) {
+          node.children = [
+            ...(summaryChild ? [summaryChild] : []),
+            {
+              type: "element",
+              tagName: "div",
+              properties: { className: ["ms-details-body"] },
+              children: bodyChildren,
+            },
+          ];
+        }
+      }
+      node.children.forEach(visit);
+    };
+    visit(tree);
+  };
+};
+
 export function MarkdownRenderer({ content, className, hideVideoLinks = false }: MarkdownRendererProps) {
   // Pre-process content to normalize delimiters once
   // We use useMemo to avoid re-processing on every render if content doesn't change
@@ -182,8 +137,38 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
   return (
     <div className={cn("markdown-content notranslate", className)} translate="no">
       <ReactMarkdown
-        remarkPlugins={[remarkMath, remarkGfm, remarkCollapsibleDetails, remarkSectionize, remarkLatexImages, remarkBreaks]}
-        rehypePlugins={[rehypeRaw, [rehypeKatex, { throwOnError: false, errorColor: "#ef4444" }]]}
+        remarkPlugins={[remarkMath, remarkGfm, remarkSectionize, remarkLatexImages, remarkBreaks]}
+        rehypePlugins={[
+          rehypeRaw,
+          rehypeCollapsibleDetails,
+          [rehypeKatex, {
+            throwOnError: false,
+            errorColor: "#ef4444",
+            macros: {
+              "\\ch": "\\operatorname{ch}",
+              "\\sh": "\\operatorname{sh}",
+              "\\th": "\\operatorname{th}",
+              "\\argch": "\\operatorname{argch}",
+              "\\argsh": "\\operatorname{argsh}",
+              "\\argth": "\\operatorname{argth}",
+              "\\Argch": "\\operatorname{Argch}",
+              "\\Argsh": "\\operatorname{Argsh}",
+              "\\Argth": "\\operatorname{Argth}",
+              "\\Arctan": "\\operatorname{Arctan}",
+              "\\Arcsin": "\\operatorname{Arcsin}",
+              "\\Arccos": "\\operatorname{Arccos}",
+              "\\tg": "\\operatorname{tg}",
+              "\\cotg": "\\operatorname{cotg}",
+              "\\cotan": "\\operatorname{cotan}",
+              "\\card": "\\operatorname{card}",
+              "\\Card": "\\operatorname{Card}",
+              "\\vect": "\\operatorname{Vect}",
+              "\\Vect": "\\operatorname{Vect}",
+              "\\rg": "\\operatorname{rg}",
+              "\\im": "\\operatorname{Im}",
+            },
+          }],
+        ]}
         components={{
           // Handle the custom 'section' wrapper created by remarkSectionize
           // @ts-ignore
@@ -314,7 +299,7 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
                 : "border-border bg-card/80";
             return (
               <details
-                className={`group border rounded-xl overflow-hidden mb-3 transition-all [&_.ms-details-body]:px-5 [&_.ms-details-body]:py-4 [&_.ms-details-body]:border-t [&_.ms-details-body]:border-border/60 print:border-gray-300 print:bg-transparent break-inside-avoid ${themeCls}`}
+                className={`group border rounded-xl overflow-hidden mb-3 transition-all [&_.ms-details-body]:px-5 [&_.ms-details-body]:py-4 [&_.ms-details-body]:border-t [&_.ms-details-body]:border-border/60 [&:not([open])_.ms-details-body]:hidden print:border-gray-300 print:bg-transparent break-inside-avoid ${themeCls}`}
                 data-source-line={node?.position?.start?.line}
                 {...props}
               />

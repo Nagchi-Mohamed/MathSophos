@@ -691,7 +691,11 @@ export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: T
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground print:hidden">
           <div className="flex items-center gap-2">
             <Link
-              href={`/lessons?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}
+              href={
+                lesson.level === 'UNIVERSITY'
+                  ? `/lessons?cycle=SUPERIEUR`
+                  : `/lessons?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`
+              }
               className="inline-flex items-center gap-1.5 hover:text-primary font-medium transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -836,15 +840,23 @@ export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: T
                   </Button>
                 </Link>
                 <div className="flex flex-wrap gap-3">
-                  <Link href={`/exams-controls?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}>
+                  <Link href={
+                    lesson.level === 'UNIVERSITY'
+                      ? `/exams-controls?cycle=SUPERIEUR`
+                      : `/exams-controls?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`
+                  }>
                     <Button variant="outline" className="flex items-center gap-2">
                       <span>Contrôles & Examens</span>
                     </Button>
                   </Link>
                   {linkedSeries.length === 0 && (
-                    <Link href={`/exercises?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : lesson.level === 'UNIVERSITY' ? 'SUPERIEUR' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`}>
+                    <Link href={
+                      lesson.level === 'UNIVERSITY'
+                        ? `/exercises?cycle=SUPERIEUR`
+                        : `/exercises?cycle=${lesson.level.startsWith('COLLEGE') ? 'COLLEGE' : 'LYCEE'}&level=${lesson.level}${lesson.stream && lesson.stream !== 'NONE' ? `&stream=${lesson.stream}` : ''}&semester=${lesson.semester}`
+                    }>
                       <Button className="flex items-center gap-2 bg-primary text-primary-foreground">
-                        <span>Voir les séries d'exercices corrigés</span>
+                        <span>Voir les séries d&apos;exercices corrigés</span>
                         <ArrowRight className="w-4 h-4" />
                       </Button>
                     </Link>

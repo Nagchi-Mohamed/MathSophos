@@ -31,11 +31,45 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
   let defCount = 0;
   let thmCount = 0;
   let exCount = 0;
+  let exerciseCount = 0;
 
   let currentBlock: any = null;
 
   const flushCurrentBlock = () => {
     if (!currentBlock) return;
+
+    // Extract hints & solutions from <details> blocks when inside an ExerciseBlock
+    if (currentBlock.type === 'exercise' && currentBlock.statement) {
+      let rawStmt = String(currentBlock.statement);
+      const extractedHints: string[] = Array.isArray(currentBlock.hints) ? [...currentBlock.hints] : [];
+      let extractedSolution: string = currentBlock.solution ? String(currentBlock.solution) : '';
+
+      rawStmt = rawStmt.replace(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi, (_m, summaryTitle, body) => {
+        const cleanSummary = String(summaryTitle || '').replace(/<[^>]+>/g, '').trim().toLowerCase();
+        const cleanBody = String(body || '').trim();
+        if (!cleanBody) return '';
+        if (/indice|indication|aide|hint/.test(cleanSummary)) {
+          const items = cleanBody
+            .split('\n')
+            .map(l => l.trim())
+            .filter(Boolean)
+            .map(l => l.replace(/^(?:[-•*]|\d+[.)])\s+/, '').trim())
+            .filter(Boolean);
+          if (items.length > 0) extractedHints.push(...items);
+          else extractedHints.push(cleanBody);
+          return '';
+        }
+        if (/solution|corrig|r[ée]ponse/.test(cleanSummary)) {
+          extractedSolution = extractedSolution ? `${extractedSolution}\n\n${cleanBody}` : cleanBody;
+          return '';
+        }
+        return _m;
+      });
+
+      currentBlock.statement = rawStmt.trim();
+      if (extractedHints.length > 0) currentBlock.hints = extractedHints;
+      if (extractedSolution.trim()) currentBlock.solution = extractedSolution.trim();
+    }
 
     // Clean up strings
     if (currentBlock.statement) currentBlock.statement = currentBlock.statement.trim();
@@ -43,6 +77,17 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
     if (currentBlock.problem) currentBlock.problem = currentBlock.problem.trim();
     if (currentBlock.solution) currentBlock.solution = currentBlock.solution.trim();
     if (currentBlock.content) currentBlock.content = currentBlock.content.trim();
+
+    // If a definition/theorem/proposition statement ended up empty because the formula was placed on the header line,
+    // promote that title text into the statement body so the box never renders title-only.
+    if (
+      ['definition', 'theorem', 'proposition', 'lemma', 'corollary'].includes(currentBlock.type) &&
+      !currentBlock.statement &&
+      currentBlock.title
+    ) {
+      currentBlock.statement = currentBlock.title;
+      currentBlock.title = undefined;
+    }
 
     // Check if problem contains inline Solution / Résolution
     if (currentBlock.type === 'example' || currentBlock.type === 'application') {
@@ -79,6 +124,7 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
   };
 
   let inCodeFence = false;
+  let inDetails = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -106,6 +152,28 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
       continue;
     }
 
+    // Keep everything inside <details>...</details> inside the current block without splitting on nested headers
+    if (/<details\b/i.test(trimmedLine) || inDetails) {
+      if (/<details\b/i.test(trimmedLine)) inDetails = true;
+      if (currentBlock && currentBlock.activeTarget) {
+        currentBlock[currentBlock.activeTarget] = (currentBlock[currentBlock.activeTarget] || '') + line + '\n';
+      } else {
+        currentBlock = {
+          id: `sec-${sectionNumber}-b-${blocks.length}`,
+          type: 'paragraph',
+          content: line + '\n',
+          activeTarget: 'content'
+        };
+      }
+      if (/<\/details>/i.test(trimmedLine)) inDetails = false;
+      continue;
+    }
+
+    if (/^---+$/.test(trimmedLine)) {
+      flushCurrentBlock();
+      continue;
+    }
+
     if (!trimmedLine) {
       if (currentBlock && currentBlock[currentBlock.activeTarget] !== undefined) {
         currentBlock[currentBlock.activeTarget] += '\n\n';
@@ -123,9 +191,10 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
 
     // Helper: matches explicit block headers (### heading, **bold**/*italic* prefix, or keyword + number/colon)
     // so ordinary prose like "Propriété admise découlant..." stays inside the current block.
+    // Note: (?![a-zA-ZÀ-ÿ]) is used instead of \b because French accented endings (e.g. "é" in Propriété) are \W in JS regex.
     const matchHeader = (keywords: string) => {
       const re = new RegExp(
-        `^(?:(?:#{3,4}\\s+|(?:\\*\\*|__|\\*|_)+\\s*)(${keywords})\\b\\s*(?:[0-9.]+)?[\\s*_:]*|(${keywords})\\s*(?:[0-9.]+\\s*:?|:)\\s*|(${keywords})\\s*(?:\\*\\*|__|\\*|_)*$)(.*)$`,
+        `^(?:(?:#{1,4}\\s+(?:\\d+(?:\\.\\d+)*\\.?\\s+)?(?:\\*\\*|__|\\*|_)*|(?:\\*\\*|__|\\*|_)+\\s*(?:\\d+(?:\\.\\d+)*\\.?\\s+)?)(${keywords})(?![a-zA-ZÀ-ÿ])\\s*(?:[0-9.]+)?[\\s*_:–—-]*|(${keywords})(?![a-zA-ZÀ-ÿ])\\s*(?:[0-9.]+\\s*:?|:)\\s*|(${keywords})(?![a-zA-ZÀ-ÿ])\\s*(?:\\*\\*|__|\\*|_)*$)(.*)$`,
         'i'
       );
       const m = trimmedLine.match(re);
@@ -224,6 +293,27 @@ function parseSectionBlocks(sectionBody: string, sectionNumber: number): Content
         type,
         content: content,
         activeTarget: 'content'
+      };
+      continue;
+    }
+
+    // 5b. Interactive Application Exercise (**Exercice N** / ### Exercice N)
+    const exBlockMatch = trimmedLine.match(/^(?:#{2,4}\s*)?(?:\*\*|__)?\s*Exercice(?:\s+(\d+))?(?:\s*[:.\-–—]\s*(.*))?(?:\*\*|__)?$/i);
+    if (exBlockMatch && !/Exercices\s+d['’]Application/i.test(trimmedLine)) {
+      flushCurrentBlock();
+      exerciseCount++;
+      const exNum = exBlockMatch[1] ? Number(exBlockMatch[1]) : exerciseCount;
+      const exTitle = cleanHeaderTitle(exBlockMatch[2]);
+      currentBlock = {
+        id: `sec-${sectionNumber}-b-${blocks.length}`,
+        type: 'exercise',
+        number: exNum,
+        title: exTitle || undefined,
+        difficulty: 1,
+        statement: '',
+        hints: [],
+        solution: '',
+        activeTarget: 'statement'
       };
       continue;
     }
@@ -485,7 +575,7 @@ export function toTextbookLesson(lesson: RawDbLesson): TextbookLesson {
     category: lesson.category,
     fileUrl: lesson.fileUrl,
     metadata: {
-      professorName: process.env.NEXT_PUBLIC_PROFESSOR_NAME || 'Prof: Mohamed Nagchi',
+      professorName: process.env.NEXT_PUBLIC_PROFESSOR_NAME || 'Prof:Mohamed Nagchi',
       estimatedDuration: opSpec?.officialHours || '2h 30min',
       difficulty: 'Fondamental',
       objectives: objectives.length > 0 ? objectives : (opSpec?.capacities || ['Comprendre les notions fondamentales du chapitre', 'Savoir appliquer les définitions et théorèmes principaux', 'Résoudre les exercices d\'application directe']),

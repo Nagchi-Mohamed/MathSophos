@@ -61,10 +61,12 @@ export function SeriesCard({ series, showAdminActions = false }: SeriesCardProps
                 {formatStream(series.stream)}
               </Badge>
             )}
-            <Badge variant="outline" className="border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] flex items-center gap-1">
-              <Calendar className="w-2.5 h-2.5" />
-              S{series.semester}
-            </Badge>
+            {series.level !== 'UNIVERSITY' && series.cycle !== 'SUPERIEUR' && (
+              <Badge variant="outline" className="border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] flex items-center gap-1">
+                <Calendar className="w-2.5 h-2.5" />
+                S{series.semester}
+              </Badge>
+            )}
           </div>
 
           {typeof series.lesson?.order === 'number' && series.lesson.order > 0 && (

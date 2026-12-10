@@ -237,6 +237,69 @@ const BARE_CMD_REGEX = new RegExp(
   "g"
 );
 
+/**
+ * Stack-based delimiter balancer for French half-open intervals (`\left]a; b\left[`):
+ * 1) Reverts accidental `\right[` when no unmatched `\left` precedes it (e.g. after `\cup`)
+ * 2) Converts a trailing unpaired `\left[` closing an earlier `\left[` or `\left]` into `\right[`.
+ */
+export function balanceFrenchIntervalBrackets(math: string): string {
+  const tokenRe =
+    /\\(?:left|right)(?:\\[{}|]|\\langle|\\rangle|\\lfloor|\\rfloor|\\lceil|\\rceil|[^\s\w\\])/g;
+  const tokens: Array<{ idx: number; len: number; isLeft: boolean; delim: string }> = [];
+  let m: RegExpExecArray | null;
+  while ((m = tokenRe.exec(math)) !== null) {
+    const text = m[0];
+    const isLeft = text.startsWith("\\left");
+    const delim = isLeft ? text.slice(5) : text.slice(6);
+    tokens.push({ idx: m.index, len: text.length, isLeft, delim });
+  }
+  if (tokens.length === 0) return math;
+
+  const replacements = new Map<number, string>();
+  const stack: number[] = [];
+
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (tok.isLeft) {
+      stack.push(i);
+    } else if (tok.delim === "[" && stack.length === 0) {
+      replacements.set(i, "\\left[");
+      stack.push(i);
+    } else if (stack.length > 0) {
+      stack.pop();
+    }
+  }
+
+  if (stack.length >= 2) {
+    const remStack: number[] = [];
+    for (const idx of stack) {
+      const tok = tokens[idx];
+      if (tok.delim === "[" && remStack.length > 0) {
+        const prevIdx = remStack[remStack.length - 1];
+        const prevDelim = tokens[prevIdx].delim;
+        if (prevDelim === "[" || prevDelim === "]") {
+          replacements.set(idx, "\\right[");
+          remStack.pop();
+          continue;
+        }
+      }
+      remStack.push(idx);
+    }
+  }
+
+  if (replacements.size === 0) return math;
+  let out = "";
+  let cursor = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const rep = replacements.get(i);
+    if (!rep) continue;
+    const tok = tokens[i];
+    out += math.slice(cursor, tok.idx) + rep;
+    cursor = tok.idx + tok.len;
+  }
+  return out + math.slice(cursor);
+}
+
 function repairMathSegment(inner: string, isDisplay: boolean): string {
   let fixed = inner;
 
@@ -244,12 +307,24 @@ function repairMathSegment(inner: string, isDisplay: boolean): string {
   fixed = fixed
     .replace(/\x0c(?=[a-zA-Z])/g, "\\f")
     .replace(/\x08(?=[a-zA-Z])/g, "\\b")
+    .replace(/\x0b(?=[a-zA-Z])/g, "\\v")
     .replace(/\x09(?=(?:ext|imes|heta|h\b|an|au|o\b|riangle|op))/g, "\\t")
     .replace(/\x0d(?=(?:ight|ho|angle))/g, "\\r")
     .replace(/\r?\n\s*(?=(?:eq\b|earrow\b|abla\b|otin\b|ewline\b|atural\b))/g, "\\n");
 
   // Repair corrupted infinity signs (-^\infty or +^\infty -> -\infty / +\infty)
   fixed = fixed.replace(/([+-])\^\s*\\infty\b/g, "$1\\infty");
+
+  // Repair stray leading dots inside exponents (e.g. e^{.i\theta} -> e^{i\theta}, e^.x -> e^x)
+  fixed = fixed
+    .replace(/\^\{\s*\.(?=[a-zA-Z\\])/g, "^{")
+    .replace(/\^\.(?=[a-zA-Z])/g, "^")
+    .replace(/e\^([0-9]+[a-zA-Z])(?![a-zA-Z0-9])/g, "e^{$1}")
+    .replace(/\\left\{/g, "\\left\\{")
+    .replace(/\\right\}/g, "\\right\\}")
+    .replace(/\\\\\}/g, "\\}");
+
+  fixed = balanceFrenchIntervalBrackets(fixed);
 
   // Repair single-backslash matrix/cases row breaks (\begin{pmatrix} 1 \ -2 \ 3 \end{pmatrix} -> \\)
   fixed = fixed.replace(

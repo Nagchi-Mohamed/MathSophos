@@ -77,6 +77,12 @@ export async function POST(req: Request) {
     }
 
     const { gradeLevel, stream, lessonTitle } = body
+    if (gradeLevel === "UNIVERSITY" || /superieur|cpge|mpsi|mp\b|licence\s*sma|mip/i.test(String(stream || ""))) {
+      return NextResponse.json(
+        { success: false, error: "Les fiches pédagogiques concernent uniquement le Collège et le Lycée (pas le Supérieur)." },
+        { status: 400 }
+      )
+    }
     const ministerialContext = (gradeLevel || lessonTitle)
       ? `\n\n${buildMinisterialPromptContext(gradeLevel || "LYCEE_TC", stream, lessonTitle || prompt || "")}\n`
       : ""

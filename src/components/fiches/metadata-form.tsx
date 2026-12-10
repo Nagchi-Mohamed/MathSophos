@@ -76,7 +76,9 @@ export function MetadataForm({ data, onChange, onNext }: MetadataFormProps) {
                   <SelectValue placeholder="Sélectionner le niveau" />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.values(EducationalLevel).map((level) => (
+                  {Object.values(EducationalLevel)
+                    .filter((level) => level !== EducationalLevel.UNIVERSITY)
+                    .map((level) => (
                     <SelectItem key={level} value={level}>{level}</SelectItem>
                   ))}
                 </SelectContent>

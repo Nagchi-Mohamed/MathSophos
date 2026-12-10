@@ -221,6 +221,14 @@ export function FichePrintContent({
           overflow: hidden;
         }
 
+        .a4-page-sheet.page-landscape {
+          width: 297mm;
+          height: 210mm;
+          min-height: 210mm;
+          max-height: 210mm;
+          padding: 9mm 10mm 8mm 10mm;
+        }
+
         .fiche-document-root table,
         .fiche-document-root th,
         .fiche-document-root td {
@@ -288,11 +296,12 @@ export function FichePrintContent({
         }
 
         @media print {
-          @page { size: A4 portrait; margin: 0 !important; }
+          @page portrait-page { size: A4 portrait; margin: 0 !important; }
+          @page landscape-page { size: A4 landscape; margin: 0 !important; }
 
           html, body {
-            width: 210mm !important;
-            min-height: 297mm !important;
+            width: auto !important;
+            min-height: 0 !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
@@ -316,6 +325,19 @@ export function FichePrintContent({
             page-break-inside: avoid !important;
             break-inside: avoid !important;
             overflow: hidden !important;
+          }
+
+          .a4-page-sheet.page-portrait {
+            page: portrait-page;
+          }
+
+          .a4-page-sheet.page-landscape {
+            page: landscape-page;
+            width: 297mm !important;
+            height: 210mm !important;
+            min-height: 210mm !important;
+            max-height: 210mm !important;
+            padding: 9mm 10mm 8mm 10mm !important;
           }
 
           .a4-page-sheet:last-child {
@@ -348,7 +370,7 @@ export function FichePrintContent({
       {/* =========================================================================
           PAGE 1 : CADRE ADMINISTRATIF & PÉDAGOGIQUE
       ========================================================================= */}
-      <div className="a4-page-sheet">
+      <div className="a4-page-sheet page-portrait">
         <div>
           {renderHeader(1)}
 
@@ -510,7 +532,10 @@ export function FichePrintContent({
         const isLastPage = pageNumber === totalPages;
 
         return (
-          <div key={`page-${pageNumber}`} className="a4-page-sheet">
+          <div
+            key={`page-${pageNumber}`}
+            className="a4-page-sheet page-landscape"
+          >
             <div>
               {renderHeader(pageNumber)}
 

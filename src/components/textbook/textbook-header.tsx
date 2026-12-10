@@ -43,7 +43,10 @@ export function TextbookHeader({ lesson }: TextbookHeaderProps) {
 
   return (
     <>
-      <div className="mb-10 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-8 md:p-10 shadow-xl relative overflow-hidden break-inside-avoid">
+      <div className={lesson.level === 'UNIVERSITY'
+        ? "mb-10 rounded-2xl bg-gradient-to-br from-slate-950 via-violet-950 to-indigo-950 border border-violet-500/30 text-white p-8 md:p-10 shadow-xl relative overflow-hidden break-inside-avoid"
+        : "mb-10 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-8 md:p-10 shadow-xl relative overflow-hidden break-inside-avoid"
+      }>
         {/* Subtle Watermark Logo */}
         <div className="absolute -right-8 -bottom-8 opacity-10 pointer-events-none">
           <MathSophosIcon size={240} className="text-white" />
@@ -52,8 +55,11 @@ export function TextbookHeader({ lesson }: TextbookHeaderProps) {
         {/* Academic Meta Top Bar & Action Button */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6 relative z-10">
           <div className="flex flex-wrap items-center gap-3 text-xs md:text-sm text-slate-300 font-medium">
-            <Badge className="bg-primary text-primary-foreground font-semibold px-3 py-1 uppercase tracking-wider">
-              {formatLevel(lesson.level as any)}
+            <Badge className={lesson.level === 'UNIVERSITY'
+              ? "bg-violet-600 text-white font-semibold px-3 py-1 uppercase tracking-wider"
+              : "bg-primary text-primary-foreground font-semibold px-3 py-1 uppercase tracking-wider"
+            }>
+              {lesson.level === 'UNIVERSITY' ? 'Supérieur • CPGE / Licence' : formatLevel(lesson.level as any)}
             </Badge>
 
             {lesson.stream && String(lesson.stream) !== "NONE" && formatStream(lesson.stream as any) && (
@@ -62,8 +68,18 @@ export function TextbookHeader({ lesson }: TextbookHeaderProps) {
               </Badge>
             )}
 
-            <span className="text-slate-400">•</span>
-            <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-slate-400" /> Semestre {lesson.semester}</span>
+            {lesson.level !== 'UNIVERSITY' && (
+              <>
+                <span className="text-slate-400">•</span>
+                <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-slate-400" /> Semestre {lesson.semester}</span>
+              </>
+            )}
+            {lesson.level === 'UNIVERSITY' && (
+              <>
+                <span className="text-slate-400">•</span>
+                <span className="flex items-center gap-1.5 text-violet-200">Cours Magistral &amp; Démonstrations Complètes</span>
+              </>
+            )}
 
             {lesson.metadata?.difficulty && (
               <>
@@ -101,8 +117,8 @@ export function TextbookHeader({ lesson }: TextbookHeaderProps) {
           )}
 
           {lesson.metadata?.professorName && (
-            <p className="text-xs text-slate-400 italic pt-2">
-              Auteur / Adaptateur : {lesson.metadata.professorName}
+            <p className="text-xs text-slate-300 font-semibold pt-2">
+              {lesson.metadata.professorName}
             </p>
           )}
         </div>

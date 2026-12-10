@@ -198,7 +198,7 @@ export function Header() {
             {/* Mobile bottom bar */}
             <div className="container pb-4 pt-1 border-t border-border/40">
               <p className="text-xs text-muted-foreground text-center">
-                Plateforme gratuite — Prof. Mohamed Nagchi
+                Plateforme gratuite — Prof:Mohamed Nagchi
               </p>
             </div>
           </div>

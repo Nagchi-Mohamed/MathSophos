@@ -191,7 +191,7 @@ ${cleanTextForLatex(s.evaluation || s.observations || "")} \\\\
 \\begin{pedabox}{Fiche technique}
 \\renewcommand{\\arraystretch}{1.25}
 \\begin{tabularx}{\\textwidth}{@{}>{\\sffamily\\bfseries\\color{primary}}p{3.1cm} X >{\\sffamily\\bfseries\\color{primary}}p{3.1cm} X@{}}
-Professeur       & ${teacherName}                 & Établissement    & ${schoolName} \\\\[2pt]
+Professeur       & ${teacherName.replace(/^Prof\s*:?\s*/i, "")}                 & Établissement    & ${schoolName} \\\\[2pt]
 \\arrayrulecolor{linegray}\\hline\\\\[-6pt]
 Niveau           & ${levelFull} & Durée globale & ${duration} \\\\[2pt]
 \\hline\\\\[-6pt]

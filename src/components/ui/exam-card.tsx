@@ -82,9 +82,11 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
           <Badge variant="outline" className={`font-semibold text-[11px] ${styles.badge}`}>
             {getTypeLabel()}
           </Badge>
-          <Badge variant="outline" className="text-[11px] font-medium">
-            Semestre {exam.semester}
-          </Badge>
+          {exam.level !== 'UNIVERSITY' && exam.cycle !== 'SUPERIEUR' && (
+            <Badge variant="outline" className="text-[11px] font-medium">
+              Semestre {exam.semester}
+            </Badge>
+          )}
         </div>
 
         <CardTitle className="text-base md:text-lg font-serif font-bold line-clamp-2 leading-snug group-hover:text-primary transition-colors">

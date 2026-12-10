@@ -1142,6 +1142,9 @@ export async function ministerGenerateFiche(
 ) {
   const lesson = await prisma.lesson.findUnique({ where: { id: lessonId } });
   if (!lesson) throw new Error("Leçon introuvable");
+  if (lesson.level === EducationalLevel.UNIVERSITY) {
+    throw new Error("Les fiches pédagogiques ne concernent que le Collège et le Lycée (pas le Supérieur).");
+  }
 
   const existing = await prisma.pedagogicalSheet.findFirst({
     where: {
@@ -1156,6 +1159,9 @@ export async function ministerGenerateFiche(
   }
 
   const isUniversity = lesson.level === EducationalLevel.UNIVERSITY;
+  if (isUniversity) {
+    throw new Error("Les fiches pédagogiques ne concernent que le Collège et le Lycée (pas le Supérieur).");
+  }
   const spec = isUniversity
     ? getSuperieurLessonSpec(lesson.titleFr)
     : getOfficialLessonSpec(lesson.level, lesson.stream, lesson.titleFr);

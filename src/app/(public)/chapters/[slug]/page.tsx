@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Layers, Download, Pencil } from "lucide-react"
 import Link from "next/link"
@@ -42,6 +42,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ChapterPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const { data: chapter } = await getChapterBySlug(slug)
+
+  if (chapter?.lesson?.slug) {
+    redirect(`/lessons/${chapter.lesson.slug}`)
+  }
+
+  const directLesson = await prisma.lesson.findUnique({ where: { slug }, select: { slug: true } })
+  if (directLesson) {
+    redirect(`/lessons/${directLesson.slug}`)
+  }
 
   if (!chapter) {
     notFound()

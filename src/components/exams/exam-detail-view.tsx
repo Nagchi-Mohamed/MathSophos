@@ -353,9 +353,8 @@ export function ExamDetailView({ exam, relatedExams }: ExamDetailViewProps) {
                 {/* Toolbar */}
                 <div className="pt-3 border-t border-border/70 flex flex-wrap items-center justify-between gap-3 print:hidden">
                   <div className="text-xs text-muted-foreground">
-                    Professeur :{" "}
                     <span className="font-semibold text-foreground">
-                      {process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof. Mohamed Nagchi"}
+                      {process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof:Mohamed Nagchi"}
                     </span>
                   </div>
                   <Button

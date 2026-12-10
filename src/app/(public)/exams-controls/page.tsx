@@ -309,10 +309,15 @@ export default async function ExamsControlsPage({ searchParams }: PageProps) {
                         href={`/exams-controls?cycle=SUPERIEUR&streamId=${streamId}&moduleId=${moduleId}&lessonId=${lesson.id}`}
                         className="block h-full"
                       >
-                        <div className="p-6 h-full flex flex-col items-center justify-center text-center bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border dark:border-gray-700 rounded-xl transition-all hover:shadow-md hover:border-primary/50 dark:hover:border-primary/50 group">
-                          <Folder className="w-10 h-10 text-blue-500 mb-3 group-hover:scale-110 transition-transform" />
-                          <span className="text-lg font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary transition-colors">{lesson.titleFr}</span>
-                          <span className="text-sm text-gray-600 dark:text-gray-400 mt-1">Cliquez pour voir les examens</span>
+                        <div className="p-6 h-full flex flex-col justify-between bg-card hover:bg-violet-500/5 border border-border hover:border-violet-500/50 rounded-xl transition-all hover:shadow-md group">
+                          <div className="flex items-center justify-between mb-3">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20">
+                              Partiels &amp; Concours
+                            </span>
+                            <FileText className="w-4 h-4 text-violet-500" />
+                          </div>
+                          <span className="text-lg font-serif font-bold text-foreground group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors mb-3">{lesson.titleFr}</span>
+                          <span className="text-xs font-semibold text-violet-600 dark:text-violet-400 pt-2 border-t border-border/60">Voir les examens et corrigés →</span>
                         </div>
                       </Link>
                     ))}

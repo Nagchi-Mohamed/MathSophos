@@ -51,10 +51,15 @@ export function LessonCard({ lesson }: LessonCardProps) {
                 {formatStream(lesson.stream)}
               </Badge>
             )}
-            {lesson.semester && (
+            {lesson.semester && lesson.level !== 'UNIVERSITY' && (
               <Badge variant="outline" className="border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] flex items-center gap-1">
                 <Calendar className="w-2.5 h-2.5" />
                 S{lesson.semester}
+              </Badge>
+            )}
+            {lesson.level === 'UNIVERSITY' && (
+              <Badge variant="outline" className="border-purple-500/30 text-purple-700 dark:text-purple-300 text-[11px] font-semibold">
+                Cours &amp; Démos
               </Badge>
             )}
           </div>
@@ -83,20 +88,16 @@ export function LessonCard({ lesson }: LessonCardProps) {
         </div>
 
         <Link
-          href={
-            lesson.level === 'UNIVERSITY'
-              ? (lesson.slug ? `/chapters/${lesson.slug}` : '#')
-              : `/lessons/${lesson.slug}`
-          }
+          href={lesson.slug ? `/lessons/${lesson.slug}` : '#'}
           className="w-full block"
         >
           <Button
             className="w-full gap-2 group/btn font-semibold"
             variant="secondary"
             size="sm"
-            disabled={lesson.level === 'UNIVERSITY' && !lesson.slug}
+            disabled={!lesson.slug}
           >
-            {lesson.level === 'UNIVERSITY' ? 'Ouvrir le chapitre' : 'Étudier le cours'}
+            Étudier le cours
             <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
           </Button>
         </Link>

@@ -170,17 +170,18 @@ function generateHeader(type: string, title: string, subtitle?: string, meta?: R
   if (type === 'lesson' || type === 'chapter' || type === 'series' || type === 'exam' || type === 'solver') {
     const level = meta?.level || "Niveau";
     const stream = meta?.stream;
-    const semester = meta?.semester ? `Semestre ${meta.semester}` : "";
+    const isSup = /universit|sup[ée]rieur|cpge|licence|mip/i.test(`${level} ${stream || ""}`);
+    const semester = (!isSup && meta?.semester) ? `Semestre ${meta.semester}` : "";
     const category = meta?.category || "MATHEMATICS";
-    const professor = meta?.professor || "Prof: Mohamed Nagchi";
+    const professor = meta?.professor || "Prof:Mohamed Nagchi";
 
     // Combine Level and Stream for the first box if both exist
     const info1Label = "FILIÈRE / NIVEAU";
     const info1Value = stream ? `${level} - ${stream}` : level;
 
-    // Combine Module/Semester for second box
-    const info2Label = "MODULE / SEMESTRE";
-    const info2Value = semester || "N/A";
+    // Combine Module/Semester for second box (omit Semestre for Supérieur)
+    const info2Label = isSup ? "PROGRAMME" : "MODULE / SEMESTRE";
+    const info2Value = isSup ? "Cours & Démonstrations" : (semester || "N/A");
 
     return `
       <div class="header-simple">
@@ -197,10 +198,9 @@ function generateHeader(type: string, title: string, subtitle?: string, meta?: R
           </div>
           
           <div class="hs-prof-box">
-            <div class="hs-prof-label">PROFESSEUR</div>
             <div class="hs-prof-row">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M22 10v6M2 10v6"/><path d="M20 20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10"/><path d="M12 2a4 4 0 0 1 4 4v6a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V6a4 4 0 0 1 4-4Z"/></svg>
-              <span>${professor.replace('Prof:', '').trim()}</span>
+              <span>${professor}</span>
             </div>
           </div>
         </div>

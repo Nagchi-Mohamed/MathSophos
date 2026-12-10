@@ -132,7 +132,7 @@ export async function GET(req: NextRequest) {
       .catch(() => undefined);
 
     const pdfBuffer = await page.pdf({
-      format: "A4",
+      preferCSSPageSize: true,
       printBackground: true,
       margin: {
         top: "0px",

@@ -29,11 +29,13 @@ import {
   Filter,
   Eye,
   Edit,
-  Printer,
   BookOpen,
   Globe,
   Lock,
   Code,
+  ZoomIn,
+  ZoomOut,
+  Download,
 } from "lucide-react";
 import { toast } from "sonner";
 import { InlineLatex } from "@/components/inline-latex";
@@ -72,8 +74,12 @@ export function FichesList({
   const { data: session } = useSession();
   const [fiches, setFiches] = useState<PedagogicalSheet[]>(initialFiches);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [previewPdfFiche, setPreviewPdfFiche] =
+    useState<PedagogicalSheet | null>(null);
   const [selectedPdfFiche, setSelectedPdfFiche] =
     useState<PedagogicalSheet | null>(null);
+  const [previewZoom, setPreviewZoom] = useState(90);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [downloadFields, setDownloadFields] = useState({
     teacherName: "",
     schoolName: "",
@@ -118,9 +124,43 @@ export function FichesList({
     return params.toString();
   };
 
+  const previewUrl = previewPdfFiche
+    ? `/print/fiche/${previewPdfFiche.id}`
+    : "";
+
   const customizedPreviewUrl = selectedPdfFiche
     ? `/print/fiche/${selectedPdfFiche.id}?${getCustomizationParams()}`
     : "";
+
+  const handleDownloadPdf = async () => {
+    if (!selectedPdfFiche) return;
+
+    setIsDownloading(true);
+    try {
+      const params = getCustomizationParams();
+      const response = await fetch(
+        `/api/generate-fiche-pdf?id=${selectedPdfFiche.id}${params ? `&${params}` : ""}`,
+      );
+      if (!response.ok) throw new Error("Impossible de générer le PDF.");
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `fiche-${selectedPdfFiche.id}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success("PDF téléchargé avec succès");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Erreur lors du téléchargement",
+      );
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   // Helper to check if user can edit a fiche
   const canEdit = (fiche: PedagogicalSheet) => {
@@ -470,7 +510,10 @@ export function FichesList({
                       <Button
                         variant="outline"
                         className="flex-1"
-                        onClick={() => setSelectedPdfFiche(fiche)}
+                        onClick={() => {
+                          setPreviewZoom(90);
+                          setPreviewPdfFiche(fiche);
+                        }}
                       >
                         <FileText className="w-4 h-4 mr-2" /> PDF
                       </Button>
@@ -550,16 +593,84 @@ export function FichesList({
         )}
       </div>
 
-      {/* PDF View/Download Modal */}
+      {/* Read-only fiche preview */}
+      <Dialog
+        open={!!previewPdfFiche}
+        onOpenChange={(open) => !open && setPreviewPdfFiche(null)}
+      >
+        <DialogContent className="max-w-[95vw] h-[92vh] flex flex-col p-0">
+          <div className="p-4 pr-12 border-b flex justify-between items-center bg-muted/30">
+            <DialogTitle className="font-semibold text-lg flex items-center gap-2 m-0">
+              <FileText className="w-5 h-5 text-primary" />
+              <InlineLatex content={previewPdfFiche?.lessonTitle || ""} />
+            </DialogTitle>
+            <div className="flex gap-2 items-center">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() =>
+                  setPreviewZoom((zoom) => Math.max(50, zoom - 10))
+                }
+                title="Réduire"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </Button>
+              <span className="text-xs font-medium w-12 text-center">
+                {previewZoom}%
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() =>
+                  setPreviewZoom((zoom) => Math.min(150, zoom + 10))
+                }
+                title="Agrandir"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </Button>
+              <Button
+                onClick={() => {
+                  if (previewPdfFiche) {
+                    setSelectedPdfFiche(previewPdfFiche);
+                    setPreviewPdfFiche(null);
+                  }
+                }}
+              >
+                <Download className="w-4 h-4 mr-2" /> Télécharger
+              </Button>
+            </div>
+          </div>
+          <div className="flex-1 bg-slate-200 overflow-auto relative">
+            {previewPdfFiche && (
+              <div className="min-w-full min-h-full p-4">
+                <iframe
+                  id="fiche-read-preview"
+                  src={previewUrl}
+                  className="border-0 bg-white mx-auto block shadow-lg"
+                  title="Fiche Preview"
+                  style={{
+                    width: `${10000 / previewZoom}%`,
+                    height: `${10000 / previewZoom}%`,
+                    transform: `scale(${previewZoom / 100})`,
+                    transformOrigin: "top left",
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Download customization modal */}
       <Dialog
         open={!!selectedPdfFiche}
         onOpenChange={(open) => !open && setSelectedPdfFiche(null)}
       >
         <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0">
-          <div className="p-4 pr-10 border-b flex justify-between items-center bg-muted/30">
+          <div className="p-4 pr-12 border-b flex justify-between items-center bg-muted/30">
             <DialogTitle className="font-semibold text-lg flex items-center gap-2 m-0">
-              <FileText className="w-5 h-5 text-primary" />
-              <InlineLatex content={selectedPdfFiche?.lessonTitle || ""} />
+              <Download className="w-5 h-5 text-primary" />
+              Personnaliser et télécharger
             </DialogTitle>
             <div className="flex gap-2 items-center">
               <Button
@@ -572,33 +683,25 @@ export function FichesList({
                       type: "text/x-tex;charset=utf-8",
                     });
                     const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = `fiche-${selectedPdfFiche.id}.tex`;
-                    a.click();
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = `fiche-${selectedPdfFiche.id}.tex`;
+                    link.click();
                     URL.revokeObjectURL(url);
                     toast.success("Fichier LaTeX (.tex) téléchargé");
                   }
                 }}
               >
-                <Code className="w-4 h-4 mr-2" /> Code LaTeX (.tex)
+                <Code className="w-4 h-4 mr-2" /> LaTeX
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const iframe = document.getElementById(
-                    "pdf-preview-iframe",
-                  ) as HTMLIFrameElement;
-                  iframe?.contentWindow?.print();
-                }}
-              >
-                <Printer className="w-4 h-4 mr-2" /> Imprimer / PDF
+              <Button onClick={handleDownloadPdf} disabled={isDownloading}>
+                <Download className="w-4 h-4 mr-2" />
+                {isDownloading ? "Génération..." : "Télécharger le PDF"}
               </Button>
             </div>
           </div>
           <div className="border-b bg-background p-3">
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2">
               <p className="text-sm font-semibold">
                 Personnaliser avant téléchargement
               </p>

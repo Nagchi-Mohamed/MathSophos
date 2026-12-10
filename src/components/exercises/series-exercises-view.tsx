@@ -299,7 +299,7 @@ export function SeriesExercisesView({ series, isAdmin }: SeriesViewProps) {
                     <div className="text-xs text-muted-foreground">
                       Par{" "}
                       <span className="font-semibold text-foreground">
-                        {(process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof. Mohamed Nagchi").replace(/^Prof:/i, "Prof. ")}
+                        {process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof:Mohamed Nagchi"}
                       </span>{" "}
                       • Difficulté progressive du cours vers la synthèse
                     </div>

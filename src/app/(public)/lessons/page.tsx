@@ -64,9 +64,9 @@ export default async function LessonsPage({ searchParams }: PageProps) {
   const limit = 24;
   const offset = (currentPage - 1) * limit;
 
-  // Determine if we should show the list, chapters, or the navigation
+  // Determine if we should show the list or the navigation (Supérieur routes directly Filière -> Module -> Cours)
   let showList = false;
-  let showChapters = false;
+  const showChapters = false;
 
   if (search) {
     showList = true;
@@ -74,8 +74,6 @@ export default async function LessonsPage({ searchParams }: PageProps) {
     showList = true;
   } else if (cycle === "LYCEE" && level && stream && semester) {
     showList = true;
-  } else if (cycle === "SUPERIEUR" && streamId && moduleId && lessonId) {
-    showChapters = true;
   } else if (cycle === "SUPERIEUR" && streamId && moduleId) {
     showList = true;
   }
@@ -385,19 +383,30 @@ export default async function LessonsPage({ searchParams }: PageProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {lessonsData.data?.lessons?.map((lesson: any) => {
-                // For SUPERIEUR lessons, use folder-style card (lessons act like folders, lead to chapters)
+                // Direct course cards for SUPERIEUR (no chapters detour)
                 if (cycle === "SUPERIEUR" && lesson.level === EducationalLevel.UNIVERSITY) {
-                  const hasChapters = (lesson._count?.chapters || 0) > 0;
                   return (
                     <Link
                       key={lesson.id}
-                      href={hasChapters ? `/lessons?cycle=SUPERIEUR&streamId=${streamId}&moduleId=${moduleId}&lessonId=${lesson.id}` : `/lessons/${lesson.slug}`}
+                      href={`/lessons/${lesson.slug}`}
                       className="block h-full"
                     >
-                      <div className="p-6 h-full flex flex-col items-center justify-center text-center bg-card hover:bg-accent/50 border rounded-xl transition-all hover:shadow-md hover:border-primary/50 group">
-                        <Folder className="w-12 h-12 text-blue-500 mb-3 group-hover:scale-110 transition-transform" />
-                        <span className="text-lg font-semibold group-hover:text-primary transition-colors">{lesson.titleFr}</span>
-                        <span className="text-sm text-muted-foreground mt-2"><T k="common.clickToViewChapters" fallback="Cliquez pour voir les chapitres" /></span>
+                      <div className="p-6 h-full flex flex-col justify-between bg-card hover:bg-violet-500/5 border border-border hover:border-violet-500/50 rounded-xl transition-all hover:shadow-md group">
+                        <div className="flex items-start justify-between gap-3 mb-3">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20">
+                            Cours &amp; Démos
+                          </span>
+                          <span className="text-xs text-muted-foreground font-medium">
+                            {lesson._count?.exercises ? `${lesson._count.exercises} exo(s)` : 'Série associée'}
+                          </span>
+                        </div>
+                        <span className="text-lg font-serif font-bold text-foreground group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors leading-snug mb-4">
+                          {lesson.titleFr}
+                        </span>
+                        <div className="flex items-center justify-between pt-3 border-t border-border/60 text-xs font-semibold text-violet-600 dark:text-violet-400">
+                          <span>Étudier le cours complet</span>
+                          <span className="group-hover:translate-x-1 transition-transform">→</span>
+                        </div>
                       </div>
                     </Link>
                   )

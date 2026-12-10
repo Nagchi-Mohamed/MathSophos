@@ -48,7 +48,7 @@ export function Footer() {
             </p>
             <p className="text-xs text-muted-foreground italic">
               Conçue et gérée par{' '}
-              <span className="font-semibold text-foreground/80">Prof. Mohamed Nagchi</span>
+              <span className="font-semibold text-foreground/80">Prof:Mohamed Nagchi</span>
               {' '}— professeur de mathématiques 2ème cycle.
             </p>
           </div>
