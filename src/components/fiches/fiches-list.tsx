@@ -1,15 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { PedagogicalSheet } from "@prisma/client";
 import { EducationalLevel, Stream, LessonStatus } from "@/lib/enums";
-import {
-  deleteFiche,
-  updateFiche,
-  toggleFichePublish,
-  duplicateFiche,
-} from "@/actions/fiches";
+import { deleteFiche, updateFiche, toggleFichePublish } from "@/actions/fiches";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -37,10 +32,8 @@ import {
   Download,
   Printer,
   BookOpen,
-  Loader2,
   Globe,
   Lock,
-  Copy,
   Code,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -58,6 +51,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { formatLevel, formatStream } from "@/utils/formatters";
 import { getOfficialLessonSpec } from "@/lib/moroccan-curriculum-op";
 import { useRouter } from "next/navigation";
@@ -75,11 +70,58 @@ export function FichesList({
   isAdmin = false,
   isPublicView = false,
 }: FichesListProps) {
+  const { data: session } = useSession();
   const [fiches, setFiches] = useState<PedagogicalSheet[]>(initialFiches);
   const [isDeleting, setIsDeleting] = useState(false);
   const [selectedPdfFiche, setSelectedPdfFiche] =
     useState<PedagogicalSheet | null>(null);
-  const { data: session } = useSession();
+  const [downloadFields, setDownloadFields] = useState({
+    teacherName: "",
+    schoolName: "",
+    schoolYear: "",
+    subject: "",
+    textbook: "",
+    gradeLevel: "",
+    stream: "",
+    semester: "",
+    lessonTitle: "",
+    duration: "",
+  });
+
+  useEffect(() => {
+    if (!selectedPdfFiche) return;
+    setDownloadFields({
+      teacherName: session?.user?.name || selectedPdfFiche.teacherName || "",
+      schoolName: selectedPdfFiche.schoolName || "",
+      schoolYear: selectedPdfFiche.schoolYear || "",
+      subject: selectedPdfFiche.subject || "Mathématiques",
+      textbook: selectedPdfFiche.textbook || "",
+      gradeLevel: selectedPdfFiche.gradeLevel || "",
+      stream: selectedPdfFiche.stream || "",
+      semester: String(selectedPdfFiche.semester || 1),
+      lessonTitle: selectedPdfFiche.lessonTitle || "",
+      duration: selectedPdfFiche.duration || "",
+    });
+  }, [selectedPdfFiche, session?.user?.name]);
+
+  const updateDownloadField = (
+    field: keyof typeof downloadFields,
+    value: string,
+  ) => {
+    setDownloadFields((current) => ({ ...current, [field]: value }));
+  };
+
+  const getCustomizationParams = () => {
+    const params = new URLSearchParams();
+    Object.entries(downloadFields).forEach(([key, value]) => {
+      params.set(key, value);
+    });
+    return params.toString();
+  };
+
+  const customizedPreviewUrl = selectedPdfFiche
+    ? `/print/fiche/${selectedPdfFiche.id}?${getCustomizationParams()}`
+    : "";
 
   // Helper to check if user can edit a fiche
   const canEdit = (fiche: PedagogicalSheet) => {
@@ -96,30 +138,6 @@ export function FichesList({
   };
 
   // Filters
-
-  const [isDuplicating, setIsDuplicating] = useState<string | null>(null);
-
-  const handleDuplicate = async (id: string) => {
-    if (!session?.user) {
-      toast.error("Veuillez vous connecter pour personnaliser cette fiche");
-      return;
-    }
-
-    setIsDuplicating(id);
-    try {
-      const res = await duplicateFiche(id);
-      if (!res || !res.success || !res.id) {
-        toast.error(res?.error || "Erreur lors de la duplication");
-        return;
-      }
-      toast.success("Fiche copiée dans votre espace");
-      router.push(`/teacher/fiches/${res.id}/edit`);
-    } catch (error) {
-      toast.error("Erreur lors de la duplication");
-      console.error(error);
-      setIsDuplicating(null);
-    }
-  };
 
   // Filters
   const [cycle, setCycle] = useState<string>("ALL");
@@ -493,24 +511,7 @@ export function FichesList({
                             <Edit className="w-4 h-4 mr-2" /> Editer
                           </Button>
                         </Link>
-                      ) : (
-                        // Allow duplication for non-owners (if logged in)
-                        session?.user && (
-                          <Button
-                            variant="secondary"
-                            className="flex-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-                            onClick={() => handleDuplicate(fiche.id)}
-                            disabled={isDuplicating === fiche.id}
-                          >
-                            {isDuplicating === fiche.id ? (
-                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            ) : (
-                              <Copy className="w-4 h-4 mr-2" />
-                            )}
-                            Personnaliser
-                          </Button>
-                        )
-                      )}
+                      ) : null}
 
                       {/* Delete Button - Checks Ownership */}
                       {canDelete(fiche) && (
@@ -596,7 +597,7 @@ export function FichesList({
                 <Printer className="w-4 h-4 mr-2" /> Imprimer / PDF
               </Button>
               <a
-                href={`/api/generate-fiche-pdf?id=${selectedPdfFiche?.id}`}
+                href={`/api/generate-fiche-pdf?id=${selectedPdfFiche?.id}&${getCustomizationParams()}`}
                 download={`fiche-${selectedPdfFiche?.id}.pdf`}
               >
                 <Button size="sm">
@@ -605,11 +606,114 @@ export function FichesList({
               </a>
             </div>
           </div>
+          <div className="border-b bg-background p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-sm font-semibold">
+                Personnaliser avant téléchargement
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Ces modifications ne changent pas la fiche enregistrée.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Nom du professeur</Label>
+                <Input
+                  value={downloadFields.teacherName}
+                  onChange={(event) =>
+                    updateDownloadField("teacherName", event.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Établissement</Label>
+                <Input
+                  value={downloadFields.schoolName}
+                  onChange={(event) =>
+                    updateDownloadField("schoolName", event.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Année scolaire</Label>
+                <Input
+                  value={downloadFields.schoolYear}
+                  onChange={(event) =>
+                    updateDownloadField("schoolYear", event.target.value)
+                  }
+                  placeholder="2026/2027"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Matière</Label>
+                <Input
+                  value={downloadFields.subject}
+                  onChange={(event) =>
+                    updateDownloadField("subject", event.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Manuel</Label>
+                <Input
+                  value={downloadFields.textbook}
+                  onChange={(event) =>
+                    updateDownloadField("textbook", event.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Niveau</Label>
+                <Input
+                  value={downloadFields.gradeLevel}
+                  onChange={(event) =>
+                    updateDownloadField("gradeLevel", event.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Filière</Label>
+                <Input
+                  value={downloadFields.stream}
+                  onChange={(event) =>
+                    updateDownloadField("stream", event.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Semestre</Label>
+                <Input
+                  value={downloadFields.semester}
+                  onChange={(event) =>
+                    updateDownloadField("semester", event.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-1 md:col-span-2">
+                <Label className="text-xs">Titre du chapitre / leçon</Label>
+                <Input
+                  value={downloadFields.lessonTitle}
+                  onChange={(event) =>
+                    updateDownloadField("lessonTitle", event.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Durée globale</Label>
+                <Input
+                  value={downloadFields.duration}
+                  onChange={(event) =>
+                    updateDownloadField("duration", event.target.value)
+                  }
+                />
+              </div>
+            </div>
+          </div>
           <div className="flex-1 bg-muted relative">
             {selectedPdfFiche && (
               <iframe
                 id="pdf-preview-iframe"
-                src={`/print/fiche/${selectedPdfFiche.id}`}
+                src={customizedPreviewUrl}
                 className="w-full h-full border-0"
                 title="PDF Preview"
               />

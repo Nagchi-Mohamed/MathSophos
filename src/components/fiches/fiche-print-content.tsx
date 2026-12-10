@@ -131,7 +131,7 @@ export function FichePrintContent({
 
   if (!mounted) return null;
 
-  const teacherNameClean = fiche.teacherName || "Mohamed Nagchi";
+  const teacherNameClean = fiche.teacherName || "";
 
   // Chunk sessions into pages (2 sessions per page)
   const sessionChunks: any[][] = [];
@@ -166,9 +166,7 @@ export function FichePrintContent({
 
   const renderFooter = (pageNumber: number) => (
     <div className="mt-auto pt-2 border-t border-[#C9D2DC] flex justify-between items-center text-[10px] font-sans text-[#1B3A5C]">
-      <span className="font-normal" style={{ color: "#111111" }}>
-        MathSophos — Plateforme Éducative
-      </span>
+      <span className="font-normal" style={{ color: "#111111" }} />
       <span className="font-bold bg-white px-2 py-0.5 rounded border border-slate-300">
         Page {pageNumber} / {totalPages}
       </span>
@@ -394,9 +392,7 @@ export function FichePrintContent({
                   <td className="py-1.5 font-bold text-[#1B3A5C] w-1/4">
                     Établissement
                   </td>
-                  <td className="py-1.5 w-1/4">
-                    {fiche.schoolName || "Lycée Hassan I"}
-                  </td>
+                  <td className="py-1.5 w-1/4">{fiche.schoolName || ""}</td>
                 </tr>
                 <tr className="border-b border-[#C9D2DC]">
                   <td className="py-1.5 font-bold text-[#1B3A5C]">Niveau</td>
@@ -414,9 +410,7 @@ export function FichePrintContent({
                   <td className="py-1.5 font-bold text-[#1B3A5C]">
                     Année scolaire
                   </td>
-                  <td className="py-1.5">
-                    {fiche.schoolYear || "2025 – 2026"}
-                  </td>
+                  <td className="py-1.5">{fiche.schoolYear || ""}</td>
                 </tr>
                 <tr>
                   <td className="py-1.5 font-bold text-[#1B3A5C]">Chapitre</td>
@@ -424,7 +418,7 @@ export function FichePrintContent({
                     <LatexText content={fiche.lessonTitle || ""} />
                   </td>
                   <td className="py-1.5 font-bold text-[#1B3A5C]">Manuel</td>
-                  <td className="py-1.5">{fiche.textbook || "Najah"}</td>
+                  <td className="py-1.5">{fiche.textbook || ""}</td>
                 </tr>
               </tbody>
             </table>

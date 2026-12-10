@@ -26,7 +26,25 @@ export async function GET(req: NextRequest) {
   // Needs to be an absolute URL. Using headers to get host.
   const host = req.headers.get("host");
   const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
-  const url = `${protocol}://${host}/print/fiche/${ficheId}`;
+  const customizationKeys = [
+    "teacherName",
+    "schoolName",
+    "schoolYear",
+    "subject",
+    "textbook",
+    "gradeLevel",
+    "stream",
+    "semester",
+    "lessonTitle",
+    "duration",
+  ] as const;
+  const customizationParams = new URLSearchParams();
+  customizationKeys.forEach((key) => {
+    if (searchParams.has(key)) {
+      customizationParams.set(key, searchParams.get(key) || "");
+    }
+  });
+  const url = `${protocol}://${host}/print/fiche/${ficheId}${customizationParams.size ? `?${customizationParams.toString()}` : ""}`;
 
   let browser;
 

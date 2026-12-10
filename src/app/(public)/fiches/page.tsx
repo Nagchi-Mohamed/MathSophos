@@ -1,24 +1,27 @@
-import { getPublicFiches } from "@/actions/fiches"
-import { FichesList } from "@/components/fiches/fiches-list"
-import { auth } from "@/auth"
-import { redirect } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
-import { Plus } from "lucide-react"
+import { getPublicFiches } from "@/actions/fiches";
+import { FichesList } from "@/components/fiches/fiches-list";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 export default async function PublicFichesPage() {
-  const session = await auth()
+  const session = await auth();
 
   if (!session) {
-    redirect("/auth/login?callbackUrl=/fiches")
+    redirect("/auth/login?callbackUrl=/fiches");
   }
 
   // Only TEACHER, EDITOR, and ADMIN can access Fiches Pédagogiques
-  if (!session.user?.role || !['TEACHER', 'EDITOR', 'ADMIN'].includes(session.user.role)) {
-    redirect('/')
+  if (
+    !session.user?.role ||
+    !["TEACHER", "EDITOR", "ADMIN"].includes(session.user.role)
+  ) {
+    redirect("/");
   }
 
-  const fiches = await getPublicFiches()
+  const fiches = await getPublicFiches();
 
   return (
     <div className="container mx-auto py-12 space-y-8">
@@ -30,15 +33,20 @@ export default async function PublicFichesPage() {
           </p>
         </div>
 
-        <Link href="/teacher/fiches/create">
-          <Button size="lg" className="shadow-lg hover:shadow-xl transition-all">
-            <Plus className="mr-2 h-5 w-5" />
-            Nouvelle Fiche
-          </Button>
-        </Link>
+        {session.user?.role === "ADMIN" && (
+          <Link href="/teacher/fiches/create">
+            <Button
+              size="lg"
+              className="shadow-lg hover:shadow-xl transition-all"
+            >
+              <Plus className="mr-2 h-5 w-5" />
+              Nouvelle Fiche
+            </Button>
+          </Link>
+        )}
       </div>
 
       <FichesList initialFiches={fiches} isPublicView={true} />
     </div>
-  )
+  );
 }

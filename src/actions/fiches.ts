@@ -1,65 +1,85 @@
-'use server'
+"use server";
 
-import { auth } from "@/auth"
-import { prisma } from "@/lib/prisma"
-import { revalidatePath } from "next/cache"
-import { EducationalLevel } from "@prisma/client"
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+import { EducationalLevel } from "@prisma/client";
 
 export type FicheContentStep = {
-  id: string
-  type: string
-  duration?: string
-  content: string
-  observations?: string
-}
+  id: string;
+  type: string;
+  duration?: string;
+  content: string;
+  observations?: string;
+};
 
 export type FicheSession = {
-  id: string
-  title: string
-  duration: string
-  demarche: string
-  traceEcrite: string
-  evaluation: string
-}
+  id: string;
+  title: string;
+  duration: string;
+  demarche: string;
+  traceEcrite: string;
+  evaluation: string;
+};
 
 export type CreateFicheInput = {
-  teacherName: string
-  schoolName: string
-  gradeLevel: EducationalLevel
-  stream?: string
-  subject?: string
-  schoolYear?: string
-  textbook?: string
-  semester?: number
-  lessonTitle?: string
-  duration: string
-  capacities?: string
-  programContents?: string
-  pedagogicalGuidelines?: string
-  prerequisites?: string
-  extensions?: string
-  didacticTools?: string
-  bilanSequence?: string
-  difficultiesObserved?: string
-  remediationProposed?: string
-  observations?: string
-  content: FicheSession[] | FicheContentStep[] | any
-}
+  teacherName: string;
+  schoolName: string;
+  gradeLevel: EducationalLevel;
+  stream?: string;
+  subject?: string;
+  schoolYear?: string;
+  textbook?: string;
+  semester?: number;
+  lessonTitle?: string;
+  duration: string;
+  capacities?: string;
+  programContents?: string;
+  pedagogicalGuidelines?: string;
+  prerequisites?: string;
+  extensions?: string;
+  didacticTools?: string;
+  bilanSequence?: string;
+  difficultiesObserved?: string;
+  remediationProposed?: string;
+  observations?: string;
+  content: FicheSession[] | FicheContentStep[] | any;
+};
 
 export async function createFiche(data: CreateFicheInput) {
   try {
-    const session = await auth()
+    const session = await auth();
     if (!session?.user?.id) {
-      return { success: false, error: "Non autorisé - Veuillez vous connecter" }
+      return {
+        success: false,
+        error: "Non autorisé - Veuillez vous connecter",
+      };
+    }
+    if (session.user.role !== "ADMIN") {
+      return {
+        success: false,
+        error: "Seuls les administrateurs peuvent créer une fiche",
+      };
     }
 
-    const parsedContent = typeof data.content === 'string'
-      ? JSON.parse(data.content)
-      : (data.content || [])
+    const parsedContent =
+      typeof data.content === "string"
+        ? JSON.parse(data.content)
+        : data.content || [];
 
-    const validGradeLevel = Object.values(EducationalLevel).includes(data.gradeLevel)
+    if (data.gradeLevel === EducationalLevel.UNIVERSITY) {
+      return {
+        success: false,
+        error:
+          "Les fiches pédagogiques ne concernent que le Collège et le Lycée.",
+      };
+    }
+
+    const validGradeLevel = Object.values(EducationalLevel).includes(
+      data.gradeLevel,
+    )
       ? data.gradeLevel
-      : EducationalLevel.LYCEE_TC
+      : EducationalLevel.LYCEE_TC;
 
     const fiche = await prisma.pedagogicalSheet.create({
       data: {
@@ -87,39 +107,47 @@ export async function createFiche(data: CreateFicheInput) {
         content: parsedContent,
         status: "DRAFT",
       },
-    })
+    });
 
-    revalidatePath("/teacher/fiches")
-    return { success: true, id: fiche.id }
+    revalidatePath("/teacher/fiches");
+    return { success: true, id: fiche.id };
   } catch (error: any) {
-    console.error("[createFiche Error]:", error)
-    return { success: false, error: error.message || "Erreur lors de la création de la fiche" }
+    console.error("[createFiche Error]:", error);
+    return {
+      success: false,
+      error: error.message || "Erreur lors de la création de la fiche",
+    };
   }
 }
 
 export async function updateFiche(id: string, data: Partial<CreateFicheInput>) {
   try {
-    const session = await auth()
+    const session = await auth();
     if (!session?.user?.id) {
-      return { success: false, error: "Non autorisé" }
+      return { success: false, error: "Non autorisé" };
     }
 
     const existing = await prisma.pedagogicalSheet.findUnique({
       where: { id },
-    })
+    });
 
-    if (!existing) return { success: false, error: "Fiche introuvable" }
+    if (!existing) return { success: false, error: "Fiche introuvable" };
     if (existing.userId !== session.user.id && session.user.role !== "ADMIN") {
-      return { success: false, error: "Non autorisé à modifier cette fiche" }
+      return { success: false, error: "Non autorisé à modifier cette fiche" };
     }
 
-    const parsedContent = data.content !== undefined
-      ? (typeof data.content === 'string' ? JSON.parse(data.content) : data.content)
-      : undefined
+    const parsedContent =
+      data.content !== undefined
+        ? typeof data.content === "string"
+          ? JSON.parse(data.content)
+          : data.content
+        : undefined;
 
-    const validGradeLevel = data.gradeLevel && Object.values(EducationalLevel).includes(data.gradeLevel)
-      ? data.gradeLevel
-      : undefined
+    const validGradeLevel =
+      data.gradeLevel &&
+      Object.values(EducationalLevel).includes(data.gradeLevel)
+        ? data.gradeLevel
+        : undefined;
 
     const fiche = await prisma.pedagogicalSheet.update({
       where: { id },
@@ -146,33 +174,44 @@ export async function updateFiche(id: string, data: Partial<CreateFicheInput>) {
         observations: data.observations,
         content: parsedContent,
       },
-    })
+    });
 
-    revalidatePath("/teacher/fiches")
-    revalidatePath(`/teacher/fiches/${id}/edit`)
-    return { success: true, id: fiche.id }
+    revalidatePath("/teacher/fiches");
+    revalidatePath(`/teacher/fiches/${id}/edit`);
+    return { success: true, id: fiche.id };
   } catch (error: any) {
-    console.error("[updateFiche Error]:", error)
-    return { success: false, error: error.message || "Erreur lors de la mise à jour de la fiche" }
+    console.error("[updateFiche Error]:", error);
+    return {
+      success: false,
+      error: error.message || "Erreur lors de la mise à jour de la fiche",
+    };
   }
 }
 
 export async function duplicateFiche(id: string) {
   try {
-    const session = await auth()
+    const session = await auth();
     if (!session?.user?.id) {
-      return { success: false, error: "Non autorisé" }
+      return { success: false, error: "Non autorisé" };
+    }
+    if (session.user.role !== "ADMIN") {
+      return {
+        success: false,
+        error: "Seuls les administrateurs peuvent créer une copie de fiche",
+      };
     }
 
     const sourceFiche = await prisma.pedagogicalSheet.findUnique({
       where: { id },
-    })
+    });
 
     if (!sourceFiche) {
-      return { success: false, error: "Fiche source introuvable" }
+      return { success: false, error: "Fiche source introuvable" };
     }
 
-    const newTitle = sourceFiche.lessonTitle ? `${sourceFiche.lessonTitle} (Copie)` : "Fiche (Copie)"
+    const newTitle = sourceFiche.lessonTitle
+      ? `${sourceFiche.lessonTitle} (Copie)`
+      : "Fiche (Copie)";
 
     const newFiche = await prisma.pedagogicalSheet.create({
       data: {
@@ -201,13 +240,16 @@ export async function duplicateFiche(id: string) {
         status: "DRAFT",
         isPublic: false,
       },
-    })
+    });
 
-    revalidatePath("/teacher/fiches")
-    return { success: true, id: newFiche.id }
+    revalidatePath("/teacher/fiches");
+    return { success: true, id: newFiche.id };
   } catch (error: any) {
-    console.error("[duplicateFiche Error]:", error)
-    return { success: false, error: error.message || "Erreur lors de la duplication" }
+    console.error("[duplicateFiche Error]:", error);
+    return {
+      success: false,
+      error: error.message || "Erreur lors de la duplication",
+    };
   }
 }
 
@@ -215,128 +257,139 @@ export async function getFiche(id: string) {
   try {
     const fiche = await prisma.pedagogicalSheet.findUnique({
       where: { id },
-      include: { user: { select: { name: true, email: true } } }
-    })
+      include: { user: { select: { name: true, email: true } } },
+    });
 
-    return fiche ? JSON.parse(JSON.stringify(fiche)) : null
+    return fiche ? JSON.parse(JSON.stringify(fiche)) : null;
   } catch (error) {
-    console.error("[getFiche Error]:", error)
-    return null
+    console.error("[getFiche Error]:", error);
+    return null;
   }
 }
 
 export async function getUserFiches() {
   try {
-    const session = await auth()
-    if (!session?.user?.id) return []
+    const session = await auth();
+    if (!session?.user?.id) return [];
 
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { role: true }
-    })
+      select: { role: true },
+    });
 
-    if (!user) return []
+    if (!user) return [];
 
-    if (user.role === 'ADMIN' || user.role === 'EDITOR') {
+    if (user.role === "ADMIN" || user.role === "EDITOR") {
       const list = await prisma.pedagogicalSheet.findMany({
-        orderBy: { createdAt: 'desc' },
-        include: { user: { select: { name: true, email: true, role: true } } }
-      })
-      return JSON.parse(JSON.stringify(list))
+        orderBy: { createdAt: "desc" },
+        include: { user: { select: { name: true, email: true, role: true } } },
+      });
+      return JSON.parse(JSON.stringify(list));
     }
 
-    if (user.role === 'TEACHER') {
+    if (user.role === "TEACHER") {
       const list = await prisma.pedagogicalSheet.findMany({
         where: {
-          OR: [
-            { userId: session.user.id },
-            { isPublic: true }
-          ]
+          OR: [{ userId: session.user.id }, { isPublic: true }],
         },
-        orderBy: { createdAt: 'desc' },
-        include: { user: { select: { name: true, email: true, role: true } } }
-      })
-      return JSON.parse(JSON.stringify(list))
+        orderBy: { createdAt: "desc" },
+        include: { user: { select: { name: true, email: true, role: true } } },
+      });
+      return JSON.parse(JSON.stringify(list));
     }
 
-    return []
+    return [];
   } catch (error) {
-    console.error("[getUserFiches Error]:", error)
-    return []
+    console.error("[getUserFiches Error]:", error);
+    return [];
   }
 }
 
 export async function getAllFiches() {
-  const session = await auth()
-  if (session?.user?.role !== "ADMIN") throw new Error("Unauthorized")
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") throw new Error("Unauthorized");
 
   const list = await prisma.pedagogicalSheet.findMany({
     orderBy: { createdAt: "desc" },
-    include: { user: true }
-  })
-  return JSON.parse(JSON.stringify(list))
+    include: { user: true },
+  });
+  return JSON.parse(JSON.stringify(list));
 }
 
 export async function deleteFiche(id: string) {
   try {
-    const session = await auth()
-    if (!session?.user?.id) return { success: false, error: "Non autorisé" }
+    const session = await auth();
+    if (!session?.user?.id) return { success: false, error: "Non autorisé" };
 
     const existing = await prisma.pedagogicalSheet.findUnique({
       where: { id },
-    })
+    });
 
-    if (!existing) return { success: false, error: "Fiche introuvable" }
+    if (!existing) return { success: false, error: "Fiche introuvable" };
     if (existing.userId !== session.user.id && session.user.role !== "ADMIN") {
-      return { success: false, error: "Non autorisé à supprimer cette fiche" }
+      return { success: false, error: "Non autorisé à supprimer cette fiche" };
     }
 
     await prisma.pedagogicalSheet.delete({
       where: { id },
-    })
+    });
 
-    revalidatePath("/teacher/fiches")
-    revalidatePath("/admin/fiches")
-    return { success: true }
+    revalidatePath("/teacher/fiches");
+    revalidatePath("/admin/fiches");
+    return { success: true };
   } catch (error: any) {
-    console.error("[deleteFiche Error]:", error)
-    return { success: false, error: error.message || "Erreur lors de la suppression" }
+    console.error("[deleteFiche Error]:", error);
+    return {
+      success: false,
+      error: error.message || "Erreur lors de la suppression",
+    };
   }
 }
 
 export async function toggleFichePublish(id: string) {
   try {
-    const session = await auth()
-    if (session?.user?.role !== "ADMIN") return { success: false, error: "Non autorisé" }
+    const session = await auth();
+    if (session?.user?.role !== "ADMIN")
+      return { success: false, error: "Non autorisé" };
 
-    const fiche = await prisma.pedagogicalSheet.findUnique({ where: { id } })
-    if (!fiche) return { success: false, error: "Fiche introuvable" }
+    const fiche = await prisma.pedagogicalSheet.findUnique({ where: { id } });
+    if (!fiche) return { success: false, error: "Fiche introuvable" };
 
     await prisma.pedagogicalSheet.update({
       where: { id },
-      data: { isPublic: !fiche.isPublic }
-    })
+      data: { isPublic: !fiche.isPublic },
+    });
 
-    revalidatePath("/admin/fiches")
-    revalidatePath("/fiches")
-    revalidatePath("/teacher/fiches")
-    return { success: true }
+    revalidatePath("/admin/fiches");
+    revalidatePath("/fiches");
+    revalidatePath("/teacher/fiches");
+    return { success: true };
   } catch (error: any) {
-    console.error("[toggleFichePublish Error]:", error)
-    return { success: false, error: error.message || "Erreur lors de la mise à jour de la publication" }
+    console.error("[toggleFichePublish Error]:", error);
+    return {
+      success: false,
+      error: error.message || "Erreur lors de la mise à jour de la publication",
+    };
   }
 }
 
 export async function getPublicFiches() {
   try {
     const list = await prisma.pedagogicalSheet.findMany({
-      where: { isPublic: true },
-      orderBy: { createdAt: "desc" },
-      include: { user: { select: { name: true } } }
-    })
-    return JSON.parse(JSON.stringify(list))
+      where: {
+        isPublic: true,
+        gradeLevel: { not: EducationalLevel.UNIVERSITY },
+      },
+      orderBy: [
+        { gradeLevel: "asc" },
+        { semester: "asc" },
+        { createdAt: "asc" },
+      ],
+      include: { user: { select: { name: true } } },
+    });
+    return JSON.parse(JSON.stringify(list));
   } catch (error) {
-    console.error("[getPublicFiches Error]:", error)
-    return []
+    console.error("[getPublicFiches Error]:", error);
+    return [];
   }
 }
