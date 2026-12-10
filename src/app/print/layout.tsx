@@ -24,6 +24,16 @@ export default function PrintLayout({
           body {
             background: #ffffff !important;
             color: #111111 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+
+          body > header {
+            display: none !important;
+          }
+
+          body > div {
+            min-height: 0 !important;
           }
 
           .fiche-document-root {

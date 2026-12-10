@@ -337,6 +337,17 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           color: #ffffff !important;
         }
 
+        .fiche-document-root th,
+        .fiche-document-root th *,
+        .fiche-document-root th .katex,
+        .fiche-document-root th .katex *,
+        .fiche-document-root .text-white,
+        .fiche-document-root .text-white *,
+        .fiche-document-root .text-white .katex,
+        .fiche-document-root .text-white .katex * {
+          color: #ffffff !important;
+        }
+
         .fiche-document-root .bg-\[\#1B3A5C\],
         .fiche-document-root .bg-\[\#1B3A5C\] *,
         .fiche-document-root .bg-\[\#1B3A5C\] .katex,
