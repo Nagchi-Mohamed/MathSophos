@@ -29,7 +29,6 @@ import {
   Filter,
   Eye,
   Edit,
-  Download,
   Printer,
   BookOpen,
   Globe,
@@ -596,14 +595,6 @@ export function FichesList({
               >
                 <Printer className="w-4 h-4 mr-2" /> Imprimer / PDF
               </Button>
-              <a
-                href={`/api/generate-fiche-pdf?id=${selectedPdfFiche?.id}&${getCustomizationParams()}`}
-                download={`fiche-${selectedPdfFiche?.id}.pdf`}
-              >
-                <Button size="sm">
-                  <Download className="w-4 h-4 mr-2" /> Télécharger PDF
-                </Button>
-              </a>
             </div>
           </div>
           <div className="border-b bg-background p-3">

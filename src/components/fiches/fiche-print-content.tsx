@@ -280,7 +280,9 @@ export function FichePrintContent({
         }
 
         .fiche-document-root .bg-\[\#1B3A5C\],
-        .fiche-document-root .bg-\[\#1B3A5C\] * {
+        .fiche-document-root .bg-\[\#1B3A5C\] *,
+        .fiche-document-root .bg-\[\#1B3A5C\] .katex,
+        .fiche-document-root .bg-\[\#1B3A5C\] .katex * {
           background-color: #1b3a5c !important;
           color: #ffffff !important;
         }
@@ -351,7 +353,10 @@ export function FichePrintContent({
           {renderHeader(1)}
 
           {/* 1. BANNIÈRE DE TITRE */}
-          <div className="bg-[#1B3A5C] text-white rounded-lg p-3 text-center mb-4 shadow-sm">
+          <div
+            className="bg-[#1B3A5C] text-white rounded-lg p-3 text-center mb-4 shadow-sm"
+            style={{ backgroundColor: "#1b3a5c", color: "#ffffff" }}
+          >
             <h1
               className="text-base font-bold tracking-wide uppercase font-sans mb-0.5"
               style={{ color: "#ffffff" }}
@@ -512,7 +517,10 @@ export function FichePrintContent({
               {/* 4. DÉROULEMENT DU PLAN DE SÉQUENCE */}
               {chunk.length > 0 && (
                 <div className="mb-4">
-                  <div className="bg-[#1B3A5C] text-white px-3 py-1.5 rounded-t-md font-sans font-bold text-xs flex justify-between items-center">
+                  <div
+                    className="bg-[#1B3A5C] text-white px-3 py-1.5 rounded-t-md font-sans font-bold text-xs flex justify-between items-center"
+                    style={{ backgroundColor: "#1b3a5c", color: "#ffffff" }}
+                  >
                     <span>
                       DÉROULEMENT DU PLAN DE SÉQUENCE (SCÉNARIO PÉDAGOGIQUE)
                     </span>
@@ -522,7 +530,10 @@ export function FichePrintContent({
                   </div>
                   <table className="w-full text-xs border-collapse border border-[#C9D2DC]">
                     <thead>
-                      <tr className="bg-[#1B3A5C] text-white font-sans text-xs">
+                      <tr
+                        className="bg-[#1B3A5C] text-white font-sans text-xs"
+                        style={{ backgroundColor: "#1b3a5c", color: "#ffffff" }}
+                      >
                         <th className="border border-white/20 p-2 text-center w-[12%]">
                           Séance
                         </th>
