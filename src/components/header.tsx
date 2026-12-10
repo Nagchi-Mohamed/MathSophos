@@ -1,24 +1,36 @@
-"use client"
+"use client";
 
-import Link from 'next/link';
-import { useLanguage } from '@/contexts/language-context';
+import Link from "next/link";
+import { useLanguage } from "@/contexts/language-context";
 import {
-  Menu, X, BookOpen, Calculator, MessageSquare,
-  FlaskConical, GraduationCap as ExamIcon, Monitor, FileText,
-  BookMarked, ChevronDown, Home
-} from 'lucide-react';
-import { MathSophosIcon } from '@/components/ui/math-sophos-logo';
-import dynamic from 'next/dynamic';
-import { HeaderAuth } from './auth/header-auth';
-import { useSession } from 'next-auth/react';
-import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
-import { useState, useEffect, useRef } from 'react';
-import { GoogleTranslate } from './google-translate';
+  Menu,
+  X,
+  BookOpen,
+  Calculator,
+  MessageSquare,
+  FlaskConical,
+  GraduationCap as ExamIcon,
+  Monitor,
+  FileText,
+  BookMarked,
+  ChevronDown,
+  Home,
+} from "lucide-react";
+import { MathSophosIcon } from "@/components/ui/math-sophos-logo";
+import dynamic from "next/dynamic";
+import { HeaderAuth } from "./auth/header-auth";
+import { useSession } from "next-auth/react";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { useState, useEffect, useRef } from "react";
+import { GoogleTranslate } from "./google-translate";
 
 const NotificationBell = dynamic(
-  () => import('./notifications/notification-bell').then((mod) => mod.NotificationBell),
-  { ssr: false }
+  () =>
+    import("./notifications/notification-bell").then(
+      (mod) => mod.NotificationBell,
+    ),
+  { ssr: false },
 );
 
 /* ── Types ─────────────────────────────────────────────────── */
@@ -32,34 +44,84 @@ interface NavItem {
 
 /* ── Nav map ────────────────────────────────────────────────── */
 const NAV_ITEMS: NavItem[] = [
-  { href: '/',              label: 'Accueil',        icon: <Home className="h-4 w-4" />,        description: 'Page d\'accueil' },
-  { href: '/lessons',       label: 'Leçons',         icon: <BookOpen className="h-4 w-4" />,    description: 'Cours & chapitres' },
-  { href: '/exercises',     label: 'Exercices',      icon: <FlaskConical className="h-4 w-4" />, description: 'Séries & problèmes' },
-  { href: '/exams-controls',label: 'Examens',        icon: <ExamIcon className="h-4 w-4" />,    description: 'Contrôles & épreuves' },
-  { href: '/classrooms',    label: 'Classroom',      icon: <Monitor className="h-4 w-4" />,      description: 'Classes en direct' },
-  { href: '/calculators',   label: 'Calculatrices',  icon: <Calculator className="h-4 w-4" />,  description: 'Outils mathématiques' },
-  { href: '/forum',         label: 'Forum',          icon: <MessageSquare className="h-4 w-4" />,description: 'Questions & réponses' },
-  { href: '/fiches',        label: 'Fiches Péd.',    icon: <FileText className="h-4 w-4" />,    description: 'Ressources enseignants', adminOnly: true },
-  { href: '/tutorials',     label: 'Tutoriels',      icon: <BookMarked className="h-4 w-4" />,  description: 'Guides pratiques' },
+  {
+    href: "/",
+    label: "Accueil",
+    icon: <Home className="h-4 w-4" />,
+    description: "Page d'accueil",
+  },
+  {
+    href: "/lessons",
+    label: "Leçons",
+    icon: <BookOpen className="h-4 w-4" />,
+    description: "Cours & chapitres",
+  },
+  {
+    href: "/exercises",
+    label: "Exercices",
+    icon: <FlaskConical className="h-4 w-4" />,
+    description: "Séries & problèmes",
+  },
+  {
+    href: "/exams-controls",
+    label: "Examens",
+    icon: <ExamIcon className="h-4 w-4" />,
+    description: "Contrôles & épreuves",
+  },
+  {
+    href: "/classrooms",
+    label: "Classroom",
+    icon: <Monitor className="h-4 w-4" />,
+    description: "Classes en direct",
+  },
+  {
+    href: "/calculators",
+    label: "Calculatrices",
+    icon: <Calculator className="h-4 w-4" />,
+    description: "Outils mathématiques",
+  },
+  {
+    href: "/forum",
+    label: "Forum",
+    icon: <MessageSquare className="h-4 w-4" />,
+    description: "Questions & réponses",
+  },
+  {
+    href: "/fiches",
+    label: "Fiches Péd.",
+    icon: <FileText className="h-4 w-4" />,
+    description: "Ressources enseignants",
+    adminOnly: true,
+  },
+  {
+    href: "/tutorials",
+    label: "Tutoriels",
+    icon: <BookMarked className="h-4 w-4" />,
+    description: "Guides pratiques",
+  },
 ];
 
 /* ── Desktop NavLink ────────────────────────────────────────── */
 function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
-  const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+  const isActive =
+    pathname === item.href ||
+    (item.href !== "/" && pathname.startsWith(item.href));
   return (
     <Link
       href={item.href}
       className={cn(
         "relative text-sm font-medium transition-all duration-200 px-1 py-1 group",
-        isActive ? "text-primary" : "text-foreground/65 hover:text-foreground"
+        isActive ? "text-primary" : "text-foreground/65 hover:text-foreground",
       )}
     >
       {item.label}
       {/* Active underline */}
-      <span className={cn(
-        "absolute -bottom-[1px] left-0 h-[2px] rounded-full bg-primary transition-all duration-300",
-        isActive ? "w-full" : "w-0 group-hover:w-full opacity-50"
-      )} />
+      <span
+        className={cn(
+          "absolute -bottom-[1px] left-0 h-[2px] rounded-full bg-primary transition-all duration-300",
+          isActive ? "w-full" : "w-0 group-hover:w-full opacity-50",
+        )}
+      />
     </Link>
   );
 }
@@ -73,20 +135,25 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const mobileRef = useRef<HTMLDivElement>(null);
 
-  const canAccessFiches = session?.user?.role &&
-    ['TEACHER', 'EDITOR', 'ADMIN'].includes(session.user.role);
+  const canAccessFiches =
+    session?.user?.role &&
+    ["TEACHER", "EDITOR", "ADMIN"].includes(session.user.role);
 
-  const visibleItems = NAV_ITEMS.filter(item => !item.adminOnly || canAccessFiches);
+  const visibleItems = NAV_ITEMS.filter(
+    (item) => !item.adminOnly || canAccessFiches,
+  );
 
   /* Scroll shadow */
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   /* Close mobile menu on route change */
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   /* Close mobile menu on outside click */
   useEffect(() => {
@@ -96,9 +163,11 @@ export function Header() {
         setMobileOpen(false);
       }
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
   }, [mobileOpen]);
+
+  if (pathname.startsWith("/print/")) return null;
 
   return (
     <>
@@ -107,16 +176,15 @@ export function Header() {
           "sticky top-0 z-50 print:hidden transition-all duration-300",
           scrolled
             ? "shadow-lg shadow-black/10 border-b border-border/80"
-            : "border-b border-border/40"
+            : "border-b border-border/40",
         )}
         style={{
-          background: 'hsl(var(--background)/0.92)',
-          backdropFilter: 'blur(20px) saturate(200%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(200%)',
+          background: "hsl(var(--background)/0.92)",
+          backdropFilter: "blur(20px) saturate(200%)",
+          WebkitBackdropFilter: "blur(20px) saturate(200%)",
         }}
       >
         <div className="container flex h-16 items-center justify-between gap-4">
-
           {/* ── Logo ─────────────────────────────────────────── */}
           <Link href="/" className="flex items-center gap-3 shrink-0 group">
             <div className="transition-transform duration-200 group-hover:scale-105">
@@ -131,7 +199,7 @@ export function Header() {
 
           {/* ── Desktop Nav ───────────────────────────────────── */}
           <nav className="hidden lg:flex items-center gap-1 flex-1 justify-center">
-            {visibleItems.map(item => (
+            {visibleItems.map((item) => (
               <NavLink key={item.href} item={item} pathname={pathname} />
             ))}
           </nav>
@@ -145,13 +213,15 @@ export function Header() {
             {/* Mobile burger */}
             <button
               className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg border border-border/60 bg-muted/40 hover:bg-muted transition-colors"
-              onClick={() => setMobileOpen(o => !o)}
+              onClick={() => setMobileOpen((o) => !o)}
               aria-label="Menu"
               aria-expanded={mobileOpen}
             >
-              {mobileOpen
-                ? <X className="h-4 w-4" />
-                : <Menu className="h-4 w-4" />}
+              {mobileOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
             </button>
           </div>
         </div>
@@ -161,12 +231,13 @@ export function Header() {
           <div
             ref={mobileRef}
             className="lg:hidden border-t border-border/60 animate-in slide-in-from-top-2 duration-200"
-            style={{ background: 'hsl(var(--background)/0.98)' }}
+            style={{ background: "hsl(var(--background)/0.98)" }}
           >
             <nav className="container py-4 grid grid-cols-2 gap-1.5">
-              {visibleItems.map(item => {
-                const isActive = pathname === item.href ||
-                  (item.href !== '/' && pathname.startsWith(item.href));
+              {visibleItems.map((item) => {
+                const isActive =
+                  pathname === item.href ||
+                  (item.href !== "/" && pathname.startsWith(item.href));
                 return (
                   <Link
                     key={item.href}
@@ -175,19 +246,25 @@ export function Header() {
                       "flex items-start gap-3 p-3 rounded-xl transition-all",
                       isActive
                         ? "bg-primary/10 text-primary"
-                        : "hover:bg-muted/70 text-foreground/80"
+                        : "hover:bg-muted/70 text-foreground/80",
                     )}
                   >
-                    <div className={cn(
-                      "mt-0.5 p-1.5 rounded-lg",
-                      isActive ? "bg-primary/20" : "bg-muted"
-                    )}>
+                    <div
+                      className={cn(
+                        "mt-0.5 p-1.5 rounded-lg",
+                        isActive ? "bg-primary/20" : "bg-muted",
+                      )}
+                    >
                       {item.icon}
                     </div>
                     <div>
-                      <div className="text-sm font-semibold leading-tight">{item.label}</div>
+                      <div className="text-sm font-semibold leading-tight">
+                        {item.label}
+                      </div>
                       {item.description && (
-                        <div className="text-xs text-muted-foreground mt-0.5">{item.description}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">
+                          {item.description}
+                        </div>
                       )}
                     </div>
                   </Link>
