@@ -94,6 +94,7 @@ function BulletList({ text }: { text: string }) {
 
 export function FichePrintContent({ fiche }: FichePrintContentProps) {
   const [sessions, setSessions] = useState<any[]>([]);
+  const [sessionChunks, setSessionChunks] = useState<any[][]>([]);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -128,40 +129,56 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
 
   const teacherNameClean = fiche.teacherName || "";
 
-  // Pack sessions according to their content so short sessions share a page
-  // and unusually dense sessions are moved before they can be cut off.
-  const sessionChunks: any[][] = [];
-  if (sessions.length === 0) {
-    sessionChunks.push([]);
-  } else {
-    let currentChunk: any[] = [];
-    let estimatedCharacters = 0;
+  useEffect(() => {
+    if (sessions.length === 0) {
+      setSessionChunks([[]]);
+      return;
+    }
 
-    sessions.forEach((session) => {
-      const sessionCharacters = [
-        session.title,
-        session.duration,
-        session.demarche,
-        session.traceEcrite,
-        session.evaluation,
-      ].reduce((total, value) => total + String(value || "").length, 0);
+    const timer = window.setTimeout(() => {
+      const measureRows = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "[data-fiche-session-measure] tr",
+        ),
+      );
 
-      if (
-        currentChunk.length > 0 &&
-        (estimatedCharacters + sessionCharacters > 2800 ||
-          currentChunk.length >= 6)
-      ) {
-        sessionChunks.push(currentChunk);
-        currentChunk = [];
-        estimatedCharacters = 0;
+      if (measureRows.length !== sessions.length) {
+        setSessionChunks([sessions]);
+        return;
       }
 
-      currentChunk.push(session);
-      estimatedCharacters += sessionCharacters;
-    });
+      const rowHeights = measureRows.map(
+        (row) => row.getBoundingClientRect().height,
+      );
+      const regularPageHeight = 620;
+      const finalPageHeight = 500;
+      const chunks: any[][] = [];
+      let chunk: any[] = [];
+      let height = 0;
 
-    if (currentChunk.length > 0) sessionChunks.push(currentChunk);
-  }
+      sessions.forEach((session, index) => {
+        const rowHeight = rowHeights[index] || 90;
+        const isPotentialFinal = index === sessions.length - 1;
+        const availableHeight = isPotentialFinal
+          ? finalPageHeight
+          : regularPageHeight;
+
+        if (chunk.length > 0 && height + rowHeight > availableHeight) {
+          chunks.push(chunk);
+          chunk = [];
+          height = 0;
+        }
+
+        chunk.push(session);
+        height += rowHeight;
+      });
+
+      if (chunk.length > 0) chunks.push(chunk);
+      setSessionChunks(chunks);
+    }, 180);
+
+    return () => window.clearTimeout(timer);
+  }, [mounted, sessions]);
 
   // Total pages = Page 1 (Admin/Pedagogical) + Session Pages
   // If the last session page already has 2 sessions, we could have Bilan with it or on its own page
@@ -271,9 +288,10 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           overflow-wrap: anywhere;
         }
 
-        .a4-page-sheet tr,
         .a4-page-sheet figure,
+        .a4-page-sheet img,
         .a4-page-sheet .katex-display,
+        .a4-page-sheet .fiche-content table,
         .a4-page-sheet .pedabox-container {
           break-inside: avoid !important;
           page-break-inside: avoid !important;
@@ -407,6 +425,38 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           }
         }
       `}</style>
+
+      {sessions.length > 0 && (
+        <div
+          data-fiche-session-measure
+          style={{
+            position: "fixed",
+            left: "-10000px",
+            top: 0,
+            width: "277mm",
+            visibility: "hidden",
+          }}
+        >
+          <table style={{ width: "100%", tableLayout: "fixed" }}>
+            <tbody>
+              {sessions.map((session) => (
+                <tr key={`measure-${session.id}`}>
+                  <td style={{ width: "12%" }}>{session.title}</td>
+                  <td style={{ width: "28%" }}>
+                    <FicheContentRenderer content={session.demarche} />
+                  </td>
+                  <td style={{ width: "38%" }}>
+                    <FicheContentRenderer content={session.traceEcrite} />
+                  </td>
+                  <td style={{ width: "22%" }}>
+                    <FicheContentRenderer content={session.evaluation} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {/* =========================================================================
           PAGE 1 : CADRE ADMINISTRATIF & PÉDAGOGIQUE
