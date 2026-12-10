@@ -313,16 +313,27 @@ export function FichesList({
 
     setIsRewriting(true);
     try {
-      const response = await fetch("/api/admin/fiches/rewrite-all", {
-        method: "POST",
-      });
-      const result = await response.json();
-      if (!response.ok)
-        throw new Error(result.error || "Impossible de réécrire les fiches.");
+      let totalRewritten = 0;
+      let totalFailed = 0;
 
-      toast.success(`${result.rewritten} fiche(s) réécrite(s)`);
-      if (result.failed > 0) {
-        toast.warning(`${result.failed} fiche(s) n'ont pas pu être réécrites`);
+      for (;;) {
+        const response = await fetch("/api/admin/fiches/rewrite-all?limit=5", {
+          method: "POST",
+        });
+        const result = await response.json();
+        if (!response.ok)
+          throw new Error(result.error || "Impossible de réécrire les fiches.");
+
+        totalRewritten += result.rewritten || 0;
+        totalFailed += result.failed || 0;
+
+        if (!result.remaining || result.remaining <= 0) break;
+        await new Promise((resolve) => window.setTimeout(resolve, 500));
+      }
+
+      toast.success(`${totalRewritten} fiche(s) réécrite(s)`);
+      if (totalFailed > 0) {
+        toast.warning(`${totalFailed} fiche(s) n'ont pas pu être réécrites`);
       }
       router.refresh();
     } catch (error) {

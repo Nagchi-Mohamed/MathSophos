@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { EducationalLevel } from "@prisma/client";
@@ -45,7 +45,7 @@ async function processContentFigures(
   );
 }
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   const session = await auth();
   if (session?.user?.role !== "ADMIN") {
     return NextResponse.json(
@@ -53,6 +53,11 @@ export async function POST() {
       { status: 403 },
     );
   }
+
+  const limit = Math.min(
+    10,
+    Math.max(1, Number(req.nextUrl.searchParams.get("limit") || 5)),
+  );
 
   const fiches = await prisma.pedagogicalSheet.findMany({
     where: { gradeLevel: { not: EducationalLevel.UNIVERSITY } },
@@ -66,7 +71,9 @@ export async function POST() {
     detail?: string;
   }> = [];
 
-  for (const fiche of fiches) {
+  const batch = fiches.slice(0, limit);
+
+  for (const fiche of batch) {
     const targetTitle = fiche.lessonTitle || "Fiche pédagogique";
     try {
       const lesson = await prisma.lesson.findFirst({
@@ -150,6 +157,8 @@ export async function POST() {
   return NextResponse.json({
     success: true,
     total: fiches.length,
+    processed: batch.length,
+    remaining: Math.max(0, fiches.length - batch.length),
     rewritten: results.filter((result) => result.status === "rewritten").length,
     failed: results.filter((result) => result.status === "failed").length,
     results,
