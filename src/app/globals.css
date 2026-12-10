@@ -2,8 +2,9 @@
 @import "katex/dist/katex.min.css";
 
 @theme {
-  --font-sans: var(--font-roboto), 'Helvetica', 'Arial', sans-serif;
-  --font-mono: 'Source Code Pro', 'Menlo', 'Monaco', 'Consolas', 'Courier New', monospace;
+  --font-sans: var(--font-roboto), "Helvetica", "Arial", sans-serif;
+  --font-mono:
+    "Source Code Pro", "Menlo", "Monaco", "Consolas", "Courier New", monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -78,9 +79,9 @@
   /* Slightly darker red for better visibility */
   --destructive-foreground: oklch(0.98 0 0);
 
-  --border: oklch(0.80 0.02 260);
+  --border: oklch(0.8 0.02 260);
   /* Much darker border for better definition */
-  --input: oklch(0.80 0.02 260);
+  --input: oklch(0.8 0.02 260);
   /* Darker input borders */
   --ring: oklch(0.45 0.2 260);
 }
@@ -120,13 +121,21 @@
 /* Utilities */
 @layer utilities {
   .gradient-text {
-    background: linear-gradient(to right, oklch(0.55 0.25 260), oklch(0.5 0.2 200));
+    background: linear-gradient(
+      to right,
+      oklch(0.55 0.25 260),
+      oklch(0.5 0.2 200)
+    );
     -webkit-background-clip: text;
     color: transparent;
   }
 
   .dark .gradient-text {
-    background: linear-gradient(to right, oklch(0.7 0.15 260), oklch(0.6 0.15 200));
+    background: linear-gradient(
+      to right,
+      oklch(0.7 0.15 260),
+      oklch(0.6 0.15 200)
+    );
     -webkit-background-clip: text;
     color: transparent;
   }
@@ -147,25 +156,43 @@
     border-color: var(--border);
   }
 
-  html {
-    background-color: var(--background);
+  html,
+  html.dark {
+    background-color: #0f172a;
+    color-scheme: dark;
   }
 
   body {
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: #0f172a;
+    color: #f8fafc;
+  }
+}
+
+@media (max-width: 639px) {
+  html,
+  body {
+    background: #0f172a !important;
+  }
+
+  body {
+    min-width: 320px;
+  }
+
+  main,
+  [role="main"] {
+    background: #0f172a;
   }
 }
 
 /* Professional Admin Styling */
 @layer components {
   .admin-typography {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     line-height: 1.6;
   }
 
   .math-content {
-    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-family: "Cambria Math", "Times New Roman", serif;
   }
 
   .professional-card {
@@ -273,7 +300,7 @@ table[data-variation-table="true"] tr:last-child td {
 /* Empty cells styling (for intervals) - ensure they have proper spacing */
 table.variation-table td:empty:before,
 table[data-variation-table="true"] td:empty:before {
-  content: '\00A0' !important;
+  content: "\00A0" !important;
   /* Non-breaking space */
 }
 
@@ -443,14 +470,14 @@ mjx-container[data-variation-table="true"] mjx-mtr:last-child mjx-mtd {
   /* HIDE ALL SPANS by default to remove clutter */
 }
 
-/* 
-   Hack: Only show the dropdown arrow if possible. 
+/*
+   Hack: Only show the dropdown arrow if possible.
    Google usually puts the arrow in an image or a span.
-/* 
+/*
    --------------------------------------------------------------------------
    STEALTH MODE GOOGLE TRANSLATE CSS
    --------------------------------------------------------------------------
-   Aggressively hides all Google UI artifacts ("Translate this page", tooltips, 
+   Aggressively hides all Google UI artifacts ("Translate this page", tooltips,
    popups, hover effects) to ensure a clean, native experience.
 */
 
@@ -542,9 +569,9 @@ body.translated-rtl {
 }
 
 /* 12. NUCLEAR OPTION - Hide the persistent top bar */
-body>.skiptranslate,
-body>iframe.skiptranslate,
-body>.goog-te-banner-frame,
+body > .skiptranslate,
+body > iframe.skiptranslate,
+body > .goog-te-banner-frame,
 #goog-gt-tt,
 .goog-te-banner-frame.skiptranslate {
   display: none !important;
@@ -558,10 +585,10 @@ body>.goog-te-banner-frame,
 }
 
 /* 13. Target any top-level frame that Google injects - but NOT our dropdown */
-body>iframe[style*="position: fixed"].skiptranslate,
-body>iframe[style*="position: absolute"].skiptranslate,
-body>div[style*="position: fixed"].skiptranslate,
-body>div[style*="position: absolute"].skiptranslate {
+body > iframe[style*="position: fixed"].skiptranslate,
+body > iframe[style*="position: absolute"].skiptranslate,
+body > div[style*="position: fixed"].skiptranslate,
+body > div[style*="position: absolute"].skiptranslate {
   display: none !important;
 }
 

@@ -11,9 +11,9 @@ const roboto = Roboto({
   subsets: ["latin"],
   weight: ["300", "400", "500", "700"],
   variable: "--font-roboto",
-  display: 'swap', // Prevents FOIT (Flash of Invisible Text)
+  display: "swap", // Prevents FOIT (Flash of Invisible Text)
   preload: true,
-  fallback: ['system-ui', 'arial'],
+  fallback: ["system-ui", "arial"],
 });
 
 import type { Metadata, Viewport } from "next";
@@ -21,13 +21,16 @@ import type { Metadata, Viewport } from "next";
 // ... existing code ...
 
 export const viewport: Viewport = {
-  width: 1280,
-  initialScale: 0.3,
+  width: "device-width",
+  initialScale: 1,
   maximumScale: 5,
   userScalable: true,
+  themeColor: "#0f172a",
+  colorScheme: "dark",
 };
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app";
+const siteUrl =
+  process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -35,22 +38,33 @@ export const metadata: Metadata = {
     default: "MathSophos - Plateforme Éducative Marocaine | Mathématiques",
     template: "%s | MathSophos",
   },
-  description: "La première plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université. Cours, exercices corrigés et assistance IA.",
-  keywords: ["Mathématiques", "Maroc", "Baccalauréat", "Université", "Soutien scolaire", "IA", "Éducation", "MathSophos"],
+  description:
+    "La première plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université. Cours, exercices corrigés et assistance IA.",
+  keywords: [
+    "Mathématiques",
+    "Maroc",
+    "Baccalauréat",
+    "Université",
+    "Soutien scolaire",
+    "IA",
+    "Éducation",
+    "MathSophos",
+  ],
   authors: [{ name: "MathSophos Team" }],
   robots: {
     index: true,
     follow: true,
   },
   alternates: {
-    canonical: 'https://math-sophos.vercel.app/',
+    canonical: "https://math-sophos.vercel.app/",
   },
   openGraph: {
     type: "website",
     locale: "fr_MA",
     url: siteUrl,
     title: "MathSophos - Plateforme Éducative Marocaine",
-    description: "Apprenez les mathématiques avec une approche moderne et interactive.",
+    description:
+      "Apprenez les mathématiques avec une approche moderne et interactive.",
     siteName: "MathSophos",
   },
   twitter: {
@@ -69,17 +83,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'MathSophos',
-    alternateName: ['Math Sophos', 'MathSophos Platform'],
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "MathSophos",
+    alternateName: ["Math Sophos", "MathSophos Platform"],
     url: siteUrl,
-    description: "La première plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université.",
-    inLanguage: 'fr-MA',
+    description:
+      "La première plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université.",
+    inLanguage: "fr-MA",
   };
 
   return (
-    <html lang="fr" suppressHydrationWarning className={roboto.variable}>
+    <html
+      lang="fr"
+      suppressHydrationWarning
+      className={`${roboto.variable} dark`}
+    >
       <head>
         <script
           type="application/ld+json"
@@ -88,10 +107,9 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning={true}
-        className="antialiased min-h-screen flex flex-col bg-white dark:bg-gray-950"
+        className="antialiased min-h-screen flex flex-col bg-gray-950 text-gray-50"
       >
         <Providers>
-
           <ThemeProvider>
             <Header />
             {children}
