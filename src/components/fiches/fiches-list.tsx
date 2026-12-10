@@ -36,6 +36,7 @@ import {
   ZoomIn,
   ZoomOut,
   Download,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { InlineLatex } from "@/components/inline-latex";
@@ -80,6 +81,7 @@ export function FichesList({
     useState<PedagogicalSheet | null>(null);
   const [previewZoom, setPreviewZoom] = useState(75);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [isRewriting, setIsRewriting] = useState(false);
   const [downloadFields, setDownloadFields] = useState({
     teacherName: "",
     schoolName: "",
@@ -300,6 +302,38 @@ export function FichesList({
     }
   };
 
+  const handleRewriteAllFiches = async () => {
+    if (
+      !window.confirm(
+        "Réécrire toutes les fiches Collège/Lycée avec le nouveau format officiel et les figures GeoGebra ?",
+      )
+    ) {
+      return;
+    }
+
+    setIsRewriting(true);
+    try {
+      const response = await fetch("/api/admin/fiches/rewrite-all", {
+        method: "POST",
+      });
+      const result = await response.json();
+      if (!response.ok)
+        throw new Error(result.error || "Impossible de réécrire les fiches.");
+
+      toast.success(`${result.rewritten} fiche(s) réécrite(s)`);
+      if (result.failed > 0) {
+        toast.warning(`${result.failed} fiche(s) n'ont pas pu être réécrites`);
+      }
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Erreur lors de la réécriture",
+      );
+    } finally {
+      setIsRewriting(false);
+    }
+  };
+
   const handleTogglePublish = async (id: string) => {
     try {
       await toggleFichePublish(id);
@@ -380,6 +414,23 @@ export function FichesList({
             <SelectItem value="2">Semestre 2</SelectItem>
           </SelectContent>
         </Select>
+
+        {isAdmin && (
+          <Button
+            variant="default"
+            size="sm"
+            onClick={handleRewriteAllFiches}
+            disabled={isRewriting}
+            className="ml-auto"
+          >
+            <RefreshCw
+              className={`h-4 w-4 mr-2 ${isRewriting ? "animate-spin" : ""}`}
+            />
+            {isRewriting
+              ? "Réécriture en cours..."
+              : "Réécrire toutes les fiches"}
+          </Button>
+        )}
 
         {(cycle !== "ALL" ||
           level !== "ALL" ||
