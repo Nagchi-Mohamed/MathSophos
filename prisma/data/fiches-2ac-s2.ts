@@ -12,10 +12,12 @@ import {
 
 const LEVEL = EducationalLevel.COLLEGE_2AC;
 const STREAM = "2ème Année Collège (2APIC)";
-const TEXTBOOK = "Al Moufid / Étincelle Maths 2AC";
+const TEXTBOOK = "Al Moufid / Étincelle Maths / Maxi Maths 2AC";
 
 export const FICHES_2AC_S2: FicheSeedRecord[] = [
-  // 2AC-S2-07
+  // =========================================================================
+  // 2AC-S2-07 : Calcul littéral (8h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -24,32 +26,32 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Réduire, développer et factoriser des expressions littérales à coefficients rationnels.\n- Connaître et utiliser les trois identités remarquables : $(a+b)^2$, $(a-b)^2$ et $(a+b)(a-b)$ pour développer et factoriser.",
+      "- Réduire, ordonner et substituer une expression littérale à coefficients rationnels.\n- Développer une expression à l'aide de la distributivité simple $k(a \\pm b)$ et double $(a+b)(c+d)$.\n- Factoriser une expression algébrique par mise en évidence d'un facteur commun (numérique, littéral ou binôme).\n- Connaître et utiliser les trois identités remarquables : $(a+b)^2$, $(a-b)^2$ et $(a+b)(a-b)$ pour développer, factoriser ou calculer astucieusement.",
     programContents:
-      "- Simplification et réduction d'une expression littérale.\n- Développement par simple et double distributivité.\n- Factorisation par facteur commun.\n- Identités remarquables du 2nd degré.",
+      "- Simplification et réduction d'une expression littérale à coefficients rationnels.\n- Développement par simple et double distributivité ; suppression des parenthèses.\n- Factorisation par facteur commun.\n- Les trois identités remarquables du 2nd degré (développement et factorisation).",
     pedagogicalGuidelines:
-      "Illustrer géométriquement $(a+b)^2 = a^2 + 2ab + b^2$ par découpage d'aires d'un carré. Les identités de degré 3 ($a^3 \\pm b^3$) sont réservées au Tronc Commun.",
+      "Illustrer géométriquement $(a+b)^2 = a^2 + 2ab + b^2$ par découpage d'un carré de côté $a+b$. Entraîner au passage fluide développement $\\leftrightarrow$ factorisation et au repérage des facteurs communs cachés (ex. $2x-6 = 2(x-3)$). Les identités de degré 3 ($a^3 \\pm b^3$) relèvent du Tronc Commun.",
     prerequisites:
       "- Calcul littéral (1AC).\n- Opérations sur les nombres rationnels et puissances (2AC S1).",
     extensions:
-      "- Équations produit nul (2AC).\n- Factorisation, équations et inéquations (3AC / Tronc Commun).",
+      "- Équations produit nul (2AC S2).\n- Calcul algébrique avec racines carrées et factorisations complexes (3AC).",
     didacticTools: TOOLS_COLLEGE,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
+          warmup: "- Réduire : $5x - 3x^2 + 7 - 2x + 4x^2 - 1$",
           tissageEnseignant:
-            "- Réactiver la réduction et la simple distributivité sur des coefficients rationnels.\n- Introduire la double distributivité $(a+b)(c+d)$ par l'aire d'un rectangle partagé.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Réduction et distributivité simple :")}\n${red("2) Double distributivité :")}`,
+            "- Réactiver la réduction et la simple distributivité avec des coefficients rationnels\n- Illustrer géométriquement la double distributivité $(a+b)(c+d)$ et traiter la suppression de parenthèses",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Réduction et développement (simple et double distributivité) :")}\n${green("- Réduction et parenthèses :")}\n${green("- Formules de distributivité et exemples :")}`,
           evalEnseignant:
-            "- Proposer des applications de développement, suppression de parenthèses et réduction.",
+            "- Proposer des développements à coefficients rationnels et des vérifications de calculs",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un rectangle de dimensions $a + b$ et $c + d$ est partagé en quatre petits rectangles.\n` +
-            "Exprimer son aire totale comme un produit, puis comme la somme des quatre aires partielles." +
+          `${red("Activité :")} Un rectangle de dimensions $a + b$ et $c + d$ est partagé en quatre petits rectangles.` +
             ggbBlock({
               type: "geometry",
               caption: "Illustration géométrique de (a+b)(c+d) = ac + ad + bc + bd",
@@ -70,58 +72,107 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
                 "SetColor(s1,\"#2563eb\")",
                 "SetColor(s2,\"#dc2626\")",
               ],
-            }),
+            }) +
+            "1) Exprimer l'aire totale comme un produit, puis comme la somme des quatre aires partielles.\n" +
+            "2) Appliquer cette formule au développement de $(2x - 3)(5x + 4)$.",
           `${red("Application :")} Développer et réduire :\n` +
-            "$A = 3x(2x - \\frac{5}{3}) - 2(x^2 - 4x + 1)$ ; $B = (2x - 3)(5x + 4)$ ; $C = (\\frac{1}{2}x + 3)(4x - \\frac{2}{3})$.",
+            "$A = 3x\\left(2x - \\frac{5}{3}\\right) - 2(x^2 - 4x + 1)$ ; $B = (2x - 3)(5x + 4)$ ; $C = \\left(\\frac{1}{2}x + 3\\right)\\left(4x - \\frac{2}{3}\\right)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Expression littérale et réduction :")}`,
-          `${green("Définition :")} **Réduire** une somme algébrique consiste à regrouper et additionner les termes de même nature (même partie littérale).\n` +
-            `${green("Exemple :")} $3x^2 - 5x + 7 - x^2 + 2x - 3 = 2x^2 - 3x + 4$.`,
-          `${red("2) Développement (simple et double distributivité) :")}`,
-          `${green("Règles :")} Pour tous nombres rationnels $k, a, b, c, d$ :\n` +
-            "• **Simple distributivité :** $k(a + b) = ka + kb$ et $k(a - b) = ka - kb$.\n" +
-            "• **Double distributivité :** $(a + b)(c + d) = ac + ad + bc + bd$.\n" +
-            `${green("Exemple :")} $(2x - 3)(5x + 4) = 10x^2 + 8x - 15x - 12 = 10x^2 - 7x - 12$.`,
+          `${red("I. Réduction et développement :")}`,
+          `${green("Réduire :")} On regroupe les termes semblables (même puissance de la lettre).\n` +
+            `${green("Exemples :")} $\\frac{2}{3}x^2 - 5x + 1 + \\frac{1}{3}x^2 + 2x - 4 = x^2 - 3x - 3$.`,
+          `${green("Distributivité simple et double :")} Pour tous nombres rationnels $k, a, b, c, d$ :\n` +
+            "• $k(a + b) = ka + kb$ et $k(a - b) = ka - kb$ ;\n" +
+            "• $(a + b)(c + d) = ac + ad + bc + bd$.\n" +
+            `${green("Exemple résolu :")} $C = \\left(\\frac{1}{2}x + 3\\right)\\left(4x - \\frac{2}{3}\\right) = 2x^2 - \\frac{1}{3}x + 12x - 2 = 2x^2 + \\frac{35}{3}x - 2$.`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
+          warmup: "- Développer $(a + b)(a + b)$, $(a - b)(a - b)$ et $(a + b)(a - b)$",
           tissageEnseignant:
-            "- Montrer le lien inverse entre développement et factorisation.\n- Démontrer algébriquement et illustrer les trois identités remarquables.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Factorisation par facteur commun :")}\n${red("4) Les identités remarquables :")}`,
+            "- Établir les trois identités remarquables par double distributivité et découpage d'aire\n- Montrer leur utilisation pour le développement rapide et le calcul mental",
+          tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Les trois identités remarquables (Développement) :")}\n${green("- Les 3 formules et démonstration :")}\n${green("- Exemples de développement et calcul mental :")}`,
           evalEnseignant:
-            "- Proposer des exercices alternant développement et factorisation à l'aide des trois identités remarquables.",
+            "- Proposer des développements combinés faisant apparaître des signes $-$ devant un carré",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Développer $(a + b)(a + b)$, $(a - b)(a - b)$ et $(a + b)(a - b)$ à l'aide de la double distributivité.\n` +
-            "2) En déduire une méthode rapide pour calculer $103^2$, $98^2$ et $105 \\times 95$.",
-          `${red("Application :")} 1) Développer : $(3x + 4)^2$ ; $(5x - \\frac{1}{2})^2$ ; $(4x - 7)(4x + 7)$.\n` +
-            "2) Factoriser : $D = 6x^2 - 9x$ ; $E = (x+2)(3x-1) + (x+2)(x+5)$ ; $F = x^2 + 10x + 25$ ; $G = 9x^2 - 16$.",
+          `${red("Activité :")} 1) Développer $(a + b)^2 = (a + b)(a + b)$, $(a - b)^2 = (a - b)(a - b)$ et $(a + b)(a - b)$.\n` +
+            "2) En déduire comment calculer mentalement : $103^2 = (100 + 3)^2$ ; $98^2 = (100 - 2)^2$ ; $105 \\times 95$.",
+          `${red("Application :")} Développer et réduire :\n` +
+            "$D = (3x + 4)^2$ ; $E = \\left(5x - \\frac{1}{2}\\right)^2$ ; $F = (4x - 7)(4x + 7)$ ; $G = (2x + 1)^2 - (x - 3)^2$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Factorisation :")}`,
-          `${green("Définition :")} **Factoriser** une somme ou une différence consiste à la transformer en un **produit**.\n` +
-            "• **Facteur commun :** $ka + kb = k(a + b)$ et $ka - kb = k(a - b)$.",
-          `${red("4) Identités remarquables :")}`,
-          `${green("Propriétés :")} Pour tous nombres rationnels $a$ et $b$ :\n` +
+          `${red("II. Identités remarquables (Développement) :")}`,
+          `${green("Propriétés fondamentales :")} Pour tous nombres rationnels $a$ et $b$ :\n` +
             "1) **Carré d'une somme :** $(a + b)^2 = a^2 + 2ab + b^2$\n" +
             "2) **Carré d'une différence :** $(a - b)^2 = a^2 - 2ab + b^2$\n" +
-            "3) **Différence de deux carrés :** $(a + b)(a - b) = a^2 - b^2$\n" +
-            `${green("Remarque :")} Lues de gauche à droite, elles permettent de **développer** ; lues de droite à gauche, elles permettent de **factoriser**.`,
+            "3) **Différence de deux carrés :** $(a + b)(a - b) = a^2 - b^2$",
+          `${green("Exemples résolus :")}\n` +
+            "• $(3x + 4)^2 = (3x)^2 + 2(3x)(4) + 4^2 = 9x^2 + 24x + 16$.\n" +
+            "• $\\left(5x - \\frac{1}{2}\\right)^2 = 25x^2 - 5x + \\frac{1}{4}$.\n" +
+            "• $(2x + 1)^2 - (x - 3)^2 = (4x^2 + 4x + 1) - (x^2 - 6x + 9) = 3x^2 + 10x - 8$.",
+          `${green("Attention :")} $(a + b)^2 \\neq a^2 + b^2$ (ne jamais oublier le **double produit $2ab$** !).`,
         ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
+        planification: makePlanif({
+          warmup: "- Compléter : $9x^2 - 16 = (\\dots)^2 - (\\dots)^2$",
+          tissageEnseignant:
+            "- Réactiver la factorisation par facteur commun (simple et composé)\n- Entraîner à reconnaître les 3 identités remarquables à l'envers et à enchaîner deux factorisations",
+          tracesEnseignant: `- Présenter la fin du cours :\n${red("III. Factorisation (Facteur commun et identités remarquables) :")}\n${green("- Méthode en 3 réflexes :")}\n${green("- Exemples gradués :")}`,
+          evalEnseignant:
+            "- Proposer des factorisations variées combinant facteur commun et identités remarquables",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Retrouver le produit de départ :\n` +
+            "1) $H = 12x^2 - 18x$ ; $I = (2x + 1)(x - 3) + 5(2x + 1)$.\n" +
+            "2) $J = x^2 + 10x + 25$ ; $K = 4x^2 - 12x + 9$ ; $L = 25x^2 - 49$.",
+          `${red("Application :")} Factoriser au maximum :\n` +
+            "$M = 18a^2 - 12a$ ; $N = (3x - 2)(x + 5) - (3x - 2)(4 - x)$ ; $P = 9x^2 - 16$ ; $Q = 3x^2 - 12$ ; $R = (x + 2)^2 - 9$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Factorisation :")}`,
+          `${green("Méthode générale :")} Pour factoriser une expression :\n` +
+            "1) Chercher d'abord un **facteur commun** : $ka + kb = k(a+b)$.\n" +
+            "2) Sinon, compter les termes et reconnaître une **identité remarquable** :\n" +
+            "• 3 termes : $a^2 + 2ab + b^2 = (a+b)^2$ ou $a^2 - 2ab + b^2 = (a-b)^2$.\n" +
+            "• 2 termes ($-$) : $a^2 - b^2 = (a - b)(a + b)$.",
+          `${green("Exemples résolus (Factorisations en 2 étapes) :")}\n` +
+            "• $3x^2 - 12 = 3(x^2 - 4) = 3(x - 2)(x + 2)$.\n" +
+            "• $(x + 2)^2 - 9 = (x + 2)^2 - 3^2 = [(x + 2) - 3][(x + 2) + 3] = (x - 1)(x + 5)$.",
+        ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
-        "- Proposer des exercices de calcul mental via les identités remarquables, de factorisations combinées (facteur commun puis identité remarquable) et de démonstrations algébriques."
+        [
+          `${red("1. Exercices d'application directe :")}\n` +
+            "• **Exercice 1 :** Calculer sans calculatrice : $102^2$ ; $99^2$ ; $1004 \\times 996$.",
+          `${red("2. Exercices d'entraînement :")}\n` +
+            "• **Exercice 2 :** Développer et réduire : $A = (2x - 5)^2 + (x + 3)(2x - 1)$ ; $B = 3(x - 2)^2 - 2(x - 4)(x + 4)$.\n" +
+            "• **Exercice 3 :** Factoriser au maximum : $C = 16x^2 - 24x + 9$ ; $D = (5x - 1)^2 - (2x + 3)^2$ ; $E = (x^2 - 4) + (x - 2)(3x + 1)$.",
+          `${red("3. Problème de synthèse :")}\n` +
+            "• **Exercice 4 :** Soit $F = (3x - 2)^2 - (2x + 1)(3x - 2)$.\n" +
+            "  $1)$ Développer et réduire $F$. $2)$ Factoriser $F$. $3)$ Calculer $F$ pour $x = \\frac{2}{3}$ puis pour $x = 0$.",
+        ].join("<br><br>")
       ),
     ],
   },
 
-  // 2AC-S2-08
+  // =========================================================================
+  // 2AC-S2-08 : Ordre et opérations (8h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -130,83 +181,125 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Comparer deux nombres rationnels en étudiant le signe de leur différence $a - b$.\n- Utiliser les propriétés reliant l'ordre à l'addition, à la soustraction et à la multiplication par un rationnel positif ou négatif.\n- Donner un encadrement d'une somme, d'une différence ou d'un produit de signe simple.",
+      "- Comparer deux nombres rationnels en étudiant le signe de leur différence $a - b$.\n- Utiliser les propriétés reliant l'ordre à l'addition et à la soustraction ($a \\le b \\implies a+c \\le b+c$ et addition membre à membre).\n- Utiliser les propriétés reliant l'ordre à la multiplication par un nombre positif (conservation) ou strictement négatif (changement de sens).\n- Encadrer une somme, une différence ou un multiple d'expressions littérales simples.",
     programContents:
-      "- Comparaison de deux rationnels et signe de $a - b$.\n- Ordre et addition / soustraction.\n- Ordre et multiplication (conservation si $k>0$, inversion si $k<0$).\n- Encadrement d'un nombre rationnel.",
+      "- Comparaison de deux rationnels et étude du signe de $a - b$.\n- Ordre et addition / soustraction (et addition membre à membre).\n- Ordre et multiplication (signe du facteur $k$).\n- Encadrement d'un nombre rationnel et opérations sur les encadrements.",
     pedagogicalGuidelines:
-      "Insister sur le changement du sens de l'inégalité lorsqu'on multiplie par un nombre strictement négatif. Les encadrements de quotients et la valeur absolue relèvent de la 3AC / TC.",
+      "Insister sur la règle d'inversion du sens de l'inégalité lors de la multiplication/division par un rationnel négatif, et sur l'interdiction absolue de soustraire deux encadrements terme à terme ($x - y$ s'encadre via $x + (-y)$). L'encadrement d'un quotient et la valeur absolue relèvent de la 3AC et du Tronc Commun.",
     prerequisites:
-      "- Comparaison des nombres rationnels (2AC S1).\n- Opérations sur les rationnels.",
+      "- Comparaison et opérations sur les rationnels (2AC S1).\n- Calcul littéral et identités remarquables.",
     extensions:
-      "- Inéquations du 1er degré (3AC).\n- Ordre dans $\\mathbb{R}$ (3AC / Tronc Commun).",
+      "- Ordre, inéquations et intervalles (3AC / Tronc Commun).",
     didacticTools: TOOLS_COLLEGE,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
+          warmup: "- Comparer $\\frac{5}{6}$ et $\\frac{7}{8}$ puis calculer $\\frac{5}{6} - \\frac{7}{8}$",
           tissageEnseignant:
-            "- Relier la comparaison de deux rationnels au signe de leur différence.\n- Découvrir expérimentalement la compatibilité de l'ordre avec l'addition.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Comparaison de deux nombres rationnels :")}\n${red("2) Ordre et addition / soustraction :")}`,
+            "- Relier rigoureusement $a \\le b$ au signe de $a - b$\n- Utiliser les identités remarquables ou le signe d'un carré pour comparer deux expressions littérales\n- Introduire l'ordre et l'addition",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Comparaison de deux rationnels :")}\n${red("II. Ordre et addition / soustraction :")}`,
           evalEnseignant:
-            "- Proposer des comparaisons littérales (ex. comparer $x+3$ et $y+3$, ou $(x+1)^2$ et $2x$).",
+            "- Proposer des comparaisons numériques et littérales par étude du signe de la différence",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Calculer la différence $A - B$ dans les cas : $A = \\frac{5}{6}, B = \\frac{7}{8}$ puis $A = 2x+5, B = 2x+3$. Quel lien y a-t-il entre le signe de $A - B$ et l'ordre entre $A$ et $B$ ?\n` +
-            "2) On sait que $-4 < 3$. Comparer $-4 + 5$ et $3 + 5$, puis $-4 - 2$ et $3 - 2$.",
-          `${red("Application :")} 1) Comparer $a = \\frac{3}{4}x - 2$ et $b = \\frac{3}{4}x + 1$ ; puis $c = x^2 + 4$ et $d = 4x$.\n` +
-            "2) Sachant que $x \\le -3$, comparer $x + 7$ et $4$, puis $x - 5$ et $-8$.",
+          `${red("Activité :")} 1) Calculer $A - B$ dans chaque cas : $A = \\frac{-7}{12}, B = \\frac{-5}{8}$ puis $A = x^2 + 9, B = 6x$. Que peut-on en déduire pour l'ordre de $A$ et $B$ ?\n` +
+            "2) On sait que $x \\le y$. Comparer $x + 5$ et $y + 5$, puis $x - 3$ et $y - 3$.",
+          `${red("Application :")} 1) Comparer : $\\frac{7}{12}$ et $\\frac{11}{18}$ ; puis $a = (x + 1)^2$ et $b = 4x$ pour tout rationnel $x$.\n` +
+            "2) Sachant que $a \\le -2$ et $b \\le 5$, que peut-on déduire pour $a + 4$, $a - 3$ et $a + b$ ?",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Comparaison par étude du signe de la différence :")}`,
+          `${red("I. Comparaison par le signe de la différence :")}`,
           `${green("Propriété :")} Soient $a$ et $b$ deux nombres rationnels :\n` +
-            "• $a - b > 0 \\iff a > b$ (et $a - b \\ge 0 \\iff a \\ge b$).\n" +
-            "• $a - b < 0 \\iff a < b$ (et $a - b \\le 0 \\iff a \\le b$).\n" +
-            `${green("Exemple :")} Pour tout rationnel $x$, $(x^2 + 4) - 4x = x^2 - 4x + 4 = (x - 2)^2 \\ge 0$, donc $x^2 + 4 \\ge 4x$.`,
-          `${red("2) Ordre et addition / soustraction :")}`,
-          `${green("Propriété 1 :")} Si $a \\le b$, alors pour tout rationnel $c$ : $a + c \\le b + c$ et $a - c \\le b - c$.\n` +
-            `${green("Propriété 2 (Addition membre à membre) :")} Si $a \\le b$ et $c \\le d$, alors $a + c \\le b + d$.`,
+            "• $a - b \\ge 0 \\iff a \\ge b$ (et $a - b > 0 \\iff a > b$).\n" +
+            "• $a - b \\le 0 \\iff a \\le b$ (et $a - b < 0 \\iff a < b$).\n" +
+            `${green("Exemple :")} $(x^2 + 9) - 6x = (x - 3)^2 \\ge 0$, donc pour tout $x$, $x^2 + 9 \\ge 6x$.`,
+          `${red("II. Ordre et addition / soustraction :")}`,
+          `${green("Propriétés :")} • Si $a \\le b$, alors pour tout rationnel $c$ : **$a + c \\le b + c$** et **$a - c \\le b - c$**.\n` +
+            "• **Addition membre à membre :** Si $a \\le b$ et $c \\le d$, alors **$a + c \\le b + d$**.",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
+          warmup: "- Compléter par $<$ ou $>$ : $-3 < 4$, donc $(-2)\\times(-3) \\dots (-2)\\times 4$",
           tissageEnseignant:
-            "- Mettre en évidence l'effet d'un facteur positif puis négatif sur une inégalité.\n- Établir la méthode d'encadrement d'une expression du type $ax + b$ et $x - y$.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Ordre et multiplication :")}\n${red("4) Encadrement :")}`,
+            "- Faire observer l'inversion du sens de l'inégalité lorsqu'on multiplie/divise par un négatif\n- Énoncer la règle générale pour $k > 0$ et $k < 0$ et l'opposé ($k=-1$)",
+          tracesEnseignant: `- Présenter la suite du cours :\n${red("III. Ordre et multiplication :")}\n${green("- Propriété ($k > 0$ et $k < 0$) :")}\n${green("- Cas particulier de l'opposé et exemples :")}`,
           evalEnseignant:
-            "- Proposer des exercices d'encadrement de $2x - 3$, $-3y + 5$ et $x - y$.",
+            "- Proposer des déductions d'inégalités du type $ax + b$ selon le signe de $a$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On a $-2 < 5$. Multiplier les deux membres par $3$, puis par $-4$. Que devient le sens de l'inégalité ?\n` +
-            "Si $2 \\le x \\le 5$ et $1 \\le y \\le 3$, comment encadrer $-y$ puis $x - y$ ?",
-          `${red("Application :")} Soient $x$ et $y$ deux rationnels tels que $-3 \\le x \\le 2$ et $1 < y < 4$.\n` +
-            "Encadrer : $2x + 5$ ; $-3y + 1$ ; $x + y$ ; $x - y$.",
+          `${red("Activité :")} On donne $-2 < 5$.\n` +
+            "1) Multiplier les deux membres par $3$. L'ordre change-t-il ?\n" +
+            "2) Multiplier les deux membres par $-4$, puis par $-1$. Que devient le sens de l'inégalité ?",
+          `${red("Application :")} 1) Sachant que $x \\ge 3$, comparer $2x - 5$ avec $1$, puis $-4x + 7$ avec $-5$.\n` +
+            "2) Sachant que $-2x + 3 \\le 9$, montrer que $x \\ge -3$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Ordre et multiplication :")}`,
+          `${red("III. Ordre et multiplication :")}`,
           `${green("Propriété :")} Soient $a, b, k$ des nombres rationnels :\n` +
-            "• Si $a \\le b$ et $k > 0$, alors $k \\times a \\le k \\times b$ (**l'ordre est conservé**).\n" +
-            "• Si $a \\le b$ et $k < 0$, alors $k \\times a \\ge k \\times b$ (**l'ordre change de sens**).\n" +
-            `${green("Cas particulier ($k = -1$) :")} Si $a \\le b$, alors $-a \\ge -b$.`,
-          `${red("4) Encadrement d'un nombre rationnel :")}`,
-          `${green("Définition :")} Encadrer un nombre $x$, c'est trouver deux nombres $m$ et $M$ tels que $m \\le x \\le M$ (ou avec des inégalités strictes). $M - m$ est l'amplitude.\n` +
-            `${green("Attention (Soustraction) :")} On ne soustrait **jamais** deux encadrements terme à terme ! Pour encadrer $x - y$, on encadre d'abord $-y$, puis on additionne $x + (-y)$.\n` +
-            `${green("Exemple :")} Si $1 < y < 4$, alors $-4 < -y < -1$. Avec $-3 \\le x \\le 2$, on obtient $-7 < x - y < 1$.`,
+            "• Si $a \\le b$ et **$k > 0$**, alors $ka \\le kb$ (**l'ordre est conservé**).\n" +
+            "• Si $a \\le b$ et **$k < 0$**, alors $ka \\ge kb$ (**l'ordre change de sens**).\n" +
+            "• *Conséquence ($k = -1$) :* Si $a \\le b$, alors **$-a \\ge -b$**.",
+          `${green("Exemple résolu :")} Si $x \\ge 3$, comme $-4 < 0$, on a $-4x \\le -4 \\times 3 = -12$, puis en ajoutant $7$ : $-4x + 7 \\le -5$.`,
         ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
+        planification: makePlanif({
+          warmup: "- Si $1 < y < 4$, encadrer $-y$",
+          tissageEnseignant:
+            "- Introduire l'encadrement $m \\le x \\le M$, la troncature/arrondi et l'amplitude $M - m$\n- Expliquer en détail la méthode d'encadrement d'une différence $x - y = x + (-y)$",
+          tracesEnseignant: `- Présenter la fin du cours :\n${red("IV. Encadrement d'un nombre rationnel :")}\n${green("- Encadrement d'une somme et d'un multiple :")}\n${green("- Encadrement d'une différence ($x - y$) :")}`,
+          evalEnseignant:
+            "- Proposer des encadrements complets ($2x-3$, $x+y$, $x-y$, périmètre d'un rectangle)",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Un nombre $x$ vérifie $2 \\le x \\le 5$ et $y$ vérifie $1 \\le y \\le 3$.\n` +
+            "1) Trouver le minimum et le maximum possibles de $x + y$, puis de $x - y$.\n" +
+            "2) Comparer avec $(2 - 1)$ et $(5 - 3)$ : pourquoi est-il FAUX de soustraire membre à membre ?",
+          `${red("Application :")} Soient $-3 \\le x \\le 2$ et $1 < y < 4$. Encadrer :\n` +
+            "$A = 2x + 5$ ; $B = -3y + 1$ ; $C = x + y$ ; $D = x - y$ ; $E = 2x - 3y$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("IV. Encadrement :")}`,
+          `${green("Définition :")} Encadrer $x$, c'est écrire $m \\le x \\le M$ (amplitude $M - m$).`,
+          `${green("Règle d'or pour la soustraction :")} On ne soustrait **jamais** deux encadrements terme à terme ! Pour encadrer $x - y$, on encadre d'abord $-y$ (en inversant les bornes), puis on additionne à $x$.`,
+          `${green("Exemple résolu :")} Avec $-3 \\le x \\le 2$ et $1 < y < 4$ :\n` +
+            "• $-y$ vérifie $-4 < -y < -1$.\n" +
+            "• En additionnant $-3 \\le x \\le 2$ et $-4 < -y < -1$, on obtient : **$-7 < x - y < 1$**.",
+        ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
-        "- Proposer des exercices sur les valeurs approchées, la comparaison par différence, l'inversion d'inégalité et les encadrements dans des problèmes géométriques (périmètre d'un triangle/rectangle)."
+        [
+          `${red("1. Exercices d'application directe :")}\n` +
+            "• **Exercice 1 :** Comparer $a = \\frac{3n + 1}{3}$ et $b = \\frac{3n + 2}{3}$, puis $x^2 + 1$ et $2x$.",
+          `${red("2. Exercices d'entraînement :")}\n` +
+            "• **Exercice 2 :** Soient $2 \\le a \\le 5$ et $-4 \\le b \\le -1$. Encadrer : $3a - 2$ ; $-2b + 5$ ; $a + b$ ; $a - b$ ; $2b - a$.\n" +
+            "• **Exercice 3 :** Sachant que $\\frac{2x - 3}{5} \\le 1$, en déduire un majorant de $x$, puis de $-3x + 4$.",
+          `${red("3. Problème de synthèse :")}\n` +
+            "• **Exercice 4 :** La longueur $L$ et la largeur $\\ell$ d'un jardin rectangulaire vérifient $12{,}4 \\le L \\le 12{,}6$ et $8{,}2 \\le \\ell \\le 8{,}4$ (en mètres). Encadrer son demi-périmètre $L + \\ell$, son périmètre $2(L+\\ell)$ et la différence $L - \\ell$.",
+        ].join("<br><br>")
       ),
     ],
   },
 
-  // 2AC-S2-09
+  // =========================================================================
+  // 2AC-S2-09 : Les équations (8h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -215,81 +308,125 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Résoudre une équation du premier degré à une inconnue à coefficients rationnels (y compris après développement ou réduction au même dénominateur).\n- Résoudre une équation se ramenant au 1er degré via le théorème du produit nul : $A \\times B = 0 \\iff A = 0 \\text{ ou } B = 0$.\n- Modéliser et résoudre un problème par mise en équation.",
+      "- Résoudre une équation du 1er degré à une inconnue à coefficients rationnels (y compris avec parenthèses et dénominateurs).\n- Reconnaître les cas particuliers ($0\\cdot x = b$ impossible et $0\\cdot x = 0$ tout rationnel solution).\n- Factoriser puis résoudre une équation se ramenant au produit nul : $A \\times B = 0 \\iff A = 0 \\text{ ou } B = 0$.\n- Modéliser et résoudre un problème par mise en équation en 4 étapes rigoureuses.",
     programContents:
-      "- Équations du premier degré à une inconnue ($ax + b = cx + d$).\n- Équations à coefficients fractionnaires.\n- Équations produit nul $(ax+b)(cx+d)=0$.\n- Résolution de problèmes.",
+      "- Équations du 1er degré à une inconnue dans $\\mathbb{Q}$ ($ax+b=cx+d$).\n- Équations à coefficients fractionnaires et cas particuliers.\n- Équations produit nul $(ax+b)(cx+d)=0$ après factorisation.\n- Mise en équation de problèmes.",
     pedagogicalGuidelines:
-      "Habituer les élèves à rédiger rigoureusement et à vérifier systématiquement la solution dans l'énoncé initial. Les inéquations et systèmes relèvent de la 3AC.",
+      "Exiger l'écriture explicite de l'ensemble des solutions $S$ (ou une phrase de conclusion claire) et la vérification systématique dans l'équation de départ. Les inéquations et les systèmes d'équations à deux inconnues relèvent de la 3AC.",
     prerequisites:
-      "- Équations simples (1AC).\n- Calcul littéral, factorisation et nombres rationnels (2AC).",
+      "- Équations simples (1AC).\n- Calcul littéral, identités remarquables et opérations sur les rationnels (2AC).",
     extensions:
-      "- Équations et inéquations du 3AC.\n- Systèmes d'équations.",
+      "- Équations, inéquations et systèmes (3AC).\n- Équations du 2nd degré avec discriminant $\\Delta$ (Tronc Commun).",
     didacticTools: TOOLS_COLLEGE,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
+          warmup: "- Résoudre : $3x - 5 = 10$ et $-4x = 12$",
           tissageEnseignant:
-            "- Rappeler le principe de la balance (conservation d'une égalité) et traiter les équations avec parenthèses et dénominateurs.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Équation du premier degré à une inconnue :")}\n${red("2) Règles de résolution et cas particuliers :")}`,
+            "- Réactiver les règles d'équivalence et traiter les équations à parenthèses puis à dénominateurs fractionnaires\n- Identifier les cas particuliers ($0\\cdot x = b$ et $0\\cdot x = 0$)",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Équation du 1er degré dans $\\mathbb{Q}$ :")}\n${green("- Définition et règles de résolution :")}\n${green("- Équations fractionnaires et cas particuliers :")}`,
           evalEnseignant:
-            "- Proposer des équations à résoudre dans $\\mathbb{Q}$ (avec parenthèses et fractions).",
+            "- Proposer des équations du 1er degré à coefficients rationnels et parenthèses",
         }),
         tissageEvaluation: [
           `${red("Activité :")} Un père a $42$ ans et son fils a $12$ ans. Dans combien d'années l'âge du père sera-t-il le triple de celui de son fils ?\n` +
-            "Traduire ce problème par une équation d'inconnue $x$ et la résoudre.",
-          `${red("Application :")} Résoudre les équations suivantes :\n` +
-            "$3x - 5 = x + 7$ ; $4(2x - 1) - 3(x + 2) = 5$ ; $\\frac{2x - 1}{3} - \\frac{x + 4}{2} = \\frac{1}{6}$.",
+            "Comment éliminer les dénominateurs dans $\\frac{2x - 1}{3} - \\frac{x + 4}{2} = \\frac{1}{6}$ ?",
+          `${red("Application :")} Résoudre :\n` +
+            "$a)\\; 5x - 7 = 2x + 8$ ; $b)\\; 4(2x - 1) - 3(x + 2) = 5$ ; $c)\\; \\frac{2x - 1}{3} - \\frac{x + 4}{2} = \\frac{1}{6}$ ; $d)\\; 2(x + 3) = 2x - 1$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Définition et règles de transformation :")}`,
-          `${green("Définition :")} Une **équation du 1er degré à une inconnue $x$** est une égalité qui peut se ramener à la forme $ax + b = 0$ ($a, b$ rationnels). Résoudre l'équation, c'est trouver toutes les valeurs de $x$ qui rendent cette égalité vraie.`,
-          `${green("Propriétés :")} Une égalité reste vraie lorsqu'on :\n` +
-            "• additionne ou soustrait un même nombre aux deux membres ;\n" +
-            "• multiplie ou divise les deux membres par un même nombre **non nul**.",
-          `${red("2) Méthode et cas particuliers :")}\n` +
-            "Pour résoudre $\\frac{2x-1}{3} - \\frac{x+4}{2} = \\frac{1}{6}$, on réduit au même dénominateur ($6$), on multiplie par $6$, puis on regroupe les termes en $x$ d'un côté et les constantes de l'autre.\n" +
-            "• Si l'équation se réduit à $0 \\cdot x = b$ ($b \\neq 0$), elle **n'admet aucune solution**.\n" +
-            "• Si elle se réduit à $0 \\cdot x = 0$, tout nombre rationnel est solution.",
+          `${red("I. Équation du 1er degré à une inconnue :")}`,
+          `${green("Définition :")} Toute égalité pouvant se ramener à **$ax + b = 0$** ($a, b$ rationnels) est une équation du 1er degré d'inconnue $x$.\n` +
+            "• Si $a \\neq 0$ : solution unique $x = -\\frac{b}{a}$.\n" +
+            "• Si $a = 0$ et $b \\neq 0$ : **aucune solution** ($S = \\emptyset$).\n" +
+            "• Si $a = 0$ et $b = 0$ : **tout nombre rationnel est solution**.",
+          `${green("Méthode avec fractions :")} On réduit tous les termes au **même dénominateur commun**, puis on multiplie les deux membres par ce dénominateur pour obtenir des coefficients entiers.`,
+          `${green("Exemple résolu ($c$) :")} Dénominateur commun $6$ : $\\frac{2(2x - 1) - 3(x + 4)}{6} = \\frac{1}{6} \\iff 4x - 2 - 3x - 12 = 1 \\iff x - 14 = 1 \\iff x = 15$.`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
+          warmup: "- Factoriser $4x^2 - 25$ et $(2x - 1)(x + 3) - 4(2x - 1)$",
           tissageEnseignant:
-            "- Introduire la propriété du produit nul et montrer comment une factorisation permet de résoudre des équations de degré 2.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Équation produit nul :")}\n${red("4) Résolution de problèmes (4 étapes) :")}`,
+            "- Énoncer la propriété du produit nul $A \\times B = 0 \\iff A = 0 \\text{ ou } B = 0$\n- Montrer comment factoriser d'abord une équation de degré 2 pour la résoudre",
+          tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Équations se ramenant au produit nul :")}\n${green("- Propriété du produit nul :")}\n${green("- Méthode après factorisation et exemples :")}`,
           evalEnseignant:
-            "- Proposer des équations produit nul (directes puis après factorisation) et un problème complet.",
+            "- Proposer des équations produit nul directes puis nécessitant une factorisation préalable",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Trouver tous les nombres $x$ tels que $(2x - 6)(x + 5) = 0$.\n` +
-            "Comment résoudre alors l'équation $x^2 - 9 = 0$ ou $(x + 1)^2 - 4(x + 1) = 0$ ?",
-          `${red("Application :")} 1) Résoudre : $(3x + 2)(5x - 10) = 0$ ; $4x^2 - 25 = 0$ ; $(2x - 1)(x + 3) + (2x - 1)(x - 5) = 0$.\n` +
-            "2) Un rectangle a un périmètre de $46\\text{ cm}$. Sa longueur dépasse sa largeur de $5\\text{ cm}$. Calculer ses dimensions.",
+          `${red("Activité :")} 1) Pour quelles valeurs de $x$ a-t-on $(2x - 6)(x + 5) = 0$ ?\n` +
+            "2) Comment résoudre alors $x^2 - 9 = 0$ et $3x^2 - 12x = 0$ ?",
+          `${red("Application :")} Résoudre :\n` +
+            "$(3x + 2)(5x - 10) = 0$ ; $4x^2 - 25 = 0$ ; $5x^2 + 3x = 0$ ; $(2x - 1)(x + 3) + (2x - 1)(x - 5) = 0$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Équation produit nul :")}`,
-          `${green("Propriété :")} Un produit de facteurs est nul **si et seulement si** au moins l'un de ses facteurs est nul :\n` +
-            "$$A \\times B = 0 \\iff A = 0 \\text{ ou } B = 0$$\n" +
-            `${green("Exemple :")} $4x^2 - 25 = 0 \\iff (2x - 5)(2x + 5) = 0 \\iff 2x - 5 = 0 \\text{ ou } 2x + 5 = 0 \\iff x = \\frac{5}{2} \\text{ ou } x = -\\frac{5}{2}$.`,
-          `${red("4) Démarche de résolution d'un problème :")}\n` +
-            "1) **Choix de l'inconnue** (avec unité). 2) **Mise en équation** selon l'énoncé. 3) **Résolution** de l'équation. 4) **Vérification** et **interprétation** dans le contexte du problème.",
+          `${red("II. Équation produit nul :")}`,
+          `${green("Propriété fondamentale :")} Un produit de facteurs est nul **si et seulement si** au moins l'un de ses facteurs est nul :\n` +
+            "$$A \\times B = 0 \\iff A = 0 \\text{ ou } B = 0$$",
+          `${green("Exemples résolus :")}\n` +
+            "• $(3x + 2)(5x - 10) = 0 \\iff 3x + 2 = 0 \\text{ ou } 5x - 10 = 0 \\iff x = -\\frac{2}{3} \\text{ ou } x = 2$.\n" +
+            "• $4x^2 - 25 = 0 \\iff (2x - 5)(2x + 5) = 0 \\iff x = \\frac{5}{2} \\text{ ou } x = -\\frac{5}{2}$.\n" +
+            "• $5x^2 + 3x = 0 \\iff x(5x + 3) = 0 \\iff x = 0 \\text{ ou } x = -\\frac{3}{5}$.",
         ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
+        planification: makePlanif({
+          warmup: "- Exprimer $\\frac{2}{5}$ d'un budget $x$ augmenté de $150\\text{ DH}$",
+          tissageEnseignant:
+            "- Entraîner à la modélisation complète de problèmes géométriques, de partage fractionnaire et d'âges\n- Vérifier la cohérence et le sens de la solution",
+          tracesEnseignant: `- Présenter la fin du cours :\n${red("III. Résolution de problèmes par mise en équation :")}\n${green("- Démarche méthodologique :")}\n${green("- Exemple type rédigé :")}`,
+          evalEnseignant:
+            "- Faire résoudre un problème de partage fractionnaire et un problème d'aires",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Trois amis se partagent $540\\text{ DH}$ : le deuxième reçoit le double du premier et le troisième reçoit $60\\text{ DH}$ de plus que le premier. Quelle est la part de chacun ?`,
+          `${red("Application :")} Un héritage est partagé : l'aîné reçoit $\\frac{1}{3}$, le cadet $\\frac{2}{5}$ et le benjamin les $40\\,000\\text{ DH}$ restants. Quel était le montant total de l'héritage ?`,
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Résolution de problèmes :")}`,
+          `${green("Démarche en 4 étapes :")}\n` +
+            "1) **Choix de l'inconnue** (ex : soit $x$ la part du premier, en $\\text{DH}$).\n" +
+            "2) **Mise en équation** en traduisant chaque phrase de l'énoncé.\n" +
+            "3) **Résolution** de l'équation.\n" +
+            "4) **Vérification** et **réponse rédigée** dans le contexte du problème.",
+          `${green("Exemple résolu (sur l'activité) :")} Soit $x$ la part du premier. Le deuxième a $2x$ et le troisième $x + 60$.\n` +
+            "On obtient $x + 2x + (x + 60) = 540 \\iff 4x + 60 = 540 \\iff 4x = 480 \\iff x = 120$.\n" +
+            "Les parts sont donc **$120\\text{ DH}$**, **$240\\text{ DH}$** et **$180\\text{ DH}$** ($120 + 240 + 180 = 540$).",
+        ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
-        "- Proposer des exercices gradués d'équations rationnelles, de factorisations préalables et de problèmes géométriques ou économiques."
+        [
+          `${red("1. Exercices d'application directe :")}\n` +
+            "• **Exercice 1 :** Résoudre : $7x - 3 = 4x + 12$ ; $\\frac{3x - 2}{4} = \\frac{x + 5}{2}$ ; $(4x - 8)(3x + 9) = 0$.",
+          `${red("2. Exercices d'entraînement :")}\n` +
+            "• **Exercice 2 :** Factoriser puis résoudre : $9x^2 - 1 = 0$ ; $(x - 4)^2 - 16 = 0$ ; $x^2 + 6x + 9 = 0$.",
+          `${red("3. Problème de synthèse :")}\n` +
+            "• **Exercice 3 :** Un rectangle a pour longueur $x + 5$ et pour largeur $x - 2$ (avec $x > 2$).\n" +
+            "  $1)$ Pour quelle valeur de $x$ ce rectangle a-t-il le même périmètre qu'un carré de côté $x + 1$ ?\n" +
+            "  $2)$ Pour quelle valeur de $x$ son aire est-elle égale à $30$ (on vérifie $(x+8)(x-5) = x^2+3x-40$) ?",
+        ].join("<br><br>")
       ),
     ],
   },
 
-  // 2AC-S2-10
+  // =========================================================================
+  // 2AC-S2-10 : Triangle rectangle et cercle circonscrit (10h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -298,15 +435,15 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "10h",
     textbook: TEXTBOOK,
     capacities:
-      "- Caractériser un triangle rectangle par son inscription dans un demi-cercle de diamètre l'hypoténuse et par la médiane relative à l'hypoténuse.\n- Appliquer le théorème direct de Pythagore pour calculer une longueur.\n- Calculer et utiliser le cosinus d'un angle aigu dans un triangle rectangle.",
+      "- Utiliser la propriété du cercle circonscrit à un triangle rectangle (centre = milieu de l'hypoténuse) et sa réciproque.\n- Utiliser la propriété de la médiane relative à l'hypoténuse ($OA = \\frac{1}{2} BC$) et sa réciproque.\n- Appliquer le théorème direct de Pythagore pour calculer l'hypoténuse ou un côté de l'angle droit.\n- Définir, calculer et utiliser le cosinus d'un angle aigu dans un triangle rectangle.",
     programContents:
-      "- Triangle rectangle et cercle circonscrit (propriété directe et réciproque).\n- Médiane relative à l'hypoténuse ($OA = \\frac{1}{2} BC$).\n- Théorème direct de Pythagore.\n- Cosinus d'un angle aigu.",
+      "- Triangle rectangle et cercle circonscrit (direct et réciproque).\n- Médiane relative à l'hypoténuse (direct et réciproque).\n- Théorème direct de Pythagore.\n- Cosinus d'un angle aigu ($0 < \\cos \\alpha < 1$, calcul de longueurs et d'angles).",
     pedagogicalGuidelines:
-      "Démontrer les propriétés du cercle circonscrit via la symétrie centrale (rectangle) et la droite des milieux. Introduire $\\cos(\\widehat{A})$ en observant l'invariance du rapport adjacent/hypoténuse dans des triangles rectangles emboîtés. Le sinus, la tangente et la réciproque approfondie de Pythagore sont en 3AC.",
+      "Démontrer la propriété du cercle circonscrit via la symétrie centrale (rectangle) et introduire $\\cos(\\widehat{A})$ via la propriété de Thalès dans le triangle (2AC S1). Respecter les limites du programme : sinus, tangente et réciproque formelle approfondie de Pythagore sont en 3AC.",
     prerequisites:
-      "- Médiatrices, droite des milieux et théorème de Pythagore intuitif / aires.\n- Parallélogrammes particuliers (rectangle).",
+      "- Médiatrices, droite des milieux (2AC S1) et rectangle (1AC).\n- Puissances et nombres rationnels.",
     extensions:
-      "- Théorème réciproque de Pythagore et trigonométrie complète (3AC).\n- Repère dans le plan et distance.",
+      "- Théorème de Pythagore complet (réciproque et racines carrées) en 3AC.\n- Trigonométrie complète ($\\sin$, $\\tan$) en 3AC.",
     didacticTools: TOOLS_COLLEGE,
     content: [
       {
@@ -315,16 +452,15 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
+          warmup: "- Construire le symétrique $D$ de $A$ par rapport au milieu $O$ de $[BC]$ dans un triangle rectangle en $A$",
           tissageEnseignant:
-            "- Faire construire un triangle rectangle et son cercle circonscrit ; justifier que le centre est le milieu de l'hypoténuse.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Triangle rectangle et cercle circonscrit :")}\n${red("2) Propriétés réciproques (démontrer qu'un triangle est rectangle) :")}`,
+            "- Démontrer la propriété du cercle circonscrit et de la médiane relative à l'hypoténuse\n- Énoncer les réciproques pour prouver qu'un triangle est rectangle",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Triangle rectangle, cercle circonscrit et médiane :")}\n${green("- Théorème direct et conséquence :")}\n${green("- Théorèmes réciproques (cercle et médiane) :")}`,
           evalEnseignant:
-            "- Proposer des exercices de reconnaissance de triangles rectangles inscrits dans un cercle.",
+            "- Proposer des exercices de justification d'angle droit sans rapporteur ni équerre",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $ABC$ un triangle rectangle en $A$, $O$ le milieu de $[BC]$ et $D$ le symétrique de $A$ par rapport à $O$.\n` +
-            "1) Quelle est la nature du quadrilatère $ABDC$ ? Justifier.\n" +
-            "2) Comparer $OA$, $OB$ et $OC$. Que représente $O$ pour le cercle circonscrit à $ABC$ ?" +
+          `${red("Activité :")} Soit $ABC$ un triangle rectangle en $A$, $O$ le milieu de $[BC]$ et $D$ le symétrique de $A$ par rapport à $O$.` +
             ggbBlock({
               type: "geometry",
               caption: "Triangle rectangle ABC inscrit dans le cercle de diamètre [BC]",
@@ -342,17 +478,21 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
                 "SetColor(c,\"#2563eb\")",
                 "SetColor(m,\"#16a34a\")",
               ],
-            }),
-          `${red("Application :")} Soit $\\mathcal{C}$ un cercle de diamètre $[EF]$ avec $EF = 8\\text{ cm}$, et $G$ un point de $\\mathcal{C}$ tel que $EG = 5\\text{ cm}$. Quelle est la nature de $EFG$ et quelle est la longueur de la médiane issue de $G$ ?`,
+            }) +
+            "1) Montrer que $ABDC$ est un parallélogramme ayant un angle droit, donc un rectangle.\n" +
+            "2) En déduire que $OA = OB = OC = \\frac{1}{2}BC$, et que $A, B, C$ appartiennent au cercle de diamètre $[BC]$.",
+          `${red("Application :")} Soit $\\mathcal{C}$ un cercle de diamètre $[EF]$ ($EF = 8\\text{ cm}$) et $G \\in \\mathcal{C}$ distinct de $E$ et $F$.\n` +
+            "1) Quelle est la nature du triangle $EFG$ ? Justifier.\n" +
+            "2) Quelle est la longueur de la médiane issue de $G$ ?",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Triangle rectangle et cercle circonscrit (Direct) :")}`,
-          `${green("Théorème 1 :")} Si un triangle $ABC$ est **rectangle en $A$**, alors le centre de son cercle circonscrit est le **milieu $O$ de son hypoténuse $[BC]$**.\n` +
-            `${green("Conséquence (Médiane) :")} Dans un triangle rectangle, la longueur de la médiane relative à l'hypoténuse est égale à la **moitié** de l'hypoténuse : $OA = \\frac{1}{2}BC$.`,
-          `${red("2) Propriétés réciproques :")}`,
-          `${green("Théorème 2 (Cercle) :")} Si un point $A$ appartient au cercle de diamètre $[BC]$ (avec $A \\neq B, C$), alors le triangle $ABC$ est **rectangle en $A$**.`,
-          `${green("Théorème 3 (Médiane) :")} Si dans un triangle $ABC$, le milieu $O$ de $[BC]$ vérifie $OA = OB = OC$ (soit $OA = \\frac{1}{2}BC$), alors $ABC$ est rectangle en $A$.`,
+          `${red("I. Triangle rectangle, cercle circonscrit et médiane :")}`,
+          `${green("Théorème 1 (Direct) :")} Si un triangle $ABC$ est **rectangle en $A$**, alors le centre de son cercle circonscrit est le **milieu $O$ de son hypoténuse $[BC]$**.\n` +
+            `${green("Conséquence (Médiane) :")} Dans un triangle rectangle, la médiane issue du sommet de l'angle droit mesure la **moitié** de l'hypoténuse : **$OA = \\frac{1}{2} BC$**.`,
+          `${green("Théorème 2 (Réciproque par le cercle) :")} Si un point $A$ appartient au cercle de diamètre $[BC]$ (avec $A \\neq B, C$), alors le triangle $ABC$ est **rectangle en $A$**.`,
+          `${green("Théorème 3 (Réciproque par la médiane) :")} Si dans un triangle $ABC$, le milieu $O$ de $[BC]$ vérifie $OA = OB = OC$ (soit $OA = \\frac{1}{2}BC$), alors $ABC$ est **rectangle en $A$**.`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
@@ -360,25 +500,30 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         title: "la séance 2",
         duration: "3 h",
         planification: makePlanif({
+          warmup: "- Calculer $3^2 + 4^2$, $6^2 + 8^2$ et $13^2 - 5^2$",
           tissageEnseignant:
-            "- Introduire le théorème direct de Pythagore par comparaison d'aires de carrés et traiter le calcul de l'hypoténuse puis d'un côté de l'angle droit.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Théorème direct de Pythagore :")}`,
+            "- Introduire le théorème direct de Pythagore par comparaison d'aires de carrés\n- Traiter le calcul de l'hypoténuse puis celui d'un côté de l'angle droit",
+          tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Théorème direct de Pythagore :")}\n${green("- Énoncé :")}\n${green("- Deux méthodes (calcul de l'hypoténuse et d'un côté de l'angle droit) :")}`,
           evalEnseignant:
-            "- Proposer des calculs de longueurs (hypoténuse et côté adjacent à l'angle droit).",
+            "- Proposer des calculs de longueurs exactes ou approchées à la calculatrice",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Construire un triangle rectangle dont les côtés de l'angle droit mesurent $3\\text{ cm}$ et $4\\text{ cm}$. Mesurer l'hypoténuse, puis comparer $AB^2 + AC^2$ et $BC^2$. Vérifier avec $6\\text{ cm}$ et $8\\text{ cm}$.`,
-          `${red("Application :")} 1) Soit $EFG$ rectangle en $E$ tel que $EF = 6\\text{ cm}$ et $EG = 8\\text{ cm}$. Calculer $FG$.\n` +
-            "2) Soit $MNP$ rectangle en $M$ tel que $NP = 13\\text{ cm}$ et $MN = 5\\text{ cm}$. Calculer $MP$.",
+          `${red("Activité :")} Construire un triangle rectangle $ABC$ en $A$ avec $AB = 3\\text{ cm}$ et $AC = 4\\text{ cm}$.\n` +
+            "1) Mesurer $BC$ et comparer $AB^2 + AC^2$ avec $BC^2$.\n" +
+            "2) Vérifier de même si $AB = 6\\text{ cm}$ et $AC = 8\\text{ cm}$, puis si $AB = 5\\text{ cm}$ et $AC = 12\\text{ cm}$.",
+          `${red("Application :")} 1) $EFG$ est rectangle en $E$ avec $EF = 6\\text{ cm}$ et $EG = 8\\text{ cm}$. Calculer $FG$.\n` +
+            "2) $MNP$ est rectangle en $M$ avec $NP = 13\\text{ cm}$ et $MN = 5\\text{ cm}$. Calculer $MP$.\n" +
+            "3) $RST$ est rectangle en $R$ avec $RS = 4\\text{ cm}$ et $RT = 7\\text{ cm}$. Calculer $ST^2$ puis une valeur approchée de $ST$ à $0{,}1$ près.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Théorème direct de Pythagore :")}`,
+          `${red("II. Théorème direct de Pythagore :")}`,
           `${green("Théorème :")} Si un triangle $ABC$ est **rectangle en $A$**, alors le carré de la longueur de l'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés :\n` +
             "$$BC^2 = AB^2 + AC^2$$",
-          `${green("Exemples d'application :")}\n` +
-            "• Calculer l'hypoténuse : $FG^2 = EF^2 + EG^2 = 6^2 + 8^2 = 36 + 64 = 100$, d'où $FG = 10\\text{ cm}$.\n" +
-            "• Calculer un côté de l'angle droit : $NP^2 = MN^2 + MP^2 \\implies MP^2 = 13^2 - 5^2 = 169 - 25 = 144$, d'où $MP = 12\\text{ cm}$.",
+          `${green("Exemples résolus :")}\n` +
+            "• **Calculer l'hypoténuse ($FG$) :** $EFG$ rectangle en $E \\implies FG^2 = EF^2 + EG^2 = 36 + 64 = 100$, d'où $FG = 10\\text{ cm}$.\n" +
+            "• **Calculer un côté de l'angle droit ($MP$) :** $MNP$ rectangle en $M \\implies NP^2 = MN^2 + MP^2 \\implies MP^2 = 13^2 - 5^2 = 169 - 25 = 144$, d'où $MP = 12\\text{ cm}$.",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-3",
@@ -386,32 +531,47 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         title: "la séance 3",
         duration: "3 h",
         planification: makePlanif({
+          warmup: "- Dans deux triangles emboîtés $(MB)//(NC)$ avec $A,M,N$ et $A,B,C$ alignés, écrire l'égalité de proportionnalité",
           tissageEnseignant:
-            "- Faire découvrir à l'aide de la droite parallèle (Thalès) que le rapport $\\frac{\\text{adjacent}}{\\text{hypoténuse}}$ ne dépend que de la mesure de l'angle aigu.\n- Apprendre l'usage de la calculatrice ($\\cos$ et $\\cos^{-1}$).",
-          tracesEnseignant: `- Présenter la fin du cours :\n${red("4) Cosinus d'un angle aigu :")}`,
+            "- Justifier par le théorème des parallèles (S1) que $\\frac{\\text{côté adjacent}}{\\text{hypoténuse}}$ ne dépend que de l'angle aigu\n- Définir le cosinus et apprendre l'utilisation directe et réciproque de la calculatrice ($\\cos$ / $\\arccos$)",
+          tracesEnseignant: `- Présenter la fin du cours :\n${red("III. Cosinus d'un angle aigu :")}\n${green("- Définition et encadrement ($0 < \\cos \\alpha < 1$) :")}\n${green("- Calcul d'une longueur et d'un angle à la calculatrice :")}`,
           evalEnseignant:
-            "- Proposer des calculs de cosinus, de longueurs et de mesures d'angles à la calculatrice.",
+            "- Proposer des exercices combinant Pythagore et cosinus",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Tracer un angle $\\widehat{xOy} = 40^\\circ$. Placer $A, A' \\in [Ox)$ puis leurs projetés orthogonaux $B, B'$ sur $[Oy)$. Mesurer $OB, OA, OB', OA'$ et comparer $\\frac{OB}{OA}$ et $\\frac{OB'}{OA'}$.`,
-          `${red("Application :")} Soit $ABC$ rectangle en $A$ tel que $AB = 4\\text{ cm}$ et $BC = 5\\text{ cm}$.\n` +
-            "1) Calculer $\\cos(\\widehat{ABC})$ et $\\cos(\\widehat{ACB})$.\n" +
-            "2) Dans un triangle $RST$ rectangle en $R$, $ST = 10\\text{ cm}$ et $\\widehat{RST} = 60^\\circ$. Calculer $RS$.",
+          `${red("Activité :")} Tracer un angle aigu $\\widehat{xOy} = 40^\\circ$. Placer $A, A' \\in [Ox)$ puis leurs projetés orthogonaux $B, B'$ sur $[Oy)$.\n` +
+            "1) Montrer que $(AB) // (A'B')$, puis en utilisant le théorème de la parallèle dans $OA'B'$, comparer $\\frac{OB}{OA}$ et $\\frac{OB'}{OA'}$.\n" +
+            "2) Vérifier ce rapport constant avec la touche `cos` de la calculatrice sur $40^\\circ$.",
+          `${red("Application :")} 1) Soit $ABC$ rectangle en $A$ avec $AB = 4\\text{ cm}$ et $BC = 5\\text{ cm}$. Calculer $\\cos(\\widehat{ABC})$ puis $\\widehat{ABC}$ à $1^\\circ$ près.\n` +
+            "2) Dans $RST$ rectangle en $R$, $ST = 10\\text{ cm}$ et $\\widehat{RST} = 60^\\circ$. Calculer $RS$ ($\\cos 60^\\circ = 0{,}5$).",
         ].join("<br><br>"),
         cours: [
-          `${red("4) Cosinus d'un angle aigu :")}`,
+          `${red("III. Cosinus d'un angle aigu :")}`,
           `${green("Définition :")} Dans un triangle rectangle, le **cosinus** d'un angle aigu est le quotient de la longueur du côté adjacent à cet angle par la longueur de l'hypoténuse :\n` +
             "$$\\cos(\\widehat{ABC}) = \\frac{\\text{Côté adjacent à } \\widehat{ABC}}{\\text{Hypoténuse}} = \\frac{AB}{BC}$$",
-          `${green("Propriété :")} Pour tout angle aigu $\\alpha$, on a toujours **$0 < \\cos(\\alpha) < 1$** (car l'hypoténuse est le plus grand côté du triangle rectangle).`,
+          `${green("Propriété :")} Pour tout angle aigu $\\alpha$, on a toujours **$0 < \\cos(\\alpha) < 1$** *(car l'hypoténuse est strictement plus grande que chaque côté de l'angle droit)*.\n` +
+            `${green("Exemples d'utilisation :")} • $AB = BC \\times \\cos(\\widehat{ABC})$ ; • $BC = \\frac{AB}{\\cos(\\widehat{ABC})}$.`,
         ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
-        "- Proposer des exercices combinant cercle circonscrit, médiane relative à l'hypoténuse, théorème de Pythagore et cosinus."
+        [
+          `${red("1. Exercices d'application directe :")}\n` +
+            "• **Exercice 1 :** $IJK$ est rectangle en $I$ tel que $IJ = 9\\text{ cm}$ et $JK = 15\\text{ cm}$. Calculer $IK$, le rayon du cercle circonscrit à $IJK$ et $\\cos(\\widehat{IJK})$.",
+          `${red("2. Exercices d'entraînement :")}\n` +
+            "• **Exercice 2 :** Soit $(C)$ un cercle de centre $O$ et de diamètre $[AB]$ avec $AB = 10\\text{ cm}$. Placer $M \\in (C)$ tel que $AM = 6\\text{ cm}$.\n" +
+            "  $1)$ Montrer que $ABM$ est rectangle en $M$. $2)$ Calculer $BM$ et $\\cos(\\widehat{ABM})$.",
+          `${red("3. Problème de synthèse :")}\n` +
+            "• **Exercice 3 :** Une échelle de longueur $5\\text{ m}$ est appuyée contre un mur vertical ; son pied est situé à $3\\text{ m}$ du mur.\n" +
+            "  $1)$ À quelle hauteur du mur s'appuie-t-elle ? $2)$ Quel angle (à $1^\\circ$ près) fait-elle avec le sol horizontal ?",
+        ].join("<br><br>")
       ),
     ],
   },
 
-  // 2AC-S2-11
+  // =========================================================================
+  // 2AC-S2-11 : Vecteurs et translation (8h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -420,32 +580,32 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Déterminer les trois éléments caractéristiques d'un vecteur (direction, sens, norme).\n- Reconnaître l'égalité vectorielle $\\overrightarrow{AB} = \\overrightarrow{DC}$ et la relier au parallélogramme $ABCD$.\n- Utiliser la somme de deux vecteurs et la relation de Chasles ($\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$).\n- Construire l'image d'un point ou d'une figure par une translation.",
+      "- Déterminer les trois éléments caractéristiques d'un vecteur (direction, sens, norme/longueur).\n- Utiliser l'égalité vectorielle $\\overrightarrow{AB} = \\overrightarrow{DC} \\iff ABCD$ parallélogramme, et la caractérisation du milieu ($\\overrightarrow{AI} = \\overrightarrow{IB}$).\n- Construire et calculer la somme de deux vecteurs via la règle du parallélogramme et la relation de Chasles ($\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$).\n- Construire l'image d'un point, d'un segment, d'une droite ou d'un cercle par une translation et utiliser ses propriétés de conservation.",
     programContents:
-      "- Éléments caractéristiques d'un vecteur.\n- Égalité de deux vecteurs, vecteur nul, vecteur opposé.\n- Somme de deux vecteurs et relation de Chasles.\n- Translation et conservation (longueurs, alignement, mesures d'angles).",
+      "- Éléments caractéristiques d'un vecteur ; vecteur nul et vecteur opposé.\n- Égalité de deux vecteurs et caractérisation du parallélogramme et du milieu.\n- Somme de deux vecteurs : relation de Chasles et règle du parallélogramme.\n- Translation et propriétés de conservation (longueurs, alignement, parallélisme, angles, aires).",
     pedagogicalGuidelines:
-      "Relier fortement l'égalité vectorielle au parallélogramme et au milieu d'un segment. Le produit par un réel $k\\vec{u}$ et les coordonnées d'un vecteur relèvent de la 3AC.",
+      "Relier constamment l'égalité vectorielle à la configuration géométrique du parallélogramme et à la symétrie centrale (milieu). Ne pas introduire la multiplication d'un vecteur par un réel ($k\\vec{u}$) ni les coordonnées d'un vecteur (réservées à la 3AC et au Tronc Commun).",
     prerequisites:
-      "- Parallélogramme et symétrie centrale (1AC).",
+      "- Parallélogramme et symétrie centrale (1AC).\n- Constructions au compas.",
     extensions:
-      "- Vecteurs et translation (3AC) et repère dans le plan.\n- Calcul vectoriel dans le plan (Tronc Commun).",
+      "- Vecteurs et translation avec $k\\vec{u}$ et coordonnées (3AC).\n- Calcul vectoriel dans le plan et colinéarité (Tronc Commun).",
     didacticTools: TOOLS_COLLEGE,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
+          warmup: "- Construire le 4e sommet $D$ d'un parallélogramme $ABCD$ connaissant $A, B, C$",
           tissageEnseignant:
-            "- Introduire la notion de glissement rectiligne (translation) pour définir direction, sens et longueur d'un vecteur.\n- Relier $\\overrightarrow{AB} = \\overrightarrow{DC}$ au parallélogramme.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Notion de vecteur et égalité vectorielle :")}\n${red("2) Milieu d'un segment et vecteur opposé :")}`,
+            "- Introduire le glissement rectiligne (translation) et dégager les 3 caractéristiques d'un vecteur\n- Établir l'équivalence fondamentale $\\overrightarrow{AB} = \\overrightarrow{DC} \\iff ABCD$ parallélogramme",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Notion de vecteur et égalité vectorielle :")}\n${green("- Éléments caractéristiques, vecteur nul et opposé :")}\n${green("- Égalité et parallélogramme ; milieu d'un segment :")}`,
           evalEnseignant:
-            "- Proposer des constructions de points vérifiant $\\overrightarrow{AM} = \\overrightarrow{BC}$ et des démonstrations via parallélogrammes.",
+            "- Proposer des reconnaissances de vecteurs égaux et constructions de points",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un triangle $ABC$ glisse sans tourner jusqu'à occuper la position $A'B'C'$. Comparer les droites $(AA'), (BB'), (CC')$, le sens du glissement et les longueurs $AA', BB', CC'$.\n` +
-            "Quelle est la nature du quadrilatère $ABB'A'$ ?" +
+          `${red("Activité :")} Un triangle $ABC$ glisse sans tourner jusqu'à occuper la position $A'B'C'$.` +
             ggbBlock({
               type: "geometry",
               caption: "Égalité vectorielle et parallélogramme ABDC",
@@ -462,58 +622,99 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
                 "SetColor(s1,\"#dc2626\")",
                 "SetColor(s2,\"#dc2626\")",
               ],
-            }),
+            }) +
+            "1) Comparer les directions $(AA'), (BB')$, le sens du glissement et les longueurs $AA'$ et $BB'$.\n" +
+            "2) Quelle est la nature du quadrilatère $ABDC$ lorsque $\\overrightarrow{AB} = \\overrightarrow{CD}$ ?",
           `${red("Application :")} Soit $ABCD$ un parallélogramme de centre $O$.\n` +
-            "1) Citer deux vecteurs égaux à $\\overrightarrow{AB}$, puis deux vecteurs égaux à $\\overrightarrow{AO}$.\n" +
-            "2) Construire le point $E$ tel que $\\overrightarrow{CE} = \\overrightarrow{AB}$. Que représente $C$ pour $[DE]$ ?",
+            "1) Citer deux vecteurs égaux à $\\overrightarrow{AB}$, puis un vecteur égal à $\\overrightarrow{AO}$.\n" +
+            "2) Construire $E$ tel que $\\overrightarrow{CE} = \\overrightarrow{AB}$. Montrer que $C$ est le milieu de $[DE]$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Éléments caractéristiques et égalité de vecteurs :")}`,
-          `${green("Définition :")} Un **vecteur** $\\overrightarrow{AB}$ ($A \\neq B$) est caractérisé par :\n` +
+          `${red("I. Vecteur et égalité vectorielle :")}`,
+          `${green("Définition :")} Un **vecteur** $\\overrightarrow{AB}$ ($A \\neq B$) est défini par trois éléments :\n` +
             "• sa **direction** : celle de la droite $(AB)$ ;\n" +
             "• son **sens** : de $A$ vers $B$ ;\n" +
-            "• sa **norme** (longueur) : la distance $AB$.",
-          `${green("Propriété fondamentale :")} $\\overrightarrow{AB} = \\overrightarrow{DC}$ si et seulement si le quadrilatère $ABCD$ est un **parallélogramme** (éventuellement aplati).`,
-          `${red("2) Vecteur nul, opposé et milieu :")}\n` +
-            "• $\\overrightarrow{AA} = \\vec{0}$ (vecteur nul). • $\\overrightarrow{BA} = -\\overrightarrow{AB}$ (vecteur opposé).\n" +
-            "• $I$ est le **milieu** de $[AB]$ $\\iff \\overrightarrow{AI} = \\overrightarrow{IB}$ $\\iff \\overrightarrow{IA} + \\overrightarrow{IB} = \\vec{0}$.",
+            "• sa **norme** (longueur) : la distance $AB$.\n" +
+            "*(Vecteur nul : $\\overrightarrow{AA} = \\vec{0}$ ; vecteur opposé : $\\overrightarrow{BA} = -\\overrightarrow{AB}$.)*",
+          `${green("Propriétés fondamentales :")}\n` +
+            "• **Parallélogramme :** $\\overrightarrow{AB} = \\overrightarrow{DC} \\iff ABCD$ est un parallélogramme (éventuellement aplati).\n" +
+            "• **Milieu d'un segment :** $I$ est le milieu de $[AB] \\iff \\overrightarrow{AI} = \\overrightarrow{IB} \\iff \\overrightarrow{IA} + \\overrightarrow{IB} = \\vec{0}$.",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
+          warmup: "- Tracer un parallélogramme $ABCD$ et comparer $\\overrightarrow{AB} + \\overrightarrow{BC}$ avec $\\overrightarrow{AC}$",
           tissageEnseignant:
-            "- Introduire l'enchaînement de deux translations pour dégager la relation de Chasles et la règle du parallélogramme.\n- Étudier les propriétés de conservation de la translation.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Somme de deux vecteurs et relation de Chasles :")}\n${red("4) Translation et propriétés :")}`,
+            "- Introduire l'enchaînement de deux déplacements pour établir la relation de Chasles et la règle du parallélogramme\n- Entraîner à simplifier des sommes vectorielles",
+          tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Somme de deux vecteurs et relation de Chasles :")}\n${green("- Relation de Chasles et règle du parallélogramme :")}\n${green("- Exemples de simplification vectorielle :")}`,
           evalEnseignant:
-            "- Proposer des simplifications d'écritures vectorielles et des constructions d'images par translation.",
+            "- Proposer des constructions graphiques et des réductions de sommes algébriques de vecteurs",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un marcheur effectue un déplacement représenté par $\\overrightarrow{AB}$ puis un second représenté par $\\overrightarrow{BC}$. Quel vecteur unique relie le point de départ $A$ au point d'arrivée $C$ ?\n` +
-            "Si on veut additionner deux vecteurs de même origine $\\overrightarrow{AB} + \\overrightarrow{AD}$, où se trouve le point $C$ tel que $\\overrightarrow{AC} = \\overrightarrow{AB} + \\overrightarrow{AD}$ ?",
-          `${red("Application :")} Simplifier les sommes vectorielles suivantes :\n` +
+          `${red("Activité :")} Un marcheur effectue un déplacement $\\overrightarrow{AB}$ suivi d'un déplacement $\\overrightarrow{BC}$.\n` +
+            "1) Quel vecteur unique représente le déplacement total de $A$ à $C$ ?\n" +
+            "2) Dans un parallélogramme $ABCD$, remplacer $\\overrightarrow{BC}$ par $\\overrightarrow{AD}$ pour trouver la construction de $\\overrightarrow{AB} + \\overrightarrow{AD}$.",
+          `${red("Application :")} Simplifier au maximum :\n` +
             "$\\vec{u} = \\overrightarrow{AB} + \\overrightarrow{BC} + \\overrightarrow{CD}$ ; $\\vec{v} = \\overrightarrow{EF} - \\overrightarrow{GF} + \\overrightarrow{EG}$ ; $\\vec{w} = \\overrightarrow{MN} + \\overrightarrow{PQ} + \\overrightarrow{NP} - \\overrightarrow{MQ}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Somme de deux vecteurs :")}`,
+          `${red("II. Somme de deux vecteurs :")}`,
           `${green("Relation de Chasles :")} Pour tous points $A, B, C$ du plan :\n` +
             "$$\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$$",
           `${green("Règle du parallélogramme :")} Pour tous points $A, B, D$ : $\\overrightarrow{AB} + \\overrightarrow{AD} = \\overrightarrow{AC}$ si et seulement si $ABCD$ est un parallélogramme.`,
-          `${red("4) Translation :")}`,
-          `${green("Définition :")} Dire que $M'$ est l'image de $M$ par la **translation de vecteur $\\overrightarrow{AB}$** (ou qui transforme $A$ en $B$) signifie que $\\overrightarrow{MM'} = \\overrightarrow{AB}$.\n` +
-            `${green("Propriétés :")} La translation conserve les **longueurs**, l'**alignement**, le **parallélisme**, les **mesures d'angles** et les **aires** (l'image d'une droite est une droite parallèle).`,
+          `${green("Exemples résolus (Simplification) :")}\n` +
+            "• $\\vec{v} = \\overrightarrow{EF} - \\overrightarrow{GF} + \\overrightarrow{EG} = \\overrightarrow{EF} + \\overrightarrow{FG} + \\overrightarrow{EG} = \\overrightarrow{EG} + \\overrightarrow{EG}$ *(ou attention : $\\overrightarrow{EF}+\\overrightarrow{FG}=\\overrightarrow{EG}$)*.\n" +
+            "• $\\vec{w} = \\overrightarrow{MN} + \\overrightarrow{NP} + \\overrightarrow{PQ} + \\overrightarrow{QM} = \\overrightarrow{MQ} + \\overrightarrow{QM} = \\vec{0}$.",
         ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
+        planification: makePlanif({
+          warmup: "- Construire $M'$ tel que $\\overrightarrow{MM'} = \\overrightarrow{AB}$",
+          tissageEnseignant:
+            "- Définir la translation de vecteur $\\overrightarrow{AB}$ et construire les images de figures usuelles\n- Dégager toutes les propriétés de conservation",
+          tracesEnseignant: `- Présenter la fin du cours :\n${red("III. Translation et propriétés de conservation :")}\n${green("- Définition :")}\n${green("- Images d'une droite, d'un segment, d'un angle, d'un cercle :")}`,
+          evalEnseignant:
+            "- Proposer des démonstrations géométriques par translation (longueur, parallélisme, nature d'un triangle)",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Soit $ABC$ un triangle rectangle en $A$ avec $AB = 4\\text{ cm}$, $AC = 3\\text{ cm}$. Construire $A', B', C'$, images respectives de $A, B, C$ par la translation qui transforme $A$ en $B$.\n` +
+            "Quelle est la nature de $A'B'C'$ ? Que dire de $(AC)$ et $(A'C')$ ?",
+          `${red("Application :")} Soit $EFG$ un triangle tel que $EF = 6\\text{ cm}$ et $\\widehat{EFG} = 50^\\circ$. On note $E', F', G'$ leurs images par la translation de vecteur $\\overrightarrow{EF}$. Quelle est la longueur $E'F'$ et la mesure de $\\widehat{E'F'G'}$ ?`,
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Translation :")}`,
+          `${green("Définition :")} Dire que $M'$ est l'**image de $M$ par la translation de vecteur $\\overrightarrow{AB}$** (ou qui transforme $A$ en $B$) signifie que **$\\overrightarrow{MM'} = \\overrightarrow{AB}$** (soit $ABM'M$ parallélogramme).`,
+          `${green("Propriétés de conservation :")} La translation conserve les **longueurs**, les **milieux**, l'**alignement**, le **parallélisme**, les **mesures d'angles** et les **aires**. L'image d'une droite est une droite qui lui est **parallèle**, et l'image d'un cercle est un cercle de **même rayon**.`,
+        ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
-        "- Proposer des exercices de construction de sommes vectorielles, de réduction de sommes par la relation de Chasles et de démonstration géométrique à l'aide de translations."
+        [
+          `${red("1. Exercices d'application directe :")}\n` +
+            "• **Exercice 1 :** Placer trois points non alignés $A, B, C$, puis construire $D$ tel que $\\overrightarrow{AD} = \\overrightarrow{AB} + \\overrightarrow{AC}$ et $E$ tel que $\\overrightarrow{AE} = \\overrightarrow{BC}$.",
+          `${red("2. Exercices d'entraînement :")}\n` +
+            "• **Exercice 2 :** Simplifier : $\\overrightarrow{AB} - \\overrightarrow{CB} + \\overrightarrow{CA}$ et $\\overrightarrow{EF} - \\overrightarrow{EG} + \\overrightarrow{HG} - \\overrightarrow{HF}$.\n" +
+            "• **Exercice 3 :** Soit $ABCD$ un parallélogramme. Construire $E$ l'image de $C$ par la translation de vecteur $\\overrightarrow{BD}$, puis montrer que $C$ est le milieu de $[AE]$ ou comparer $\\overrightarrow{AB}$ et $\\overrightarrow{EC}$.",
+          `${red("3. Problème de synthèse :")}\n` +
+            "• **Exercice 4 :** Soit $ABC$ un triangle, $I$ le milieu de $[BC]$. On construit $D$ tel que $\\overrightarrow{AD} = \\overrightarrow{AB} + \\overrightarrow{AC}$. Montrer que $I$ est le milieu de $[AD]$ et que $\\overrightarrow{BD} = \\overrightarrow{AC}$.",
+        ].join("<br><br>")
       ),
     ],
   },
 
-  // 2AC-S2-12
+  // =========================================================================
+  // 2AC-S2-12 : Pyramide et cône de révolution (6h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -522,15 +723,15 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Reconnaître et représenter en perspective cavalière une pyramide et un cône de révolution.\n- Réaliser le patron d'une pyramide régulière et d'un cône de révolution.\n- Calculer l'aire latérale, l'aire totale et le volume $V = \\frac{1}{3} \\mathcal{B} \\times h$.",
+      "- Reconnaître et représenter en perspective cavalière une pyramide (en particulier une pyramide régulière) et un cône de révolution.\n- Réaliser et identifier le patron d'une pyramide régulière et d'un cône de révolution (calcul de l'angle $\\alpha = \\frac{360 \\times R}{g}$).\n- Calculer des longueurs dans l'espace (hauteur, arête, apothème, génératrice) à l'aide du théorème de Pythagore.\n- Calculer l'aire latérale, l'aire totale et le volume $V = \\frac{1}{3} \\mathcal{B} \\times h$.",
     programContents:
-      "- Pyramide (sommet, base, faces latérales, hauteur, pyramide régulière, apothème).\n- Cône de révolution (sommet, disque de base, hauteur, génératrice).\n- Patrons et calculs d'aires et de volumes.",
+      "- La pyramide : définition, sommet, base, faces latérales, hauteur, apothème, pyramide régulière.\n- Le cône de révolution : génération, disque de base, hauteur, génératrice.\n- Patrons de pyramide et de cône ; aires latérales, aires totales et volumes.",
     pedagogicalGuidelines:
-      "Utiliser le théorème de Pythagore dans les triangles rectangles formés par la hauteur, le rayon (ou demi-diagonale) et la génératrice (ou arête). Les sections planes et l'agrandissement-réduction sont en 3AC.",
+      "Faire observer des maquettes et relier systématiquement les triangles rectangles intérieurs (hauteur–rayon–génératrice ou hauteur–demi-diagonale–arête) au théorème de Pythagore. Les sections planes par un plan parallèle à la base et les coefficients de réduction $k, k^2, k^3$ relèvent de la 3AC.",
     prerequisites:
-      "- Prisme droit et cylindre de révolution (1AC).\n- Théorème de Pythagore.",
+      "- Prisme droit et cylindre de révolution (1AC).\n- Théorème de Pythagore et proportionnalité.",
     extensions:
-      "- Géométrie dans l'espace, sections planes et rapport $k, k^2, k^3$ (3AC).",
+      "- Géométrie dans l'espace, sections planes et agrandissement-réduction (3AC).",
     didacticTools: TOOLS_COLLEGE,
     content: [
       {
@@ -539,15 +740,15 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "2 h",
         planification: makePlanif({
+          warmup: "- Dans un triangle $SOA$ rectangle en $O$ ($OA=3$, $SO=4$), calculer $SA$",
           tissageEnseignant:
-            "- Décrire des solides concrets (pyramides à base carrée/triangulaire, cône) et faire représenter en perspective cavalière.\n- Mobiliser Pythagore pour calculer une hauteur ou une arête.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) La pyramide :")}\n${red("2) Le cône de révolution :")}`,
+            "- Décrire les éléments d'une pyramide puis d'un cône de révolution et les représenter en perspective cavalière\n- Mobiliser Pythagore dans $SOA$ et $SOM$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. La pyramide :")}\n${red("II. Le cône de révolution :")}`,
           evalEnseignant:
-            "- Proposer des exercices d'identification d'éléments (hauteur, apothème, génératrice) et de calcul via Pythagore.",
+            "- Proposer des calculs d'apothème, d'arête latérale et de génératrice par Pythagore",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un cône de révolution a pour hauteur $SO = 4\\text{ cm}$ et pour rayon de base $OA = 3\\text{ cm}$.\n` +
-            "1) Quelle est la nature du triangle $SOA$ ?\n2) Calculer la longueur de la génératrice $SA$." +
+          `${red("Activité :")} Un cône de révolution a pour hauteur $SO = 4\\text{ cm}$ et pour rayon de base $OA = 3\\text{ cm}$.` +
             ggbBlock({
               type: "geometry",
               caption: "Perspective de la pyramide dans l'espace SABCD",
@@ -571,16 +772,19 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
                 "h = Segment(S,O)",
                 "SetColor(h,\"#dc2626\")",
               ],
-            }),
-          `${red("Application :")} Soit $SABCD$ une pyramide régulière à base carrée de côté $6\\text{ cm}$ et de hauteur $SO = 4\\text{ cm}$. Calculer la longueur de l'apothème $SM$ (où $M$ est le milieu de $[BC]$).`,
+            }) +
+            "1) Quelle est la nature du triangle $SOA$ ? Calculer $SA$.\n" +
+            "2) Dans une pyramide régulière à base carrée $ABCD$ de côté $6\\text{ cm}$ et hauteur $SO = 4\\text{ cm}$, calculer $OM$ ($M$ milieu de $[BC]$) puis l'apothème $SM$.",
+          `${red("Application :")} Un cône a une génératrice $g = 10\\text{ cm}$ et un rayon $R = 6\\text{ cm}$. Calculer sa hauteur $h$.`,
         ].join("<br><br>"),
         cours: [
-          `${red("1) La pyramide :")}`,
-          `${green("Définition :")} Une **pyramide** est un solide dont la **base** est un polygone et les **faces latérales** sont des triangles ayant un sommet commun $S$ (le sommet de la pyramide). La **hauteur** $[SO]$ est perpendiculaire au plan de la base.\n` +
-            "Une pyramide est **régulière** si sa base est un polygone régulier (triangle équilatéral, carré…) et si $O$ est le centre de la base.",
-          `${red("2) Le cône de révolution :")}`,
-          `${green("Définition :")} Un **cône de révolution** est engendré par la rotation d'un triangle rectangle $SOA$ autour de l'axe $(SO)$. La base est un disque de rayon $R = OA$, $SO = h$ est la **hauteur**, et $SA = g$ est la **génératrice** ($g^2 = R^2 + h^2$).`,
+          `${red("I. La pyramide :")}`,
+          `${green("Définition :")} Une **pyramide** est un solide limité par une **base polygonale** et des **faces latérales triangulaires** ayant un sommet commun $S$. La **hauteur $[SO]$** est perpendiculaire au plan de la base.\n` +
+            "• Une pyramide est **régulière** si sa base est un polygone régulier (triangle équilatéral, carré…) et si $O$ est le centre de la base (les faces latérales sont alors des triangles isocèles identiques ; la hauteur $SM$ d'une face s'appelle l'**apothème**).",
+          `${red("II. Le cône de révolution :")}`,
+          `${green("Définition :")} Un **cône de révolution** est engendré par la rotation d'un triangle rectangle $SOA$ autour de $(SO)$. Sa base est un disque de rayon $R = OA$, $h = SO$ est la **hauteur**, et $g = SA$ est la **génératrice**, liées par **$g^2 = R^2 + h^2$**.`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
@@ -588,36 +792,49 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         title: "la séance 2",
         duration: "3 h",
         planification: makePlanif({
+          warmup: "- Calculer l'aire et le périmètre d'un disque de rayon $R = 3\\text{ cm}$",
           tissageEnseignant:
-            "- Faire réaliser le patron d'un cône (calcul de l'angle du secteur circulaire : $\\alpha = \\frac{360 \\times R}{g}$) et établir les formules d'aires et de volume.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Patrons, aires et volume :")}`,
+            "- Expliquer la construction du patron d'une pyramide puis du patron d'un cône (proportionnalité arc / périmètre)\n- Donner et appliquer les formules d'aires et de volume $V = \\frac{1}{3}\\mathcal{B}\\times h$",
+          tracesEnseignant: `- Présenter la suite du cours :\n${red("III. Patrons, aires et volumes :")}\n${green("- Patron d'un cône (angle $\\alpha = \\frac{360 \\times R}{g}$) :")}\n${green("- Aires latérales et volume $V = \\frac{1}{3}\\mathcal{B} h$ :")}`,
           evalEnseignant:
-            "- Proposer des calculs de volumes, d'aires latérales et d'angles de patron de cône.",
+            "- Proposer des calculs de volumes, d'aires totales et de tracé d'angles de patron",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un cône de rayon $R = 3\\text{ cm}$ et de génératrice $g = 9\\text{ cm}$ est déroulé pour obtenir son patron.\n` +
-            "Sachant que la longueur de l'arc du secteur circulaire vaut le périmètre de la base $2\\pi R$, montrer par proportionnalité que l'angle au centre vaut $\\alpha = 120^\\circ$.",
-          `${red("Application :")} Calculer le volume et l'aire latérale :\n` +
-            "1) D'une pyramide régulière à base carrée de côté $5\\text{ cm}$, de hauteur $9\\text{ cm}$ et d'apothème $9{,}34\\text{ cm}$.\n" +
-            "2) D'un cône de révolution de rayon $6\\text{ cm}$, de hauteur $8\\text{ cm}$ et de génératrice $10\\text{ cm}$ (en fonction de $\\pi$).",
+          `${red("Activité :")} En déroulant la surface latérale d'un cône de rayon $R = 3\\text{ cm}$ et de génératrice $g = 9\\text{ cm}$, on obtient un secteur circulaire de rayon $g = 9\\text{ cm}$.\n` +
+            "Sachant que la longueur de l'arc égale le périmètre du disque de base $2\\pi R$ (et correspond à $360^\\circ$ pour le disque entier de rayon $g$), déterminer par proportionnalité l'angle au centre $\\alpha$ du patron.",
+          `${red("Application :")} Calculer l'aire latérale et le volume :\n` +
+            "1) D'une pyramide régulière à base carrée de côté $6\\text{ cm}$, de hauteur $4\\text{ cm}$ et d'apothème $5\\text{ cm}$.\n" +
+            "2) D'un cône de rayon $6\\text{ cm}$, de hauteur $8\\text{ cm}$ et de génératrice $10\\text{ cm}$ (en fonction de $\\pi$).",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Patrons, aires et volume :")}`,
-          `${green("Volume (Pyramide et Cône) :")} Pour toute pyramide ou cône de révolution d'aire de base $\\mathcal{B}$ et de hauteur $h$ :\n` +
-            "$$V = \\frac{1}{3} \\mathcal{B} \\times h$$\n" +
-            "En particulier, pour un cône de rayon $R$ : $V = \\frac{1}{3} \\pi R^2 h$.",
+          `${red("III. Patrons, aires et volume :")}`,
+          `${green("Formule du volume :")} Pour toute pyramide ou cône d'aire de base $\\mathcal{B}$ et de hauteur $h$ :\n` +
+            "$$V = \\frac{1}{3} \\mathcal{B} \\times h \\qquad \\text{(pour un cône : } V = \\frac{1}{3}\\pi R^2 h \\text{)}$$",
           `${green("Aire latérale et patron du cône :")}\n` +
-            "• **Pyramide :** L'aire latérale $\\mathcal{A}_L$ est la somme des aires des faces triangulaires.\n" +
-            "• **Cône de révolution :** L'aire latérale vaut $\\mathcal{A}_L = \\pi \\times R \\times g$, et l'angle du secteur circulaire du patron vaut $\\alpha = \\frac{360 \\times R}{g}$ (en degrés).",
+            "• **Pyramide :** $\\mathcal{A}_L =$ somme des aires des faces triangulaires (si régulière à base carrée de côté $c$ et apothème $a$ : $\\mathcal{A}_L = 4 \\times \\frac{c \\times a}{2} = 2ca$).\n" +
+            "• **Cône :** $\\mathcal{A}_L = \\pi \\times R \\times g$ et $\\mathcal{A}_{\\text{totale}} = \\pi R g + \\pi R^2$.\n" +
+            "• **Angle du patron du cône :** $\\alpha = \\frac{360 \\times R}{g}$ (en degrés).",
+          `${green("Exemple résolu (Pyramide) :")} Base carrée $\\mathcal{B} = 6^2 = 36\\text{ cm}^2$, $h = 4\\text{ cm}$, apothème $a = 5\\text{ cm}$ :\n` +
+            "$V = \\frac{1}{3} \\times 36 \\times 4 = 48\\text{ cm}^3$ et $\\mathcal{A}_L = 4 \\times \\frac{6 \\times 5}{2} = 60\\text{ cm}^2$.",
         ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
-        "- Proposer des exercices de calculs de volumes composés (silo cylindre + cône), de patrons et d'application conjointe de Pythagore."
+        [
+          `${red("1. Exercices d'application directe :")}\n` +
+            "• **Exercice 1 :** Un cône a un rayon $R = 4\\text{ cm}$ et une génératrice $g = 12\\text{ cm}$. Calculer l'angle $\\alpha$ de son patron et son aire latérale exacte.",
+          `${red("2. Exercices d'entraînement :")}\n` +
+            "• **Exercice 2 :** Une pyramide régulière a pour base un carré $ABCD$ de côté $8\\text{ cm}$ et une hauteur $SO = 6\\text{ cm}$. Calculer son volume, son apothème $SM$ et son aire totale.",
+          `${red("3. Problème de synthèse :")}\n` +
+            "• **Exercice 3 :** Un silo agricole est formé d'un cylindre de rayon $3\\text{ m}$ et de hauteur $7\\text{ m}$, surmonté d'un cône de même rayon et de hauteur $4\\text{ m}$. Calculer le volume total du silo (arrondi au $\\text{m}^3$) et l'aire latérale extérieure.",
+        ].join("<br><br>")
       ),
     ],
   },
 
-  // 2AC-S2-13
+  // =========================================================================
+  // 2AC-S2-13 : Statistique (6h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -626,15 +843,15 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Organiser une série statistique en tableau (effectifs, effectifs cumulés croissants, fréquences, fréquences cumulées, pourcentages).\n- Calculer la moyenne arithmétique pondérée d'une série discrète ou regroupée en classes.\n- Représenter graphiquement une série (diagramme en bâtons, histogramme, diagramme circulaire).",
+      "- Identifier la population, les individus, le caractère (qualitatif ou quantitatif) et les valeurs d'une série statistique.\n- Organiser des données en tableau complet : effectifs, effectifs cumulés croissants (ECC), fréquences, fréquences cumulées croissantes (FCC) et pourcentages.\n- Calculer la moyenne arithmétique pondérée d'une série discrète ou regroupée en classes (via les centres de classes).\n- Lire et construire des représentations graphiques : diagramme en bâtons, histogramme et diagramme circulaire.",
     programContents:
-      "- Vocabulaire statistique : population, individu, caractère (quantitatif/qualitatif), valeurs, effectif.\n- Effectif cumulé croissant, fréquence et fréquence cumulée.\n- Moyenne arithmétique (simple et pondérée, cas des classes).\n- Représentations graphiques.",
+      "- Vocabulaire statistique (population, caractère, valeurs, effectif, effectif total).\n- Effectifs cumulés croissants, fréquences et fréquences cumulées croissantes.\n- Moyenne arithmétique pondérée (données discrètes et regroupées en classes).\n- Représentations graphiques (diagramme en bâtons, histogramme, diagramme circulaire).",
     pedagogicalGuidelines:
-      "Travailler sur des données concrètes issues de l'environnement des élèves (notes, températures, démographie). La médiane, les quartiles et l'écart-type relèvent de la 3AC et du Tronc Commun.",
+      "Travailler sur des situations authentiques (notes de classe, âges, durées, répartition démographique). Insister sur le calcul rigoureux des angles $\\alpha_i = f_i \\times 360^\\circ$ pour les diagrammes circulaires. La médiane, le mode, l'étendue (3AC) et les quartiles/variance (TC) sont hors programme en 2AC.",
     prerequisites:
-      "- Proportionnalité et pourcentages (1AC).\n- Tableaux et diagrammes simples.",
+      "- Proportionnalité et pourcentages (1AC).\n- Mesure d'angles au rapporteur et fractions.",
     extensions:
-      "- Médiane et dispersion en Statistique (3AC / Tronc Commun).",
+      "- Mode, médiane et dispersion en Statistique (3AC).\n- Quartiles et écart-type (Tronc Commun).",
     didacticTools: TOOLS_COLLEGE,
     content: [
       {
@@ -643,59 +860,82 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "2 h",
         planification: makePlanif({
+          warmup: "- Exprimer $\\frac{8}{40}$ sous forme décimale puis en pourcentage",
           tissageEnseignant:
-            "- Recueillir une série de notes de classe, faire distinguer population/caractère et construire le tableau des effectifs et fréquences cumulés.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Vocabulaire et tableaux statistiques :")}\n${red("2) Effectifs et fréquences cumulés :")}`,
+            "- Recueillir une liste brute de notes et la structurer en tableau d'effectifs, ECC, fréquences et FCC\n- Vérifier que la somme des fréquences vaut $1$ (ou $100\\%$)",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Vocabulaire et organisation des données :")}\n${green("- Définitions (population, caractère, effectif) :")}\n${green("- ECC, fréquence, pourcentage et FCC :")}`,
           evalEnseignant:
-            "- Proposer un tableau à compléter (effectifs, ECC, fréquences en pourcentage, FCC).",
+            "- Proposer un tableau statistique complet à dresser et des interprétations de seuils via ECC",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Voici les notes sur $20$ d'une classe de 2AC à un devoir : $10, 12, 8, 14, 10, 12, 16, 8, 12, 14, 10, 12$.\n` +
-            "1) Quel est l'effectif total $N$ ? Quel est le caractère étudié ?\n" +
-            "2) Regrouper ces notes dans un tableau indiquant l'effectif, l'effectif cumulé croissant et la fréquence de chaque note.",
-          `${red("Application :")} Dans un club sportif de $40$ jeunes, la répartition par âge est : $12$ ans ($10$), $13$ ans ($16$), $14$ ans ($8$), $15$ ans ($6$). Dresser le tableau complet des effectifs, ECC, fréquences et pourcentages.`,
+          `${red("Activité :")} Voici les notes sur $20$ d'une classe de 2AC à un contrôle : $8 ; 12 ; 10 ; 14 ; 12 ; 8 ; 16 ; 10 ; 12 ; 14 ; 12 ; 10 ; 8 ; 12 ; 16 ; 10 ; 12 ; 14 ; 10 ; 12$.\n` +
+            "1) Quel est l'effectif total $N$ ? Quelles sont les valeurs du caractère ?\n" +
+            "2) Regrouper ces données dans un tableau contenant : Note, Effectif, ECC, Fréquence et Pourcentage.",
+          `${red("Application :")} Dans un club de $40$ élèves, les âges sont : $12$ ans ($10$), $13$ ans ($16$), $14$ ans ($8$), $15$ ans ($6$).\n` +
+            "1) Dresser le tableau avec effectifs, ECC, fréquences et FCC.\n" +
+            "2) Combien d'élèves ont au plus $13$ ans ? Quel pourcentage représentent ceux qui ont au moins $14$ ans ?",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Vocabulaire de la statistique :")}`,
+          `${red("I. Vocabulaire et tableaux statistiques :")}`,
           `${green("Définitions :")}\n` +
-            "• **Population :** L'ensemble étudié. • **Individu :** Un élément de la population.\n" +
-            "• **Caractère :** La propriété observée (qualitatif comme la couleur des yeux, ou quantitatif comme une note ou une taille).\n" +
-            "• **Effectif ($n_i$) :** Nombre d'individus ayant la valeur $x_i$. **Effectif total ($N$) :** Somme de tous les effectifs.",
-          `${red("2) Effectifs cumulés et fréquences :")}\n` +
-            "• **Effectif cumulé croissant (ECC) :** Pour une valeur $x_i$, c'est la somme des effectifs des valeurs inférieures ou égales à $x_i$.\n" +
-            "• **Fréquence ($f_i$) :** Quotient $f_i = \\frac{n_i}{N}$ (compris entre $0$ et $1$ ; la somme des fréquences vaut $1$, soit $100\\%$).",
+            "• **Population :** ensemble étudié (ex : les élèves de la classe). **Individu :** chaque élément.\n" +
+            "• **Caractère :** propriété observée (**qualitatif** : sport préféré ; ou **quantitatif** : note, âge).\n" +
+            "• **Effectif ($n_i$) :** nombre d'individus prenant la valeur $x_i$ ; **Effectif total :** $N = n_1 + n_2 + \\dots + n_p$.",
+          `${green("Indicateurs cumulés et fréquences :")}\n` +
+            "• **Effectif cumulé croissant (ECC) :** somme des effectifs des valeurs $\\le x_i$.\n" +
+            "• **Fréquence :** $f_i = \\frac{n_i}{N}$ (en pourcentage : $\\frac{n_i}{N} \\times 100\\%$). Toujours $\\sum f_i = 1$ et $\\text{FCC} = \\frac{\\text{ECC}}{N}$.",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
+          warmup: "- Calculer la moyenne de $10, 12, 12, 16$",
           tissageEnseignant:
-            "- Calculer la moyenne pondérée puis traiter le regroupement en classes via les centres de classes.\n- Construire un diagramme en bâtons et calculer les angles d'un diagramme circulaire.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Moyenne arithmétique pondérée :")}\n${red("4) Représentations graphiques :")}`,
+            "- Établir la formule de la moyenne arithmétique pondérée puis son adaptation aux classes via les centres\n- Construire un diagramme en bâtons et calculer les angles d'un diagramme circulaire",
+          tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Moyenne arithmétique :")}\n${red("III. Représentations graphiques :")}`,
           evalEnseignant:
-            "- Proposer un exercice avec tableau groupé en classes et diagramme circulaire.",
+            "- Proposer un exercice avec tableau en classes et tracé de diagramme circulaire",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un élève a obtenu les notes $12$ (coeff $1$), $15$ (coeff $2$) et $10$ (coeff $3$). Calculer sa moyenne.\n` +
-            "Comment calculer la moyenne des tailles des élèves si on dispose de classes $[150;160[$, $[160;170[$ ?",
-          `${red("Application :")} Une enquête sur la durée (en min) du trajet maison-collège donne : $[0;10[$ ($12$ élèves), $[10;20[$ ($18$ élèves), $[20;30[$ ($10$ élèves).\n` +
-            "1) Calculer la durée moyenne du trajet.\n2) Calculer les angles correspondants pour un diagramme circulaire.",
+          `${red("Activité :")} Un élève a obtenu les notes : $12$ (coeff $1$), $15$ (coeff $2$) et $10$ (coeff $3$).\n` +
+            "1) Quelle est sa moyenne pondérée ?\n" +
+            "2) Les durées de trajet (en min) de $40$ élèves sont : $[0;10[$ ($12$), $[10;20[$ ($18$), $[20;30[$ ($10$). Comment estimer la moyenne puis représenter la série par un diagramme circulaire ?" +
+            ggbBlock({
+              type: "chart",
+              chartType: "bar",
+              title: "Effectifs des trajets par tranche",
+              caption: "Histogramme des effectifs par classe de durée",
+              labels: ["[0;10[", "[10;20[", "[20;30["],
+              values: [12, 18, 10],
+              color: "#2563eb",
+            }),
+          `${red("Application :")} Calculer la moyenne et dresser la colonne des angles (diagramme circulaire) pour la série du club ($12$ ans: $10$, $13$ ans: $16$, $14$ ans: $8$, $15$ ans: $6$).`,
         ].join("<br><br>"),
         cours: [
-          `${red("3) Moyenne arithmétique :")}`,
-          `${green("Formule :")} Pour une série de valeurs $x_1, x_2, \\dots, x_p$ d'effectifs respectifs $n_1, n_2, \\dots, n_p$ (avec $N = n_1 + \\dots + n_p$) :\n` +
+          `${red("II. Moyenne arithmétique pondérée :")}`,
+          `${green("Formule :")} Pour une série de valeurs $x_1, \\dots, x_p$ d'effectifs $n_1, \\dots, n_p$ (total $N$) :\n` +
             "$$m = \\frac{n_1 x_1 + n_2 x_2 + \\dots + n_p x_p}{N}$$\n" +
-            `${green("Cas des classes $[a; b[$ :")} On remplace chaque classe par son **centre** $c_i = \\frac{a + b}{2}$.`,
-          `${red("4) Représentations graphiques :")}\n` +
-            "• **Diagramme en bâtons :** Hauteur proportionnelle à l'effectif (caractère discret).\n" +
-            "• **Diagramme circulaire :** Angle du secteur proportionnel à l'effectif : $\\alpha_i = \\frac{n_i}{N} \\times 360^\\circ = f_i \\times 360^\\circ$.",
+            `${green("Cas des classes $[a ; b[$ :")} On remplace chaque classe par son **centre** $c_i = \\frac{a + b}{2}$.`,
+          `${red("III. Représentations graphiques :")}\n` +
+            "• **Diagramme en bâtons / Histogramme :** hauteur (ou aire) proportionnelle à l'effectif.\n" +
+            "• **Diagramme circulaire :** l'angle au centre du secteur est proportionnel à l'effectif :\n" +
+            "$$\\alpha_i = \\frac{n_i}{N} \\times 360^\\circ = f_i \\times 360^\\circ$$",
         ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
-        "- Proposer des exercices d'interprétation de graphiques, de détermination d'un effectif manquant connaissant la moyenne, et de tableaux complets avec diagrammes."
+        [
+          `${red("1. Exercices d'application directe :")}\n` +
+            "• **Exercice 1 :** Compléter un tableau de $25$ notes ($8$: $3$, $10$: $7$, $12$: $8$, $15$: $5$, $18$: $2$) avec ECC, fréquences en $\\%$ et calculer la moyenne.",
+          `${red("2. Exercices d'entraînement :")}\n` +
+            "• **Exercice 2 :** Un sondage sur le moyen de transport de $120$ élèves donne : à pied ($45$), bus ($30$), vélo ($15$), voiture ($30$). Calculer les fréquences en $\\%$ et les angles pour tracer le diagramme circulaire.",
+          `${red("3. Problème de synthèse :")}\n` +
+            "• **Exercice 3 :** Une classe de $20$ élèves a obtenu une moyenne de $11{,}5$ en mathématiques. Un élève a été oublié, et avec sa note la nouvelle moyenne devient $12$. Quelle note a obtenue ce $21^{\\text{e}}$ élève ?",
+        ].join("<br><br>")
       ),
     ],
   },

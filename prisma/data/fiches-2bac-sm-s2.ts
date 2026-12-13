@@ -2,7 +2,9 @@ import { EducationalLevel } from "@prisma/client";
 import {
   FicheSeedRecord,
   TOOLS_LYCEE,
+  blue,
   ggbBlock,
+  green,
   makeExercicesSession,
   makePlanif,
   red,
@@ -13,7 +15,9 @@ const STREAM = "SC_MATH_A";
 const TEXTBOOK = "Al Moufid en Mathématiques 2BAC SM";
 
 export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
-  // 2SM-S2-07
+  // =========================================================================
+  // 2SM-S2-07 : Nombres complexes (Partie 2) (10h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -22,12 +26,13 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
     duration: "10h",
     textbook: TEXTBOOK,
     capacities:
-      "- Calculer les racines carrées d'un nombre complexe non nul et résoudre dans $\\mathbb{C}$ les équations du second degré à coefficients complexes.\n- Déterminer les racines $n$-ièmes de l'unité $\\mathbb{U}_n$ et d'un complexe non nul $Z$.\n- Traduire et caractériser par les complexes : translation ($z'=z+b$), homothétie ($z'-\\omega=k(z-\\omega)$), rotation ($z'-\\omega=e^{i\\theta}(z-\\omega)$) et similitude directe ($z'=az+b$, $a\\in\\mathbb{C}^*$).",
+      "- Résoudre dans $\\mathbb{C}$ les équations du second degré à coefficients complexes (racines carrées d'un complexe).\n- Déterminer les racines $n$-ièmes de l'unité $\\mathbb{U}_n$ et d'un nombre complexe non nul.\n- Caractériser par les complexes : translation, homothétie, rotation et similitude directe.",
     programContents:
-      "- Équations du second degré à coefficients complexes (racines carrées algébriques).\n- Racines $n$-ièmes d'un complexe non nul et racines $n$-ièmes de l'unité $\\mathbb{U}_n$.\n- Écritures complexes des transformations : translation, homothétie, rotation, similitudes directes ($z' = az + b$).",
-    pedagogicalGuidelines: "Chapitre spécifique aux Sciences Mathématiques : traiter systématiquement les racines $n$-ièmes et la classification des similitudes directes.",
-    prerequisites: "- Nombres complexes (Partie 1), rotation (1BAC SM).",
-    extensions: "- Équations différentielles du 2nd ordre et géométrie plane (2BAC SM).",
+      "- Racines carrées d'un nombre complexe (système $x^2-y^2=a, x^2+y^2=\\sqrt{a^2+b^2}, 2xy=b$) ; équations du 2nd degré $az^2+bz+c=0$ ($a,b,c\\in\\mathbb{C}$).\n- Racines $n$-ièmes de l'unité $\\mathbb{U}_n$ et d'un complexe non nul $Z = Re^{i\\alpha}$ (polygone régulier).\n- Écritures complexes des transformations : translation ($z'=z+b$), homothétie ($z'-\\omega=k(z-\\omega)$), rotation ($z'-\\omega=e^{i\\theta}(z-\\omega)$) et similitude directe ($z'=az+b$).",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, les équations du second degré à coefficients complexes, les racines $n$-ièmes et les similitudes directes sont spécifiques à la filière SM (strictement absents en PC/SVT).",
+    prerequisites: "- Nombres complexes (Partie 1) et rotation (1BAC SM).",
+    extensions: "- Équations différentielles du 2nd ordre et géométrie plane.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
@@ -36,22 +41,23 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Résoudre $z^2 = a + ib$ par identification ($x^2-y^2=a, x^2+y^2=|z|, 2xy=b$) pour résoudre $az^2+bz+c=0$ dans $\\mathbb{C}$, puis déterminer $\\mathbb{U}_n$.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Racines carrées et équations du 2nd degré dans $\\mathbb{C}$ :")}\n${red("2) Racines $n$-ièmes de l'unité $\\mathbb{U}_n$ et d'un complexe :")}`,
-          evalEnseignant: "- Proposer des équations $z^2 + (1-3i)z - 4 = 0$ et des sommes de racines $n$-ièmes de l'unité.",
+          warmup: "- Comment trouver les deux réels ou complexes dont le carré vaut $-9$ puis $2i$ ?",
+          tissageEnseignant:
+            "- Enseigner la méthode algébrique de recherche des racines carrées de $a+ib$\n- Résoudre $az^2+bz+c=0$ dans $\\mathbb{C}$ avec $a\\in\\mathbb{C}^*, b, c\\in\\mathbb{C}$ et factoriser $P(z)$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Racines carrées et équations du 2nd degré dans $\\mathbb{C}$ :")}`,
+          evalEnseignant: "- Faire résoudre une équation du 2nd degré à coefficients complexes et une équation de degré 3 via racine évidente",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Déterminer les racines carrées de $\\delta = 3 - 4i$, puis résoudre dans $\\mathbb{C}$ : $z^2 - (3 + 2i)z + 2i + 2 = 0$.\n` +
-            "Calculer les racines $4$-ièmes de l'unité et les placer sur le cercle trigonométrique.",
-          `${red("Application :")} Résoudre $z^3 = 8i$ sous forme exponentielle puis algébrique, et vérifier que la somme des racines vaut $0$.`,
+          `${red("Activité :")} 1) Déterminer les deux racines carrées complexes de $\\Delta = -5 + 12i$.\n` +
+            "2) En déduire les solutions dans $\\mathbb{C}$ de l'équation $(E) : z^2 - (3 + 2i)z + 2 + i = 0$ (ou $(E'): z^2 - (1+4i)z - 5 + i = 0$).\n" +
+            "3) Résoudre $z^3 - (4+i)z^2 + (5+4i)z - 5i = 0$ sachant qu'elle admet une solution imaginaire pure.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Équation $az^2 + bz + c = 0$ ($a \\neq 0$, $a,b,c \\in \\mathbb{C}$) :")}`,
-          "On calcule $\\Delta = b^2 - 4ac \\in \\mathbb{C}$ et on cherche une racine carrée $\\delta$ de $\\Delta$ ($\\delta^2 = \\Delta$). Les solutions sont $z_1 = \\frac{-b - \\delta}{2a}$ et $z_2 = \\frac{-b + \\delta}{2a}$.",
-          `${red("2) Racines $n$-ièmes ($n \\ge 2$) :")}`,
-          "• **De l'unité ($z^n = 1$) :** $\\mathbb{U}_n = \\left\\{e^{i\\frac{2k\\pi}{n}} \\;/\\; k \\in \\{0, 1, \\dots, n-1\\}\\right\\}$ (somme nulle, sommets d'un polygone régulier inscrit).\n" +
-            "• **D'un complexe $Z = r e^{i\\alpha}$ :** $z_k = \\sqrt[n]{r}\\, e^{i\\frac{\\alpha + 2k\\pi}{n}}$ ($0 \\le k \\le n-1$).",
+          `${red("I. Racines carrées et second degré dans $\\mathbb{C}$ :")}`,
+          `${green("1) Racines carrées de $u = a + ib$ :")} $z = x + iy$ vérifie $z^2 = u \\iff \\begin{cases} x^2 - y^2 = a \\\\ x^2 + y^2 = \\sqrt{a^2 + b^2} \\\\ 2xy = b \\end{cases}$.\n` +
+            `${green("2) Équation $az^2 + bz + c = 0$ ($a\\neq 0$) :")} On pose $\\Delta = b^2 - 4ac \\in \\mathbb{C}$. Si $\\delta$ est une racine carrée de $\\Delta$, les deux racines sont **$z_{1,2} = \\frac{-b \\pm \\delta}{2a}$** (confondues si $\\Delta = 0$).`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
@@ -59,25 +65,83 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
         title: "la séance 2",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Classer toutes les transformations affines $z' = az + b$ ($a \\in \\mathbb{C}^*$) : translation ($a=1$), homothétie ($a\\in\\mathbb{R}^*\\setminus\\{1\\}$), rotation ($|a|=1, a\\neq 1$) et similitude directe.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Écritures complexes des transformations :")}`,
-          evalEnseignant: "- Proposer des reconnaissances et compositions de rotations/homothéties/similitudes.",
+          warmup: "- Résoudre $z^2 = 1$, $z^3 = 1$ et $z^4 = 1$ ; où se trouvent les points images ?",
+          tissageEnseignant:
+            "- Résoudre $z^n = 1$ ($\\mathbb{U}_n = \\{e^{i\\frac{2k\\pi}{n}},\\; 0\\le k\\le n-1\\}$) et $z^n = Z = Re^{i\\alpha}$\n- Relier aux sommets d'un polygone régulier et établir $\\sum_{k=0}^{n-1} \\omega^k = 0$",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Racines $n$-ièmes d'un nombre complexe :")}`,
+          evalEnseignant: "- Faire résoudre $z^4 = -8(1 + i\\sqrt{3})$ et placer les sommets du carré",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f$ définie par $z' = (1 + i)z + 2 - i$. Déterminer le point fixe $\\omega$ ($\\omega = (1+i)\\omega + 2 - i$), mettre sous la forme $z' - \\omega = r e^{i\\theta}(z - \\omega)$ et identifier la transformation.`,
-          `${red("Application :")} Donner l'écriture complexe de la rotation $r(\\Omega(1+i), -\\frac{\\pi}{2})$, puis déterminer la nature de $z' = \\sqrt{3}i z + 1$.`,
+          `${red("Activité :")} 1) Déterminer les racines cubiques de l'unité $1, j, j^2$ ($j = e^{i\\frac{2\\pi}{3}}$) et vérifier $1 + j + j^2 = 0$.\n` +
+            ggbBlock({
+              type: "geometry",
+              caption: "Racines cubiques de l'unité : triangle équilatéral inscrit dans le cercle unité",
+              xRange: [-1.6, 1.6],
+              yRange: [-1.5, 1.5],
+              ggbCommands: [
+                "O=(0,0)",
+                "Circle(O,1)",
+                "U0=(1,0)",
+                "U1=(-0.5,0.866)",
+                "U2=(-0.5,-0.866)",
+                "Polygon(U0,U1,U2)",
+                "ShowLabel(O,true)",
+                "ShowLabel(U0,true)",
+                "ShowLabel(U1,true)",
+                "ShowLabel(U2,true)",
+              ],
+            }) +
+            "2) Résoudre $(z - 1)^4 = (z + 1)^4$ dans $\\mathbb{C}$ en utilisant les racines $4$-ièmes de l'unité.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Transformations du plan complexe ($z' = az + b$, $a \\in \\mathbb{C}^*$) :")}`,
-          "• **$a = 1$ :** Translation de vecteur d'affixe $b$.\n" +
-            "• **$a \\neq 1$ :** Point invariant $\\omega = \\frac{b}{1 - a}$ et écriture réduite $z' - \\omega = a(z - \\omega)$. C'est la **similitude directe** de centre $\\Omega(\\omega)$, de rapport $k = |a|$ et d'angle $\\theta \\equiv \\arg(a) \\,[2\\pi]$ ($s = h(\\Omega, k) \\circ r(\\Omega, \\theta)$). Si $|a| = 1$, c'est une **rotation** ; si $a \\in \\mathbb{R}^*$, c'est une **homothétie**.",
+          `${red("II. Racines $n$-ièmes de l'unité et d'un complexe non nul :")}`,
+          `${green("Théorème :")} Pour tout $n \\ge 2$ et $Z = R e^{i\\alpha}$ ($R > 0$) :\n` +
+            "• Les $n$ solutions de $z^n = 1$ sont $u_k = e^{i\\frac{2k\\pi}{n}}$ ($k \\in \\{0, \\dots, n-1\\}$) et leur somme est nulle.\n" +
+            "• Les $n$ racines $n$-ièmes de $Z$ sont **$z_k = \\sqrt[n]{R}\\, e^{i\\left(\\frac{\\alpha}{n} + \\frac{2k\\pi}{n}\\right)}$** ($0\\le k\\le n-1$), formant un polygone régulier à $n$ côtés inscrit dans $\\mathcal{C}(O, \\sqrt[n]{R})$.",
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des exercices complets du Bac SM sur complexes, racines $n$-ièmes et similitudes directes composées."),
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "3 h",
+        planification: makePlanif({
+          warmup: "- Quelle est l'écriture complexe de la rotation de centre $\\Omega(\\omega)$ et d'angle $\\theta$ ?",
+          tissageEnseignant:
+            "- Synthétiser translation, homothétie, rotation et définir la **similitude directe** $z' = az + b$ ($a \\in \\mathbb{C}^*$)\n- Identifier les éléments caractéristiques ($a = 1$ vs $a \\neq 1$ : centre $\\omega = \\frac{b}{1-a}$, rapport $|a|$, angle $\\arg a$)",
+          tracesEnseignant: `- Présenter le cours :\n${red("III. Écritures complexes des transformations et similitudes directes :")}`,
+          evalEnseignant: "- Faire reconnaître une similitude directe et sa réciproque",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Soit $S$ la transformation d'écriture complexe $z' = (1 + i)z + 2 - i$.\n` +
+            "1) Déterminer la nature et les éléments caractéristiques de $S$ (centre $\\Omega$, rapport $k$, angle $\\theta$).\n" +
+            "2) Déterminer l'image de la droite $(D): x - y + 1 = 0$ et du cercle $\\mathcal{C}(O, 2)$ par $S$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Transformations et similitudes directes :")}`,
+          `<table class="fiche-table"><thead><tr><th>Transformation $z' = az + b$ ($a\\in\\mathbb{C}^*$)</th><th>Condition sur $a$</th><th>Éléments caractéristiques</th></tr></thead><tbody>` +
+            `<tr><td>Translation $t_{\\vec{u}}$</td><td>$a = 1$</td><td>Vecteur $\\vec{u}$ d'affixe $b$</td></tr>` +
+            `<tr><td>Homothétie $h(\\Omega, k)$</td><td>$a = k \\in \\mathbb{R}\\setminus\\{0,1\\}$</td><td>Centre $\\omega = \\frac{b}{1-k}$, rapport $k$</td></tr>` +
+            `<tr><td>Rotation $r(\\Omega, \\theta)$</td><td>$|a| = 1,\\; a \\neq 1$</td><td>Centre $\\omega = \\frac{b}{1-a}$, angle $\\arg(a)$</td></tr>` +
+            `<tr><td>Similitude directe $S(\\Omega, k, \\theta)$</td><td>$a \\neq 1$ quelconque</td><td>Centre $\\omega = \\frac{b}{1-a}$, rapport $k=|a|$, angle $\\arg(a)$</td></tr></tbody></table>`,
+        ].join("<br><br>"),
+        notes: "",
+      },
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Résoudre dans $\\mathbb{C}$ : $z^2 - (2 + 3i)z - 1 + 3i = 0$.`,
+          `${blue("Exercice 2 :")} Résoudre $z^6 = -64$ dans $\\mathbb{C}$ et calculer le produit de ses racines.`,
+          `${blue("Exercice 3 :")} Soit $A(1+i)$, $B(3+i)$, $C(3+3i)$. Trouver l'écriture complexe de la similitude directe de centre $A$ transformant $B$ en $C$.`,
+          `${red("Points de vigilance :")} Ne pas oublier de distinguer le cas $a = 1$ (translation, pas de point fixe) avant de diviser par $1 - a$.`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S2-08
+  // =========================================================================
+  // 2SM-S2-08 : Fonctions primitives et calcul intégral (14h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -86,75 +150,115 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
     duration: "14h",
     textbook: TEXTBOOK,
     capacities:
-      "- Déterminer les primitives des fonctions usuelles et composées.\n- Calculer une intégrale définie (linéarité, Chasles, positivité, valeur moyenne), appliquer l'intégration par parties et le changement de variable.\n- Utiliser les sommes de Riemann ($\\frac{b-a}{n}\\sum f(a+k\\frac{b-a}{n}) \\to \\int_a^b f(t)dt$), calculer aires et volumes de révolution, et étudier $F(x) = \\int_a^{u(x)} f(t)dt$.",
+      "- Déterminer les primitives des fonctions usuelles et composées.\n- Calculer des intégrales par lecture de primitive, intégration par parties et changement de variable.\n- Appliquer l'intégrale aux encadrements, aux sommes de Riemann ($\\frac{b-a}{n}\\sum f(a+k\\frac{b-a}{n})$), au calcul d'aires, de volumes et aux fonctions définies par une intégrale $\\int_a^{u(x)} f(t)dt$.",
     programContents:
-      "- Primitives d'une fonction continue sur un intervalle.\n- Intégrale d'une fonction continue : propriétés, encadrement, valeur moyenne.\n- Techniques : intégration par parties, changement de variable.\n- Sommes de Riemann, aires planes, volumes de révolution et fonctions définies par une intégrale.",
-    pedagogicalGuidelines: "Les sommes de Riemann et le changement de variable sont spécifiques aux Sciences Mathématiques. Les intégrales généralisées sur $[a; +\\infty[$ sont hors programme.",
-    prerequisites: "- Dérivation, $\\ln$, $\\exp$, suites (2BAC SM).",
-    extensions: "- Équations différentielles (2BAC SM).",
+      "- Primitives d'une fonction continue sur un intervalle (formes usuelles, $u'u^r$, $\\frac{u'}{u}$, $u'e^u$, $\\frac{u'}{1+u^2}$).\n- Intégrale définie : linéarité, relation de Chasles, positivité, valeur moyenne et inégalité de la moyenne.\n- Techniques : intégration par parties et **changement de variable** ; **sommes de Riemann** ; aires planes, volumes de révolution et dérivation de $F(x) = \\int_{u(x)}^{v(x)} f(t)dt$.",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, le changement de variable, les sommes de Riemann et l'étude de $x \\mapsto \\int_{u(x)}^{v(x)} f(t)dt$ sont des chapitres phares de la filière SM. Ne pas aborder les intégrales généralisées sur $[a; +\\infty[$.",
+    prerequisites: "- Dérivation, fonctions $\\ln$ et $\\exp$ (2BAC SM S1).",
+    extensions: "- Équations différentielles et suites définies par des intégrales ($I_n = \\int_0^1 x^n e^{-x}dx$).",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Présenter primitives usuelles, intégrale définie, relation de Chasles et valeur moyenne, puis pratiquer l'intégration par parties et le changement de variable.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Primitives et propriétés de l'intégrale :")}\n${red("2) Intégration par parties et changement de variable :")}`,
-          evalEnseignant: "- Proposer des calculs d'intégrales par IPP et changement de variable ($t = \\sin x, e^x, \\sqrt{x}$).",
+          warmup: "- Quelle est la primitive de $\\frac{1}{1+x^2}$ sur $\\mathbb{R}$ et celle de $\\frac{1}{x}$ sur $]-\\infty; 0[$ ?",
+          tissageEnseignant:
+            "- Consolider le tableau complet des primitives (incluant $\\frac{u'}{1+u^2} \\to \\arctan u$ et $\\frac{u'}{u} \\to \\ln|u|$)\n- Définir l'intégrale $\\int_a^b f(t)dt = F(b) - F(a)$ et ses propriétés (linéarité, Chasles, positivité, valeur moyenne)",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Primitives et intégrale d'une fonction continue :")}`,
+          evalEnseignant: "- Faire calculer des primitives avec constante et des intégrales par lecture directe",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Calculer $I = \\int_1^e x\\ln x\\,dx$ par parties, et $J = \\int_0^1 \\frac{dx}{1 + e^x}$ via le changement de variable $t = e^x$.`,
-          `${red("Application :")} Calculer $\\int_0^{\\pi/2} e^x\\cos x\\,dx$ et $\\int_0^1 \\sqrt{1 - x^2}\\,dx$ (poser $x = \\sin t$).`,
+          `${red("Activité :")} Calculer :\n` +
+            "1) $\\int_0^1 \\frac{x}{x^2 + 1}dx$ ; $\\qquad$ 2) $\\int_0^1 \\frac{dx}{x^2 + 1}$ ; $\\qquad$ 3) $\\int_0^{\\ln 2} \\frac{e^x}{e^x + 1}dx$.\n" +
+            "4) Déterminer la primitive de $f(x) = \\frac{1}{x(x+1)}$ sur $]0;+\\infty[$ s'annulant en $1$ (décomposition en $\\frac{1}{x}-\\frac{1}{x+1}$).",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Primitives et intégrale :")}`,
-          "Si $f$ est continue sur $I$, elle admet des primitives et $\\int_a^b f(x)dx = [F(x)]_a^b = F(b) - F(a)$.\n" +
-            "• **Valeur moyenne :** $\\mu = \\frac{1}{b-a}\\int_a^b f(x)dx$.",
-          `${red("2) Techniques d'intégration :")}`,
-          "• **Intégration par parties :** $\\int_a^b u'(x)v(x)\\,dx = [u(x)v(x)]_a^b - \\int_a^b u(x)v'(x)\\,dx$.\n" +
-            "• **Changement de variable ($x = \\varphi(t)$, $\\varphi$ de classe $\\mathcal{C}^1$) :** $\\int_{\\varphi(\\alpha)}^{\\varphi(\\beta)} f(x)dx = \\int_\\alpha^\\beta f(\\varphi(t))\\varphi'(t)\\,dt$.",
+          `${red("I. Primitives et propriétés de l'intégrale :")}`,
+          `${green("1) Tableau des primitives usuelles (à une constante près) :")}\n` +
+            "• $\\int u' u^r = \\frac{u^{r+1}}{r+1}$ ($r\\neq -1$) ; $\\int \\frac{u'}{u} = \\ln|u|$ ; $\\int u'e^u = e^u$ ; $\\int \\frac{u'}{1+u^2} = \\arctan u$.\n" +
+            `${green("2) Propriétés :")} Linéarité, Chasles, positivité ($a\\le b$ et $f\\ge 0 \\implies \\int_a^b f \\ge 0$), croissance, $|\\int_a^b f| \\le \\int_a^b |f|$, valeur moyenne $\\mu = \\frac{1}{b-a}\\int_a^b f(t)dt$.`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Établir la convergence des sommes de Riemann pour les fonctions continues, le calcul d'aires/volumes et la dérivation de $\\int_{u(x)}^{v(x)} f(t)dt$.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Sommes de Riemann, aires et volumes :")}\n${red("4) Fonctions définies par une intégrale :")}`,
-          evalEnseignant: "- Proposer une limite de somme via Riemann, une aire entre deux courbes et l'étude de $F(x) = \\int_x^{2x} f(t)dt$.",
+          warmup: "- Comment exprimer $(uv)'$ pour en déduire une intégrale ?",
+          tissageEnseignant:
+            "- Démontrer l'intégration par parties (IPP) et le théorème du **changement de variable** $t = \\varphi(u)$\n- Appliquer le changement de variable trigonométrique ($x = \\sin t$ ou $x = \\tan t$) et affines",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Intégration par parties et changement de variable :")}`,
+          evalEnseignant: "- Faire calculer $\\int_0^1 \\sqrt{1-x^2}dx$ par $x = \\sin t$ et $\\int_1^e x\\ln x\\,dx$ par IPP",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Déterminer $\\lim_{n\\to +\\infty} \\sum_{k=1}^n \\frac{n}{n^2 + k^2}$ en factorisant par $\\frac{1}{n}$ pour reconnaître une somme de Riemann.` +
-            ggbBlock({
-              type: "plot",
-              caption: "Aire sous la courbe de f(x) = 1/(1+x^2) entre 0 et 1 égale à pi/4",
-              xMin: -0.5,
-              xMax: 2.5,
-              yMin: -0.2,
-              yMax: 1.5,
-              grid: true,
-              functions: [{ expr: "1/(1 + x^2)", label: "1/(1+x^2)", color: "#2563eb" }],
-              integrals: [{ expr: "1/(1 + x^2)", from: 0, to: 1, color: "#3b82f6", label: "pi/4" }],
-            }),
-          `${red("Application :")} Soit $F(x) = \\int_x^{2x} \\frac{e^{-t}}{t}\\,dt$ ($x > 0$). Montrer que $F$ est dérivable et calculer $F'(x)$.`,
+          `${red("Activité :")} Calculer :\n` +
+            "1) Par IPP : $I = \\int_1^e x^2 \\ln x\\,dx$ et $J = \\int_0^1 \\arctan x\\,dx$.\n" +
+            "2) Par changement de variable : $K = \\int_0^1 \\frac{dx}{1 + \\sqrt{x}}$ (poser $u = \\sqrt{x}$) et $L = \\int_0^1 \\sqrt{1 - x^2}\\,dx$ (poser $x = \\sin\\theta$).",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Sommes de Riemann, aires et volumes :")}`,
-          "• **Somme de Riemann :** Si $f$ est continue sur $[a; b]$, $\\lim_{n\\to+\\infty} \\frac{b-a}{n}\\sum_{k=0}^{n-1} f\\left(a + k\\frac{b-a}{n}\\right) = \\int_a^b f(x)dx$.\n" +
-            "• **Aire entre $\\mathcal{C}_f$ et $\\mathcal{C}_g$ :** $\\mathcal{A} = \\left(\\int_a^b |f(x) - g(x)|\\,dx\\right) \\times u.a.$. • **Volume de révolution :** $V = \\pi \\int_a^b [f(x)]^2\\,dx \\times u.v.$.",
-          `${red("4) Dérivation sous intégrale :")}`,
-          "Si $G$ est une primitive de $f$ continue, alors $F(x) = \\int_{u(x)}^{v(x)} f(t)dt = G(v(x)) - G(u(x))$ a pour dérivée $F'(x) = v'(x)f(v(x)) - u'(x)f(u(x))$.",
+          `${red("II. Techniques d'intégration :")}`,
+          `${green("1) Intégration par parties :")} Si $u, v$ sont de classe $\\mathcal{C}^1$ sur $[a; b]$ :\n` +
+            "$$\\int_a^b u'(t)v(t)\\,dt = \\big[u(t)v(t)\\big]_a^b - \\int_a^b u(t)v'(t)\\,dt$$\n" +
+            `${green("2) Changement de variable :")} Si $\\varphi : [\\alpha; \\beta] \\to [a; b]$ est de classe $\\mathcal{C}^1$ et $f$ continue :\n` +
+            "$$\\int_{\\varphi(\\alpha)}^{\\varphi(\\beta)} f(t)\\,dt = \\int_{\\alpha}^{\\beta} f(\\varphi(u))\\,\\varphi'(u)\\,du$$",
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des problèmes de suites d'intégrales $I_n = \\int_0^1 x^n e^x dx$, encadrements et sommes de Riemann."),
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "3 h 30",
+        planification: makePlanif({
+          warmup: "- Comment approcher l'aire sous une courbe sur $[a; b]$ par $n$ rectangles de même largeur ?",
+          tissageEnseignant:
+            "- Énoncer le théorème des **sommes de Riemann** pour une fonction continue sur $[a;b]$\n- Calculer aires entre deux courbes, volumes de révolution ($\\pi \\int_a^b [f(x)]^2 dx$) et dériver $F(x) = \\int_{u(x)}^{v(x)} f(t)dt$",
+          tracesEnseignant: `- Présenter le cours :\n${red("III. Sommes de Riemann, aires/volumes et $\\int_a^{u(x)} f(t)dt$ :")}`,
+          evalEnseignant: "- Faire trouver $\\lim \\sum_{k=1}^n \\frac{n}{n^2+k^2}$ via Riemann et étudier $F(x) = \\int_x^{2x} \\frac{dt}{\\ln t}$",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} 1) Calculer $\\lim_{n\\to +\\infty} S_n$ avec $S_n = \\sum_{k=1}^n \\frac{n}{n^2 + k^2}$ en reconnaissant une somme de Riemann sur $[0; 1]$.\n` +
+            ggbBlock({
+              type: "plot",
+              caption: "Somme de Riemann sur [0;1] pour f(x) = 1/(1 + x^2) : aire égale à pi/4",
+              xMin: -0.2,
+              xMax: 1.4,
+              yMin: -0.1,
+              yMax: 1.2,
+              grid: true,
+              functions: [{ expr: "1/(1 + x^2)", label: "1/(1+x^2)", color: "#2563eb" }],
+            }) +
+            "2) Soit $F(x) = \\int_x^{x^2} \\frac{dt}{\\ln t}$ sur $]1; +\\infty[$. Calculer $F'(x)$ en écrivant $F(x) = \\Phi(x^2) - \\Phi(x)$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Sommes de Riemann, aires, volumes et fonctions intégrales :")}`,
+          `${green("1) Sommes de Riemann :")} Si $f$ est continue sur $[a; b]$ :\n` +
+            "$$\\lim_{n\\to +\\infty} \\frac{b - a}{n}\\sum_{k=0}^{n-1} f\\left(a + k\\frac{b-a}{n}\\right) = \\lim_{n\\to +\\infty} \\frac{b - a}{n}\\sum_{k=1}^{n} f\\left(a + k\\frac{b-a}{n}\\right) = \\int_a^b f(t)\\,dt$$\n" +
+            `${green("2) Aires et volumes :")} Aire entre $\\mathcal{C}_f$ et $\\mathcal{C}_g$ sur $[a; b]$ : $\\mathcal{A} = \\left(\\int_a^b |f(x) - g(x)|\\,dx\\right) \\times u.a.$ ; Volume de révolution autour de $(Ox)$ : $V = \\pi \\left(\\int_a^b [f(x)]^2\\,dx\\right) \\times u.v.$.\n` +
+            `${green("3) Dérivation :")} Si $u, v$ sont dérivables, $\\left(\\int_{u(x)}^{v(x)} f(t)\\,dt\\right)' = v'(x)f(v(x)) - u'(x)f(u(x))$.`,
+        ].join("<br><br>"),
+        notes: "",
+      },
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Calculer $\\lim_{n\\to+\\infty} \\frac{1}{n}\\left(\\prod_{k=1}^n (n+k)\\right)^{1/n}$ en passant par $\\ln$.`,
+          `${blue("Exercice 2 :")} Soit $I_n = \\int_0^1 x^n e^{-x}dx$. Calculer $I_0$, relier $I_{n+1}$ à $I_n$ par IPP et montrer $I_n \\to 0$.`,
+          `${blue("Exercice 3 :")} Étudier $G(x) = \\int_0^x e^{-t^2}dt$ (variations, bornes par comparaison).`,
+          `${red("Points de vigilance :")} Lors d'un changement de variable $t = \\varphi(u)$, ne jamais oublier de transformer les bornes ET l'élément différentiel $dt = \\varphi'(u)du$.`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S2-09
+  // =========================================================================
+  // 2SM-S2-09 : Équations différentielles (8h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -163,12 +267,13 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Résoudre l'équation différentielle linéaire du 1er ordre $y' = ay + b$ et $y' + ay = f(x)$ (solution particulière donnée ou à chercher).\n- Résoudre l'équation linéaire du 2nd ordre à coefficients constants $ay'' + by' + cy = 0$ (3 cas selon $\\Delta$ de l'équation caractéristique).\n- Déterminer l'unique solution vérifiant des conditions initiales.",
+      "- Résoudre les équations différentielles linéaires du 1er ordre $y' = ay + b$ (et $y' + ay = f(x)$ par variation ou solution particulière).\n- Résoudre les équations différentielles linéaires du 2nd ordre à coefficients constants $y'' + ay' + by = 0$ (3 cas de l'équation caractéristique).",
     programContents:
-      "- Équations différentielles du 1er ordre : $y' = ay$ et $y' = ay + b$.\n- Équations différentielles du 2nd ordre : $ay'' + by' + cy = 0$ (racines réelles distinctes, double, complexes conjuguées).\n- Problème de Cauchy (conditions initiales).",
-    pedagogicalGuidelines: "Relier aux applications physiques (charge/décharge RC, oscillateur RLC). Les équations non linéaires ou d'ordre $\\ge 3$ sont hors programme.",
+      "- Équation différentielle linéaire du 1er ordre $y' = ay + b$ ($a \\neq 0$) et existence d'une unique solution vérifiant $y(x_0) = y_0$.\n- Équation avec second membre $y' + ay = f(x)$ (méthode guidée par solution particulière).\n- Équation linéaire homogène du 2nd ordre à coefficients constants $ay'' + by' + cy = 0$ : équation caractéristique $ar^2+br+c=0$ et les trois cas ($\\Delta > 0$, $\\Delta = 0$, $\\Delta < 0$).",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, les élèves doivent savoir démontrer les formules de résolution du 1er ordre (via la fonction auxiliaire $z(x) = y(x)e^{-ax}$) et maîtriser parfaitement les 3 cas du 2nd ordre avec conditions initiales $y(x_0)=\\alpha, y'(x_0)=\\beta$.",
     prerequisites: "- Primitives, exponentielle et nombres complexes (2BAC SM).",
-    extensions: "- Physique (électricité/mécanique) et études supérieures.",
+    extensions: "- Physique (circuits RC/RL/RLC, oscillateur mécanique) et enseignement supérieur.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
@@ -177,31 +282,67 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Résoudre $y' = ay$ puis $y' = ay + b$ (par changement $z = y + \\frac{b}{a}$) et traiter l'équation du 2nd ordre via l'équation caractéristique $ar^2 + br + c = 0$.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Équations différentielles du 1er ordre :")}\n${red("2) Équations différentielles du 2nd ordre :")}`,
-          evalEnseignant: "- Proposer des résolutions avec conditions initiales (y compris $y'' + \\omega^2 y = 0$).",
+          warmup: "- Quelles fonctions sont égales à $3$ fois leur dérivée ?",
+          tissageEnseignant:
+            "- Démontrer la solution générale de $y' = ay$ puis de $y' = ay + b$ ($a\\neq 0$)\n- Résoudre une équation du 1er ordre avec second membre $f(x)$ à l'aide d'une solution particulière",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Équations différentielles du 1er ordre :")}`,
+          evalEnseignant: "- Faire déterminer la solution particulière vérifiant $y(x_0) = y_0$ et résoudre un problème guidé",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Résoudre $(E_1) : 2y' + 4y = 12$ avec $y(0) = 5$.\n` +
-            "2) Chercher les solutions de $(E_2) : y'' - 3y' + 2y = 0$ de la forme $y(x) = e^{rx}$. En déduire l'équation caractéristique.",
-          `${red("Application :")} Résoudre :\n` +
-            "$a)\\; y'' + 4y' + 4y = 0$ avec $y(0)=1, y'(0)=0$ ; $b)\\; y'' - 2y' + 5y = 0$ ; $c)\\; y'' + 9y = 0$.",
+          `${red("Activité :")} 1) Résoudre $(E_1) : 2y' + 4y = 6$ puis trouver la solution vérifiant $y(0) = 5$.\n` +
+            "2) Soit $(E_2) : y' - 2y = x e^{2x}$. Chercher une solution particulière de la forme $y_p(x) = (ax^2 + bx)e^{2x}$ puis résoudre $(E_2)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Équation du 1er ordre $y' = ay + b$ ($a \\neq 0$) :")}`,
-          "La solution générale sur $\\mathbb{R}$ est **$y(x) = \\lambda e^{ax} - \\frac{b}{a}$** ($\\lambda \\in \\mathbb{R}$).",
-          `${red("2) Équation du 2nd ordre $ay'' + by' + cy = 0$ ($a \\neq 0$) :")}`,
-          "On résout l'équation caractéristique **$ar^2 + br + c = 0$** de discriminant $\\Delta = b^2 - 4ac$ :\n" +
-            "• **$\\Delta > 0$** (racines réelles $r_1 \\neq r_2$) : $y(x) = \\alpha e^{r_1 x} + \\beta e^{r_2 x}$.\n" +
-            "• **$\\Delta = 0$** (racine double $r_0$) : $y(x) = (\\alpha x + \\beta)e^{r_0 x}$.\n" +
-            "• **$\\Delta < 0$** (racines $p \\pm iq$) : $y(x) = e^{px}(\\alpha\\cos(qx) + \\beta\\sin(qx))$ ($\\alpha, \\beta \\in \\mathbb{R}$).",
+          `${red("I. Équations différentielles du 1er ordre :")}`,
+          `${green("1) Équation $y' = ay + b$ ($a, b \\in \\mathbb{R}$, $a \\neq 0$) :")} Les solutions sur $\\mathbb{R}$ sont les fonctions :\n` +
+            "$$y(x) = C\\, e^{ax} - \\frac{b}{a} \\qquad (C \\in \\mathbb{R})$$\n" +
+            "• Pour tout couple $(x_0, y_0) \\in \\mathbb{R}^2$, il existe une **unique** solution vérifiant $y(x_0) = y_0$.",
+          `${green("2) Avec second membre $y' + ay = f(x)$ :")} Si $y_p$ est une solution particulière connue, toute solution s'écrit $y(x) = C e^{-ax} + y_p(x)$.`,
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des exercices avec second membre (fonction particulière guidée) et applications aux oscillateurs."),
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "3 h",
+        planification: makePlanif({
+          warmup: "- En posant $y(x) = e^{rx}$, quelle équation en $r$ obtient-on pour $y'' + ay' + by = 0$ ?",
+          tissageEnseignant:
+            "- Introduire l'équation caractéristique $r^2 + ar + b = 0$ et son discriminant $\\Delta = a^2 - 4b$\n- Donner la forme générale des solutions réelles dans les 3 cas ($\\Delta > 0, = 0, < 0$) et déterminer $(\\alpha, \\beta)$ par conditions initiales",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Équations différentielles du 2nd ordre $y'' + ay' + by = 0$ :")}`,
+          evalEnseignant: "- Faire résoudre un cas de chaque discriminant avec conditions initiales",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Résoudre sur $\\mathbb{R}$ :\n` +
+            "1) $y'' - 5y' + 6y = 0$ avec $y(0) = 1, y'(0) = 0$ ;\n" +
+            "2) $y'' + 4y' + 4y = 0$ ;\n" +
+            "3) $y'' - 2y' + 5y = 0$ avec $y(0) = 2, y'(0) = 4$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("II. Équations différentielles linéaires du 2nd ordre :")}`,
+          `Pour $y'' + ay' + by = 0$, soit $(E_c) : r^2 + ar + b = 0$ de discriminant $\\Delta = a^2 - 4b$ :\n` +
+            `<table class="fiche-table"><thead><tr><th>Discriminant $\\Delta$</th><th>Racines de $(E_c)$</th><th>Solution générale réelle sur $\\mathbb{R}$</th></tr></thead><tbody>` +
+            `<tr><td>$\\Delta > 0$</td><td>$r_1 \\neq r_2$ réelles</td><td>$y(x) = \\alpha e^{r_1 x} + \\beta e^{r_2 x}$</td></tr>` +
+            `<tr><td>$\\Delta = 0$</td><td>$r_0$ réelle double</td><td>$y(x) = (\\alpha x + \\beta)e^{r_0 x}$</td></tr>` +
+            `<tr><td>$\\Delta < 0$</td><td>$p \\pm i q$ ($q > 0$)</td><td>$y(x) = e^{px}(\\alpha\\cos(qx) + \\beta\\sin(qx))$</td></tr></tbody></table>`,
+        ].join("<br><br>"),
+        notes: "",
+      },
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Résoudre $y' + 3y = e^{-3x}$ sur $\\mathbb{R}$ en cherchant $y_p(x) = axe^{-3x}$.`,
+          `${blue("Exercice 2 :")} Résoudre $y'' + 9y = 0$ vérifiant $y(\\frac{\\pi}{6}) = 2$ et $y'(\\frac{\\pi}{6}) = 0$.`,
+          `${blue("Exercice 3 :")} Résoudre $y'' + 2y' + y = x + 3$ (chercher une solution particulière affine $y_p = mx+p$).`,
+          `${red("Points de vigilance :")} Dans le cas $\\Delta < 0$, ne pas confondre la partie réelle $p$ (dans $e^{px}$) et la partie imaginaire $q$ (dans $\\cos qx, \\sin qx$).`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S2-10
+  // =========================================================================
+  // 2SM-S2-10 : Arithmétique (14h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -210,68 +351,101 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
     duration: "14h",
     textbook: TEXTBOOK,
     capacities:
-      "- Appliquer l'identité et le théorème de Bézout ($a \\wedge b = 1 \\iff \\exists u,v \\in \\mathbb{Z},\\; au+bv=1$) et le théorème de Gauss.\n- Résoudre complètement les équations diophantiennes $ax + by = c$.\n- Utiliser le théorème fondamental de l'arithmétique, le petit théorème de Fermat ($a^{p-1} \\equiv 1 \\,[p]$), les systèmes de congruences et la numération en base $b$.",
+      "- Appliquer l'identité de Bézout, le théorème de Bézout et le théorème de Gauss.\n- Résoudre les équations diophantiennes $ax + by = c$.\n- Appliquer le théorème fondamental de l'arithmétique et le petit théorème de Fermat ($a^{p-1} \\equiv 1 [p]$).",
     programContents:
-      "- Théorème de Bézout, théorème de Gauss et corollaires.\n- Équations diophantiennes $ax + by = c$.\n- Nombres premiers, décomposition unique et infinité des nombres premiers.\n- Petit théorème de Fermat, inversibilité dans $\\mathbb{Z}/n\\mathbb{Z}$ et systèmes de congruences.\n- Systèmes de numération en base $b \\ge 2$.",
-    pedagogicalGuidelines: "Inclure l'étude de l'inversibilité dans $\\mathbb{Z}/n\\mathbb{Z}$ (inversible $\\iff x \\wedge n = 1$) et les applications cryptographiques (RSA simple guidé).",
+      "- Identité et théorème de Bézout ($a\\wedge b = 1 \\iff \\exists u, v \\in \\mathbb{Z},\\; au+bv = 1$) ; théorème de Gauss ; équations diophantiennes $ax+by=c$.\n- Nombres premiers, décomposition en facteurs premiers, infinité des nombres premiers ; PGCD/PPCM.\n- Petit théorème de Fermat, inversibilité dans $\\mathbb{Z}/n\\mathbb{Z}$ ($\\bar{a}$ inversible $\\iff a\\wedge n=1$) et numération en base $b$.",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, ce chapitre (30% de l'épreuve de Mathématiques au Bac SM avec les structures!) exige la maîtrise parfaite d'Euclide étendu, des équations diophantiennes, des systèmes de congruences (Théorème Chinois via Bézout) et du petit théorème de Fermat (utilisé en cryptographie RSA).",
     prerequisites: "- Arithmétique dans $\\mathbb{Z}$ (1BAC SM S2).",
-    extensions: "- Structures algébriques (anneaux $\\mathbb{Z}/n\\mathbb{Z}$ en 2BAC SM).",
+    extensions: "- Structures algébriques ($\mathbb{Z}/n\\mathbb{Z}$) et cryptographie.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Démontrer Bézout (à partir du plus petit élément positif de $\{au+bv\}$) et Gauss, puis systématiser la résolution de $ax + by = c$.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Théorèmes de Bézout et de Gauss :")}\n${red("2) Équations diophantiennes $ax + by = c$ :")}`,
-          evalEnseignant: "- Proposer des résolutions d'équations diophantiennes via Euclide étendu.",
+          warmup: "- Comment calculer $\\text{pgcd}(120, 42)$ par l'algorithme d'Euclide ?",
+          tissageEnseignant:
+            "- Démontrer l'identité de Bézout ($d = au + bv$) et le théorème de Bézout ($a\\wedge b = 1$)\n- Démontrer le théorème de Gauss et résoudre complètement l'équation diophantienne $ax + by = c$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Théorèmes de Bézout, Gauss et équations diophantiennes :")}`,
+          evalEnseignant: "- Faire résoudre $17x - 12y = 5$ et un système de deux congruences",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Montrer par l'algorithme d'Euclide que $17$ et $12$ sont premiers entre eux et trouver $u, v \\in \\mathbb{Z}$ tels que $17u + 12v = 1$.\n` +
-            "2) En déduire une solution particulière puis toutes les solutions dans $\\mathbb{Z}^2$ de $17x + 12y = 5$.",
-          `${red("Application :")} Résoudre dans $\\mathbb{Z}^2$ : $15x - 24y = 9$ puis $7x - 5y = 1$.`,
+          `${red("Activité :")} 1) Utiliser l'algorithme d'Euclide étendu pour trouver $(u_0, v_0)$ tel que $23u_0 + 17v_0 = 1$.\n` +
+            "2) Résoudre dans $\\mathbb{Z}^2$ l'équation diophantienne : $23x + 17y = 4$.\n" +
+            "3) En déduire les entiers $x$ tels que $\\begin{cases} x \\equiv 3\\;[23] \\\\ x \\equiv 7\\;[17] \\end{cases}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Bézout et Gauss :")}`,
-          "• **Bézout :** $a \\wedge b = 1 \\iff \\exists (u;v) \\in \\mathbb{Z}^2,\\; au + bv = 1$ (plus généralement $d = a \\wedge b \\implies d = au + bv$).\n" +
-            "• **Gauss :** Si $a \\mid bc$ et $a \\wedge b = 1$, alors **$a \\mid c$**.\n" +
-            "• **Corollaire :** Si $a \\mid c$, $b \\mid c$ et $a \\wedge b = 1$, alors $ab \\mid c$.",
-          `${red("2) Équation $ax + by = c$ dans $\\mathbb{Z}^2$ :")}`,
-          "1) Elle admet des solutions ssi $d = (a \\wedge b)$ divise $c$. 2) Diviser par $d$ pour se ramener au cas premier entre eux. 3) Trouver $(x_0; y_0)$ particulière, puis soustraire et appliquer Gauss.",
+          `${red("I. Bézout, Gauss et équations diophantiennes :")}`,
+          `${green("1) Bézout :")} $a \\wedge b = d \\implies \\exists(u,v)\\in\\mathbb{Z}^2,\\; au+bv = d$. En particulier : **$a \\wedge b = 1 \\iff \\exists(u,v)\\in\\mathbb{Z}^2,\\; au+bv = 1$**.\n` +
+            `${green("2) Gauss :")} Si $a \\mid bc$ et $a \\wedge b = 1$, alors **$a \\mid c$**. De plus, si $a\\mid c$, $b\\mid c$ et $a\\wedge b=1$, alors $ab \\mid c$.\n` +
+            `${green("3) Équation $ax + by = c$ :")} Elle admet des solutions dans $\\mathbb{Z}^2$ ssi $(a\\wedge b) \\mid c$. Après division par $d = a\\wedge b$ et obtention d'une solution particulière $(x_0, y_0)$, toutes les solutions sont $(x_0 + k b',\\; y_0 - k a')$ ($k \\in \\mathbb{Z}$).`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Démontrer le petit théorème de Fermat, caractériser les éléments inversibles de $\\mathbb{Z}/n\\mathbb{Z}$ et travailler sur la numération en base $b$.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Petit théorème de Fermat et inversibilité dans $\\mathbb{Z}/n\\mathbb{Z}$ :")}\n${red("4) Numération en base $b$ :")}`,
-          evalEnseignant: "- Proposer des équations modulo $p$ via Fermat et des conversions de bases.",
+          warmup: "- Comment montrer que $2^{p} - 2$ est multiple de $p$ pour $p = 3, 5, 7$ ?",
+          tissageEnseignant:
+            "- Consolider le théorème fondamental de l'arithmétique et la formule $\\text{pgcd}(a,b)\\cdot\\text{ppcm}(a,b) = |ab|$\n- Démontrer le **petit théorème de Fermat** et étudier l'inversibilité dans $\\mathbb{Z}/n\\mathbb{Z}$",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Nombres premiers, petit théorème de Fermat et $\\mathbb{Z}/n\\mathbb{Z}$ :")}`,
+          evalEnseignant: "- Faire résoudre $x^{17} \\equiv 5\\;[23]$ (RSA simplifié) et montrer qu'un nombre est premier ou non",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $p$ un nombre premier et $a \\not\\equiv 0 \\,[p]$. Montrer que les $p-1$ restes de $a, 2a, \\dots, (p-1)a$ modulo $p$ sont deux à deux distincts et non nuls, puis en multiplier les congruences pour déduire $a^{p-1} \\equiv 1 \\,[p]$.`,
-          `${red("Application :")} 1) Déterminer le reste de $2^{2026}$ modulo $11$.\n` +
-            "2) Résoudre dans $\\mathbb{Z}$ le système $\\begin{cases} x \\equiv 2 \\,[5] \\\\ x \\equiv 3 \\,[7] \\end{cases}$ et convertir $\\overline{134}^{(5)}$ en base $10$.",
+          `${red("Activité :")} 1) Montrer par Fermat que $2^{100} \\equiv 16\\;[17]$ et résoudre $5x \\equiv 3\\;[17]$.\n` +
+            "2) Soit $p$ un premier impair tel que $p \\equiv 3\\;[4]$. Montrer que $x^2 + y^2 \\equiv 0\\;[p] \\implies p \\mid x$ et $p \\mid y$ (en supposant par l'absurde $p \\nmid x$ et en utilisant $x^{p-1} \\equiv 1\\;[p]$).",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Petit théorème de Fermat :")}`,
-          "Si $p$ est **premier** :\n" +
-            "• Pour tout $a \\in \\mathbb{Z}$ : $a^p \\equiv a \\,[p]$.\n" +
-            "• Si de plus $p \\nmid a$ ($a \\wedge p = 1$) : **$a^{p-1} \\equiv 1 \\,[p]$**.\n" +
-            "• Dans $\\mathbb{Z}/n\\mathbb{Z}$, $\\bar{a}$ est inversible ssi $a \\wedge n = 1$ (donc $\\mathbb{Z}/p\\mathbb{Z}$ est un corps ssi $p$ est premier).",
-          `${red("4) Numération en base $b \\ge 2$ :")}`,
-          "Tout $N \\in \\mathbb{N}^*$ s'écrit de manière unique $N = \\overline{a_k a_{k-1}\\dots a_0}^{(b)} = \\sum_{i=0}^k a_i b^i$ avec $0 \\le a_i < b$ et $a_k \\neq 0$.",
+          `${red("II. Nombres premiers et petit théorème de Fermat :")}`,
+          `${green("1) Petit théorème de Fermat :")} Si $p$ est **premier** :\n` +
+            "• $\\forall a \\in \\mathbb{Z}$, **$a^p \\equiv a\\;[p]$** ;\n" +
+            "• Si de plus $p \\nmid a$ ($a \\wedge p = 1$), alors **$a^{p-1} \\equiv 1\\;[p]$**.\n" +
+            `${green("2) Inversibilité dans $\\mathbb{Z}/n\\mathbb{Z}$ :")} $\\bar{a}$ est inversible dans $\\mathbb{Z}/n\\mathbb{Z}$ ssi $a \\wedge n = 1$ (son inverse est la classe $\\bar{u}$ issue de $au + nv = 1$). Si $n$ est premier, tout élément non nul est inversible.`,
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des problèmes d'arithmétique typés Bac SM (Fermat, inverses modulo $p$, restes chinois et cryptographie affine)."),
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "3 h 30",
+        planification: makePlanif({
+          warmup: "- Comment s'écrit l'entier $13$ en base $2$ (binaire) ?",
+          tissageEnseignant:
+            "- Développer la numération en base $b \\ge 2$ et les critères de divisibilité\n- Traiter des problèmes d'arithmétique typés Bac SM (système de congruences, Fermat, Gauss)",
+          tracesEnseignant: `- Présenter le cours :\n${red("III. Systèmes de numération en base $b$ :")}`,
+          evalEnseignant: "- Faire convertir entre base 10 et base $b$ et étudier la divisibilité en base $b$",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} 1) Convertir $(2025)_{10}$ en base $16$ et $(101101)_2$ en base $10$.\n` +
+            "2) Dans une base $b > 4$, montrer que $(121)_b$ est toujours un carré parfait.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Numération en base $b \\ge 2$ :")}`,
+          `${green("Développement unique :")} Tout $N \\in \\mathbb{N}^*$ s'écrit de manière unique $N = \\overline{a_k a_{k-1}\\dots a_0}^{(b)} = \\sum_{i=0}^{k} a_i b^i$ avec $0 \\le a_i < b$ et $a_k \\neq 0$ (divisions euclidiennes successives par $b$).`,
+        ].join("<br><br>"),
+        notes: "",
+      },
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Résoudre $71x - 19y = 3$ dans $\\mathbb{Z}^2$.`,
+          `${blue("Exercice 2 (Bac SM) :")} Montrer que si $n \\wedge 7 = 1$, $n^{12} - 1$ est divisible par $91 = 7 \\times 13$ ? Vérifier plutôt par $7$ et $13$ : $n \\wedge 91 = 1 \\implies 91 \\mid n^{12} - 1$.`,
+          `${blue("Exercice 3 :")} Résoudre dans $\\mathbb{Z}$ : $x^{11} \\equiv 4\\;[19]$ (trouver l'inverse de $11$ modulo $18$).`,
+          `${red("Points de vigilance :")} Pour appliquer Fermat $a^{p-1} \\equiv 1\\;[p]$, TOUJOURS vérifier que $p$ est premier ET que $p$ ne divise pas $a$ !`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S2-11
+  // =========================================================================
+  // 2SM-S2-11 : Structures algébriques (12h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -280,62 +454,79 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
     duration: "12h",
     textbook: TEXTBOOK,
     capacities:
-      "- Étudier une loi de composition interne (associativité, commutativité, neutre, symétrique) et ses propriétés.\n- Démontrer qu'un ensemble muni d'une loi est un groupe ou un sous-groupe, et utiliser les morphismes de groupes.\n- Reconnaître et étudier les structures d'anneau (unitaire, commutatif, intègre) et de corps sur $\\mathbb{Z}/n\\mathbb{Z}$, $M_2(\\mathbb{R})$ et $\\mathbb{C}$.",
+      "- Étudier une loi de composition interne (associativité, commutativité, élément neutre, symétrique) et les morphismes.\n- Reconnaître un groupe, un sous-groupe, un anneau (commutatif, unitaire, intègre) et un corps.",
     programContents:
-      "- Loi de composition interne (LCI), partie stable, loi induite.\n- Structure de groupe et caractérisation d'un sous-groupe ($x \\cdot y^{-1} \\in H$).\n- Morphismes (homomorphismes) de groupes et isomorphismes.\n- Anneaux et corps : $(\\mathbb{Z}/n\\mathbb{Z}, +, \\times)$, $(M_2(\\mathbb{R}), +, \\times)$ et corps des nombres complexes.",
-    pedagogicalGuidelines: "Appuyer fortement l'étude des structures sur les matrices $2\\times 2$, les complexes et $\\mathbb{Z}/n\\mathbb{Z}$. La théorie de Galois et les groupes quotients formels sont hors programme.",
-    prerequisites: "- Logique, ensembles et applications, arithmétique (1BAC/2BAC SM).",
-    extensions: "- Espaces vectoriels (2BAC SM S2).",
+      "- Loi de composition interne (LCI) : partie stable, associativité, commutativité, neutre, symétrique, distributivité.\n- Structure de **groupe**, sous-groupes ($H\\neq\\emptyset$ et $\\forall x,y\\in H, xy^{-1}\\in H$) et **morphismes de groupes**.\n- Structures d'**anneau** (commutatif, unitaire, diviseurs de zéro, anneau intègre) et de **corps** ; exemples $(M_2(\\mathbb{R}), +, \\times)$ et $(\\mathbb{Z}/n\\mathbb{Z}, +, \\times)$.",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, concrétiser systématiquement sur les lois sur $\\mathbb{R}$, les matrices carrées d'ordre 2 et $\\mathbb{Z}/n\\mathbb{Z}$. Ne pas aborder les groupes quotients formels ni la théorie de Galois.",
+    prerequisites: "- Logique, ensembles/applications (1BAC SM) et matrices/arithmétique.",
+    extensions: "- Espaces vectoriels (2BAC SM S2) et algèbre générale.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Définir LCI, associativité, neutre, symétrique, groupe et morphisme de groupes, puis pratiquer sur des lois sur $\\mathbb{R}$ ou matrices.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Loi de composition interne et groupe :")}\n${red("2) Sous-groupes et morphismes de groupes :")}`,
-          evalEnseignant: "- Proposer des preuves de structure de groupe (ex. $x * y = xy + x + y$ sur $\\mathbb{R}\\setminus\\{-1\\}$) et isomorphismes ($\\exp : (\\mathbb{R},+) \\to (\\mathbb{R}_+^*,\\times)$).",
+          warmup: "- L'addition et la multiplication sur $\\mathbb{R}$ possèdent-elles un élément neutre ?",
+          tissageEnseignant:
+            "- Définir LCI, associativité, commutativité, neutre, symétrique et partie stable\n- Introduire la structure de groupe, la caractérisation d'un sous-groupe et le morphisme de groupes",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Lois de composition interne, groupes et morphismes :")}`,
+          evalEnseignant: "- Faire montrer qu'une loi $x*y = x + y - xy$ confère une structure de groupe et trouver un isomorphisme vers $(\\mathbb{R}^*, \\times)$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On munit $G = ]-1; 1[$ de la loi $x * y = \\frac{x + y}{1 + xy}$.\n` +
-            "1) Montrer que $*$ est une LCI associative et commutative dans $G$.\n2) Vérifier que $(G, *)$ est un groupe abélien.",
-          `${red("Application :")} Soit $f : (\\mathbb{R}, +) \\to (\\mathbb{C}^*, \\times)$ définie par $f(x) = e^{ix}$. Montrer que $f$ est un morphisme de groupes et déterminer son noyau et son image.`,
+          `${red("Activité :")} Sur $E = \\mathbb{R} \\setminus \\{1\\}$, on définit la loi $*$ par $x * y = x + y - xy$.\n` +
+            "1) Vérifier que $*$ est une LCI sur $E$.\n" +
+            "2) Étudier $f : (\\mathbb{R}^*, \\times) \\to (E, *)$ définie par $f(t) = 1 - t$ ; montrer que $f$ est un isomorphisme de groupes et en déduire la structure de $(E, *)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Structure de groupe $(G, *)$ :")}`,
-          "$(G, *)$ est un **groupe** ssi $*$ est une LCI sur $G$, **associative**, possédant un **élément neutre $e$**, et telle que **tout $x \\in G$ admet un symétrique $x'$** ($x * x' = x' * x = e$). Il est **commutatif (abélien)** si $x*y=y*x$.",
-          `${red("2) Sous-groupe et morphisme :")}`,
-          "• **Sous-groupe ($H \\subset G$) :** $H \\neq \\emptyset$ et $\\forall x, y \\in H,\\; x * y^{-1} \\in H$.\n" +
-            "• **Morphisme :** $f : (G, *) \\to (G', \\top)$ tel que $\\forall x, y \\in G,\\; f(x * y) = f(x) \\top f(y)$ (transporte neutre et symétrique).",
+          `${red("I. Groupes, sous-groupes et morphismes :")}`,
+          `${green("1) Groupe $(G, *)$ :")} $*$ LCI sur $G$, associative, admettant un neutre $e$, et tout élément $x \\in G$ admet un symétrique $x' \\in G$. (Si de plus $*$ est commutative : groupe commutatif / abélien).\n` +
+            `${green("2) Sous-groupe :")} $H \\subset G$ est un sous-groupe ssi $H \\neq \\emptyset$ (ex. $e\\in H$) et $\\forall (x,y)\\in H^2,\\; x * y' \\in H$.\n` +
+            `${green("3) Morphisme $f : (G, *) \\to (G', \\top)$ :")} $\\forall (x,y)\\in G^2,\\; f(x*y) = f(x)\\top f(y)$ ($f(e)=e'$ et $f(x^{-1})=(f(x))^{-1}$). Un morphisme bijectif est un **isomorphisme** (qui transfère la structure).`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Définir anneau et corps, insister sur les diviseurs de zéro dans $M_2(\\mathbb{R})$ et $\\mathbb{Z}/n\\mathbb{Z}$ pour distinguer anneau intègre et corps.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Structures d'anneau et de corps :")}\n${red("4) Exemples fondamentaux : $M_2(\\mathbb{R})$ et $\\mathbb{Z}/n\\mathbb{Z}$ :")}`,
-          evalEnseignant: "- Proposer l'étude d'un sous-anneau ou sous-corps de matrices $M_2(\\mathbb{R})$.",
+          warmup: "- Comment montrer qu'une matrice $2\\times 2$ est inversible ?",
+          tissageEnseignant:
+            "- Définir anneau $(A, +, \\times)$, anneau unitaire, commutatif, diviseurs de zéro et anneau **intègre**\n- Définir **corps** $(K, +, \\times)$ et étudier $(M_2(\\mathbb{R}), +, \\times)$ ainsi que $(\\mathbb{Z}/p\\mathbb{Z}, +, \\times)$",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Structures d'anneau et de corps :")}`,
+          evalEnseignant: "- Faire identifier diviseurs de zéro et nilpotents dans $M_2(\\mathbb{R})$ et $\\mathbb{Z}/n\\mathbb{Z}$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $M(a,b) = \\begin{pmatrix} a & -b \\\\ b & a \\end{pmatrix}$ ($a,b \\in \\mathbb{R}$) et $E = \\{M(a,b) / a,b \\in \\mathbb{R}\\}$. Montrer que $(E, +, \\times)$ est un anneau commutatif unitaire, et même un corps isomorphe à $\\mathbb{C}$ via $\\varphi(a+ib) = M(a,b)$.`,
-          `${red("Application :")} Dans $(M_2(\\mathbb{R}), +, \\times)$, trouver deux matrices non nulles $A$ et $B$ telles que $AB = 0$. Qu'en déduit-on sur l'intégrité de $M_2(\\mathbb{R})$ ?`,
+          `${red("Activité :")} 1) Montrer que l'ensemble $E = \\left\\{ M(a,b) = \\begin{pmatrix} a & -b \\\\ b & a \\end{pmatrix} \\mid (a,b) \\in \\mathbb{R}^2 \\right\\}$ muni de $+$ et $\\times$ est isomorphe au corps $(\\mathbb{C}, +, \\times)$ via $\\varphi(a+ib) = M(a,b)$.\n` +
+            "2) Vérifier dans $\\mathbb{Z}/6\\mathbb{Z}$ que $\\bar{2} \\cdot \\bar{3} = \\bar{0}$ : l'anneau est-il intègre ? Qu'en est-il de $\\mathbb{Z}/5\\mathbb{Z}$ ?",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Anneau et Corps $(A, +, \\times)$ :")}`,
-          "• **Anneau :** $(A, +)$ est un groupe abélien, $\\times$ est associative et distributive par rapport à $+$. Il est **unitaire** s'il a un $1_A$, **intègre** s'il est sans diviseurs de zéro ($xy = 0 \\implies x=0 \\text{ ou } y=0$).\n" +
-            "• **Corps :** Anneau unitaire ($1_K \\neq 0_K$) dont tout élément non nul est **inversible** pour $\\times$. (Tout corps commutatif est intègre).",
+          `${red("II. Structures d'anneau et de corps :")}`,
+          `${green("1) Anneau $(A, +, \\times)$ :")} $(A, +)$ est un groupe commutatif (neutre $0_A$), $\\times$ est associative et distributive par rapport à $+$.\n` +
+            "• **Unitaire :** $\\times$ admet un neutre $1_A$. **Intègre :** anneau commutatif unitaire non nul sans diviseurs de zéro ($xy = 0_A \\implies x = 0_A \\text{ ou } y = 0_A$).\n" +
+            `${green("2) Corps $(K, +, \\times)$ :")} Anneau unitaire non réduit à $\\{0_K\\}$ dont **tout élément non nul est inversible** pour $\\times$.\n` +
+            "• Exemples : $(\\mathbb{Q}, +, \\times)$, $(\\mathbb{R}, +, \\times)$, $(\\mathbb{C}, +, \\times)$ et $(\\mathbb{Z}/p\\mathbb{Z}, +, \\times)$ lorsque **$p$ est premier**.",
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des exercices classiques du Bac SM : sous-anneaux matriciels, isomorphismes de groupes et arithmétique dans $\\mathbb{Z}/p\\mathbb{Z}$."),
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Dans $(\\mathbb{Z}/7\\mathbb{Z}, +, \\times)$, résoudre l'équation $\\bar{3}x + \\bar{2} = \\bar{5}$ et $x^2 - \\bar{1} = \\bar{0}$.`,
+          `${blue("Exercice 2 (Bac SM) :")} On munit $M_2(\\mathbb{R})$ des lois $+$ et $\\times$. Soit $H = \\left\\{ \\begin{pmatrix} x & 2y \\\\ y & x \\end{pmatrix} \\mid x^2 - 2y^2 = 1 \\right\\}$. Montrer que $(H, \\times)$ est un groupe commutatif.`,
+          `${blue("Exercice 3 :")} Montrer que si $(A, +, \\times)$ est un corps, alors il est nécessairement intègre.`,
+          `${red("Points de vigilance :")} Toujours vérifier l'existence d'un symétrique à gauche ET à droite lorsque la loi n'est pas commutative (ex. $M_2(\\mathbb{R})$).`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S2-12
+  // =========================================================================
+  // 2SM-S2-12 : Espaces vectoriels (10h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -344,12 +535,13 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
     duration: "10h",
     textbook: TEXTBOOK,
     capacities:
-      "- Reconnaître et prouver qu'un ensemble est un $\\mathbb{R}$-espace vectoriel ou un sous-espace vectoriel ($F \\neq \\emptyset$, $\\forall \\alpha,\\beta \\in \\mathbb{K},\\; \\alpha u + \\beta v \\in F$).\n- Étudier la liberté, le caractère générateur et extraire une base d'un espace vectoriel de dimension finie.\n- Déterminer les coordonnées d'un vecteur dans une base donnée et la dimension d'un sous-espace.",
+      "- Vérifier qu'un ensemble est un $\\mathbb{R}$-espace vectoriel ou un sous-espace vectoriel.\n- Étudier la liberté, le caractère générateur et former une base d'un espace vectoriel de dimension finie.",
     programContents:
-      "- Définition d'un $\\mathbb{K}$-espace vectoriel ($\\mathbb{K} = \\mathbb{R}$ ou $\\mathbb{C}$).\n- Sous-espaces vectoriels et combinaisons linéaires.\n- Familles libres, familles liées, familles génératrices.\n- Bases et dimension d'un espace vectoriel.",
-    pedagogicalGuidelines: "Travailler notamment sur $\\mathbb{R}^2$, $\\mathbb{R}^3$, $M_2(\\mathbb{R})$ et les espaces de polynômes ou de fonctions/suites. La diagonalisation relève des CPGE/Université.",
-    prerequisites: "- Structures algébriques, vecteurs de l'espace (1BAC/2BAC SM).",
-    extensions: "- Algèbre linéaire dans l'enseignement supérieur (CPGE / Licence).",
+      "- Loi de composition externe, définition d'un $\\mathbb{K}$-espace vectoriel ($\\mathbb{K}=\\mathbb{R}$ ou $\\mathbb{C}$) et règles de calcul.\n- Sous-espaces vectoriels (SEV) : caractérisation par stabilité de $\\lambda u + \\mu v$.\n- Combinaisons linéaires, familles libres (indépendance linéaire), familles génératrices, **bases** et **dimension finie** (coordonnées dans une base).",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, travailler sur des exemples concrets : $\\mathbb{R}^2$, $\\mathbb{R}^3$, $M_2(\\mathbb{R})$, polynômes $\\mathbb{R}_n[X]$ et espaces de fonctions. La diagonalisation et le théorème du rang relèvent du supérieur.",
+    prerequisites: "- Structures algébriques et vecteurs de l'espace.",
+    extensions: "- Algèbre linéaire en classes préparatoires (CPGE) et Université.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
@@ -358,48 +550,64 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Formaliser les $8$ axiomes de $\\mathbb{K}$-espace vectoriel et le critère efficace de sous-espace vectoriel.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Définition d'un $\\mathbb{K}$-espace vectoriel :")}\n${red("2) Sous-espaces vectoriels :")}`,
-          evalEnseignant: "- Proposer des preuves de sous-espaces vectoriels dans $\\mathbb{R}^3$, $M_2(\\mathbb{R})$ et $\\mathbb{R}_n[X]$.",
+          warmup: "- Quelle structure possède l'ensemble des vecteurs du plan avec $+$ et la multiplication par un réel $\\lambda \\in \\mathbb{R}$ ?",
+          tissageEnseignant:
+            "- Définir loi externe et $\\mathbb{K}$-espace vectoriel (8 axiomes)\n- Caractériser un sous-espace vectoriel $F \\subset E$ ($0_E \\in F$ et $\\forall u,v\\in F, \\forall \\alpha,\\beta\\in\\mathbb{K},\\; \\alpha u + \\beta v \\in F$)",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. $\\mathbb{K}$-espaces vectoriels et sous-espaces vectoriels :")}`,
+          evalEnseignant: "- Faire identifier si des sous-ensembles de $\\mathbb{R}^3$ ou $M_2(\\mathbb{R})$ sont des SEV",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Les ensembles suivants sont-ils des sous-espaces vectoriels de $\\mathbb{R}^3$ ?\n` +
-            "$F_1 = \\{(x,y,z) \\in \\mathbb{R}^3 / 2x - y + 3z = 0\\}$ ; $F_2 = \\{(x,y,z) \\in \\mathbb{R}^3 / x + y = 1\\}$ ; $F_3 = \\{(x,y,z) / x^2 + y^2 = 0\\}$.",
-          `${red("Application :")} Montrer que l'ensemble $S$ des matrices symétriques $2\\times 2$ et l'ensemble $E$ des suites vérifiant $u_{n+2} = u_{n+1} + u_n$ sont des $\\mathbb{R}$-espaces vectoriels.`,
+          `${red("Activité :")} Parmi les sous-ensembles suivants, dire lesquels sont des sous-espaces vectoriels de $\\mathbb{R}^3$ (ou $M_2(\\mathbb{R})$) :\n` +
+            "1) $F_1 = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x - 2y + 3z = 0\\}$ ; $\\quad$ 2) $F_2 = \\{(x, y, z) \\in \\mathbb{R}^3 \\mid x + y = 1\\}$ ;\n" +
+            "3) $F_3 = \\{ M(a,b) = \\begin{pmatrix} a & b \\\\ 0 & a+b \\end{pmatrix} \\mid a, b \\in \\mathbb{R} \\}$ dans $(M_2(\\mathbb{R}), +, \\cdot)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Espace vectoriel $(E, +, \\cdot)$ sur $\\mathbb{K}$ :")}`,
-          "$(E, +)$ est un groupe abélien, et la loi externe $\\mathbb{K} \\times E \\to E$ vérifie distributivité des deux côtés, associativité mixte $(\\alpha\\beta)\\cdot u = \\alpha\\cdot(\\beta\\cdot u)$ et $1 \\cdot u = u$.",
-          `${red("2) Caractérisation d'un sous-espace vectoriel $F \\subset E$ :")}`,
-          "$F$ est un **sous-espace vectoriel** de $E$ ssi : 1) $0_E \\in F$ (donc $F \\neq \\emptyset$) ; 2) $\\forall (\\alpha, \\beta) \\in \\mathbb{K}^2,\\; \\forall (u, v) \\in F^2,\\; \\alpha u + \\beta v \\in F$.",
+          `${red("I. $\\mathbb{K}$-espaces vectoriels et sous-espaces vectoriels :")}`,
+          `${green("1) $\\mathbb{K}$-espace vectoriel :")} Ensemble $E$ muni d'une addition interne (groupe commutatif, neutre $0_E$) et d'une loi externe $(\\lambda, u) \\mapsto \\lambda\\cdot u$ vérifiant associativité mixte, distributivités et $1\\cdot u = u$.\n` +
+            `${green("2) Caractérisation d'un SEV :")} $F \\subset E$ est un sous-espace vectoriel ssi **$0_E \\in F$** et $\\forall u, v \\in F,\\; \\forall \\alpha, \\beta \\in \\mathbb{K},\\; \\alpha u + \\beta v \\in F$.`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Définir famille libre/liée, famille génératrice, base et dimension finie, avec calcul de composantes.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Familles libres, génératrices, bases et dimension :")}`,
-          evalEnseignant: "- Proposer des tests de liberté dans $\\mathbb{R}^3$, $M_2(\\mathbb{R})$ et espaces de fonctions ($e^x, e^{2x}$).",
+          warmup: "- Pourquoi deux vecteurs non colinéaires suffisent-ils à repérer tout vecteur du plan ?",
+          tissageEnseignant:
+            "- Définir famille libre / liée, famille génératrice ($\\text{Vect}(u_1,\\dots,u_p)$) et base\n- Introduire la **dimension** $\\dim E$ et la caractérisation : en dimension $n$, toute famille libre (ou génératrice) de $n$ vecteurs est une base",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Familles libres, génératrices, bases et dimension :")}`,
+          evalEnseignant: "- Faire démontrer qu'une famille de 3 vecteurs de $\\mathbb{R}^3$ ou 2 matrices de $F_3$ est une base",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $F = \\{(x,y,z) \\in \\mathbb{R}^3 / x + 2y - z = 0\\}$. Trouver deux vecteurs $u_1, u_2 \\in F$ formant une famille génératrice, vérifier qu'elle est libre et en déduire $\\dim(F)$.`,
-          `${red("Application :")} Montrer que $\\mathcal{B} = \\left(M_1 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}, M_2 = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}, M_3 = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}\\right)$ est libre dans $M_2(\\mathbb{R})$.`,
+          `${red("Activité :")} 1) Dans $\\mathbb{R}^3$, montrer que $B = (u_1(1,1,0), u_2(0,1,1), u_3(1,0,1))$ est une base de $\\mathbb{R}^3$ et déterminer les coordonnées de $w(2, 3, -1)$ dans $B$.\n` +
+            "2) Donner une base et la dimension de $F = \\left\\{ \\begin{pmatrix} a & b \\\\ -b & a \\end{pmatrix} \\mid a, b \\in \\mathbb{R} \\right\\}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Liberté, génératrice et base :")}`,
-          "• **Libre :** $\\sum_{i=1}^p \\lambda_i e_i = 0_E \\implies \\lambda_1 = \\dots = \\lambda_p = 0$.\n" +
-            "• **Génératrice :** tout $x \\in E$ s'écrit $\\sum \\lambda_i e_i$.\n" +
-            "• **Base :** à la fois libre et génératrice (décomposition **unique**). Le nombre d'éléments d'une base est la **dimension** $\\dim(E)$ (ex. $\\dim(\\mathbb{R}^n) = n$, $\\dim(M_2(\\mathbb{R})) = 4$).",
+          `${red("II. Liberté, générativité, bases et dimension :")}`,
+          `${green("1) Définitions :")}\n` +
+            "• **Famille libre :** $\\sum_{i=1}^p \\lambda_i u_i = 0_E \\implies \\lambda_1 = \\dots = \\lambda_p = 0$. (Sinon elle est **liée**).\n" +
+            "• **Famille génératrice :** tout $x \\in E$ est combinaison linéaire de $(u_1, \\dots, u_p)$.\n" +
+            "• **Base :** famille à la fois **libre et génératrice** (tout $x\\in E$ s'y décompose de façon unique).\n" +
+            `${green("2) Dimension finie :")} Toutes les bases d'un EV de dimension finie ont même cardinal $n = \\dim E$. Dans ce cas : **libre de cardinal $n$ $\\iff$ génératrice de cardinal $n$ $\\iff$ base**.`,
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des exercices couplant structures algébriques matricielles, bases de sous-espaces de $M_2(\\mathbb{R})$ et espaces de fonctions."),
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Dans $\\mathbb{R}^3$, la famille $(1,2,3), (0,1,2), (2,3,4)$ est-elle libre ou liée ?`,
+          `${blue("Exercice 2 :")} Montrer que $(1, X-1, (X-1)^2)$ est une base de $\\mathbb{R}_2[X]$ et exprimer $P(X) = 2X^2 - 3X + 5$ dans cette base.`,
+          `${blue("Exercice 3 :")} Montrer que les vecteurs $u_1 = (1,1,1)$ et $u_2 = (1,-1,0)$ forment une base du plan $P : x + y - 2z = 0$ dans $\\mathbb{R}^3$.`,
+          `${red("Points de vigilance :")} Veiller à ne pas traiter la diagonalisation ni les endomorphismes (hors programme Bac SM).`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S2-13
+  // =========================================================================
+  // 2SM-S2-13 : Probabilités (12h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -408,10 +616,11 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
     duration: "12h",
     textbook: TEXTBOOK,
     capacities:
-      "- Calculer la probabilité d'événements en situation d'équiprobabilité à l'aide du dénombrement.\n- Calculer une probabilité conditionnelle $P_A(B)$, utiliser les arbres pondérés et la formule des probabilités totales.\n- Étudier l'indépendance de deux événements et d'épreuves répétées.\n- Déterminer la loi de probabilité d'une variable aléatoire discrète ($E(X), V(X), \\sigma(X)$) et appliquer la loi binomiale $\\mathcal{B}(n; p)$.",
+      "- Calculer des probabilités dans un espace fini, probabilités conditionnelles et formule des probabilités totales.\n- Étudier l'indépendance d'événements et d'épreuves répétées.\n- Déterminer la loi d'une variable aléatoire (espérance, variance, écart-type) et la loi binomiale.",
     programContents:
-      "- Expérience aléatoire, probabilité sur un univers fini, équiprobabilité.\n- Probabilité conditionnelle $P_A(B) = \\frac{P(A\\cap B)}{P(A)}$ et formule des probabilités totales.\n- Indépendance de deux événements ($P(A\\cap B) = P(A)P(B)$).\n- Variables aléatoires discrètes : loi, fonction de répartition, espérance, variance, écart-type.\n- Épreuves répétées de Bernoulli et loi binomiale.",
-    pedagogicalGuidelines: "Distinguer clairement les épreuves indépendantes (avec remise) des tirages successifs sans remise. Les lois continues (normale, exponentielle) ne font pas partie du programme marocain.",
+      "- Univers fini, probabilité, équiprobabilité (réinvestissement du dénombrement : $C_n^p, A_n^p, n^p$).\n- Probabilité conditionnelle $P_A(B) = \\frac{P(A\\cap B)}{P(A)}$, arbres pondérés, formule des probabilités totales et indépendance ($P(A\\cap B) = P(A)P(B)$).\n- Variable aléatoire discrète : loi de probabilité, espérance $E(X)$, variance $V(X)$, écart-type $\\sigma(X)$.\n- Schéma de Bernoulli et **loi binomiale** $\\mathcal{B}(n; p)$ : $P(X=k) = C_n^k p^k (1-p)^{n-k}$, $E(X)=np$, $V(X)=np(1-p)$.",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, distinguer nettement les épreuves indépendantes (schéma de Bernoulli) des tirages successifs sans remise. Les lois continues (normale, exponentielle) ne figurent pas au programme marocain du lycée.",
     prerequisites: "- Dénombrement (1BAC SM S2).",
     extensions: "- Statistiques inférentielles et probabilités supérieures.",
     didacticTools: TOOLS_LYCEE,
@@ -422,50 +631,62 @@ export const FICHES_2BAC_SM_S2: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Poser les axiomes de probabilité sur un univers fini $\\Omega$, traiter l'équiprobabilité et formaliser probabilités conditionnelles, probabilités totales et indépendance.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Probabilité sur un univers fini et équiprobabilité :")}\n${red("2) Probabilités conditionnelles, totales et indépendance :")}`,
-          evalEnseignant: "- Proposer des problèmes d'urnes (tirages conditionnés / deux urnes) et d'arbres pondérés.",
+          warmup: "- Quelle est la probabilité d'obtenir une somme égale à $7$ en lançant deux dés équilibrés ?",
+          tissageEnseignant:
+            "- Réviser équiprobabilité et propriétés ($P(\\bar{A})$, $P(A\\cup B)$)\n- Définir probabilité conditionnelle $P_A(B)$, formule des probabilités composées, formule des probabilités totales (arbres pondérés) et indépendance",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Probabilités conditionnelles et indépendance :")}`,
+          evalEnseignant: "- Faire résoudre un problème à deux urnes à l'aide d'un arbre pondéré",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On dispose de deux urnes : $U_1$ ($3$ rouges, $2$ noires) et $U_2$ ($2$ rouges, $4$ noires). On choisit une urne au hasard et on tire une boule.\n` +
-            "Calculer la probabilité de tirer une boule rouge, puis sachant qu'elle est rouge, la probabilité qu'elle provienne de $U_1$.",
-          `${red("Application :")} Une urne contient $4$ boules blanches et $6$ boules vertes. On tire simultanément $3$ boules. Calculer la probabilité des événements : $A$ : « $2$ blanches et $1$ verte » ; $B$ : « au moins $1$ blanche ».`,
+          `${red("Activité :")} Une urne $U_1$ contient $3$ boules rouges et $2$ vertes ; une urne $U_2$ contient $1$ rouge et $4$ vertes.\n` +
+            "On lance un dé : si le chiffre est $\\le 2$, on tire dans $U_1$, sinon dans $U_2$.\n" +
+            "1) Représenter la situation par un arbre pondéré et calculer $P(R)$ (probabilités totales).\n" +
+            "2) Sachant que la boule tirée est rouge, quelle est la probabilité qu'elle provienne de $U_1$ ?",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Espace probabilisé fini :")}`,
-          "• $P(\\Omega) = 1$, $P(\\emptyset) = 0$, $P(\\bar{A}) = 1 - P(A)$, $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.\n" +
-            "• **Équiprobabilité :** $P(A) = \\frac{\\text{card}(A)}{\\text{card}(\\Omega)}$.",
-          `${red("2) Conditionnement et indépendance :")}`,
-          "• **Conditionnelle ($P(A) > 0$) :** $P_A(B) = \\frac{P(A \\cap B)}{P(A)}$.\n" +
-            "• **Probabilités totales :** Si $(A_1, \\dots, A_n)$ est une partition de $\\Omega$, $P(B) = \\sum_{i=1}^n P(A_i) P_{A_i}(B)$.\n" +
-            "• **Indépendance :** $A$ et $B$ indépendants $\\iff P(A \\cap B) = P(A) \\times P(B)$.",
+          `${red("I. Probabilités conditionnelles et indépendance :")}`,
+          `${green("1) Probabilité conditionnelle et probabilités totales :")}\n` +
+            "• Si $P(A) > 0$, **$P_A(B) = \\frac{P(A \\cap B)}{P(A)}$**, d'où $P(A \\cap B) = P(A)\\, P_A(B)$.\n" +
+            "• **Probabilités totales :** si $(A_1, \\dots, A_n)$ est une partition de $\\Omega$, alors **$P(B) = \\sum_{i=1}^n P(A_i)\\, P_{A_i}(B)$**.\n" +
+            `${green("2) Indépendance :")} $A$ et $B$ sont **indépendants** ssi **$P(A \\cap B) = P(A)\\cdot P(B)$** (soit $P_A(B) = P(B)$ si $P(A)>0$).`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Définir variable aléatoire discrète $X$, calculer $E(X), V(X), \\sigma(X)$, puis caractériser la loi binomiale $\\mathcal{B}(n; p)$.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Variables aléatoires discrètes ($E(X), V(X), \\sigma(X)$) :")}\n${red("4) Loi binomiale :")}`,
-          evalEnseignant: "- Proposer des déterminations de lois de variables aléatoires et des applications du schéma de Bernoulli.",
+          warmup: "- Si on lance une pièce $10$ fois de suite, quelles valeurs peut prendre le nombre de Faces obtenues ?",
+          tissageEnseignant:
+            "- Définir variable aléatoire discrète, loi de probabilité, $E(X)$, $V(X) = E(X^2) - (E(X))^2$ et $\\sigma(X)$\n- Modéliser la répétition d'épreuves de Bernoulli indépendantes par la loi binomiale $\\mathcal{B}(n; p)$",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Variables aléatoires et loi binomiale $\\mathcal{B}(n; p)$ :")}`,
+          evalEnseignant: "- Faire établir la loi de $X$ sur un tirage simultané et calculer $P(X \\ge 1)$ en loi binomiale",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Une urne contient $5$ boules ($2$ rouges portant le $1$, $3$ noires portant le $2$). On tire simultanément $2$ boules et on note $X$ la somme des numéros obtenus. Déterminer la loi de $X$ et calculer $E(X)$ et $V(X)$.`,
-          `${red("Application :")} On répète $5$ fois de façon indépendante l'expérience précédente en comptant le nombre $Y$ de fois où l'on obtient $2$ boules rouges. Quelle loi suit $Y$ ? Calculer $P(Y \\ge 1)$, $E(Y)$ et $\\sigma(Y)$.`,
+          `${red("Activité :")} Une urne contient $4$ boules blanches et $6$ noires.\n` +
+            "1) On tire simultanément $3$ boules et on note $X$ le nombre de blanches tirées : donner la loi de $X$, $E(X)$ et $V(X)$.\n" +
+            "2) On répète $5$ fois un tirage d'une boule **avec remise** et on note $Y$ le nombre de blanches obtenues. Reconnaître la loi de $Y$, calculer $P(Y \\ge 1)$ et $E(Y)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Variables aléatoires discrètes :")}`,
-          "• **Loi de $X$ :** donner $X(\\Omega) = \\{x_1, \\dots, x_m\\}$ et $p_i = P(X = x_i)$ ($\\sum p_i = 1$).\n" +
-            "• **Espérance :** $E(X) = \\sum_{i=1}^m x_i p_i$.\n" +
-            "• **Variance et écart-type :** $V(X) = E(X^2) - (E(X))^2 = \\sum x_i^2 p_i - (E(X))^2$ et $\\sigma(X) = \\sqrt{V(X)}$.",
-          `${red("4) Loi binomiale $X \\sim \\mathcal{B}(n; p)$ :")}`,
-          "En répétant $n$ épreuves de Bernoulli indépendantes de probabilité de succès $p$ :\n" +
-            "$$P(X = k) = C_n^k p^k (1 - p)^{n - k} \\quad (0 \\le k \\le n) \\qquad ; \\qquad E(X) = np \\quad ; \\quad V(X) = np(1 - p)$$",
+          `${red("II. Variables aléatoires et loi binomiale :")}`,
+          `${green("1) Loi et paramètres d'une VA discrète $X$ :")} $X(\\Omega) = \\{x_1, \\dots, x_m\\}$ avec $\\sum p_i = 1$.\n` +
+            "• **Espérance :** $E(X) = \\sum_{i=1}^m x_i\\, P(X=x_i)$.\n" +
+            "• **Variance et écart-type :** $V(X) = E(X^2) - (E(X))^2 = \\sum p_i x_i^2 - (E(X))^2$ ; $\\sigma(X) = \\sqrt{V(X)}$.\n" +
+            `${green("2) Loi binomiale $\\mathcal{B}(n; p)$ :")} Répétition de $n$ épreuves de Bernoulli indépendantes de probabilité de succès $p$ :\n` +
+            "$$P(X = k) = C_n^k\\, p^k (1-p)^{n-k} \\quad (0\\le k\\le n) \\quad ; \\quad E(X) = np \\quad ; \\quad V(X) = np(1-p)$$",
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des sujets complets de probabilités du Baccalauréat National Sciences Mathématiques."),
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Une boîte contient $5$ jetons numérotés $(1, 1, 2, 2, 3)$. On tire successivement sans remise $2$ jetons. Soit $X$ le produit des numéros : donner la loi de $X$ et $E(X)$.`,
+          `${blue("Exercice 2 :")} Un tireur touche sa cible avec probabilité $p = 0{,}7$. Il effectue $4$ tirs indépendants. Calculer la probabilité qu'il touche la cible au moins $3$ fois.`,
+          `${blue("Exercice 3 (Bac SM) :")} On lance un dé équilibré ; si on obtient $6$, on s'arrête, sinon on tire dans une urne. Calculer la probabilité de gagner en reliant conditionnement et loi binomiale.`,
+          `${red("Points de vigilance :")} Toujours vérifier l'indépendance et la remise avant d'appliquer la loi binomiale (jamais sans remise !).`,
+        ].join("<br><br>")
+      ),
     ],
   },
 ];

@@ -2,7 +2,9 @@ import { EducationalLevel } from "@prisma/client";
 import {
   FicheSeedRecord,
   TOOLS_LYCEE,
+  blue,
   ggbBlock,
+  green,
   makeExercicesSession,
   makePlanif,
   red,
@@ -13,7 +15,9 @@ const STREAM = "SC_MATH_A";
 const TEXTBOOK = "Al Moufid en Mathématiques 2BAC SM";
 
 export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
-  // 2SM-S1-01
+  // =========================================================================
+  // 2SM-S1-01 : Limites et continuité (12h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -24,10 +28,11 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
     capacities:
       "- Étudier la continuité en un point, à droite/gauche, et sur un intervalle (opérations, composée).\n- Déterminer l'image d'un intervalle et appliquer le Théorème des Valeurs Intermédiaires (TVI) et la méthode de dichotomie.\n- Appliquer le théorème de la bijection, étudier $f^{-1}$, la racine $n$-ième $\\sqrt[n]{x}$ et la fonction $\\arctan x$.",
     programContents:
-      "- Continuité en un point et sur un intervalle ; prolongement par continuité.\n- Image d'un intervalle (segment) par une fonction continue ; TVI et dichotomie.\n- Théorème de la bijection et fonction réciproque $f^{-1}$.\n- Fonctions $\\sqrt[n]{x}$ ($n \\in \\mathbb{N}^*$) et $\\arctan x$.",
-    pedagogicalGuidelines: "Démontrer les propriétés exigées par les OP SM (image d'un intervalle, propriétés de $\\sqrt[n]{x}$, $\\arctan x + \\arctan(1/x) = \\pm\\frac{\\pi}{2}$). Développements limités et L'Hôpital sont hors programme.",
+      "- Continuité en un point, à droite/gauche, sur un intervalle ; prolongement par continuité.\n- Image d'un intervalle / d'un segment par une fonction continue ; Théorème des Valeurs Intermédiaires et méthode de dichotomie.\n- Fonction réciproque d'une fonction continue strictement monotone ; fonctions $\\sqrt[n]{x}$, puissances rationnelles $x^r$ et $\\arctan x$.",
+    pedagogicalGuidelines:
+      "Conformément aux Orientations Pédagogiques de 2BAC SM, démontrer le théorème de la bijection dans le cadre des propriétés des fonctions continues sur un intervalle, exploiter systématiquement la dichotomie pour encadrer une solution et maîtriser la fonction $\\arctan$ ($\arctan(x) + \\arctan(\\frac{1}{x}) = \\pm\\frac{\\pi}{2}$). Ne pas introduire les développements limités ni la règle de L'Hôpital.",
     prerequisites: "- Limites et fonctions (1BAC SM).",
-    extensions: "- Dérivation, suites, fonctions $\\ln$ et $\\exp$ (2BAC SM).",
+    extensions: "- Dérivation de $f^{-1}$, suites $u_{n+1} = f(u_n)$ et primitives/intégrales.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
@@ -36,22 +41,26 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Formaliser la continuité en $x_0$ (à droite/gauche), la continuité d'une composée et l'image d'un intervalle pour énoncer le TVI.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Continuité en un point et sur un intervalle :")}\n${red("2) Image d'un intervalle et Théorème des Valeurs Intermédiaires :")}`,
-          evalEnseignant: "- Proposer des études de continuité et des preuves d'existence/unicité de solutions d'équations.",
+          warmup: "- Quelle est la définition de $\\lim_{x\\to x_0} f(x) = f(x_0)$ ?",
+          tissageEnseignant:
+            "- Définir la continuité en $x_0$, à droite/gauche, le prolongement par continuité et la continuité sur un intervalle\n- Établir les théorèmes d'opérations et de composition ($g\\circ f$ continue)",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Continuité en un point et sur un intervalle :")}\n${green("- Continuité à droite/gauche et prolongement :")}\n${green("- Opérations et continuité d'une composée :")}`,
+          evalEnseignant: "- Faire étudier la continuité d'une fonction par morceaux avec $E(x)$ ou paramètre",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Montrer que l'équation $x^3 + x - 1 = 0$ admet une unique solution $\\alpha \\in ]0; 1[$, puis encadrer $\\alpha$ à $0{,}25$ près par dichotomie.`,
-          `${red("Application :")} Étudier la continuité de $f(x) = \\frac{\\sin(x - 1)}{x^2 - 1}$ ($x\\neq \\pm 1$) prolongée en $x = 1$ par $f(1) = \\frac{1}{2}$.`,
+          `${red("Activité :")} Soit $f(x) = \\begin{cases} \\frac{\\sqrt{x^2 + 3} - 2}{x - 1} & \\text{si } x > 1 \\\\ a x + \\frac{1}{2} & \\text{si } x \\le 1 \\end{cases}$.\n` +
+            "1) Calculer $\\lim_{x\\to 1^+} f(x)$.\n" +
+            "2) Déterminer la valeur de $a$ pour que $f$ soit continue en $1$.\n" +
+            "3) Étudier la continuité sur $[0; 2]$ de $g(x) = x - E(x)$ (en $0, 1, 2$).",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Continuité :")}`,
-          "• $f$ est **continue en $x_0$** ssi $\\lim_{x\\to x_0} f(x) = f(x_0)$ (soit $\\lim_{x\\to x_0^+} f(x) = \\lim_{x\\to x_0^-} f(x) = f(x_0)$).\n" +
-            "• Si $f$ est continue sur $I$ et $g$ continue sur $J$ avec $f(I) \\subset J$, alors $g \\circ f$ est continue sur $I$.",
-          `${red("2) Image d'un intervalle et TVI :")}`,
-          "• L'image d'un intervalle $[a; b]$ par une fonction continue est un segment $[m; M]$.\n" +
-            "• **TVI :** Si $f$ est continue sur $[a;b]$ et $k$ est compris entre $f(a)$ et $f(b)$, il existe $c \\in [a;b]$ tel que $f(c) = k$. Si de plus $f$ est **strictement monotone**, $c$ est **unique**.",
+          `${red("I. Continuité d'une fonction numérique :")}`,
+          `${green("1) Continuité en $x_0$ et sur un intervalle :")}\n` +
+            "• $f$ est **continue en $x_0 \\in D_f$** ssi $\\lim_{x\\to x_0} f(x) = f(x_0)$ (équivaut à $f$ continue à droite et à gauche en $x_0$).\n" +
+            "• Si $f$ n'est pas définie en $x_0$ mais $\\lim_{x\\to x_0} f(x) = \\ell \\in \\mathbb{R}$, on la prolonge par continuité en posant $\\tilde{f}(x_0) = \\ell$.\n" +
+            "• **Composition :** si $f$ est continue sur $I$ et $g$ est continue sur $J$ avec $f(I) \\subset J$, alors $g \\circ f$ est continue sur $I$.",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
@@ -59,42 +68,78 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
         title: "la séance 2",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Énoncer le théorème de la bijection, tracer $(C_{f^{-1}})$ par symétrie, puis étudier $\\sqrt[n]{x}$ et $\\arctan x$.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Fonction réciproque $f^{-1}$ :")}\n${red("4) Racine $n$-ième $\\sqrt[n]{x}$ et fonction $\\arctan$ :")}`,
-          evalEnseignant: "- Proposer des recherches de $f^{-1}(x)$, simplifications avec $\\sqrt[n]{x}$ et équations/limites avec $\\arctan$.",
+          warmup: "- Quelle est l'image de $[0; 2]$ par $x \\mapsto x^2$ puis par $x \\mapsto \\frac{1}{x}$ sur $]0; 2]$ ?",
+          tissageEnseignant:
+            "- Énoncer l'image d'un intervalle / segment par une fonction continue (cas monotone et continu)\n- Démontrer l'existence (et l'unicité si stricte monotonie) via le TVI et illustrer la dichotomie",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Image d'un intervalle et TVI :")}\n${green("- Image d'un segment $[a;b]$ et d'un intervalle :")}\n${green("- TVI et méthode de dichotomie :")}`,
+          evalEnseignant: "- Faire prouver l'existence et l'unicité d'une solution $\\alpha$ et l'encadrer à $10^{-1}$ près",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Tracer les courbes de $\\tan$ sur $]-\\frac{\\pi}{2}; \\frac{\\pi}{2}[$ et de sa réciproque $\\arctan$ sur $\\mathbb{R}$.` +
-            ggbBlock({
-              type: "plot",
-              caption: "Symétrie entre f(x) = x^3 sur [0;2] et sa réciproque x^(1/3) par rapport à y = x",
-              xMin: -0.5,
-              xMax: 4,
-              yMin: -0.5,
-              yMax: 4,
-              grid: true,
-              functions: [
-                { expr: "x^3", label: "x^3", color: "#2563eb", domain: [0, 1.58] },
-                { expr: "nthRoot(x, 3)", label: "x^(1/3)", color: "#dc2626", domain: [0, 4] },
-                { expr: "x", label: "y=x", color: "#94a3b8", dashed: true },
-              ],
-            }),
-          `${red("Application :")} 1) Résoudre dans $\\mathbb{R}$ : $\\sqrt[3]{x + 1} - \\sqrt[3]{x - 1} = 1$ ; $\\arctan(2x) + \\arctan(x) = \\frac{\\pi}{4}$.\n` +
-            "2) Montrer que $\\forall x > 0,\\; \\arctan(x) + \\arctan\\left(\\frac{1}{x}\\right) = \\frac{\\pi}{2}$.",
+          `${red("Activité :")} Soit $f(x) = x^3 + x - 1$ sur $\\mathbb{R}$.\n` +
+            "1) Montrer que l'équation $f(x) = 0$ admet une unique solution $\\alpha \\in ]0; 1[$.\n" +
+            "2) En appliquant la méthode de dichotomie, donner un encadrement de $\\alpha$ d'amplitude $0{,}25$.",
+          `${red("Application :")} Soit $g$ continue sur $[0; 1]$ telle que $g([0;1]) \\subset [0; 1]$. Montrer (en posant $h(x) = g(x) - x$) que $g$ admet au moins un point fixe dans $[0; 1]$.`,
         ].join("<br><br>"),
         cours: [
-          `${red("3) Théorème de la bijection :")}`,
-          "Si $f$ est **continue et strictement monotone** sur un intervalle $I$, elle réalise une **bijection** de $I$ sur $J = f(I)$. Sa réciproque $f^{-1} : J \\to I$ est continue et de **même monotonie** que $f$, et $(C_{f^{-1}})$ est symétrique de $(C_f)$ par rapport à $y = x$.",
-          `${red("4) Fonctions $\\sqrt[n]{x}$ et $\\arctan x$ :")}`,
-          "• Pour $n \\in \\mathbb{N}^*$, $\\sqrt[n]{\\cdot} : \\mathbb{R}^+ \\to \\mathbb{R}^+$ est la réciproque de $x \\mapsto x^n$ ($\\sqrt[n]{x} = x^{1/n}$). Limites : $\\lim_{x\\to +\\infty}\\sqrt[n]{x} = +\\infty$.\n" +
-            "• $\\arctan : \\mathbb{R} \\to ]-\\frac{\\pi}{2}; \\frac{\\pi}{2}[$ est impaire, strictement croissante, avec $\\lim_{\\pm\\infty}\\arctan x = \\pm\\frac{\\pi}{2}$ et $\\lim_{x\\to 0}\\frac{\\arctan x}{x} = 1$.",
+          `${red("II. Image d'un intervalle et Théorème des Valeurs Intermédiaires :")}`,
+          `${green("1) Image d'un intervalle :")}\n` +
+            "• L'image d'un intervalle par une fonction continue est un intervalle ; l'image d'un segment $[a; b]$ est un segment $[m; M]$.\n" +
+            "• Si $f$ est continue et strictement croissante (resp. décroissante) sur $[a; b[$, son image est $[f(a); \\lim_{b^-} f[$ (resp. $]\\lim_{b^-} f; f(a)]$).",
+          `${green("2) TVI et corollaire :")} Si $f$ est continue sur $[a; b]$ et $f(a)\\cdot f(b) < 0$, il existe au moins $c \\in ]a; b[$ tel que $f(c) = 0$. Si de plus $f$ est **strictement monotone** sur $[a; b]$, ce réel $c$ est **unique**.`,
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des exercices de limites avec $\\sqrt[n]{u(x)}$ (conjugué d'ordre $n$), équations avec $\\arctan$ et suites implicites TVI."),
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "3 h",
+        planification: makePlanif({
+          warmup: "- Comment sont placées les courbes de $x \\mapsto x^2$ ($x\\ge 0$) et $x \\mapsto \\sqrt{x}$ par rapport à $y = x$ ?",
+          tissageEnseignant:
+            "- Énoncer le théorème de la fonction réciproque $f^{-1}$ (propriétés et graphe symétrique par rapport à $y=x$)\n- Étudier la racine $n$-ième $\\sqrt[n]{x}$ (limites, propriétés algébriques, équations) et la fonction $\\arctan x$",
+          tracesEnseignant: `- Présenter le cours :\n${red("III. Fonction réciproque, $\\sqrt[n]{x}$ et $\\arctan x$ :")}`,
+          evalEnseignant: "- Faire déterminer $f^{-1}(x)$ explicitement et résoudre des équations avec $\\sqrt[n]{\\cdot}$ et $\\arctan$",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} 1) Montrer que $f(x) = x - 2\\sqrt{x}$ réalise une bijection de $[1; +\\infty[$ sur un intervalle $J$ à préciser, et exprimer $f^{-1}(y)$.\n` +
+            ggbBlock({
+              type: "plot",
+              caption: "Courbe de y = tan(x) sur ]-pi/2, pi/2[ et de sa réciproque y = arctan(x)",
+              xMin: -4,
+              xMax: 4,
+              yMin: -2.5,
+              yMax: 2.5,
+              grid: true,
+              functions: [
+                { expr: "atan(x)", label: "arctan(x)", color: "#2563eb" },
+                { expr: "x", label: "y=x", color: "#94a3b8", dashed: true },
+              ],
+            }) +
+            "2) Calculer $\\lim_{x\\to +\\infty} (\\sqrt[3]{x^3 + x^2} - x)$ et montrer que $\\forall x > 0,\\; \\arctan x + \\arctan\\frac{1}{x} = \\frac{\\pi}{2}$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Fonction réciproque, racine $n$-ième et $\\arctan$ :")}`,
+          `${green("1) Théorème de la bijection :")} Si $f$ est continue et strictement monotone sur un intervalle $I$, elle réalise une **bijection** de $I$ sur $J = f(I)$, sa réciproque $f^{-1} : J \\to I$ est continue, de même sens de variation, et $\\mathcal{C}_{f^{-1}}$ est symétrique de $\\mathcal{C}_f$ par rapport à la droite $y = x$.`,
+          `${green("2) Racine $n$-ième ($n \\in \\mathbb{N}^*$) :")} Bijection réciproque de $x \\mapsto x^n$ sur $\\mathbb{R}_+$ : $y = \\sqrt[n]{x} \\iff y^n = x$ ($x,y \\ge 0$) ; $x^{p/q} = \\sqrt[q]{x^p}$ ($x > 0$).\n` +
+            `${green("3) Fonction $\\arctan$ :")} Bijection réciproque de $\\tan : ]-\\frac{\\pi}{2}; \\frac{\\pi}{2}[ \\to \\mathbb{R}$. $\\arctan$ est impaire, strictement croissante, bornée dans $]-\\frac{\\pi}{2}; \\frac{\\pi}{2}[$ avec $\\lim_{x\\to\\pm\\infty} \\arctan x = \\pm\\frac{\\pi}{2}$ et $\\lim_{x\\to 0}\\frac{\\arctan x}{x} = 1$.`,
+        ].join("<br><br>"),
+        notes: "",
+      },
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Calculer $\\lim_{x\\to 0} \\frac{\\sqrt[3]{1+x} - 1}{x}$ et $\\lim_{x\\to +\\infty} \\left(\\sqrt[3]{x^3+2x^2} - \\sqrt{x^2+1}\\right)$.`,
+          `${blue("Exercice 2 :")} Montrer que $\\cos x = x$ admet une unique solution $\\alpha \\in [0; \\frac{\\pi}{2}]$ et encadrer $\\alpha$ à $0{,}2$ près.`,
+          `${blue("Exercice 3 :")} Résoudre dans $\\mathbb{R}$ : $\\arctan(x) + \\arctan(2x) = \\frac{\\pi}{4}$ et simplifier $\\arctan\\sqrt{\\frac{1-\\cos x}{1+\\cos x}}$ pour $x \\in ]0; \\pi[$.`,
+          `${red("Points de vigilance :")} Veiller à ne pas utiliser la règle de L'Hôpital ni les développements limités (hors programme lycée).`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S1-02
+  // =========================================================================
+  // 2SM-S1-02 : Dérivation et applications (14h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -103,65 +148,102 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
     duration: "14h",
     textbook: TEXTBOOK,
     capacities:
-      "- Calculer la dérivée d'une composée $(g \\circ f)'$ et de la réciproque $(f^{-1})'$ (en particulier $(\\arctan x)' = \\frac{1}{1+x^2}$ et $(\\sqrt[n]{x})' = \\frac{1}{n}x^{\\frac{1}{n}-1}$).\n- Démontrer et appliquer le théorème de Rolle, le Théorème des Accroissements Finis (TAF) et l'Inégalité des Accroissements Finis (IAF).\n- Conduire l'étude complète d'une fonction.",
+      "- Calculer la dérivée d'une fonction composée et de la fonction réciproque $f^{-1}$ (dont $\\arctan'$).\n- Appliquer le théorème de Rolle, le Théorème des Accroissements Finis (TAF) et l'Inégalité des Accroissements Finis (IAF).",
     programContents:
-      "- Dérivabilité en un point, sur un intervalle ; dérivée d'une composée.\n- Dérivabilité de $f^{-1}$ : $(f^{-1})'(y_0) = \\frac{1}{f'(x_0)}$.\n- Dérivée de $\\sqrt[n]{u}$ et $\\arctan(u)$.\n- Théorème de Rolle, TAF et IAF (et application aux suites $u_{n+1} = f(u_n)$).",
-    pedagogicalGuidelines: "Insister sur l'utilisation de l'IAF $|f(x)-f(y)| \\le k|x-y|$ pour majorer $|u_{n+1}-\\ell| \\le k|u_n-\\ell|$ dans les suites récurrentes.",
-    prerequisites: "- Dérivabilité (1BAC SM), limites et continuité (2BAC SM).",
-    extensions: "- Suites numériques, $\\ln$, $\\exp$, intégrales (2BAC SM).",
+      "- Dérivabilité en un point et sur un intervalle ; dérivée de $g \\circ f$ et de $f^{-1}$ (application à $\\sqrt[n]{u}$ et $\\arctan u$).\n- Théorème de Rolle, Théorème des Accroissements Finis (TAF) et Inégalité des Accroissements Finis (IAF).\n- Concavité, inflexion et étude approfondie de fonctions.",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, démontrer les théorèmes de Rolle, du TAF et de l'IAF et insister sur l'application de l'IAF aux encadrements d'expressions (trigonométriques, $\\arctan$) et aux suites récurrentes $u_{n+1} = f(u_n)$.",
+    prerequisites: "- Dérivabilité (1BAC SM) et limites/continuité (2BAC SM).",
+    extensions: "- Suites récurrentes, logarithmes, exponentielles et calcul intégral.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Établir la formule de dérivation de $f^{-1}$ par taux d'accroissement et l'appliquer à $\\sqrt[n]{x}$ et $\\arctan x$.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Dérivée d'une composée et de la fonction réciproque $f^{-1}$ :")}\n${red("2) Dérivées de $\\sqrt[n]{u}$ et $\\arctan u$ :")}`,
-          evalEnseignant: "- Proposer des études de dérivabilité de $f^{-1}$ (dont tangentes verticales aux points où $f'=0$).",
+          warmup: "- Rappeler l'interprétation géométrique de $f'(a)$ et la condition pour qu'une courbe possède une tangente horizontale",
+          tissageEnseignant:
+            "- Établir $(g \\circ f)'(x) = f'(x)\\cdot g'(f(x))$ et $(f^{-1})'(y_0) = \\frac{1}{f'(x_0)}$ ($f'(x_0) \\neq 0$)\n- En déduire $(\\sqrt[n]{u})'$, $(u^r)'$ et $(\\arctan u)' = \\frac{u'}{1+u^2}$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Dérivées d'une composée et d'une réciproque :")}\n${green("- Formules $(g\\circ f)'$, $(f^{-1})'$ et $\\arctan'$ :")}`,
+          evalEnseignant: "- Faire calculer $(f^{-1})'(y_0)$ sans expliciter $f^{-1}$, et dériver des expressions avec $\\arctan$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} En posant $y = \\arctan x \\iff x = \\tan y$, dériver l'identité $\\tan(\\arctan x) = x$ pour établir $(\\arctan x)' = \\frac{1}{1 + x^2}$.`,
-          `${red("Application :")} Soit $f(x) = x + \\sqrt{x^2 + 1}$. Étudier sa bijectivité sur $\\mathbb{R}$ vers $]0; +\\infty[$, puis calculer $(f^{-1})'(2)$.`,
+          `${red("Activité :")} 1) Soit $f(x) = x^3 + x - 2$ sur $\\mathbb{R}$. Montrer que $f$ admet une réciproque $f^{-1}$, puis calculer $(f^{-1})'(0)$.\n` +
+            "2) Calculer la dérivée de $g(x) = \\arctan\\left(\\frac{1-x}{1+x}\\right)$ sur $]-1; +\\infty[$ et en déduire une expression simplifiée de $g(x)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Dérivée de $f^{-1}$ :")}`,
-          "Si $f$ réalise une bijection de $I$ sur $J$, dérivable en $x_0 \\in I$ avec $f'(x_0) \\neq 0$, alors $f^{-1}$ est dérivable en $y_0 = f(x_0)$ et :\n" +
+          `${red("I. Dérivation d'une fonction composée et de la fonction réciproque :")}`,
+          `${green("1) Fonction composée :")} Si $f$ est dérivable sur $I$ et $g$ dérivable sur $J$ avec $f(I)\\subset J$, alors $g\\circ f$ est dérivable sur $I$ et :\n` +
+            "$$(g \\circ f)'(x) = f'(x) \\cdot g'(f(x))$$",
+          `${green("2) Fonction réciproque :")} Si $f$ est continue, strictement monotone sur $I$, dérivable en $x_0$ avec **$f'(x_0) \\neq 0$**, alors $f^{-1}$ est dérivable en $y_0 = f(x_0)$ et :\n` +
             "$$(f^{-1})'(y_0) = \\frac{1}{f'(x_0)} = \\frac{1}{f'(f^{-1}(y_0))}$$\n" +
-            "(Si $f'(x_0) = 0$, $(C_{f^{-1}})$ admet une demi-tangente verticale en $y_0$).",
-          `${red("2) Nouvelles formules :")}`,
-          "• $(\\arctan u)' = \\frac{u'}{1 + u^2}$ ; • $(u^r)' = r u' u^{r-1}$ pour tout $r \\in \\mathbb{Q}^*$ ($u > 0$).",
+            "• Applications : $(\\sqrt[n]{u})' = \\frac{u'}{n(\\sqrt[n]{u})^{n-1}}$ ($u>0$) ; **$\\left(\\arctan u\\right)' = \\frac{u'}{1 + u^2}$**.",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Démontrer Rolle, puis en déduire le TAF via la fonction auxiliaire $\\varphi(x) = f(x) - f(a) - \\frac{f(b)-f(a)}{b-a}(x-a)$, et l'IAF.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Théorème de Rolle :")}\n${red("4) Théorème et Inégalité des Accroissements Finis (TAF / IAF) :")}`,
-          evalEnseignant: "- Proposer des preuves d'inégalités via TAF/IAF (ex. $\\frac{x}{1+x^2} < \\arctan x < x$ pour $x>0$).",
+          warmup: "- Une fonction continue sur $[a;b]$ et nulle aux bornes $a, b$ a-t-elle toujours une tangente horizontale ?",
+          tissageEnseignant:
+            "- Démontrer le théorème de Rolle puis le Théorème des Accroissements Finis (TAF)\n- Déduire l'Inégalité des Accroissements Finis (IAF) : $|f(b) - f(a)| \\le M|b - a|$",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Théorème de Rolle, TAF et IAF :")}`,
+          evalEnseignant: "- Faire démontrer des inégalités par TAF/IAF et trouver le nombre de racines d'un polynôme par Rolle",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Appliquer le TAF à $f(t) = \\arctan t$ sur $[0; x]$ ($x > 0$) pour encadrer $\\arctan x$ entre $\\frac{x}{1+x^2}$ et $x$.`,
-          `${red("Application :")} 1) Montrer par Rolle que $x^5 + 5x + 1 = 0$ admet au plus une racine réelle.\n` +
-            "2) En appliquant l'IAF à $g(x) = \\cos x$, montrer que $\\forall x, y \\in \\mathbb{R},\\; |\\cos x - \\cos y| \\le |x - y|$.",
+          `${red("Activité :")} 1) Appliquer le TAF à $t \\mapsto \\arctan t$ sur $[0; x]$ ($x>0$) pour montrer que $\\frac{x}{1+x^2} < \\arctan x < x$.\n` +
+            "2) Soit $P(x) = x^5 + x - 1$. En appliquant Rolle par l'absurde sur $P'$, montrer que $P$ admet une unique racine réelle.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Théorème de Rolle :")}`,
-          "Si $f$ est **continue sur $[a; b]$**, **dérivable sur $]a; b[$** et **$f(a) = f(b)$**, alors il existe $c \\in ]a; b[$ tel que **$f'(c) = 0$**.",
-          `${red("4) Théorème des Accroissements Finis (TAF) et IAF :")}`,
-          "• **TAF :** Si $f$ est continue sur $[a; b]$ et dérivable sur $]a; b[$, $\\exists c \\in ]a; b[,\\; f(b) - f(a) = f'(c)(b - a)$.\n" +
-            "• **IAF :** Si de plus $\\forall t \\in ]a; b[,\\; |f'(t)| \\le M$, alors **$|f(b) - f(a)| \\le M |b - a|$**.",
+          `${red("II. Théorème de Rolle, TAF et IAF :")}`,
+          `${green("1) Théorème de Rolle :")} Si $f$ est continue sur $[a; b]$, dérivable sur $]a; b[$ et $f(a) = f(b)$, alors il existe $c \\in ]a; b[$ tel que **$f'(c) = 0$**.\n` +
+            `${green("2) Théorème des Accroissements Finis (TAF) :")} Si $f$ est continue sur $[a; b]$ et dérivable sur $]a; b[$, alors il existe $c \\in ]a; b[$ tel que **$f(b) - f(a) = f'(c)(b - a)$**.\n` +
+            `${green("3) Inégalité des Accroissements Finis (IAF) :")} Si $\\forall t \\in ]a;b[,\\; m \\le f'(t) \\le M$, alors $m(b-a) \\le f(b)-f(a) \\le M(b-a)$ ; en particulier si $|f'(t)| \\le k$, alors **$|f(b) - f(a)| \\le k |b - a|$**`,
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des exercices combinant TAF/IAF, suites récurrentes et études de fonctions avec $\\arctan$ et $\\sqrt[n]{x}$."),
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "3 h",
+        planification: makePlanif({
+          warmup: "- Comment relier le signe de $f'$ à la stricte monotonie puis au TAF pour caractériser les fonctions constantes ?",
+          tissageEnseignant:
+            "- Étudier des fonctions irrationnelles et trigonométriques réciproques ($\\arctan$)\n- Analyser la concavité ($f''$) et tracer soigneusement $\\mathcal{C}_f$ et $\\mathcal{C}_{f^{-1}}$",
+          tracesEnseignant: `- Présenter le cours :\n${red("III. Étude approfondie de fonctions et applications :")}`,
+          evalEnseignant: "- Faire étudier complètement une fonction contenant $\\sqrt{\\cdot}$ ou $\\arctan$",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Étudier et tracer la courbe de $f(x) = x\\sqrt{\\frac{x}{2 - x}}$ sur $[0; 2[$ (dérivabilité en $0^+$, asymptote verticale $x=2$, variation, concavité).`,
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Compléments sur l'étude de fonctions :")}`,
+          `${green("Points clés SM :")}\n` +
+            "• Dérivabilité en une borne : si $\\lim_{x\\to a^+} f'(x) = \\ell \\in \\mathbb{R}$, $f'_d(a) = \\ell$ ; si $\\pm\\infty$, demi-tangente verticale.\n" +
+            "• Point d'inflexion : $f''$ s'annule et change de signe en $x_0$.",
+        ].join("<br><br>"),
+        notes: "",
+      },
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Démontrer par le TAF que pour tout $x > 0$ : $\\frac{1}{x+1} < \\ln(x+1) - \\ln(x)$ (ou $\\frac{x}{\\sqrt{1+x^2}} < \\dots$ pour $\\sqrt{1+x} - 1 < \\frac{x}{2}$).`,
+          `${blue("Exercice 2 :")} Soit $f(x) = \\frac{1}{3}\\cos(x)$. Montrer par l'IAF que $\\forall x, y \\in \\mathbb{R},\\; |f(x) - f(y)| \\le \\frac{1}{3}|x - y|$.`,
+          `${blue("Exercice 3 :")} Montrer que pour tout $x \\in \\mathbb{R}$, $\\arctan(x) + \\arctan\\left(\\frac{1-x}{1+x}\\right)$ est constant sur $]-1; +\\infty[$ et trouver cette constante.`,
+          `${red("Points de vigilance :")} Toujours vérifier l'hypothèse de continuité sur le fermé $[a;b]$ et de dérivabilité sur l'ouvert $]a;b[$ avant d'invoquer Rolle ou TAF.`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S1-03
+  // =========================================================================
+  // 2SM-S1-03 : Les suites numériques (12h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -170,12 +252,13 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
     duration: "12h",
     textbook: TEXTBOOK,
     capacities:
-      "- Calculer la limite d'une suite via les limites usuelles, théorèmes de comparaison/encadrement et convergence monotone.\n- Étudier deux suites adjacentes et les suites extraites ($u_{2n}, u_{2n+1}$).\n- Étudier complètement une suite récurrente $u_{n+1} = f(u_n)$ à l'aide de $f(\\ell) = \\ell$ et de l'IAF.",
+      "- Étudier la convergence d'une suite (monotone bornée, critères de convergence, suites adjacentes).\n- Étudier les suites récurrentes du type $u_{n+1} = f(u_n)$ (point fixe $f(l)=l$, IAF).\n- Utiliser les suites extraites ($u_{2n}$ et $u_{2n+1}$).",
     programContents:
-      "- Limite d'une suite numérique : définitions, opérations, théorèmes d'ordre.\n- Théorème de convergence monotone et suites adjacentes.\n- Suites récurrentes $u_{n+1} = f(u_n)$ : point fixe par continuité de $f$, utilisation de l'IAF.\n- Suites de référence ($q^n, n^\\alpha$) et sous-suites ($u_{2n}, u_{2n+1}$).",
-    pedagogicalGuidelines: "Relier systématiquement la limite d'une suite récurrente à la continuité de $f$ ($\\lim u_n = \\ell \\implies f(\\ell)=\\ell$). Bolzano-Weierstrass et Cauchy sont hors programme.",
-    prerequisites: "- Suites (1BAC SM), continuité et IAF (2BAC SM).",
-    extensions: "- Sommes de Riemann (Calcul intégral 2BAC SM).",
+      "- Limite d'une suite et théorèmes de convergence (suites monotones bornées, gendarmes).\n- Suites adjacentes.\n- Suites récurrentes $u_{n+1} = f(u_n)$ ($f(I)\\subset I$, continuité $\\implies f(\\ell)=\\ell$, IAF $|u_{n+1}-\\ell| \\le k|u_n-\\ell|$).\n- Sous-suites ($u_{2n}, u_{2n+1}$) ; critère de divergence.",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, relier directement ce chapitre à la continuité et à l'IAF. Éviter le critère de Cauchy et le théorème de Bolzano-Weierstrass formels.",
+    prerequisites: "- Suites (1BAC SM), continuité et IAF (2BAC SM S1).",
+    extensions: "- Sommes de Riemann en calcul intégral.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
@@ -184,50 +267,64 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Formaliser la limite finie/infinie d'une suite, énoncer les critères de convergence monotone et démontrer le théorème des suites adjacentes.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Limite d'une suite et critères de convergence :")}\n${red("2) Suites adjacentes et suites extraites :")}`,
-          evalEnseignant: "- Proposer des calculs de limites de suites et des preuves de convergence par suites adjacentes (ex. $\\sum \\frac{1}{k!}$ ou $e$).",
+          warmup: "- Quelle est la limite de $q^n$ selon les valeurs de $q \\in \\mathbb{R}$ ?",
+          tissageEnseignant:
+            "- Donner les limites de référence et les critères d'ordre / encadrement\n- Énoncer le théorème de convergence monotone et définir deux suites adjacentes",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Convergence, suites monotones et suites adjacentes :")}`,
+          evalEnseignant: "- Faire montrer la convergence de deux suites adjacentes classiques ($\\sum \\frac{1}{k!}$ ou moyenne arithmético-géométrique)",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soient $u_n = \\sum_{k=1}^n \\frac{1}{k^2}$ et $v_n = u_n + \\frac{1}{n}$. Montrer que $(u_n)$ et $(v_n)$ sont adjacentes.`,
-          `${red("Application :")} Calculer $\\lim_{n\\to +\\infty} \\frac{3^n - 2^n}{3^n + 5^n}$ et montrer que $w_n = \\sum_{k=1}^n \\frac{1}{n+k}$ est croissante et majorée par $1$.`,
+          `${red("Activité :")} On pose $u_n = \\sum_{k=0}^n \\frac{1}{k!}$ et $v_n = u_n + \\frac{1}{n\\cdot n!}$ ($n\\ge 1$).\n` +
+            "Montrer que $(u_n)$ et $(v_n)$ sont adjacentes et en déduire qu'elles convergent vers une même limite $\\ell$ (le nombre $e$).",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Théorèmes de convergence :")}`,
-          "• $\\lim q^n = 0$ ssi $|q| < 1$ ; $+\\infty$ ssi $q > 1$. • **Convergence monotone :** Toute suite croissante et majorée (resp. décroissante et minorée) est **convergente**.\n" +
-            "• **Encadrement :** Si $v_n \\le u_n \\le w_n$ et $\\lim v_n = \\lim w_n = \\ell$, alors $\\lim u_n = \\ell$.",
-          `${red("2) Suites adjacentes et suites extraites :")}`,
-          "• Deux suites $(u_n)$ et $(v_n)$ sont **adjacentes** ssi $(u_n)$ croissante, $(v_n)$ décroissante et $\\lim(v_n - u_n) = 0$. Elles convergent alors vers une **même limite $\\ell$**.\n" +
-            "• $(u_n)$ converge vers $\\ell$ ssi $(u_{2n})$ et $(u_{2n+1})$ convergent vers la même limite $\\ell$.",
+          `${red("I. Limites, convergence monotone et suites adjacentes :")}`,
+          `${green("1) Convergence monotone :")} Toute suite **croissante majorée** converge ; toute suite **décroissante minorée** converge.\n` +
+            `${green("2) Suites adjacentes :")} Deux suites $(u_n)$ et $(v_n)$ sont **adjacentes** si $(u_n)$ est croissante, $(v_n)$ est décroissante et $\\lim_{n\\to +\\infty} (v_n - u_n) = 0$.\n` +
+            "**Théorème :** Deux suites adjacentes convergent vers la **même limite $\\ell$** et $\\forall n,\\; u_n \\le \\ell \\le v_n$.",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "4 h",
         planification: makePlanif({
-          tissageEnseignant: "- Étudier le schéma complet de convergence de $u_{n+1} = f(u_n)$ (intervalle stable $f(I) \\subset I$, sens de variation selon $u_1 - u_0$ ou IAF, équation $f(\\ell)=\\ell$).",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Suites récurrentes $u_{n+1} = f(u_n)$ :")}`,
-          evalEnseignant: "- Proposer des problèmes complets d'analyse couplés à $u_{n+1} = f(u_n)$ utilisant TVI et IAF.",
+          warmup: "- Si $u_{n+1} = f(u_n)$ et $u_n \\to \\ell$, à quelle condition $\\ell$ vérifie-t-il $f(\\ell) = \\ell$ ?",
+          tissageEnseignant:
+            "- Exposer la méthode complète d'étude d'une suite $u_{n+1} = f(u_n)$ via monotonie + continuité ($f(\\ell)=\\ell$)\n- Appliquer l'IAF lorsque $f$ est $k$-contractante ($k \\in ]0;1[$) pour prouver $|u_n - \\ell| \\le k^n |u_0 - \\ell| \\to 0$ ; traiter les sous-suites $u_{2n}, u_{2n+1}$",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Suites récurrentes $u_{n+1} = f(u_n)$ et sous-suites :")}`,
+          evalEnseignant: "- Faire étudier une suite $u_{n+1}=f(u_n)$ par l'IAF quand $f$ est décroissante",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = \\cos x$ sur $I = [0; 1]$ et $u_0 = 0, u_{n+1} = f(u_n)$.\n` +
-            "1) Montrer que $f(x) = x$ admet une unique solution $\\alpha \\in [0; 1]$.\n" +
-            "2) Par l'IAF (avec $\\sin 1 < 0{,}85$), montrer que $|u_{n+1} - \\alpha| \\le \\sin(1)|u_n - \\alpha|$, et conclure.",
-          `${red("Application :")} Soit $u_0 = 1$ et $u_{n+1} = \\frac{1}{2}\\left(u_n + \\frac{2}{u_n}\\right)$. Montrer que $u_n \\ge \\sqrt{2}$ ($n\\ge 1$), $(u_n)$ décroissante puis $\\lim u_n = \\sqrt{2}$.`,
+          `${red("Activité :")} Soit $f(x) = \\cos x$ sur $[0; 1]$ et $u_0 = 0$, $u_{n+1} = \\cos(u_n)$.\n` +
+            "1) Montrer que $\\alpha \\in [0; 1]$ existe unique tel que $\\cos(\\alpha) = \\alpha$.\n" +
+            "2) Vérifier que $\\forall x \\in [0; 1],\\; |f'(x)| \\le \\sin(1) < 1$ et déduire par l'IAF que $\\lim u_n = \\alpha$.\n" +
+            "3) Que dire des sous-suites $(u_{2n})$ et $(u_{2n+1})$ ?",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Étude de $u_{n+1} = f(u_n)$ :")}`,
-          "Si $(u_n) \\subset I$ converge vers $\\ell \\in I$ et si $f$ est **continue en $\\ell$**, alors **$f(\\ell) = \\ell$**.\n" +
-            "Si $|f'(x)| \\le k < 1$ sur $I$, alors par l'IAF $|u_{n+1}-\\alpha| \\le k|u_n-\\alpha| \\le k^n |u_0-\\alpha| \\to 0$ (convergence géométrique sans monotonie).",
+          `${red("II. Suites $u_{n+1} = f(u_n)$ et suites extraites :")}`,
+          `${green("1) Point fixe :")} Si $(u_n)$ converge vers $\\ell \\in I$, $f(I)\\subset I$ et $f$ continue en $\\ell$, alors **$f(\\ell) = \\ell$**.\n` +
+            `${green("2) Contraction par l'IAF :")} Si $\\forall x \\in I, |f'(x)| \\le k < 1$ et $f(\\ell)=\\ell$, alors $|u_{n+1} - \\ell| \\le k|u_n - \\ell|$, d'où par récurrence $|u_n - \\ell| \\le k^n |u_0 - \\ell| \\to 0$.\n` +
+            `${green("3) Suites extraites :")} $(u_n)$ converge vers $\\ell \\iff$ $(u_{2n})$ et $(u_{2n+1})$ convergent vers la **même** limite $\\ell$.`,
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des exercices de suites implicites ($f_n(x)=0$) et de suites récurrentes alternées ($f$ décroissante)."),
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Étudier la suite $u_n = \\sum_{k=1}^{n} \\frac{n}{n^2 + k}$ par encadrement (théorème des gendarmes).`,
+          `${blue("Exercice 2 :")} Soit $u_0 = 1$ et $u_{n+1} = \\sqrt{2 + u_n}$. Étudier monotonie, majoration et convergence vers $\\ell$.`,
+          `${blue("Exercice 3 :")} Soit $v_0 = \\frac{1}{2}$ et $v_{n+1} = \\frac{1}{1 + v_n}$. Étudier $(v_{2n})$ et $(v_{2n+1})$ ou utiliser l'IAF sur $[\frac{1}{2}; 1]$ pour prouver $v_n \\to \\frac{\\sqrt{5}-1}{2}$.`,
+          `${red("Points de vigilance :")} Ne pas oublier de prouver que $u_n \\in I$ par récurrence avant d'appliquer l'IAF sur $I$.`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S1-04
+  // =========================================================================
+  // 2SM-S1-04 : Fonctions logarithmes (10h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -236,12 +333,13 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
     duration: "10h",
     textbook: TEXTBOOK,
     capacities:
-      "- Définir $\\ln$ comme primitive de $x \\mapsto \\frac{1}{x}$ sur $]0; +\\infty[$ s'annulant en $1$.\n- Maîtriser propriétés algébriques, équations/inéquations, dérivée $(\\ln|u|)' = \\frac{u'}{u}$ et les limites usuelles (croissances comparées).\n- Étudier des fonctions composées avec $\\ln$ et le logarithme de base $a$ ($\\log_a x = \\frac{\\ln x}{\\ln a}$, $\\log$).",
+      "- Définir $\\ln$ comme primitive de $\\frac{1}{x}$ sur $]0,+\\infty[$ s'annulant en $1$.\n- Maîtriser les propriétés algébriques, dérivées ($\\frac{u'}{u}$), limites usuelles et croissances comparées.\n- Étudier le logarithme de base $a$ ($\\log_a x = \\frac{\\ln x}{\\ln a}$).",
     programContents:
-      "- Fonction logarithme népérien $\\ln$ : définition, propriétés algébriques, dérivée et sens de variation.\n- Limites usuelles et branches infinies ($\\frac{\\ln x}{x^n}$, $x^n\\ln x$, $\\frac{\\ln(1+x)}{x}$).\n- Étude de fonctions comportant $\\ln|u(x)|$.\n- Logarithme de base $a$ et logarithme décimal $\\log$.",
-    pedagogicalGuidelines: "Inclure l'étude de fonctions composées avec $\\ln|u(x)|$ et valeur absolue. Les développements limités de $\\ln(1+x)$ sont hors programme.",
-    prerequisites: "- Continuité et dérivation (2BAC SM).",
-    extensions: "- Fonctions exponentielles et primitives (2BAC SM).",
+      "- Définition de $\\ln$ comme primitive de $x \\mapsto \\frac{1}{x}$ sur $]0; +\\infty[$ nulle en $1$, propriétés algébriques et nombre $e$.\n- Limites usuelles, croissances comparées ($\\lim_{x\\to+\\infty}\\frac{\\ln x}{x^r}=0$, $\\lim_{x\\to 0^+} x^r\\ln x = 0$) et dérivée de $\\ln|u(x)|$.\n- Logarithme de base $a > 0$ ($a\\neq 1$) et logarithme décimal $\\log$.",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, construire $\\ln$ par l'analyse (primitive de $\\frac{1}{x}$) avant $\\exp$, inclure $\\ln|u(x)|$ pour préparer le calcul de primitives et entraîner sur des problèmes de synthèse avec fonction auxiliaire. Ne pas introduire le DL de $\\ln(1+x)$.",
+    prerequisites: "- Dérivation et continuité (2BAC SM S1).",
+    extensions: "- Fonction exponentielle, primitives et équations différentielles.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
@@ -250,63 +348,63 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Construire $\\ln$ par sa dérivée $\\frac{1}{x}$ et $\\ln(1)=0$, en déduire l'équation fonctionnelle $\\ln(ab)=\\ln a + \\ln b$ et résoudre équations/inéquations.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Définition et propriétés algébriques de $\\ln$ :")}\n${red("2) Dérivée de $\\ln(u)$ et $\\ln|u|$ :")}`,
-          evalEnseignant: "- Proposer des résolutions d'équations/inéquations et calculs de dérivées.",
+          warmup: "- Quelle est la limite de $f(x) = x^{-1}$ ? Pourquoi aucune puissance $x^n$ n'a-t-elle pour dérivée $\\frac{1}{x}$ ?",
+          tissageEnseignant:
+            "- Introduire $\\ln$ comme l'unique primitive sur $]0;+\\infty[$ de $\\frac{1}{x}$ s'annulant en $1$\n- Démontrer $\\ln(ab) = \\ln a + \\ln b$ via la dérivée de $x \\mapsto \\ln(ax)$, puis toutes les propriétés algébriques et le nombre $e$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Définition et propriétés algébriques de $\\ln$ :")}`,
+          evalEnseignant: "- Faire résoudre des équations et inéquations logarithmiques en veillant au domaine",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} En posant $g(x) = \\ln(ax) - \\ln(x)$ pour $a>0$ fixé sur $]0; +\\infty[$, calculer $g'(x)$ et en déduire $\\ln(ax) = \\ln a + \\ln x$.`,
-          `${red("Application :")} Résoudre dans $\\mathbb{R}$ : $\\ln(x - 1) + \\ln(x + 2) = \\ln 4$ et $(\\ln x)^2 - 3\\ln x + 2 \\le 0$.`,
+          `${red("Activité :")} Soit $a > 0$ fixé et $\\varphi(x) = \\ln(ax) - \\ln(x)$ sur $]0; +\\infty[$. Calculer $\\varphi'(x)$ et $\\varphi(1)$ pour en déduire $\\ln(ax) = \\ln a + \\ln x$.\n` +
+            `${red("Application :")} Résoudre dans $\\mathbb{R}$ : $\\ln(x - 1) + \\ln(x + 2) = \\ln(4)$ et $(\\ln x)^2 - 3\\ln x + 2 \\le 0$.`,
         ].join("<br><br>"),
         cours: [
-          `${red("1) Définition et algèbre de $\\ln$ :")}`,
-          "$\ln$ est la bijection strictement croissante de $]0; +\\infty[$ sur $\\mathbb{R}$ vérifiant $(\\ln x)' = \\frac{1}{x}$ et $\\ln 1 = 0$ ($\ln e = 1$ avec $e \\approx 2{,}718$).\n" +
-            "• Pour $a, b > 0$ et $r \\in \\mathbb{Q}$ : $\\ln(ab) = \\ln a + \\ln b$ ; $\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$ ; $\\ln(a^r) = r\\ln a$.",
-          `${red("2) Dérivation :")}`,
-          "Si $u$ est dérivable et ne s'annule pas sur $I$, alors $(\\ln|u(x)|)' = \\frac{u'(x)}{u(x)}$.",
+          `${red("I. Fonction logarithme népérien $\\ln$ :")}`,
+          `${green("1) Définition et propriétés algébriques :")} $\\ln : ]0; +\\infty[ \\to \\mathbb{R}$ est dérivable, $\\ln'(x) = \\frac{1}{x}$ et $\\ln(1) = 0$.\n` +
+            "• $\\ln(ab) = \\ln a + \\ln b$ ; $\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$ ; $\\ln(a^r) = r\\ln a$ ($r \\in \\mathbb{Q}$).\n" +
+            "• Bijection strictement croissante de $]0;+\\infty[$ sur $\\mathbb{R}$ ; l'unique antécédent de $1$ est **$e \\approx 2{,}718$**.",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "3 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Établir les limites de référence et croissances comparées, tracer $\\mathcal{C}_{\\ln}$, puis définir $\\log_a x$.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Limites remarquables et courbe de $\\ln$ :")}\n${red("4) Logarithme de base $a$ :")}`,
-          evalEnseignant: "- Proposer des calculs de limites avec $\\ln$ et une étude complète avec fonction auxiliaire $g$.",
+          warmup: "- Calculer $\\lim_{x\\to 1} \\frac{\\ln x}{x - 1}$ à l'aide du nombre dérivé de $\\ln$ en $1$",
+          tissageEnseignant:
+            "- Établir les limites de référence et les croissances comparées de $\\ln x$ devant $x^r$ ($r \\in \\mathbb{Q}_+^*$)\n- Dériver $\\ln|u(x)|$ et introduire $\\log_a(x) = \\frac{\\ln x}{\\ln a}$",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Limites usuelles, $\\ln|u|$ et logarithme de base $a$ :")}`,
+          evalEnseignant: "- Faire étudier une fonction type Bac SM avec $\\ln$ et fonction auxiliaire $g$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Tracer $(C_{\\ln})$ sur $]0; 5]$ et vérifier la position par rapport à la tangente en $x = 1$ ($\\ln x \\le x - 1$).` +
-            ggbBlock({
-              type: "plot",
-              caption: "Courbe de ln(x) et sa tangente y = x - 1 au point (1;0)",
-              xMin: -0.5,
-              xMax: 5.5,
-              yMin: -3,
-              yMax: 3,
-              grid: true,
-              functions: [
-                { expr: "log(x)", label: "ln(x)", color: "#2563eb", domain: [0.05, 5.5] },
-                { expr: "x - 1", label: "y=x-1", color: "#dc2626" },
-              ],
-              points: [{ x: 1, y: 0, label: "(1;0)", color: "#16a34a" }],
-            }),
-          `${red("Application :")} Calculer $\\lim_{x\\to 0^+} x^2\\ln x$, $\\lim_{x\\to +\\infty} \\frac{\\ln(x^2+1)}{x}$ et $\\lim_{x\\to 1} \\frac{\\ln x}{x - 1}$.`,
+          `${red("Activité :")} Calculer :\n` +
+            "1) $\\lim_{x\\to +\\infty} \\frac{\\ln(x^2+1)}{x}$ ; $\\quad$ 2) $\\lim_{x\\to 0^+} x(\\ln x)^2$ ; $\\quad$ 3) $\\lim_{x\\to 0} \\frac{\\ln(1+3x)}{x}$.\n" +
+            "4) Dériver $h(x) = \\ln|x^2 - 1|$ sur $\\mathbb{R} \\setminus \\{-1, 1\\}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Limites usuelles :")}`,
-          "• $\\lim_{x\\to 0^+} \\ln x = -\\infty$ ; $\\lim_{x\\to +\\infty} \\ln x = +\\infty$ ; $\\lim_{x\\to 0} \\frac{\\ln(1+x)}{x} = 1$.\n" +
-            "• **Croissances comparées ($n \\in \\mathbb{N}^*$) :** $\\lim_{x\\to +\\infty} \\frac{\\ln x}{x^n} = 0$ et $\\lim_{x\\to 0^+} x^n \\ln x = 0$.",
-          `${red("4) Logarithme de base $a > 0$ ($a \\neq 1$) :")}`,
-          "$\\log_a(x) = \\frac{\\ln x}{\\ln a}$. En particulier le **logarithme décimal** est $\\log(x) = \\log_{10}(x) = \\frac{\\ln x}{\\ln 10}$.",
+          `${red("II. Limites fondamentales, dérivée $\\ln|u|$ et base $a$ :")}`,
+          `${green("1) Limites de référence :")} $\\lim_{x\\to +\\infty} \\ln x = +\\infty$ ; $\\lim_{x\\to 0^+} \\ln x = -\\infty$ ; $\\lim_{x\\to +\\infty} \\frac{\\ln x}{x^r} = 0$ ; $\\lim_{x\\to 0^+} x^r\\ln x = 0$ ($r>0$ rationnel) ; $\\lim_{h\\to 0} \\frac{\\ln(1+h)}{h} = 1$.\n` +
+            `${green("2) Dérivée :")} Si $u$ est dérivable et ne s'annule pas sur $I$, $(\\ln|u(x)|)' = \\frac{u'(x)}{u(x)}$.\n` +
+            `${green("3) Base $a > 0$ ($a \\neq 1$) :")} $\\log_a(x) = \\frac{\\ln x}{\\ln a}$ (cas $a=10$ : $\\log(x)$).`,
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer un problème complet d'étude de fonction avec $\\ln$ et suite récurrente associée."),
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Résoudre $\\log_2(x) + \\log_4(x) = 3$ dans $]0; +\\infty[$.`,
+          `${blue("Exercice 2 :")} Calculer $\\lim_{x\\to +\\infty} \\left(x - \\ln(x^2+1)\\right)$ et $\\lim_{x\\to 1} \\frac{\\ln x}{x^2 - 1}$.`,
+          `${blue("Exercice 3 (Type Examen National) :")} Partie I : $g(x) = x^2 - 1 + \\ln x$ sur $]0;+\\infty[$. Partie II : $f(x) = x - 1 - \\frac{\\ln x}{x}$ ; dresser le tableau de variations, montrer que $y = x - 1$ est asymptote et tracer $\\mathcal{C}_f$.`,
+          `${red("Points de vigilance :")} Ne jamais appliquer $\\ln(ab) = \\ln a + \\ln b$ sans vérifier $a>0$ et $b>0$ séparément.`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S1-05
+  // =========================================================================
+  // 2SM-S1-05 : Fonctions exponentielles (8h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -315,51 +413,38 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Définir $\\exp$ comme bijection réciproque de $\\ln$ et maîtriser $e^{a+b} = e^a e^b$, $(e^u)' = u'e^u$.\n- Calculer les limites usuelles de $\\exp$ et les croissances comparées ($\\lim_{x\\to+\\infty}\\frac{e^x}{x^n} = +\\infty$, $\\lim_{x\\to -\\infty} x^n e^x = 0$, $\\lim_{x\\to 0}\\frac{e^x-1}{x}=1$).\n- Étudier l'exponentielle de base $a$ ($a^x = e^{x\\ln a}$) et les fonctions puissances $x \\mapsto x^\\alpha$ ($\\alpha \\in \\mathbb{R}$).",
+      "- Définir $\\exp$ comme fonction réciproque de $\\ln$.\n- Maîtriser les propriétés algébriques, limites usuelles, croissances comparées et dérivée $(e^u)' = u'e^u$.\n- Étudier la fonction exponentielle de base $a$ ($a^x = e^{x\\ln a}$) et les fonctions puissances $x^\\alpha$.",
     programContents:
-      "- Fonction exponentielle népérienne : propriétés algébriques, dérivée, limites et courbe.\n- Exponentielle de base $a$ ($a > 0$) et fonction puissance $x^\\alpha$ ($\\alpha \\in \\mathbb{R}$).\n- Étude de fonctions et familles de fonctions $f_n$.",
-    pedagogicalGuidelines: "Résoudre des équations/inéquations et étudier des familles de fonctions $f_n$ (position des zéros $\\alpha_n$ et comportement asymptotique).",
-    prerequisites: "- Fonctions logarithmes et fonction réciproque (2BAC SM).",
-    extensions: "- Primitives, calcul intégral et équations différentielles (2BAC SM).",
+      "- Fonction exponentielle népérienne $\\exp(x) = e^x$ comme bijection réciproque de $\\ln$.\n- Propriétés algébriques, limites de référence et croissances comparées ; dérivée de $e^{u(x)}$.\n- Exponentielle de base $a > 0$ ($a^x = e^{x\\ln a}$) et fonctions puissances réelles $x \\mapsto x^\\alpha$ ($\\alpha \\in \\mathbb{R}$).",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, inclure l'étude de familles de fonctions paramétriques $f_n$ (suite des zéros $\\alpha_n$) fréquente dans les sujets d'Examen National SM. Pas de fonctions hyperboliques formelles.",
+    prerequisites: "- Fonctions logarithmes et théorème de la bijection (2BAC SM S1).",
+    extensions: "- Nombres complexes ($e^{i\\theta}$), calcul intégral et équations différentielles.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Déduire directement toutes les propriétés de $\\exp = \\ln^{-1}$ (positivité stricte, algèbre, dérivée via $(f^{-1})'$).",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Définition, algèbre et dérivée de $\\exp$ :")}\n${red("2) Limites usuelles et courbe de $\\exp$ :")}`,
-          evalEnseignant: "- Proposer des équations/inéquations exponentielles et des calculs de limites.",
+          warmup: "- Résoudre $\\ln y = x$ pour $x \\in \\mathbb{R}$ fixé",
+          tissageEnseignant:
+            "- Définir $\\exp$ comme réciproque de $\\ln$ et établir $(e^x)' = e^x$ par $(f^{-1})'$\n- Établir toutes les propriétés algébriques et les équations/inéquations avec $e^x$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Fonction exponentielle népérienne $\\exp$ :")}`,
+          evalEnseignant: "- Faire résoudre des équations et inéquations en $e^x$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} À l'aide de $(f^{-1})'(y_0) = \\frac{1}{f'(x_0)}$, démontrer que $\\exp'(x) = \\exp(x)$ pour tout $x \\in \\mathbb{R}$.`,
-          `${red("Application :")} 1) Résoudre : $e^{2x} - 3e^x + 2 = 0$ et $e^{x+1} \\ge \\frac{1}{e}$.\n` +
-            "2) Calculer $\\lim_{x\\to +\\infty} (x - e^x)$ et $\\lim_{x\\to -\\infty} (x^2 + 1)e^x$.",
+          `${red("Activité :")} 1) Montrer que $\\forall x \\in \\mathbb{R},\\; \\exp'(x) = \\exp(x)$.\n` +
+            "2) Résoudre dans $\\mathbb{R}$ : $e^{2x} - 3e^x + 2 = 0$ et $e^{x+1} \\le \\frac{1}{e^x}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Propriétés et dérivée :")}`,
-          "• $\\forall x \\in \\mathbb{R},\\; e^x > 0$ ; $e^x = y \\iff x = \\ln y$ ($y>0$) ; $e^{a+b} = e^a e^b$ ; $(e^x)^r = e^{rx}$.\n" +
-            "• **Dérivée :** $(e^{u(x)})' = u'(x)e^{u(x)}$.",
-          `${red("2) Limites remarquables :")}`,
-          "• $\\lim_{x\\to -\\infty} e^x = 0$ ; $\\lim_{x\\to +\\infty} e^x = +\\infty$ ; $\\lim_{x\\to 0} \\frac{e^x - 1}{x} = 1$.\n" +
-            "• **Croissances comparées ($n \\in \\mathbb{N}^*$) :** $\\lim_{x\\to +\\infty} \\frac{e^x}{x^n} = +\\infty$ et $\\lim_{x\\to -\\infty} x^n e^x = 0$." +
-            ggbBlock({
-              type: "plot",
-              caption: "Courbe de exp(x) et symétrie avec ln(x) par rapport à y = x",
-              xMin: -3,
-              xMax: 4,
-              yMin: -2,
-              yMax: 6,
-              grid: true,
-              functions: [
-                { expr: "exp(x)", label: "e^x", color: "#2563eb" },
-                { expr: "log(x)", label: "ln(x)", color: "#dc2626", domain: [0.1, 4] },
-                { expr: "x", label: "y=x", color: "#94a3b8", dashed: true },
-              ],
-            }),
+          `${red("I. Fonction exponentielle népérienne :")}`,
+          `${green("1) Définition :")} $\\exp : \\mathbb{R} \\to ]0; +\\infty[$ est la réciproque de $\\ln$ : $y = e^x \\iff x = \\ln y$ ($y > 0$).\n` +
+            "• $\\forall x \\in \\mathbb{R},\\; e^x > 0$ ; $e^{a+b} = e^a e^b$ ; $e^{-a} = \\frac{1}{e^a}$ ; $(e^a)^r = e^{ra}$.\n" +
+            "• Dérivée : $(e^x)' = e^x$ et **$(e^{u(x)})' = u'(x)\\, e^{u(x)}$**.",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
@@ -367,25 +452,39 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
         title: "la séance 2",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Généraliser à $a^x = e^{x\\ln a}$ et $x^\\alpha = e^{\\alpha\\ln x}$, puis traiter une famille de fonctions $f_n$.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Exponentielle de base $a$ et puissances réelles :")}`,
-          evalEnseignant: "- Proposer des équations $2^x = 5$, dérivées de $x^x$ et étude de $f_n(x)$.",
+          warmup: "- Comment déduire $\\lim_{x\\to+\\infty} \\frac{e^x}{x} = +\\infty$ à partir de $\\lim_{y\\to+\\infty} \\frac{\\ln y}{y} = 0$ ?",
+          tissageEnseignant:
+            "- Démonstration des limites usuelles et croissances comparées de $e^x$ devant $x^n$\n- Définir $a^x = e^{x\\ln a}$ ($a>0$) et la fonction puissance réelle $x^\\alpha = e^{\\alpha\\ln x}$ ($x>0$)",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Limites, base $a$ et fonctions puissances $x^\\alpha$ :")}`,
+          evalEnseignant: "- Faire résoudre $x^x$ limites et étudier une famille de fonctions $f_n(x) = x - n + \\frac{e^x}{\\dots}$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Exprimer $f(x) = x^x$ ($x > 0$) à l'aide de $\\exp$ et $\\ln$, calculer sa dérivée et son minimum.`,
-          `${red("Application :")} Soit $f_n(x) = x e^{-nx} - 1$ ($n \\ge 1$). Étudier ses variations sur $\\mathbb{R}^+$ et la limite de $\\frac{f_n(x)}{x}$.`,
+          `${red("Activité :")} Calculer :\n` +
+            "1) $\\lim_{x\\to +\\infty} (e^x - x^3)$ ; $\\quad$ 2) $\\lim_{x\\to -\\infty} x^2 e^x$ ; $\\quad$ 3) $\\lim_{x\\to 0} \\frac{e^{3x}-1}{x}$ ; $\\quad$ 4) $\\lim_{x\\to 0^+} x^x$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Base $a > 0$ et fonctions puissances :")}`,
-          "• $a^x = e^{x\\ln a}$ ($a > 0$) ; $(a^x)' = (\\ln a) a^x$.\n" +
-            "• Pour $\\alpha \\in \\mathbb{R}$ et $x > 0$ : $x^\\alpha = e^{\\alpha\\ln x}$ et $(x^\\alpha)' = \\alpha x^{\\alpha - 1}$.",
+          `${red("II. Limites de référence, base $a$ et fonctions puissances :")}`,
+          `${green("1) Limites fondamentales :")} $\\lim_{x\\to +\\infty} \\frac{e^x}{x^n} = +\\infty$ ; $\\lim_{x\\to -\\infty} |x|^n e^x = 0$ ($n\\in\\mathbb{N}^*$) ; $\\lim_{x\\to 0} \\frac{e^x - 1}{x} = 1$.\n` +
+            `${green("2) Base $a > 0$ et puissance réelle $\\alpha \\in \\mathbb{R}$ :")}\n` +
+            "• $a^x = e^{x\\ln a}$ et $(a^x)' = (\\ln a) a^x$.\n" +
+            "• Sur $]0; +\\infty[$, $x^\\alpha = e^{\\alpha \\ln x}$ et $(x^\\alpha)' = \\alpha\\, x^{\\alpha - 1}$.",
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des problèmes complets d'analyse avec famille de fonctions $f_n$ et suite des solutions $\\alpha_n$."),
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Étudier $f(x) = (x - 1)e^x - x$ (limites aux bornes, branches infinies, variations, concavité).`,
+          `${blue("Exercice 2 :")} Résoudre $2^{2x} - 3 \\cdot 2^{x+1} + 8 = 0$.`,
+          `${blue("Exercice 3 (Famille $f_n$) :")} Pour $n \\in \\mathbb{N}^*$, $f_n(x) = x e^{-x} - \\frac{1}{n}$ sur $[0; 1]$. Montrer l'existence d'un unique zéro $u_n \\in [0; 1]$ et étudier la monotonie et la convergence de $(u_n)$.`,
+          `${red("Points de vigilance :")} Veiller à ce que $\\cosh$ et $\\sinh$ ne soient traités qu'à titre d'exemples applicatifs si besoin.`,
+        ].join("<br><br>")
+      ),
     ],
   },
 
-  // 2SM-S1-06
+  // =========================================================================
+  // 2SM-S1-06 : Nombres complexes (Partie 1) (10h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -394,12 +493,13 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
     duration: "10h",
     textbook: TEXTBOOK,
     capacities:
-      "- Calculer dans $\\mathbb{C}$ sous forme algébrique ($z = a + ib$), manipuler le conjugué $\\bar{z}$ et le module $|z|$.\n- Interpréter géométriquement : affixe d'un point/vecteur, distance $AB = |z_B - z_A|$, alignement, cocyclicité et orthogonalité via $\\frac{z_C-z_A}{z_B-z_A}$.\n- Passer à la forme trigonométrique $[r; \\theta]$ et exponentielle $re^{i\\theta}$, et appliquer les formules de Moivre et d'Euler.",
+      "- Manipuler la forme algébrique, le conjugué et le module d'un nombre complexe.\n- Interpréter géométriquement affixe d'un point, d'un vecteur, distance et alignement/orthogonalité.\n- Déterminer la forme trigonométrique et exponentielle et utiliser les formules de Moivre et d'Euler.",
     programContents:
-      "- Construction de $\\mathbb{C}$, forme algébrique, opérations.\n- Conjugué et module : propriétés algébriques et géométriques.\n- Argument, forme trigonométrique $[r; \\theta]$ et exponentielle $re^{i\\theta}$.\n- Formules de Moivre et d'Euler (linéarisation trigonométrique).",
-    pedagogicalGuidelines: "Mettre en évidence l'isomorphisme entre $\\mathbb{C}$ et le plan complexe pour traduire toutes les configurations géométriques.",
-    prerequisites: "- Trigonométrie (1BAC), produit scalaire et barycentre.",
-    extensions: "- Nombres complexes (Partie 2) et équations différentielles du 2nd ordre (2BAC SM).",
+      "- Construction de $\\mathbb{C}$, forme algébrique $z = a + ib$, opérations, conjugué $\\bar{z}$ et module $|z|$.\n- Plan complexe : affixe d'un point/vecteur, barycentre, distance $AB = |z_B-z_A|$, argument $\\arg(z)$, angles orientés $\\arg\\left(\\frac{z_C-z_A}{z_B-z_A}\\right)$.\n- Forme trigonométrique et notation exponentielle $re^{i\\theta}$, formules de Moivre et d'Euler (linéarisation).",
+    pedagogicalGuidelines:
+      "Selon les Orientations Pédagogiques de 2BAC SM, mettre en évidence la correspondance entre les propriétés algébriques de $\\mathbb{C}$ et la géométrie plane (alignement, cocyclicité, triangle équilatéral/rectangle isocèle).",
+    prerequisites: "- Calcul trigonométrique et géométrie analytique (1BAC SM).",
+    extensions: "- Nombres complexes Partie 2 (équations, racines $n$-ièmes, similitudes) au S2.",
     didacticTools: TOOLS_LYCEE,
     content: [
       {
@@ -408,24 +508,24 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Introduire $i^2 = -1$, la forme algébrique unique $a + ib$, les règles sur $\\bar{z}$ et $|z|$ et l'affixe d'un point/vecteur.",
-          tracesEnseignant: `- Présenter le cours :\n${red("1) Forme algébrique, conjugué et module :")}\n${red("2) Interprétation géométrique (distances et angles) :")}`,
-          evalEnseignant: "- Proposer des mises sous forme algébrique, résolutions d'équations en $z$ et $\\bar{z}$, et ensembles de points $|z - z_A| = r$.",
+          warmup: "- L'équation $x^2 + 1 = 0$ a-t-elle une solution dans $\\mathbb{R}$ ?",
+          tissageEnseignant:
+            "- Introduire $\\mathbb{C}$ ($i^2 = -1$), l'unicité de l'écriture algébrique $a+ib$, le conjugué $\\bar{z}$ et le module $|z|$\n- Traduire les conditions $\\text{réel}$, $\\text{imaginaire pur}$ et résoudre des équations du 1er degré en $z$ et $\\bar{z}$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Forme algébrique, conjugué et module :")}`,
+          evalEnseignant: "- Faire calculer des quotients complexes, conjugués et modules",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Mettre sous forme algébrique $\\frac{3 + 2i}{1 - i}$ et résoudre $2z + i\\bar{z} = 5 + 4i$.\n` +
-            "Déterminer géométriquement l'ensemble des points $M(z)$ tels que $|z - 2 + i| = |z + 1 - 3i|$.",
-          `${red("Application :")} Soient $A(1+i)$, $B(3+2i)$ et $C(2-i)$. Calculer $\\frac{z_C - z_A}{z_B - z_A}$ et en déduire la nature du triangle $ABC$.`,
+          `${red("Activité :")} 1) Écrire sous forme algébrique : $z_1 = \\frac{3 + 2i}{1 - i}$ et $z_2 = (1 + i)^4$.\n` +
+            "2) Résoudre dans $\\mathbb{C}$ : $2z + i\\bar{z} = 5 - i$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Forme algébrique, conjugué et module :")}`,
-          "• Tout $z \\in \\mathbb{C}$ s'écrit de manière unique $z = x + iy$ ($x, y \\in \\mathbb{R}$, $i^2 = -1$).\n" +
-            "• **Conjugué :** $\\bar{z} = x - iy$ ; $z \\in \\mathbb{R} \\iff z = \\bar{z}$ ; $z \\in i\\mathbb{R} \\iff z = -\\bar{z}$.\n" +
-            "• **Module :** $|z| = \\sqrt{x^2 + y^2} = \\sqrt{z\\bar{z}}$ ; $|zz'| = |z||z'|$ ; $|z + z'| \\le |z| + |z'|$.",
-          `${red("2) Géométrie dans le plan complexe :")}`,
-          "• $z_{\\overrightarrow{AB}} = z_B - z_A$ ; $AB = |z_B - z_A|$.\n" +
-            "• $(\\overrightarrow{AB}; \\overrightarrow{AC}) \\equiv \\arg\\left(\\frac{z_C - z_A}{z_B - z_A}\\right) \\,[2\\pi]$ : réel $\\iff$ alignés ; imaginaire pur $\\iff$ orthogonaux.",
+          `${red("I. Forme algébrique, conjugué et module :")}`,
+          `${green("1) Opérations et conjugué :")} Tout $z \\in \\mathbb{C}$ s'écrit de manière unique $z = x + iy$ ($x, y \\in \\mathbb{R}$). Son conjugué est $\\bar{z} = x - iy$.\n` +
+            "• $z \\in \\mathbb{R} \\iff \\bar{z} = z$ ; $z \\in i\\mathbb{R} \\iff \\bar{z} = -z$.\n" +
+            "• $\\overline{z + z'} = \\bar{z} + \\bar{z'}$ ; $\\overline{zz'} = \\bar{z}\\bar{z'}$ ; $\\overline{(z/z')} = \\bar{z}/\\bar{z'}$.",
+          `${green("2) Module :")} $|z| = \\sqrt{x^2 + y^2} = \\sqrt{z\\bar{z}}$ ; $|zz'| = |z||z'|$ ; $|z + z'| \\le |z| + |z'|$ (inégalité triangulaire).`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
@@ -433,24 +533,75 @@ export const FICHES_2BAC_SM_S1: FicheSeedRecord[] = [
         title: "la séance 2",
         duration: "3 h",
         planification: makePlanif({
-          tissageEnseignant: "- Définir argument, notation exponentielle $re^{i\\theta}$ et démontrer les formules de Moivre et d'Euler pour linéariser $\\cos^n x$ et $\\sin^n x$.",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("3) Forme trigonométrique et forme exponentielle :")}\n${red("4) Formules de Moivre et d'Euler :")}`,
-          evalEnseignant: "- Proposer des passages algébrique $\\leftrightarrow$ exponentielle et une linéarisation complète.",
+          warmup: "- Comment exprimer la distance $AB$ et le milieu de $[AB]$ en termes d'affixes ?",
+          tissageEnseignant:
+            "- Définir argument, forme trigonométrique $r(\\cos\\theta + i\\sin\\theta)$ et forme exponentielle $re^{i\\theta}$\n- Traduire alignement, orthogonalité et cocyclicité via $\\arg\\left(\\frac{z_D-z_C}{z_B-z_A}\\right)$",
+          tracesEnseignant: `- Présenter le cours :\n${red("II. Plan complexe, forme trigonométrique et exponentielle :")}`,
+          evalEnseignant: "- Faire caractériser un triangle rectangle isocèle ou 4 points cocycliques par les affixes",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Écrire $z_1 = 1 + i\\sqrt{3}$ et $z_2 = 1 - i$ sous forme exponentielle, puis calculer $(z_1)^{12}$ et $e^{i\\frac{\\pi}{12}} = \\frac{z_1}{\\dots}$.`,
-          `${red("Application :")} À l'aide des formules d'Euler, linéariser $\\cos^3 x$ et $\\sin^4 x$.`,
+          `${red("Activité :")} 1) Écrire $z_A = 1 + i\\sqrt{3}$ et $z_B = 1 - i$ sous forme trigonométrique et exponentielle.\n` +
+            ggbBlock({
+              type: "geometry",
+              caption: "Plan complexe : représentation polaire de z_A = 1 + i*sqrt(3) (module 2, arg pi/3)",
+              xRange: [-1, 3.2],
+              yRange: [-1.5, 2.5],
+              ggbCommands: [
+                "O=(0,0)",
+                "A=(1,1.732)",
+                "B=(1,-1)",
+                "Segment(O,A)",
+                "Segment(O,B)",
+                "ShowLabel(O,true)",
+                "ShowLabel(A,true)",
+                "ShowLabel(B,true)",
+              ],
+            }) +
+            "2) En déduire la forme algébrique et trigonométrique de $\\frac{z_A}{z_B}$, puis $\\cos\\frac{7\\pi}{12}$ et $\\sin\\frac{7\\pi}{12}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Forme trigonométrique et exponentielle :")}`,
-          "Tout $z \\neq 0$ s'écrit $z = r(\\cos\\theta + i\\sin\\theta) = r e^{i\\theta}$ avec $r = |z|$ et $\\theta \\equiv \\arg(z) \\,[2\\pi]$.\n" +
-            "Opérations : $(r e^{i\\theta})(r' e^{i\\theta'}) = rr' e^{i(\\theta+\\theta')}$ et $\\frac{1}{r e^{i\\theta}} = \\frac{1}{r}e^{-i\\theta}$.",
-          `${red("4) Formules de Moivre et d'Euler :")}`,
-          "• **Moivre :** $(\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta)$ ($n \\in \\mathbb{Z}$).\n" +
-            "• **Euler :** $\\cos\\theta = \\frac{e^{i\\theta} + e^{-i\\theta}}{2}$ et $\\sin\\theta = \\frac{e^{i\\theta} - e^{-i\\theta}}{2i}$.",
+          `${red("II. Forme trigonométrique, exponentielle et géométrie :")}`,
+          `${green("1) Formes polaires :")} Pour $z \\neq 0$ de module $r = |z|$ et d'argument $\\theta$ : $z = r(\\cos\\theta + i\\sin\\theta) = r e^{i\\theta}$.\n` +
+            "• $re^{i\\theta}\\cdot r'e^{i\\theta'} = rr' e^{i(\\theta+\\theta')}$ et $\\frac{re^{i\\theta}}{r'e^{i\\theta'}} = \\frac{r}{r'} e^{i(\\theta-\\theta')}$.",
+          `${green("2) Traductions géométriques :")}\n` +
+            "• $A, B, C$ alignés $\\iff \\frac{z_C-z_A}{z_B-z_A} \\in \\mathbb{R}$ ; $(AB)\\perp(AC) \\iff \\frac{z_C-z_A}{z_B-z_A} \\in i\\mathbb{R}$.\n" +
+            "• $A, B, C, D$ cocycliques ou alignés $\\iff \\frac{z_D-z_A}{z_B-z_A} \\div \\frac{z_D-z_C}{z_B-z_C} \\in \\mathbb{R}$.",
         ].join("<br><br>"),
+        notes: "",
       },
-      makeExercicesSession("- Proposer des exercices de linéarisation, somme trigonométrique $\\sum e^{ik\\theta}$ et géométrie complexe (triangle équilatéral, cocyclicité)."),
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "3 h",
+        planification: makePlanif({
+          warmup: "- Que vaut $e^{i\\theta} + e^{-i\\theta}$ ?",
+          tissageEnseignant:
+            "- Démontrer la formule de Moivre $(e^{i\\theta})^n = e^{in\\theta}$ et les formules d'Euler\n- Appliquer à la linéarisation de $\\cos^n\\theta$, $\\sin^n\\theta$ et à l'angle moitié ($1 \\pm e^{i\\theta}$)",
+          tracesEnseignant: `- Présenter le cours :\n${red("III. Formules de Moivre et d'Euler (linéarisation) :")}`,
+          evalEnseignant: "- Faire linéariser $\\cos^3 x$ et $\\sin^4 x$ et factoriser $1 + e^{i\\theta}$",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} 1) À l'aide des formules d'Euler, linéariser $\\cos^3 x$ et $\\sin^3 x$.\n` +
+            "2) En factorisant par $e^{i\\frac{\\theta}{2}}$, mettre $1 + e^{i\\theta}$ sous forme exponentielle pour $\\theta \\in ]-\\pi; \\pi[$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Moivre, Euler et factorisation par l'angle moitié :")}`,
+          `${green("Formules clés :")}\n` +
+            "• **Moivre :** $(\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta)$ ($n\\in\\mathbb{Z}$).\n" +
+            "• **Euler :** $\\cos\\theta = \\frac{e^{i\\theta} + e^{-i\\theta}}{2}$ $\\quad$ et $\\quad$ $\\sin\\theta = \\frac{e^{i\\theta} - e^{-i\\theta}}{2i}$.\n" +
+            "• **Angle moitié :** $1 + e^{i\\theta} = 2\\cos\\left(\\frac{\\theta}{2}\\right)e^{i\\frac{\\theta}{2}}$ $\\quad$ et $\\quad$ $1 - e^{i\\theta} = -2i\\sin\\left(\\frac{\\theta}{2}\\right)e^{i\\frac{\\theta}{2}}$.",
+        ].join("<br><br>"),
+        notes: "",
+      },
+      makeExercicesSession(
+        [
+          `${blue("Exercice 1 :")} Déterminer l'ensemble des points $M(z)$ tels que $|z - 2 + i| = |z + 1 - 3i|$ puis $\\frac{z - 1}{z + i} \\in i\\mathbb{R}$.`,
+          `${blue("Exercice 2 :")} Montrer que pour $A(1+i)$, $B(3+2i)$, $C(2+4i)$, le triangle $ABC$ est rectangle isocèle.`,
+          `${blue("Exercice 3 :")} Calculer la somme $S_n = \\sum_{k=0}^{n} \\cos(kx)$ pour $x \\not\\equiv 0\\;[2\\pi]$ via $\\text{Re}\\left(\\sum_{k=0}^n e^{ikx}\\right)$.`,
+          `${red("Points de vigilance :")} Lorsqu'on écrit $z = 2\\cos(\\frac{\\theta}{2})e^{i\\theta/2}$, vérifier le signe de $\\cos(\\frac{\\theta}{2})$ avant de conclure sur le module et l'argument !`,
+        ].join("<br><br>")
+      ),
     ],
   },
 ];

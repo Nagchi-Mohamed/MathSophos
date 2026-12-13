@@ -4,6 +4,7 @@ import {
   makeExercicesSession,
   makePlanif,
 } from "./fiches-3ac-s1/part1";
+import { FICHES_1AC_S2 } from "./fiches-1ac-s2";
 
 const ggbBlock = (spec: Record<string, any>) =>
   `\n\`\`\`mathfigure\n${JSON.stringify(spec)}\n\`\`\`\n`;
@@ -14,11 +15,16 @@ const blue = (txt: string) => `<span class="fiche-blue">${txt}</span>`;
 
 const LEVEL = EducationalLevel.COLLEGE_1AC;
 const STREAM = "1ère Année Collège (1APIC)";
-const TEXTBOOK = "Al Moufid / Univers Maths 1AC";
-const TOOLS = "Livre scolaire – tableau – craie – instruments de géométrie – ordinateur – projecteur.";
+const TEXTBOOK = "Al Moufid / Univers Maths / Maxi Maths 1AC";
+const TOOLS_ALG =
+  "Livre scolaire – tableau – craie – calculatrice – ordinateur – projecteur.";
+const TOOLS_GEO =
+  "Livre scolaire – tableau – craie – instruments de géométrie (règle graduée, équerre, compas, rapporteur) – ordinateur – projecteur.";
 
-export const FICHES_1AC: FicheSeedRecord[] = [
-  // 1AC-S1-01
+const FICHES_1AC_S1: FicheSeedRecord[] = [
+  // =========================================================================
+  // 1AC-S1-01 : Opérations sur les nombres entiers et décimaux (6h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -27,111 +33,214 @@ export const FICHES_1AC: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Calculer une suite d'opérations avec ou sans parenthèses en respectant les priorités opératoires.\n- Utiliser la distributivité de la multiplication par rapport à l'addition et à la soustraction : $k(a+b)=ka+kb$ et $k(a-b)=ka-kb$.",
+      "- Calculer une suite d'opérations sans parenthèses en respectant les priorités opératoires.\n- Calculer une suite d'opérations avec parenthèses et crochets emboîtés.\n- Traduire un énoncé concret (facture, périmètre, aire) par une expression numérique.\n- Utiliser la distributivité de la multiplication par rapport à l'addition et à la soustraction : $k(a+b)=ka+kb$ et $k(a-b)=ka-kb$.\n- Utiliser la distributivité pour développer ou factoriser une expression numérique afin d'effectuer un calcul astucieux.",
     programContents:
-      "- Expressions sans parenthèses : priorités opératoires.\n- Expressions avec parenthèses et crochets.\n- Distributivité de la multiplication par rapport à l'addition et à la soustraction.",
+      "- Enchaînement d'opérations sans parenthèses (additions/soustractions, multiplications/divisions, priorité à $\\times$ et $\\div$).\n- Enchaînement d'opérations avec parenthèses et crochets ; écriture fractionnaire d'un quotient.\n- Distributivité de la multiplication par rapport à l'addition et à la soustraction (développement et factorisation).",
     pedagogicalGuidelines:
-      "Introduire les règles de priorité à travers des situations-problèmes concrètes de la vie courante (factures, périmètres) avant de formaliser. Éviter les expressions inutilement compliquées.",
+      "Conformément aux Orientations Pédagogiques de la 1AC, introduire les priorités opératoires et la distributivité à partir de situations concrètes issues du vécu de l'élève (factures, achats, périmètres et aires de rectangles). Habituer les apprenants à présenter les calculs en colonnes avec les étapes intermédiaires. Ne pas introduire les nombres négatifs ni les exposants dans ce premier chapitre.",
     prerequisites:
-      "- Les quatre opérations sur les nombres entiers naturels et les nombres décimaux positifs.",
+      "- Les quatre opérations sur les nombres entiers naturels et les nombres décimaux positifs.\n- Tables de multiplication.\n- Calcul des périmètres et des aires de figures usuelles (rectangle, carré).",
     extensions:
-      "- Nombres fractionnaires.\n- Calcul littéral.\n- Équations.",
-    didacticTools: TOOLS,
+      "- Opérations sur les nombres décimaux relatifs.\n- Nombres fractionnaires.\n- Calcul littéral (développement et factorisation).\n- Équations du premier degré.",
+    didacticTools: TOOLS_ALG,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h 30",
         planification: makePlanif({
+          warmup:
+            "- Rappel rapide de calcul mental : $12 \\times 5$ ; $45 \\div 9$ ; $13{,}5 + 6{,}5$ ; $20 - 7{,}5$.",
           tissageEnseignant:
-            "- Proposer des situations-problèmes aux apprenants\n- Corriger l'activité et dégager l'ordre des priorités",
-          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("1) Suite d'opérations sans parenthèses :")}\n${green("- Règle 1 & Règle 2 :")}\n${green("- Exemples :")}`,
+            "- Proposer les deux activités de découverte aux apprenants\n- Observer les productions et repérer l'erreur classique ($4 + 3 \\times 8{,}5$ calculé de gauche à droite)\n- Corriger collectivement et dégager les règles de priorité",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("I. Suite d'opérations sans parenthèses :")}\n${green("- Règle 1 (additions et soustractions) :")}\n${green("- Règle 2 (multiplications et divisions) :")}\n${green("- Règle 3 (priorités opératoires) :")}\n${green("- Exemples et tableau récapitulatif :")}`,
           evalEnseignant:
-            "- Proposer les applications aux apprenants\n- Donner des exercices du manuel",
+            "- Proposer l'application aux apprenants\n- Vérifier la disposition verticale des calculs\n- Donner des exercices d'application du manuel scolaire",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Ali achète 3 cahiers à $8{,}5\\text{ DH}$ l'un et un stylo à $4\\text{ DH}$.\n1) Écrire une seule expression numérique permettant de calculer le montant total.\n2) Calculer $A = 15 - 7 + 3$ et $B = 24 \\div 6 \\times 2$ et $C = 4 + 3 \\times 8{,}5$.`,
-          `${red("Application :")} Calculer en détaillant les étapes :\n` +
-            "$A = 18 - 5 + 4 - 2$\n$B = 36 \\div 4 \\times 3$\n$C = 14 + 6 \\times 5 - 8 \\div 2$",
+          `${red("Activité 1 :")} Dans une papeterie à Fès, Salma achète un stylo à $4\\text{ DH}$ et $3$ cahiers à $8{,}5\\text{ DH}$ l'unité.\n` +
+            "1) Calculer le prix des $3$ cahiers, puis le montant total payé par Salma.\n" +
+            "2) Un élève écrit l'expression $A = 4 + 3 \\times 8{,}5$ et trouve $59{,}5\\text{ DH}$. Expliquer son erreur et donner la bonne règle.",
+          `${red("Activité 2 :")} Calculer de gauche à droite et comparer avec l'ordre inverse :\n` +
+            "$B = 25 - 9 + 4$ et $C = 36 \\div 6 \\times 2$. Que remarque-t-on ?",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Suite d'opérations sans parenthèses :")}`,
-          `${green("Règle 1 (additions et soustractions uniquement) :")} Dans une expression sans parenthèses ne contenant que des additions et des soustractions, on effectue les calculs **de gauche à droite**.\n` +
-            `${green("Exemple :")} $A = 15 - 7 + 3 = 8 + 3 = 11$.`,
-          `${green("Règle 2 (multiplications et divisions uniquement) :")} On effectue les calculs **de gauche à droite**.\n` +
-            `${green("Exemple :")} $B = 24 \\div 6 \\times 2 = 4 \\times 2 = 8$.`,
-          `${green("Règle 3 (priorité opératoire) :")} Dans une expression sans parenthèses, **la multiplication et la division sont prioritaires** sur l'addition et la soustraction.\n` +
-            `${green("Exemple :")} $C = 4 + 3 \\times 8{,}5 = 4 + 25{,}5 = 29{,}5$.`,
+          `${red("I. Suite d'opérations sans parenthèses :")}`,
+          `${green("Règle 1 :")} Dans une suite d'opérations sans parenthèses ne comportant que des **additions et des soustractions**, on effectue les calculs **de gauche à droite**.\n` +
+            `${green("Exemples :")}\n` +
+            "* $A = 18 - 7 + 5 - 3 = 11 + 5 - 3 = 16 - 3 = 13$\n" +
+            "* $B = 24{,}5 + 3{,}5 - 10 = 28 - 10 = 18$",
+          `${green("Règle 2 :")} Dans une suite d'opérations sans parenthèses ne comportant que des **multiplications et des divisions**, on effectue les calculs **de gauche à droite**.\n` +
+            `${green("Exemples :")}\n` +
+            "* $C = 36 \\div 6 \\times 2 = 6 \\times 2 = 12$\n" +
+            "* $D = 15 \\times 4 \\div 10 \\times 3 = 60 \\div 10 \\times 3 = 6 \\times 3 = 18$",
         ].join("<br><br>"),
+        notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application :")} Calculer en détaillant toutes les étapes :\n` +
+              "$E = 45 - 12 + 8 - 5$\n" +
+              "$F = 48 \\div 8 \\times 3 \\div 2$\n" +
+              "$G = 14 + 6 \\times 5 - 18 \\div 3$\n" +
+              "$H = 7{,}5 \\times 2 + 12 \\div 4 - 3{,}5$\n" +
+              "$I = 50 - 4 \\times 7 + 9 \\div 3$",
+          ].join("<br><br>"),
+          cours: [
+            `${green("Règle 3 (Priorité opératoire) :")} Dans une expression sans parenthèses comportant les quatre opérations, **la multiplication et la division sont prioritaires** sur l'addition et la soustraction.\n` +
+              `${green("Exemples :")}\n` +
+              "* $M = 4 + 3 \\times 8{,}5 = 4 + 25{,}5 = 29{,}5$\n" +
+              "* $N = 28 - 24 \\div 4 + 2 \\times 5 = 28 - 6 + 10 = 22 + 10 = 32$",
+            `${green("Remarque :")} Lorsqu'un calcul comporte plusieurs étapes, on écrit une seule égalité par ligne et on souligne l'opération prioritaire à effectuer.\n` +
+              '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:11px;">' +
+              '<tr style="background:#f1f5f9;"><th>Type d\'expression (sans parenthèses)</th><th>Ordre de calcul</th></tr>' +
+              "<tr><td>Uniquement $+$ et $-$</td><td>De gauche à droite</td></tr>" +
+              "<tr><td>Uniquement $\\times$ et $\\div$</td><td>De gauche à droite</td></tr>" +
+              "<tr><td>Mélange de $+$, $-$, $\\times$, $\\div$</td><td>D'abord $\\times$ et $\\div$ (de gauche à droite), puis $+$ et $-$ (de gauche à droite)</td></tr>" +
+              "</table>",
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "1 h 30",
         planification: makePlanif({
+          warmup: "- Corriger l'exercice de priorité opératoire donné à la séance 1",
           tissageEnseignant:
-            "- Proposer une activité géométrique et numérique\n- Faire émerger le rôle des parenthèses et de la distributivité",
-          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("2) Expressions avec parenthèses :")}\n${red("3) Distributivité de la multiplication :")}`,
+            "- Proposer l'activité sur la nécessité des parenthèses et des crochets\n- Montrer le lien entre la barre de fraction et les parenthèses\n- Corriger collectivement les productions",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("II. Suite d'opérations avec parenthèses :")}\n${green("- Règle 1 (parenthèses simples) :")}\n${green("- Règle 2 (parenthèses emboîtées et crochets) :")}\n${green("- Remarque (barre de fraction) :")}`,
           evalEnseignant:
-            "- Proposer les applications aux apprenants\n- Préparer la séance d'exercices",
+            "- Proposer l'application aux apprenants\n- Insister sur le respect des priorités à l'intérieur des parenthèses",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un jardin rectangulaire de largeur $m = 4\\text{ m}$ est partagé en deux parcelles de longueurs $a = 7\\text{ m}$ et $b = 3\\text{ m}$. Calculer l'aire totale de deux manières différentes.` +
+          `${red("Activité :")} Un transporteur livre $5$ caisses contenant chacune $12\\text{ kg}$ d'oranges et $8\\text{ kg}$ de pommes.\n` +
+            "1) Écrire une expression numérique **avec parenthèses** permettant de calculer la masse totale livrée.\n" +
+            "2) Un commerçant commande $2$ livraisons identiques et retire $15\\text{ kg}$ pour sa famille. Traduire la masse restante par une expression avec crochets et parenthèses, puis la calculer.\n" +
+            "3) Calculer $\\frac{18 + 6}{4}$ et comparer avec $18 + 6 \\div 4$ et $(18 + 6) \\div 4$.",
+          `${red("Application :")} Calculer en détaillant les étapes :\n` +
+            "$A = 5 \\times (14 - 2 \\times 3)$\n" +
+            "$B = (15 + 9) \\div (10 - 4)$\n" +
+            "$C = 100 - [3 \\times (12 - 5) + 9]$\n" +
+            "$D = \\frac{24 - 6}{3 + 3} + 2 \\times (7 - 4)$",
+        ].join("<br><br>"),
+        cours: [
+          `${red("II. Suite d'opérations avec parenthèses :")}`,
+          `${green("Règle 1 :")} Dans une expression comportant des parenthèses, on effectue **d'abord les calculs entre parenthèses** en respectant les priorités opératoires à l'intérieur.\n` +
+            `${green("Exemple :")} $A = 6 \\times (13 - 2 \\times 4) = 6 \\times (13 - 8) = 6 \\times 5 = 30$.`,
+          `${green("Règle 2 :")} Lorsque l'expression comporte des parenthèses emboîtées (ou des crochets $[\\dots]$), on commence par effectuer les calculs dans les **parenthèses les plus intérieures**.\n` +
+            `${green("Exemple :")} $B = 2 \\times [18 - (4 + 3) \\times 2] = 2 \\times [18 - 7 \\times 2] = 2 \\times [18 - 14] = 2 \\times 4 = 8$.`,
+          `${green("Remarque (Écriture fractionnaire) :")} Une barre de fraction joue le rôle de parenthèses pour le numérateur et le dénominateur :\n` +
+            "$$\\frac{a + b}{c + d} = (a + b) \\div (c + d) \\quad (c + d \\neq 0)$$\n" +
+            `${green("Exemple :")} $\\frac{18 + 6}{8 - 2} = (18 + 6) \\div (8 - 2) = 24 \\div 6 = 4$.`,
+        ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
+        planification: makePlanif({
+          warmup: "- Calculer mentalement : $17 \\times 10 + 17 \\times 2$ et $17 \\times 12$",
+          tissageEnseignant:
+            "- Proposer l'activité géométrique (aire d'un rectangle partagé en deux parcelles)\n- Guider les élèves pour établir $k(a+b)=ka+kb$ et $k(a-b)=ka-kb$\n- Distinguer développement et factorisation",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Distributivité de la multiplication :")}\n${green("- Propriété :")}\n${green("- Vocabulaire (développer / factoriser) :")}\n${green("- Exemples de calcul astucieux :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur le calcul astucieux et la double méthode\n- Préparer la séance d'exercices",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Un jardin rectangulaire de largeur $m = 4\\text{ m}$ est partagé en deux parcelles rectangulaires de longueurs $a = 7\\text{ m}$ et $b = 3\\text{ m}$.` +
             ggbBlock({
               type: "geometry",
-              caption: "Aire du rectangle m × (a + b) = ma + mb",
-              xRange: [-0.8, 6.2],
-              yRange: [-0.6, 2.8],
+              caption: "Rectangle découpé de largeur m = 4 et de longueurs a = 7 et b = 3",
+              xRange: [-1.2, 11.2],
+              yRange: [-0.8, 5.4],
               ggbCommands: [
                 "A=(0,0)",
-                "B=(3.5,0)",
-                "C=(5.2,0)",
-                "D=(5.2,1.8)",
-                "E=(3.5,1.8)",
-                "F=(0,1.8)",
+                "B=(7,0)",
+                "C=(10,0)",
+                "D=(10,4)",
+                "E=(7,4)",
+                "F=(0,4)",
                 "Polygon(A,C,D,F)",
                 "Segment(B,E)",
               ],
               points: {
                 A: { x: 0, y: 0, hidden: true, label: "" },
-                B: { x: 3.5, y: 0, hidden: true, label: "" },
-                C: { x: 5.2, y: 0, hidden: true, label: "" },
-                D: { x: 5.2, y: 1.8, hidden: true, label: "" },
-                E: { x: 3.5, y: 1.8, hidden: true, label: "" },
-                F: { x: 0, y: 1.8, hidden: true, label: "" },
+                B: { x: 7, y: 0, hidden: true, label: "" },
+                C: { x: 10, y: 0, hidden: true, label: "" },
+                D: { x: 10, y: 4, hidden: true, label: "" },
+                E: { x: 7, y: 4, hidden: true, label: "" },
+                F: { x: 0, y: 4, hidden: true, label: "" },
               },
-              segments: [
-                { from: [0, 2.15], to: [3.5, 2.15], arrowBoth: true, label: "a = 7" },
-                { from: [3.5, 2.15], to: [5.2, 2.15], arrowBoth: true, label: "b = 3" },
-                { from: [-0.4, 0], to: [-0.4, 1.8], arrowBoth: true, label: "m = 4" },
+              polygons: [
+                { points: ["A", "B", "E", "F"], fill: "#bfdbfe", fillOpacity: 0.45, stroke: "#1e293b" },
+                { points: ["B", "C", "D", "E"], fill: "#bbf7d0", fillOpacity: 0.45, stroke: "#1e293b" },
               ],
-            }),
-          `${red("Application :")} Calculer astucieusement :\n$D = 17 \\times 101$ ; $E = 25 \\times 98$ ; $F = 7{,}4 \\times 13 - 7{,}4 \\times 3$ ; $G = 2 \\times [18 - (4 + 3) \\times 2]$.`,
+              segments: [
+                { from: [0, 4.45], to: [7, 4.45], arrowBoth: true, label: "a = 7" },
+                { from: [7, 4.45], to: [10, 4.45], arrowBoth: true, label: "b = 3" },
+                { from: [-0.55, 0], to: [-0.55, 4], arrowBoth: true, label: "m = 4" },
+              ],
+            }) +
+            "1) Calculer l'aire totale du jardin de deux façons différentes.\n" +
+            "2) Quelle égalité obtient-on ? Vérifier de même avec $10 \\times (8 - 2)$ et $10 \\times 8 - 10 \\times 2$.",
         ].join("<br><br>"),
         cours: [
-          `${red("2) Expressions avec parenthèses :")}\n` +
-            `${green("Règle :")} Dans une expression avec parenthèses, on effectue d'abord les calculs **entre parenthèses** en commençant par les parenthèses les plus intérieures.\n` +
-            `${green("Exemple :")} $A = 5 \\times (12 - 2 \\times 4) = 5 \\times (12 - 8) = 5 \\times 4 = 20$.`,
-          `${red("3) Distributivité de la multiplication :")}\n` +
-            `${green("Propriété :")} Pour tous nombres décimaux positifs $k$, $a$ et $b$ :\n` +
+          `${red("III. Distributivité de la multiplication :")}`,
+          `${green("Propriété :")} Pour tous nombres décimaux positifs $k$, $a$ et $b$ :\n` +
             "$$k \\times (a + b) = k \\times a + k \\times b$$\n" +
-            "$$k \\times (a - b) = k \\times a - k \\times b \\quad (a \\ge b)$$\n" +
-            `${green("Exemples :")} $12 \\times 102 = 12 \\times (100 + 2) = 1200 + 24 = 1224$ ; $8 \\times 17 + 8 \\times 3 = 8 \\times (17 + 3) = 160$.`,
+            "$$k \\times (a - b) = k \\times a - k \\times b \\quad (\\text{avec } a \\ge b)$$",
+          `${green("Vocabulaire :")}\n` +
+            "• Passer de $k \\times (a + b)$ à $k \\times a + k \\times b$ s'appelle **développer** (transformer un produit en somme ou différence).\n" +
+            "• Passer de $k \\times a + k \\times b$ à $k \\times (a + b)$ s'appelle **factoriser** (transformer une somme ou différence en produit ; $k$ est le **facteur commun**).",
         ].join("<br><br>"),
+        notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application :")} 1) Calculer astucieusement en développant :\n` +
+              "$A = 17 \\times 101$ ; $B = 25 \\times 98$ ; $C = 14 \\times 10{,}2$\n" +
+              "2) Calculer astucieusement en factorisant :\n" +
+              "$D = 7{,}4 \\times 13 - 7{,}4 \\times 3$ ; $E = 2{,}8 \\times 6{,}5 + 2{,}8 \\times 3{,}5$\n" +
+              "3) Calculer de deux façons : $F = 4{,}5 \\times (10 - 2)$",
+          ].join("<br><br>"),
+          cours: [
+            `${green("Exemples (Calcul astucieux par développement) :")}\n` +
+              "* $12 \\times 102 = 12 \\times (100 + 2) = 12 \\times 100 + 12 \\times 2 = 1200 + 24 = 1224$\n" +
+              "* $15 \\times 99 = 15 \\times (100 - 1) = 15 \\times 100 - 15 \\times 1 = 1500 - 15 = 1485$",
+            `${green("Exemples (Calcul astucieux par factorisation) :")}\n` +
+              "* $8 \\times 17 + 8 \\times 3 = 8 \\times (17 + 3) = 8 \\times 20 = 160$\n" +
+              "* $6{,}3 \\times 14{,}5 - 6{,}3 \\times 4{,}5 = 6{,}3 \\times (14{,}5 - 4{,}5) = 6{,}3 \\times 10 = 63$",
+            `${green("Remarque :")} La distributivité reste valable lorsque le facteur $k$ est placé à droite :\n` +
+              "$$(a + b) \\times k = a \\times k + b \\times k$$",
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       makeExercicesSession(
         [
-          "- Proposer une série d'exercices progressifs :",
-          `• ${red("Exercice 1 :")} Calculer en respectant les priorités :\n$A = 45 - 5 \\times 6 + 4$ ; $B = (15 + 9) \\div (10 - 4)$ ; $C = 100 - [3 \\times (12 - 5) + 9]$.`,
-          `• ${red("Exercice 2 :")} Calculer de deux façons différentes :\n$D = 6{,}5 \\times (10 + 4)$ ; $E = 14 \\times 3{,}7 - 14 \\times 1{,}7$.`,
+          "- Proposer une série progressive d'exercices :",
+          `• ${red("Exercice 1 (Application directe) :")} Calculer en respectant les priorités opératoires :\n` +
+            "$A = 45 - 5 \\times 6 + 4$ ; $B = 56 \\div 7 \\times 2 + 12$ ; $C = (15 + 9) \\div (10 - 4)$ ; $D = 100 - [3 \\times (12 - 5) + 9]$.",
+          `• ${red("Exercice 2 (Entraînement — Calcul astucieux) :")} Calculer sans poser d'opération :\n` +
+            "$E = 34 \\times 101$ ; $F = 18 \\times 99$ ; $G = 4{,}7 \\times 18{,}2 - 4{,}7 \\times 8{,}2$ ; $H = 12{,}5 \\times 7 + 12{,}5 \\times 3$.",
+          `• ${red("Exercice 3 (Entraînement — Écriture fractionnaire) :")} Calculer :\n` +
+            "$I = \\frac{15 + 9}{10 - 2}$ ; $J = 20 - \\frac{12 + 8}{5}$ ; $K = \\frac{6 \\times 5 - 2}{7}$.",
+          `• ${red("Exercice 4 (Problème de synthèse) :")} Un collège achète $24$ dictionnaires à $65\\text{ DH}$ l'un et $24$ recueils d'exercices à $35\\text{ DH}$ l'un. Une remise globale de $150\\text{ DH}$ est accordée sur la facture.\n` +
+            "1) Écrire une seule expression numérique donnant le montant net à payer.\n" +
+            "2) Calculer ce montant de deux façons différentes en utilisant la distributivité.",
+          "- Donner des recommandations méthodologiques aux apprenants",
         ].join("<br><br>")
       ),
     ],
   },
 
-  // 1AC-S1-02
+  // =========================================================================
+  // 1AC-S1-02 : Nombres décimaux relatifs (6h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -140,27 +249,65 @@ export const FICHES_1AC: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Connaître les nombres décimaux relatifs (positifs et négatifs).\n- Graduer une droite et repérer un point par son abscisse.\n- Déterminer l'opposé et la distance à zéro d'un nombre relatif.\n- Comparer et ranger des nombres décimaux relatifs.",
+      "- Reconnaître les nombres décimaux relatifs (positifs et négatifs) à partir de situations concrètes.\n- Graduer une droite et repérer un point par son abscisse.\n- Déterminer la distance à zéro et l'opposé d'un nombre décimal relatif.\n- Comparer deux nombres décimaux relatifs et les ranger dans l'ordre croissant ou décroissant.\n- Encadrer un nombre décimal relatif par deux entiers relatifs consécutifs.",
     programContents:
-      "- Introduction des nombres décimaux relatifs.\n- Droite graduée, abscisse d'un point, opposé d'un nombre.\n- Comparaison et rangement.",
+      "- Introduction des nombres décimaux relatifs (positifs, négatifs, zéro).\n- Droite graduée, abscisse d'un point, distance à zéro, nombres opposés.\n- Comparaison et rangement de nombres décimaux relatifs.",
     pedagogicalGuidelines:
-      "Motiver l'introduction des nombres négatifs à l'aide de situations familières (températures, altitudes, bilans comptables, chronologie) et exploiter systématiquement la droite graduée.",
-    prerequisites: "- Nombres entiers et décimaux positifs ; comparaison sur demi-droite graduée.",
-    extensions: "- Opérations sur les nombres relatifs.\n- Repère dans le plan.\n- Équations.",
-    didacticTools: TOOLS,
+      "Motiver l'introduction des nombres négatifs à l'aide de situations familières à l'élève marocain (températures hivernales à Ifrane ou Oukaïmeden, altitudes au-dessous du niveau de la mer, étages d'un ascenseur, bilans comptables). Exploiter systématiquement la droite graduée comme support visuel de comparaison. Respecter les limites du programme : ne pas utiliser de notation ensembliste formelle $\\mathbb{Z}$ ou $\\mathbb{D}$ ni le symbole de valeur absolue $|x|$.",
+    prerequisites:
+      "- Nombres entiers naturels et nombres décimaux positifs.\n- Repérage sur une demi-droite graduée.\n- Comparaison des nombres décimaux positifs.",
+    extensions:
+      "- Addition et soustraction des nombres décimaux relatifs.\n- Multiplication et division des nombres relatifs.\n- Repère dans le plan.\n- Équations du premier degré.",
+    didacticTools: TOOLS_ALG,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "1 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Proposer l'activité sur les températures et la droite graduée\n- Guider la lecture des abscisses",
-          tracesEnseignant: `- Présenter :\n${red("1) Nombres décimaux relatifs :")}\n${red("2) Droite graduée et opposé :")}`,
-          evalEnseignant: "- Proposer l'application sur le repérage et les opposés",
+          warmup: "- Placer $0$, $2{,}5$ et $4$ sur une demi-droite graduée",
+          tissageEnseignant:
+            "- Proposer l'activité météo et altitudes aux apprenants\n- Faire exprimer la nécessité des signes $+$ et $-$\n- Dégager la notion de nombre positif, négatif et entier relatif",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("I. Nombres décimaux relatifs :")}\n${green("- Définition :")}\n${green("- Remarques et cas particuliers :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur l'identification et l'écriture simplifiée des relatifs",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Le bulletin météo relève les températures suivantes dans quatre villes : Ifrane $(-4^\\circ\\text{C})$, Oujda $(+8^\\circ\\text{C})$, Midelt $(-1{,}5^\\circ\\text{C})$, Marrakech $(+18^\\circ\\text{C})$.\nPlacer ces valeurs sur une droite graduée d'origine $O(0)$.` +
+          `${red("Activité :")} 1) Lors d'une journée d'hiver au Maroc, la météo annonce : Marrakech $18^\\circ\\text{C}$ au-dessus de zéro, Midelt $1{,}5^\\circ\\text{C}$ au-dessous de zéro, Ifrane $4^\\circ\\text{C}$ au-dessous de zéro, Oujda $8^\\circ\\text{C}$ au-dessus de zéro.\n` +
+            "Comment noter ces températures plus simplement à l'aide des signes $+$ et $-$ ?\n" +
+            "2) Un sous-marin descend à $120\\text{ m}$ sous le niveau de la mer tandis qu'un oiseau vole à $35\\text{ m}$ au-dessus de l'eau. Traduire ces altitudes par des nombres relatifs.",
+          `${red("Application :")} 1) Classer les nombres suivants en nombres positifs et nombres négatifs :\n` +
+            "$+7$ ; $-3{,}5$ ; $0$ ; $-12$ ; $4{,}25$ ; $-0{,}08$ ; $+19$\n" +
+            "2) Parmi ces nombres, quels sont les **entiers relatifs** ?\n" +
+            "3) Traduire par un nombre relatif : un gain de $45\\text{ DH}$ ; un recul de $3{,}5\\text{ m}$ ; une perte de $12{,}5\\text{ DH}$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("I. Nombres décimaux relatifs :")}`,
+          `${green("Définition :")} Un **nombre décimal relatif** est un nombre décimal précédé d'un signe $+$ ou d'un signe $-$ :\n` +
+            "• Les nombres précédés du signe $+$ (ou sans signe) sont les **nombres positifs** (ex : $+7{,}5$ ; $12$ ; $+0{,}4$).\n" +
+            "• Les nombres précédés du signe $-$ sont les **nombres négatifs** (ex : $-4$ ; $-1{,}5$ ; $-0{,}25$).\n" +
+            "• Le nombre **$0$** est le seul nombre à la fois positif et négatif.",
+          `${green("Vocabulaire :")} Un nombre relatif sans partie décimale non nulle (comme $-5$, $0$, $+12$) est appelé un **entier relatif**.\n` +
+            `${green("Remarque :")} Un nombre positif s'écrit le plus souvent sans le signe $+$ : par exemple $+8 = 8$ et $+3{,}2 = 3{,}2$. En revanche, le signe $-$ d'un nombre négatif est obligatoire.`,
+        ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "1 h 30",
+        planification: makePlanif({
+          warmup: "- Citer un nombre négatif non entier et un entier relatif positif",
+          tissageEnseignant:
+            "- Proposer l'activité de repérage sur une droite graduée\n- Introduire les termes d'origine, d'abscisse, de distance à zéro et d'opposé\n- Corriger les placements au tableau",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("II. Droite graduée, distance à zéro et opposé :")}\n${green("- Définitions :")}\n${green("- Exemples et remarque :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur le repérage et la recherche d'opposés",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} On trace une droite graduée d'origine $O$ (abscisse $0$) et d'unité $OI = 1\\text{ cm}$.` +
             ggbBlock({
               type: "numberline",
               title: "Repérage sur la droite graduée",
@@ -174,54 +321,98 @@ export const FICHES_1AC: FicheSeedRecord[] = [
                 { value: 2.5, label: "C(+2,5)", color: "#15803d" },
                 { value: 4, label: "D(+4)", color: "#2563eb" },
               ],
-            }),
-          `${red("Application :")} 1) Donner l'abscisse et l'opposé des points $A(-3{,}2)$, $B(+5)$, $C(-0{,}75)$.\n2) Quel est le nombre égal à son opposé ?`,
+            }) +
+            "1) Quelle est l'abscisse de chacun des points $A$, $B$, $O$, $C$ et $D$ ?\n" +
+            "2) Comparer les distances $OA$ et $OD$. Que remarque-t-on pour le point $O$ par rapport à $[AD]$ ?",
+          `${red("Application :")} 1) Tracer une droite graduée d'unité $1\\text{ cm}$ et placer $E(-3{,}5)$, $F(+2)$, $G(-2)$ et $H(+4{,}5)$.\n` +
+            "2) Donner la distance à zéro et l'opposé de chacun des nombres : $-3{,}5$ ; $+5{,}2$ ; $0$ ; $-0{,}75$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Nombres décimaux relatifs :")}\n` +
-            `${green("Définition :")} Un nombre décimal relatif est un nombre précédé d'un signe $+$ (nombre **positif**) ou d'un signe $-$ (nombre **négatif**). Le nombre $0$ est à la fois positif et négatif.\n` +
-            `${green("Exemples :")} $+7{,}5$ (ou $7{,}5$) est positif ; $-4{,}2$ est négatif.`,
-          `${red("2) Droite graduée, distance à zéro et opposé :")}\n` +
-            `${green("Définition :")} Sur une droite graduée d'origine $O$ et d'unité $OI=1$, chaque point $M$ est repéré par un nombre appelé son **abscisse**.\n` +
-            "• La **distance à zéro** d'un nombre relatif est la distance $OM$ (toujours positive).\n" +
-            "• Deux nombres ayant la même distance à zéro et des signes contraires sont dits **opposés**.\n" +
-            `${green("Exemple :")} L'opposé de $+4$ est $-4$ ; l'opposé de $-2{,}5$ est $+2{,}5$.`,
+          `${red("II. Droite graduée, distance à zéro et opposé :")}`,
+          `${green("Définition 1 (Droite graduée et abscisse) :")} Une **droite graduée** est une droite sur laquelle on fixe :\n` +
+            "• un point d'origine $O$ repéré par $0$ ;\n" +
+            "• un sens (généralement de gauche à droite) ;\n" +
+            "• une unité de longueur $OI = 1$.\n" +
+            "Chaque point $M$ de cette droite est repéré par un unique nombre relatif appelé son **abscisse**, notée $M(x_M)$.",
+          `${green("Définition 2 (Distance à zéro) :")} La **distance à zéro** d'un nombre relatif est la distance entre l'origine $O$ et le point qui le représente sur la droite graduée (elle est toujours positive).\n` +
+            `${green("Exemples :")} La distance à zéro de $-4$ est $4$ ; la distance à zéro de $+2{,}5$ est $2{,}5$.`,
+          `${green("Définition 3 (Nombres opposés) :")} Deux nombres relatifs qui ont la **même distance à zéro** et des **signes contraires** sont dits **opposés**.\n` +
+            `${green("Exemples :")} L'opposé de $+4$ est $-4$ ; l'opposé de $-1{,}5$ est $+1{,}5$ ; l'opposé de $0$ est $0$.`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
-        id: "session-2",
+        id: "session-3",
         kind: "seance",
-        title: "la séance 2",
-        duration: "2 h 30",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
-          tissageEnseignant: "- Proposer l'activité de comparaison à partir de la droite graduée",
-          tracesEnseignant: `- Présenter :\n${red("3) Comparaison de deux nombres relatifs :")}`,
-          evalEnseignant: "- Proposer les applications de comparaison et rangement",
+          warmup: "- Donner l'opposé de $-7{,}2$ et la distance à zéro de $-12{,}4$",
+          tissageEnseignant:
+            "- Proposer l'activité de rangement à partir du thermomètre et de la droite graduée\n- Faire émerger la règle de comparaison des deux nombres négatifs\n- Travailler l'encadrement entre deux entiers consécutifs",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Comparaison et rangement :")}\n${green("- Propriétés (3 cas) :")}\n${green("- Exemples :")}\n${green("- Encadrement :")}`,
+          evalEnseignant:
+            "- Proposer les applications sur la comparaison, le rangement et l'encadrement",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Placer sur une droite graduée les nombres $-5$ ; $-2$ ; $+1$ ; $-3{,}5$ ; $+4$. En lisant de gauche à droite, ranger ces nombres du plus petit au plus grand.`,
-          `${red("Application :")} 1) Comparer : $-12$ et $-7$ ; $-0{,}5$ et $+0{,}1$ ; $-4{,}25$ et $-4{,}3$.\n2) Ranger dans l'ordre croissant : $-5{,}4$ ; $3{,}2$ ; $-5{,}04$ ; $0$ ; $-1$.`,
+          `${red("Activité :")} Placer sur une droite graduée les points d'abscisses : $-5$ ; $-2{,}5$ ; $+1$ ; $-3{,}5$ ; $+4$ ; $0$.` +
+            ggbBlock({
+              type: "numberline",
+              title: "Ordre croissant de gauche à droite",
+              min: -6,
+              max: 5,
+              step: 1,
+              points: [
+                { value: -5, label: "-5", color: "#dc2626" },
+                { value: -3.5, label: "-3,5", color: "#dc2626" },
+                { value: -2.5, label: "-2,5", color: "#dc2626" },
+                { value: 0, label: "0", color: "#0f172a" },
+                { value: 1, label: "+1", color: "#15803d" },
+                { value: 4, label: "+4", color: "#15803d" },
+              ],
+            }) +
+            "1) En lisant la droite graduée de gauche à droite (du plus froid au plus chaud), ranger ces nombres du plus petit au plus grand.\n" +
+            "2) Comparer $-5$ et $-2{,}5$, puis comparer leurs distances à zéro. Que constate-t-on ?",
+          `${red("Application :")} 1) Compléter par $<$ ou $>$ :\n` +
+            "$-12 \\dots -7$ ; $-0{,}5 \\dots +0{,}1$ ; $-4{,}25 \\dots -4{,}3$ ; $0 \\dots -1{,}8$.\n" +
+            "2) Ranger dans l'ordre croissant : $-5{,}4$ ; $3{,}2$ ; $-5{,}04$ ; $0$ ; $-1$ ; $-5{,}41$.\n" +
+            "3) Encadrer par deux entiers relatifs consécutifs : $\\dots < -4{,}7 < \\dots$ et $\\dots < -0{,}3 < \\dots$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Comparaison de deux nombres décimaux relatifs :")}\n` +
-            `${green("Propriétés :")}\n` +
-            "• Tout nombre positif est supérieur à tout nombre négatif.\n" +
-            "• De deux nombres positifs, le plus grand est celui qui a la plus grande distance à zéro.\n" +
-            "• De deux nombres négatifs, le plus grand est celui qui a la **plus petite** distance à zéro.\n" +
-            `${green("Exemples :")} $-3 < +2$ ; $-5 > -9$ (car $5 < 9$) ; $-1{,}2 < -1{,}05$.`,
+          `${red("III. Comparaison et rangement des nombres relatifs :")}`,
+          `${green("Règle graphique :")} Sur une droite graduée orientée vers la droite, les nombres sont rangés dans l'**ordre croissant** de gauche à droite.`,
+          `${green("Propriétés :")}\n` +
+            "• Tout nombre positif est supérieur à tout nombre négatif (ex : $+0{,}2 > -100$).\n" +
+            "• Tout nombre négatif est inférieur à $0$, et tout nombre positif est supérieur à $0$.\n" +
+            "• De deux nombres positifs, le plus grand est celui qui a la **plus grande** distance à zéro.\n" +
+            "• De deux nombres négatifs, le plus grand est celui qui a la **plus petite** distance à zéro.",
+          `${green("Exemples :")}\n` +
+            "* $-5 > -9$ car $5 < 9$ (sur la droite graduée, $-5$ est à droite de $-9$).\n" +
+            "* $-1{,}2 < -1{,}05$ car $1{,}2 > 1{,}05$.\n" +
+            "* Encadrement de $-3{,}6$ par deux entiers relatifs consécutifs : $-4 < -3{,}6 < -3$.",
         ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
         [
-          "- Proposer une série d'exercices :",
-          `• ${red("Exercice 1 :")} Tracer une droite graduée et placer $A(-3)$, $B(+2{,}5)$, $C(-1{,}5)$ et le symétrique $D$ de $B$ par rapport à l'origine $O$.`,
-          `• ${red("Exercice 2 :")} Encadrer $-4{,}7$ et $+2{,}3$ par deux entiers relatifs consécutifs.`,
+          "- Proposer une série progressive d'exercices :",
+          `• ${red("Exercice 1 (Application directe) :")} Tracer une droite graduée (unité $1\\text{ cm}$) et placer les points $A(-3)$, $B(+2{,}5)$, $C(-1{,}5)$, puis placer le point $D$ dont l'abscisse est l'opposé de celle de $B$ et le point $E$ symétrique de $A$ par rapport à $O$.`,
+          `• ${red("Exercice 2 (Entraînement — Comparaison) :")} Ranger dans l'ordre décroissant :\n` +
+            "$-7{,}1$ ; $+2{,}4$ ; $-7{,}09$ ; $0$ ; $-7{,}15$ ; $+2{,}04$ ; $-0{,}5$.",
+          `• ${red("Exercice 3 (Entraînement — Entiers relatifs) :")} Trouver tous les entiers relatifs $n$ vérifiant :\n` +
+            "1) $-4{,}2 < n < 2{,}8$ ; 2) $-6{,}5 < n < -1{,}2$.",
+          `• ${red("Exercice 4 (Problème de synthèse) :")} Un ascenseur dessert les étages d'un immeuble du niveau $-3$ (parking) au niveau $+8$ (terrasse). Le rez-de-chaussée est au niveau $0$.\n` +
+            "1) Karim est au niveau $-2$ et Salma au niveau $+3$. Qui est le plus bas ? De combien d'étages sont-ils séparés ?\n" +
+            "2) Un visiteur monte de $4$ étages depuis le niveau $-3$. À quel niveau arrive-t-il ?",
+          "- Donner des recommandations aux apprenants",
         ].join("<br><br>")
       ),
     ],
   },
 
-  // 1AC-S1-03
+  // =========================================================================
+  // 1AC-S1-03 : Opérations sur les relatifs (+ et -) (6h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -230,71 +421,165 @@ export const FICHES_1AC: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Additionner deux nombres décimaux relatifs (même signe ou signes contraires).\n- Soustraire un nombre relatif en ajoutant son opposé.\n- Calculer une somme algébrique et simplifier l'écriture.",
+      "- Additionner deux nombres décimaux relatifs de même signe ou de signes contraires.\n- Reconnaître que la somme de deux nombres opposés est égale à zéro.\n- Soustraire un nombre relatif en ajoutant son opposé : $a - b = a + (-b)$.\n- Calculer la distance entre deux points sur une droite graduée.\n- Simplifier l'écriture d'une somme algébrique et la calculer efficacement (regroupement, suppression des parenthèses).",
     programContents:
-      "- Addition de deux nombres relatifs.\n- Soustraction de deux nombres relatifs.\n- Somme algébrique et suppression des parenthèses.",
+      "- Addition de deux nombres décimaux relatifs.\n- Soustraction de deux nombres décimaux relatifs ($a - b = a + (-b)$) et distance sur une droite graduée.\n- Somme algébrique, simplification d'écriture et suppression des parenthèses précédées de $+$ ou $-$.",
     pedagogicalGuidelines:
-      "Utiliser des contextes concrets (gains/pertes, déplacements sur une droite graduée) pour donner du sens à la somme et ramener la soustraction à l'addition de l'opposé.",
-    prerequisites: "- Nombres décimaux relatifs, opposé d'un nombre.",
-    extensions: "- Multiplication et division des relatifs ; calcul littéral ; équations.",
-    didacticTools: TOOLS,
+      "Utiliser des contextes concrets (gains et pertes dans un jeu, déplacements vers la droite ou la gauche sur une droite graduée, variations de température) pour donner du sens à l'addition. Ramener systématiquement la soustraction à l'addition de l'opposé. Éviter les expressions littérales complexes comportant des puissances ou des carrés.",
+    prerequisites:
+      "- Nombres décimaux relatifs : signe, distance à zéro, opposé.\n- Addition et soustraction des nombres décimaux positifs.",
+    extensions:
+      "- Multiplication et division des nombres relatifs.\n- Calcul littéral (réduction).\n- Équations du premier degré.",
+    didacticTools: TOOLS_ALG,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "1 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Proposer une activité basée sur un jeu de gains et pertes",
-          tracesEnseignant: `- Présenter :\n${red("1) Addition de deux nombres relatifs :")}\n${green("- Règles & Exemples :")}`,
-          evalEnseignant: "- Proposer l'application sur les additions",
+          warmup: "- Donner l'opposé et la distance à zéro de $-6{,}5$ et $+4{,}2$",
+          tissageEnseignant:
+            "- Proposer l'activité des gains/pertes et des déplacements sur la droite graduée\n- Guider les élèves pour formuler les deux cas de l'addition\n- Insister sur le signe du résultat",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("I. Addition de deux nombres décimaux relatifs :")}\n${green("- Règle 1 (même signe) :")}\n${green("- Règle 2 (signes contraires) :")}\n${green("- Propriété (nombres opposés) :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur l'addition dans les deux cas",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un joueur note ses gains ($+$) et pertes ($-$) sur deux manches :\nManche 1 : $+5$ et $+3$ ; Manche 2 : $-4$ et $-6$ ; Manche 3 : $+7$ et $-2$ ; Manche 4 : $+4$ et $-9$.\nCalculer le bilan de chaque manche.`,
-          `${red("Application :")} Calculer :\n$(+12) + (+8)$ ; $(-7) + (-13)$ ; $(+15) + (-9)$ ; $(-18) + (+6)$ ; $(-4{,}5) + (+4{,}5)$.`,
+          `${red("Activité :")} Un pion se déplace sur une droite graduée en partant de $0$. Un déplacement vers la droite est noté positivement ($+$) et vers la gauche négativement ($-$).` +
+            ggbBlock({
+              type: "numberline",
+              title: "Déplacements successifs sur la droite graduée",
+              min: -6,
+              max: 6,
+              step: 1,
+              points: [
+                { value: -5, label: "-5", color: "#dc2626" },
+                { value: -2, label: "-2", color: "#2563eb" },
+                { value: 0, label: "0", color: "#0f172a" },
+                { value: 3, label: "+3", color: "#15803d" },
+              ],
+            }) +
+            "Compléter les bilans de deux déplacements :\n" +
+            "• $(+2) + (+3) = \\dots$ ; $(-2) + (-3) = \\dots$\n" +
+            "• $(+5) + (-2) = \\dots$ ; $(-5) + (+3) = \\dots$ ; $(-4) + (+4) = \\dots$",
+          `${red("Application :")} Calculer :\n` +
+            "$A = (-7) + (-12)$ ; $B = (+14) + (-9)$ ; $C = (-18{,}5) + (+6{,}5)$ ;\n" +
+            "$D = (-3{,}4) + (+3{,}4)$ ; $E = 0 + (-5{,}8)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Addition de deux nombres relatifs :")}\n` +
-            `${green("Règle 1 (même signe) :")} La somme de deux nombres relatifs de même signe a le même signe que ces deux nombres, et sa distance à zéro est la **somme** de leurs distances à zéro.\n` +
-            `${green("Exemples :")} $(-4) + (-6) = -10$ ; $(+5) + (+3) = +8$.\n\n` +
-            `${green("Règle 2 (signes contraires) :")} La somme de deux nombres relatifs de signes contraires a le signe de celui qui a la **plus grande** distance à zéro, et sa distance à zéro est la **différence** des deux distances à zéro.\n` +
-            `${green("Exemples :")} $(+7) + (-2) = +5$ ; $(+4) + (-9) = -5$ ; $(-3{,}5) + (+3{,}5) = 0$.`,
+          `${red("I. Addition de deux nombres décimaux relatifs :")}`,
+          `${green("Règle 1 (Même signe) :")} Pour additionner deux nombres relatifs de **même signe** :\n` +
+            "• On garde le **signe commun** ;\n" +
+            "• On **additionne** leurs distances à zéro.\n" +
+            `${green("Exemples :")} $(+6) + (+4{,}5) = +10{,}5$ ; $(-7) + (-5) = -12$.`,
+          `${green("Règle 2 (Signes contraires) :")} Pour additionner deux nombres relatifs de **signes contraires** :\n` +
+            "• On prend le signe du nombre qui a la **plus grande distance à zéro** ;\n" +
+            "• On **soustrait** la plus petite distance à zéro de la plus grande.\n" +
+            `${green("Exemples :")} $(-9) + (+4) = -5$ (car $9 > 4$ et $9 - 4 = 5$) ; $(+11) + (-3{,}5) = +7{,}5$.`,
+          `${green("Propriété (Somme de deux opposés) :")} La somme de deux nombres opposés est toujours égale à **$0$** :\n` +
+            "$$a + (-a) = 0$$",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "1 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Proposer une activité sur l'écart de température",
-          tracesEnseignant: `- Présenter :\n${red("2) Soustraction de deux nombres relatifs :")}\n${red("3) Somme algébrique :")}`,
-          evalEnseignant: "- Proposer les applications et exercices de synthèse",
+          warmup: "- Calculer : $(-8) + (+3)$ ; $(-4{,}5) + (-2{,}5)$ ; $(+12) + (-12)$",
+          tissageEnseignant:
+            "- Proposer l'activité sur les différences de températures et la distance sur droite graduée\n- Montrer que soustraire revient à ajouter l'opposé\n- Corriger les erreurs fréquentes de signe",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("II. Soustraction et distance sur une droite :")}\n${green("- Règle ($a - b = a + (-b)$) :")}\n${green("- Exemples :")}\n${green("- Propriété (Distance $AB$) :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur les soustractions et le calcul de distances",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} À Ifrane, la température passe de $-2^\\circ\\text{C}$ à $+5^\\circ\\text{C}$. Quelle est l'augmentation de température ? Comparer $(+5) - (-2)$ et $(+5) + (+2)$.`,
-          `${red("Application :")} Calculer :\n$A = (+7) - (+12)$ ; $B = (-5) - (-9)$ ; $C = -8 + 14 - 6 - 3 + 10$ ; $D = (4 - 9) - (-3 + 7)$.`,
+          `${red("Activité :")} 1) Calculer et comparer chaque paire :\n` +
+            "a) $(+9) - (+4)$ et $(+9) + (-4)$.\n" +
+            "b) $(-3) - (-5)$ et $(-3) + (+5)$ (à Ifrane, la température passe de $-5^\\circ\\text{C}$ la nuit à $-3^\\circ\\text{C}$ le matin : de combien a-t-elle augmenté ?).\n" +
+            "2) Sur une droite graduée, placer $A(-4)$ et $B(+2)$. Lire la distance $AB$ et la comparer à $x_B - x_A$.",
+          `${red("Application :")} 1) Transformer en addition puis calculer :\n` +
+            "$A = (-6) - (+4)$ ; $B = (+7) - (-5)$ ; $C = (-11{,}5) - (-4{,}5)$ ; $D = (-3) - (-3)$.\n" +
+            "2) Calculer la distance $MN$ dans chaque cas : $M(-5)$ et $N(+3)$ ; $M(-8)$ et $N(-2{,}5)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("2) Soustraction de deux nombres relatifs :")}\n` +
-            `${green("Propriété :")} Soustraire un nombre relatif revient à **ajouter son opposé** :\n$$a - b = a + (-b)$$\n` +
-            `${green("Exemples :")} $(+5) - (-2) = (+5) + (+2) = +7$ ; $(-4) - (+9) = (-4) + (-9) = -13$.`,
-          `${red("3) Somme algébrique :")}\n` +
-            `${green("Méthode :")} On transforme les soustractions en additions, on supprime les signes $+$ d'addition et les parenthèses inutiles, puis on regroupe les termes positifs et les termes négatifs.\n` +
-            `${green("Exemple :")} $C = (-3) + (+8) - (-5) - (+10) = -3 + 8 + 5 - 10 = (8 + 5) + (-3 - 10) = 13 - 13 = 0$.`,
+          `${red("II. Soustraction de deux nombres décimaux relatifs :")}`,
+          `${green("Propriété :")} **Soustraire un nombre relatif revient à ajouter son opposé.**\n` +
+            "Pour tous nombres décimaux relatifs $a$ et $b$ :\n" +
+            "$$a - b = a + (-b)$$",
+          `${green("Exemples :")}\n` +
+            "* $(+5) - (+9) = (+5) + (-9) = -4$\n" +
+            "* $(-7) - (-12) = (-7) + (+12) = +5$\n" +
+            "* $(-4{,}5) - (+2{,}5) = (-4{,}5) + (-2{,}5) = -7$",
+          `${green("Application géométrique (Distance sur une droite graduée) :")} Sur une droite graduée, si $A$ et $B$ ont pour abscisses $x_A$ et $x_B$ avec $x_B \\ge x_A$, alors la distance entre $A$ et $B$ est :\n` +
+            "$$AB = x_B - x_A$$\n" +
+            `${green("Exemple :")} Si $A(-4)$ et $B(+2)$, alors $AB = (+2) - (-4) = 2 + 4 = 6$.`,
         ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
+        planification: makePlanif({
+          warmup: "- Transformer en addition : $(-8) - (-13)$ et $(+4) - (+11)$",
+          tissageEnseignant:
+            "- Proposer l'activité sur la simplification d'une suite d'additions et soustractions\n- Dégager la règle de suppression des parenthèses précédées de $+$ ou $-$\n- Montrer les stratégies de regroupement astucieux",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Somme algébrique et écriture simplifiée :")}\n${green("- Définition :")}\n${green("- Règles de simplification d'écriture :")}\n${green("- Suppression des parenthèses :")}\n${green("- Exemples détaillés :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur les sommes algébriques\n- Préparer la séance d'exercices",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} On considère la suite d'opérations $S = (-7) + (+5) - (-3) - (+8) + (+7)$.\n` +
+            "1) Transformer toutes les soustractions en additions.\n" +
+            "2) En regroupant astucieusement les nombres opposés, puis les positifs et les négatifs, calculer $S$.\n" +
+            "3) Comparer avec l'écriture simplifiée : $S = -7 + 5 + 3 - 8 + 7$.",
+          `${red("Application :")} Simplifier l'écriture puis calculer :\n` +
+            "$A = (-12) + (+8) - (-5) - (+10)$\n" +
+            "$B = 14 - 23 + 6 - 17 + 10$\n" +
+            "$C = -(4 - 9) + (-6 + 11) - (7 - 12)$",
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Somme algébrique et simplification d'écriture :")}`,
+          `${green("Définition :")} Une **somme algébrique** est une suite d'additions et de soustractions de nombres relatifs.`,
+          `${green("Règles de simplification d'écriture :")}\n` +
+            "• On peut supprimer le signe $+$ et les parenthèses d'un nombre positif en début d'expression : $(+5) = 5$.\n" +
+            "• $+ (+a)$ s'écrit $+a$ et $+ (-a)$ s'écrit $-a$.\n" +
+            "• $- (+a)$ s'écrit $-a$ et $- (-a)$ s'écrit $+a$.",
+          `${green("Suppression des parenthèses devant une somme :")}\n` +
+            "• Si une parenthèse est précédée du signe **$+$**, on supprime les parenthèses **sans changer** les signes intérieurs : $a + (b - c) = a + b - c$.\n" +
+            "• Si une parenthèse est précédée du signe **$-$**, on supprime le signe $-$ et les parenthèses en **changeant tous les signes** intérieurs : $a - (b - c) = a - b + c$.",
+          `${green("Exemples :")}\n` +
+            "* $A = (-8) + (+3) - (-5) - (+6) = -8 + 3 + 5 - 6 = (-8 - 6) + (3 + 5) = -14 + 8 = -6$.\n" +
+            "* $B = 10 - (4 - 9) = 10 - 4 + 9 = 15$.",
+        ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
         [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Calculer $A = -12 + 7 - 5 + 19 - 9$ et $B = 4{,}5 - (-2{,}5) + (-7) - 3$.`,
-          `• ${red("Exercice 2 :")} Un sous-marin est à $-120\\text{ m}$. Il remonte de $45\\text{ m}$ puis plonge de $30\\text{ m}$. Quelle est sa nouvelle profondeur ?`,
+          "- Proposer une série progressive d'exercices :",
+          `• ${red("Exercice 1 (Application directe) :")} Calculer :\n` +
+            "$A = (-15) + (-7)$ ; $B = (+24) + (-31)$ ; $C = (-14) - (-20)$ ; $D = (+9{,}5) - (+13{,}5)$.",
+          `• ${red("Exercice 2 (Entraînement — Sommes algébriques) :")} Simplifier et calculer astucieusement :\n` +
+            "$E = (-4{,}5) + (+12) - (-4{,}5) + (-7) - (+5)$\n" +
+            "$F = 18 - (12 - 7) + (-9 + 4) - (5 - 11)$.",
+          `• ${red("Exercice 3 (Entraînement — Droite graduée) :")} Sur une droite graduée, on donne $A(-5{,}5)$, $B(+2)$ et $C(-1{,}5)$.\n` +
+            "Calculer les longueurs $AB$, $BC$ et $AC$, puis vérifier que $AC + CB = AB$.",
+          `• ${red("Exercice 4 (Problème de synthèse) :")} Le solde initial du compte de Youssef est de $+1200\\text{ DH}$. Durant la semaine, il effectue les opérations suivantes : retrait de $450\\text{ DH}$, dépôt de $300\\text{ DH}$, paiement d'une facture de $820\\text{ DH}$, puis retrait de $350\\text{ DH}$.\n` +
+            "1) Écrire la somme algébrique donnant le nouveau solde.\n" +
+            "2) Calculer ce solde et dire s'il est créditeur (positif) ou débiteur (négatif).",
+          "- Donner des recommandations aux apprenants",
         ].join("<br><br>")
       ),
     ],
   },
 
-  // 1AC-S1-04
+  // =========================================================================
+  // 1AC-S1-04 : Opérations sur les relatifs (x et /) (5h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -303,78 +588,155 @@ export const FICHES_1AC: FicheSeedRecord[] = [
     duration: "5h",
     textbook: TEXTBOOK,
     capacities:
-      "- Appliquer la règle des signes pour multiplier et diviser deux nombres relatifs.\n- Déterminer le signe d'un produit de plusieurs facteurs.\n- Effectuer un enchaînement des quatre opérations.",
+      "- Appliquer la règle des signes pour multiplier deux nombres décimaux relatifs.\n- Déterminer le signe d'un produit de plusieurs facteurs relatifs et le calculer astucieusement.\n- Calculer le quotient de deux nombres décimaux relatifs (diviseur non nul) et placer correctement le signe devant une fraction.\n- Effectuer un enchaînement des quatre opérations sur les nombres décimaux relatifs en respectant les priorités opératoires.",
     programContents:
-      "- Produit de deux nombres relatifs et règle des signes.\n- Produit de plusieurs facteurs.\n- Quotient de deux nombres relatifs et priorités opératoires.",
+      "- Produit de deux nombres décimaux relatifs et règle des signes.\n- Produit de plusieurs facteurs relatifs (règle du nombre de facteurs négatifs).\n- Quotient de deux nombres décimaux relatifs et priorités opératoires.",
     pedagogicalGuidelines:
-      "Justifier la règle des signes de manière intuitive (régularité numérique) sans recourir aux puissances négatives.",
-    prerequisites: "- Addition et soustraction des nombres relatifs ; priorités opératoires.",
-    extensions: "- Puissances ; nombres rationnels (2AC) ; calcul littéral.",
-    didacticTools: TOOLS,
+      "Justifier intuitivement la règle des signes (notamment $(-a) \\times (-b) = +ab$) à l'aide d'une régularité numérique (table de multiplication décroissante) ou du modèle distance/vitesse/temps. Insister sur la distinction entre les règles de signes de l'addition et celles de la multiplication. Respecter les limites : pas de puissances d'exposant négatif.",
+    prerequisites:
+      "- Addition et soustraction des nombres décimaux relatifs.\n- Multiplication et division des nombres décimaux positifs.\n- Priorités opératoires.",
+    extensions:
+      "- Puissances d'exposants entiers naturels.\n- Calcul littéral et distributivité avec des relatifs.\n- Équations du premier degré.",
+    didacticTools: TOOLS_ALG,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Proposer la suite de produits $(-3)\\times 2, (-3)\\times 1, (-3)\\times 0, (-3)\\times(-1)$",
-          tracesEnseignant: `- Présenter :\n${red("1) Produit de deux nombres relatifs :")}\n${red("2) Produit de plusieurs facteurs :")}`,
-          evalEnseignant: "- Proposer l'application sur les produits",
+          warmup: "- Calculer : $(-5) + (-5) + (-5)$ et en déduire $3 \\times (-5)$",
+          tissageEnseignant:
+            "- Proposer l'activité par régularité numérique pour découvrir $(-3) \\times (-4)$\n- Dégager la règle des signes du produit de deux relatifs\n- Mettre en garde contre la confusion avec l'addition",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("I. Produit de deux nombres décimaux relatifs :")}\n${green("- Règle des signes et tableau récapitulatif :")}\n${green("- Cas particuliers :")}\n${green("- Exemples :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur le produit de deux relatifs",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Compléter la suite logique :\n$(-4)\\times 3 = -12$ ; $(-4)\\times 2 = -8$ ; $(-4)\\times 1 = -4$ ; $(-4)\\times 0 = 0$ ; donc $(-4)\\times(-1) = \\dots$ et $(-4)\\times(-2) = \\dots$`,
-          `${red("Application :")} Calculer :\n$A = (-7) \\times (+5)$ ; $B = (-6) \\times (-8)$ ; $C = (-1) \\times (+3) \\times (-2) \\times (-5)$.`,
+          `${red("Activité :")} 1) Sachant que $3 \\times (-4) = (-4) + (-4) + (-4) = -12$, observer et compléter la suite :\n` +
+            "$2 \\times (-4) = -8$ ; $1 \\times (-4) = -4$ ; $0 \\times (-4) = 0$.\n" +
+            "À chaque ligne, on ajoute $4$. Continuer la logique pour trouver :\n" +
+            "$(-1) \\times (-4) = \\dots$ ; $(-2) \\times (-4) = \\dots$ ; $(-3) \\times (-4) = \\dots$.\n" +
+            "2) En déduire le signe du produit de deux nombres de même signe, puis de signes contraires.",
+          `${red("Application :")} Calculer :\n` +
+            "$A = (-5) \\times (+7)$ ; $B = (-6) \\times (-8)$ ; $C = (+4{,}5) \\times (-2)$ ;\n" +
+            "$D = (-1) \\times (-9{,}3)$ ; $E = (-12{,}7) \\times 0$ ; $F = (-0{,}5) \\times (-8)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Produit de deux nombres décimaux relatifs :")}\n` +
-            `${green("Règle des signes :")}\n` +
-            "• Le produit de deux nombres de **même signe** est **positif**.\n" +
-            "• Le produit de deux nombres de **signes contraires** est **négatif**.\n" +
-            "La distance à zéro du produit est le produit des distances à zéro.\n" +
-            `${green("Exemples :")} $(-5) \\times (-3) = +15$ ; $(-4) \\times (+6) = -24$.`,
-          `${red("2) Signe d'un produit de plusieurs facteurs :")}\n` +
-            `${green("Propriété :")} Un produit de facteurs non nuls est :\n` +
-            "• **positif** si le nombre de facteurs négatifs est **pair** ;\n" +
-            "• **négatif** si le nombre de facteurs négatifs est **impair**.\n" +
-            `${green("Exemple :")} $(-2) \\times (-3) \\times (-5) = -30$ (3 facteurs négatifs $\\Rightarrow$ négatif).`,
+          `${red("I. Produit de deux nombres décimaux relatifs :")}`,
+          `${green("Règle des signes :")} Pour multiplier deux nombres relatifs :\n` +
+            "• On détermine le **signe** du produit : il est **positif** si les deux facteurs ont le **même signe**, et **négatif** s'ils ont des **signes contraires** ;\n" +
+            "• On **multiplie** leurs distances à zéro.\n" +
+            '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:11px;text-align:center;">' +
+            '<tr style="background:#f1f5f9;"><th>Signe de $a$</th><th>Signe de $b$</th><th>Signe de $a \\times b$</th><th>Exemple</th></tr>' +
+            "<tr><td>$+$</td><td>$+$</td><td>$+$</td><td>$(+3) \\times (+5) = +15$</td></tr>" +
+            "<tr><td>$-$</td><td>$-$</td><td>$+$</td><td>$(-3) \\times (-5) = +15$</td></tr>" +
+            "<tr><td>$+$</td><td>$-$</td><td>$-$</td><td>$(+3) \\times (-5) = -15$</td></tr>" +
+            "<tr><td>$-$</td><td>$+$</td><td>$-$</td><td>$(-3) \\times (+5) = -15$</td></tr>" +
+            "</table>",
+          `${green("Cas particuliers :")} Pour tout nombre relatif $a$ :\n` +
+            "• $a \\times 0 = 0 \\times a = 0$ ;\n" +
+            "• $a \\times 1 = a$ et $a \\times (-1) = -a$ (multiplier par $-1$ donne l'opposé).",
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h",
+        duration: "1 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Relier le quotient à la multiplication à trou $b \\times x = a$",
-          tracesEnseignant: `- Présenter :\n${red("3) Quotient de deux nombres relatifs :")}\n${red("4) Priorités opératoires :")}`,
-          evalEnseignant: "- Proposer des expressions combinant les 4 opérations",
+          warmup: "- Calculer : $(-4) \\times (-7)$ ; $(-1) \\times 13$ ; $6 \\times (-0{,}5)$",
+          tissageEnseignant:
+            "- Proposer l'activité sur le produit de 3, 4 ou 5 facteurs négatifs\n- Faire émerger le critère de parité du nombre de facteurs négatifs\n- Travailler le regroupement astucieux (ex : $(-4) \\times (-25)$)",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("II. Produit de plusieurs facteurs relatifs :")}\n${green("- Règle du signe d'un produit :")}\n${green("- Propriété (ordre des facteurs) :")}\n${green("- Exemples :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur le signe et le calcul astucieux de produits",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Compléter : $4 \\times (\\dots) = -20$ donc $\\frac{-20}{4} = \\dots$ ; $(-3) \\times (\\dots) = 18$ donc $\\frac{18}{-3} = \\dots$ ; $(-5) \\times (\\dots) = -35$ donc $\\frac{-35}{-5} = \\dots$`,
-          `${red("Application :")} Calculer :\n$D = \\frac{-36}{9}$ ; $E = \\frac{-42}{-7}$ ; $F = -5 + 3 \\times (-4) - (-18) \\div 6$.`,
+          `${red("Activité :")} Calculer de gauche à droite et observer le signe du résultat :\n` +
+            "$A = (-2) \\times (-3)$ (2 facteurs négatifs)\n" +
+            "$B = (-2) \\times (-3) \\times (-5)$ (3 facteurs négatifs)\n" +
+            "$C = (-2) \\times (-3) \\times (-5) \\times (-1)$ (4 facteurs négatifs)\n" +
+            "Quelle conjecture peut-on formuler selon que le nombre de facteurs négatifs est **pair** ou **impair** ?",
+          `${red("Application :")} 1) Donner sans calculer le signe de : $P = (-3) \\times 5 \\times (-7) \\times (-2) \\times 9$.\n` +
+            "2) Calculer astucieusement :\n" +
+            "$Q = (-4) \\times (-7) \\times (-25) \\times (+2)$\n" +
+            "$R = (-0{,}5) \\times (-12) \\times (-2) \\times (+5)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Quotient de deux nombres relatifs :")}\n` +
-            `${green("Règle :")} Le quotient de deux nombres relatifs ($b \\neq 0$) suit la **même règle des signes** que le produit :\n` +
-            "• $\\frac{+}{+} = +$ et $\\frac{-}{-} = +$ ;\n• $\\frac{+}{-} = -$ et $\\frac{-}{+} = -$.\n" +
-            `${green("Exemples :")} $\\frac{-24}{6} = -4$ ; $\\frac{-15}{-3} = +5$ ; $-\\frac{12}{5} = \\frac{-12}{5} = \\frac{12}{-5}$.`,
-          `${red("4) Enchaînement d'opérations :")}\n` +
-            `${green("Rappel :")} Parenthèses $\\rightarrow$ Multiplications/Divisions $\\rightarrow$ Additions/Soustractions.\n` +
-            `${green("Exemple :")} $F = -5 + (-12) - (-3) = -17 + 3 = -14$.`,
+          `${red("II. Produit de plusieurs facteurs relatifs :")}`,
+          `${green("Propriété (Signe d'un produit) :")} Un produit de plusieurs facteurs non nuls est :\n` +
+            "• **positif** s'il comporte un nombre **pair** de facteurs négatifs ;\n" +
+            "• **négatif** s'il comporte un nombre **impair** de facteurs négatifs.",
+          `${green("Méthode :")} Pour calculer un produit de plusieurs facteurs, on détermine d'abord son signe, puis on multiplie les distances à zéro (en regroupant les facteurs astucieusement).\n` +
+            `${green("Exemples :")}\n` +
+            "* $A = (-2) \\times (+7) \\times (-5) \\times (-3)$ comporte $3$ facteurs négatifs ($3$ est impair), donc $A < 0$ :\n" +
+            "$A = -(2 \\times 5 \\times 7 \\times 3) = -(10 \\times 21) = -210$.\n" +
+            "* $B = (-4) \\times (-0{,}25) \\times (+13) = +(4 \\times 0{,}25 \\times 13) = 1 \\times 13 = 13$.",
         ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          warmup: "- Quel est le signe de $(-2) \\times (-3) \\times (-4) \\times (-5)$ ?",
+          tissageEnseignant:
+            "- Introduire le quotient via la multiplication à trou $b \\times ? = a$\n- Dégager la règle des signes du quotient et l'égalité $-\\frac{a}{b} = \\frac{-a}{b} = \\frac{a}{-b}$\n- Rappeler les priorités opératoires avec les relatifs",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Quotient et priorités opératoires :")}\n${green("- Définition et règle des signes :")}\n${green("- Propriété d'écriture :")}\n${green("- Enchaînement d'opérations :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur les quotients et les priorités\n- Préparer la séance d'exercices",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Compléter les égalités à trou puis en déduire les quotients :\n` +
+            "• $3 \\times (\\dots) = -12$ donc $(-12) \\div 3 = \\dots$\n" +
+            "• $(-5) \\times (\\dots) = 35$ donc $35 \\div (-5) = \\dots$\n" +
+            "• $(-4) \\times (\\dots) = -24$ donc $(-24) \\div (-4) = \\dots$\n" +
+            "Que constate-t-on pour la règle des signes du quotient ?",
+          `${red("Application :")} Calculer en respectant les priorités opératoires :\n` +
+            "$A = (-36) \\div (-4)$ ; $B = \\frac{-42}{7}$ ; $C = -3 + 4 \\times (-5)$ ;\n" +
+            "$D = (-2 - 6) \\times (-3) + 12 \\div (-4)$ ; $E = \\frac{-18 + 6}{2 - 5}$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Quotient de deux nombres décimaux relatifs :")}`,
+          `${green("Définition et règle des signes :")} Soient $a$ et $b$ deux nombres relatifs avec $b \\neq 0$. Le quotient $a \\div b$ (noté aussi $\\frac{a}{b}$) est le nombre qui, multiplié par $b$, donne $a$.\n` +
+            "• Si $a$ et $b$ ont le **même signe**, le quotient $\\frac{a}{b}$ est **positif**.\n" +
+            "• Si $a$ et $b$ ont des **signes contraires**, le quotient $\\frac{a}{b}$ est **négatif**.",
+          `${green("Propriété :")} Pour tous nombres relatifs $a$ et $b$ ($b \\neq 0$) :\n` +
+            "$$\\frac{-a}{-b} = \\frac{a}{b} \\qquad \\text{et} \\qquad \\frac{-a}{b} = \\frac{a}{-b} = -\\frac{a}{b}$$\n" +
+            `${green("Exemples :")} $(-28) \\div (-7) = +4$ ; $\\frac{-15}{3} = -5$ ; $\\frac{18}{-4} = -4{,}5$.`,
+          `${green("Priorités opératoires :")} Les priorités opératoires (parenthèses, puis $\\times$ et $\\div$ de gauche à droite, puis $+$ et $-$ de gauche à droite) restent identiques avec les nombres relatifs.\n` +
+            `${green("Exemple :")} $K = -10 - 3 \\times (-4) = -10 + 12 = +2$.`,
+        ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
         [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Calculer : $A = (-2{,}5) \\times 4 \\times (-3)$ ; $B = \\frac{-18 + 6}{-3}$ ; $C = (-4) \\times (5 - 9) + 12 \\div (-2)$.`,
-          `• ${red("Exercice 2 :")} Quel est le signe du produit de $15$ facteurs dont $9$ sont positifs et les autres négatifs non nuls ?`,
+          "- Proposer une série progressive d'exercices :",
+          `• ${red("Exercice 1 (Application directe) :")} Calculer :\n` +
+            "$A = (-8) \\times (+5)$ ; $B = (-9) \\times (-4)$ ; $C = (-48) \\div (+6)$ ; $D = (-3{,}6) \\div (-0{,}9)$.",
+          `• ${red("Exercice 2 (Entraînement — Enchaînements) :")} Calculer en détaillant les étapes :\n` +
+            "$E = (-2) \\times (-5) \\times (-3) \\times (-1) \\times 4$\n" +
+            "$F = -7 + 3 \\times (-4) - (-18) \\div (-2)$\n" +
+            "$G = (-5 + 2) \\times (-4) - 16 \\div (-2 - 2)$.",
+          `• ${red("Exercice 3 (Entraînement — Signes inconnus) :")} Sachant que $a$ est négatif et $b$ est positif (tous deux non nuls), quel est le signe de :\n` +
+            "$a \\times b$ ; $(-a) \\times (-b)$ ; $\\frac{-a}{b}$ ; $a \\times a \\times b$ ?",
+          `• ${red("Exercice 4 (Problème de synthèse) :")} Un plongeur descend à vitesse constante de $3\\text{ m}$ par minute depuis la surface ($0\\text{ m}$).\n` +
+            "1) Traduire sa variation d'altitude par minute par un nombre relatif.\n" +
+            "2) À quelle profondeur se trouve-t-il après $7$ minutes ?\n" +
+            "3) Au bout de combien de minutes atteint-il l'altitude $-36\\text{ m}$ ?",
+          "- Donner des recommandations aux apprenants",
         ].join("<br><br>")
       ),
     ],
   },
 
-  // 1AC-S1-05
+  // =========================================================================
+  // 1AC-S1-05 : Nombres fractionnaires (10h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -383,97 +745,222 @@ export const FICHES_1AC: FicheSeedRecord[] = [
     duration: "10h",
     textbook: TEXTBOOK,
     capacities:
-      "- Exprimer un quotient sous forme fractionnaire et simplifier une fraction.\n- Réduire deux fractions au même dénominateur et les comparer.\n- Additionner, soustraire, multiplier et diviser des nombres en écriture fractionnaire.",
+      "- Exprimer un quotient de deux nombres décimaux positifs sous forme fractionnaire.\n- Simplifier une fraction à l'aide des critères de divisibilité pour la rendre irréductible.\n- Réduire deux fractions au même dénominateur et les comparer.\n- Additionner et soustraire des nombres en écriture fractionnaire.\n- Multiplier et diviser des nombres en écriture fractionnaire et résoudre des problèmes concrets.",
     programContents:
-      "- Écriture fractionnaire d'un quotient et fractions égales.\n- Simplification et comparaison.\n- Opérations (+, -, ×, ÷) sur les fractions positives.",
+      "- Écriture fractionnaire d'un quotient et fractions égales.\n- Simplification de fractions et fraction irréductible.\n- Comparaison et rangement de fractions positives.\n- Addition et soustraction de fractions.\n- Multiplication, inverse et division de fractions positives.",
     pedagogicalGuidelines:
-      "S'appuyer sur des partages géométriques (bandes, disques) avant la formalisation des opérations. Les fractions restent positives en 1AC (les rationnels négatifs sont étudiés en 2AC).",
-    prerequisites: "- Division euclidienne, critères de divisibilité, priorité des opérations.",
-    extensions: "- Nombres rationnels (2AC) ; proportionnalité ; équations.",
-    didacticTools: TOOLS,
+      "S'appuyer sur des partages géométriques concrets (bandes rectangulaires, disques) avant la formalisation des règles d'égalité et d'addition. Consolider les critères de divisibilité ($2, 3, 5, 9$) pour la simplification. Respecter strictement les limites du programme : travailler uniquement avec des fractions positives (les nombres rationnels négatifs sont réservés à la 2AC).",
+    prerequisites:
+      "- Division euclidienne et critères de divisibilité par $2$, $3$, $5$ et $9$.\n- Opérations sur les nombres entiers et décimaux positifs.\n- Multiples et diviseurs d'un entier naturel.",
+    extensions:
+      "- Nombres rationnels (positifs et négatifs) en 2AC.\n- La proportionnalité.\n- Équations du premier degré.",
+    didacticTools: TOOLS_ALG,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
-          tissageEnseignant: "- Proposer l'activité de partage d'une bande et d'égalité de quotients",
-          tracesEnseignant: `- Présenter :\n${red("1) Écriture fractionnaire et simplification :")}\n${red("2) Comparaison :")}`,
-          evalEnseignant: "- Proposer les applications de simplification et comparaison",
+          warmup: "- Rappeler les critères de divisibilité par $2$, $3$, $5$ et $9$ sur $18$, $45$ et $70$",
+          tissageEnseignant:
+            "- Proposer l'activité de partage géométrique de deux bandes identiques\n- Dégager la notion d'écriture fractionnaire et la propriété des fractions égales\n- Expliquer la simplification et la transformation d'écriture décimale en fraction",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("I. Écriture fractionnaire et simplification :")}\n${green("- Définition :")}\n${green("- Propriété (fractions égales) :")}\n${green("- Simplification et exemples :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur l'égalité et la simplification des fractions",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Vérifier que $\\frac{2}{3} = \\frac{4}{6} = \\frac{8}{12}$. Comment passe-t-on d'une écriture à l'autre ? Comparer $\\frac{3}{4}$ et $\\frac{5}{6}$.`,
-          `${red("Application :")} 1) Simplifier : $\\frac{36}{48}$ ; $\\frac{45}{75}$ ; $\\frac{2{,}4}{3{,}6}$.\n2) Comparer : $\\frac{7}{12}$ et $\\frac{5}{8}$ ; $\\frac{11}{9}$ et $1$.`,
+          `${red("Activité :")} On partage une bande de longueur $6\\text{ cm}$ en $3$ parts égales et on en colorie $2$. On partage une seconde bande identique en $6$ parts égales et on en colorie $4$.` +
+            ggbBlock({
+              type: "geometry",
+              caption: "Partages égaux : 2/3 = 4/6",
+              xRange: [-0.5, 6.5],
+              yRange: [-0.5, 2.7],
+              points: {
+                A1: { x: 0, y: 1.4, hidden: true },
+                A2: { x: 4, y: 1.4, hidden: true },
+                A3: { x: 4, y: 2.2, hidden: true },
+                A4: { x: 0, y: 2.2, hidden: true },
+                B1: { x: 4, y: 1.4, hidden: true },
+                B2: { x: 6, y: 1.4, hidden: true },
+                B3: { x: 6, y: 2.2, hidden: true },
+                B4: { x: 4, y: 2.2, hidden: true },
+                C1: { x: 0, y: 0, hidden: true },
+                C2: { x: 4, y: 0, hidden: true },
+                C3: { x: 4, y: 0.8, hidden: true },
+                C4: { x: 0, y: 0.8, hidden: true },
+                D1: { x: 4, y: 0, hidden: true },
+                D2: { x: 6, y: 0, hidden: true },
+                D3: { x: 6, y: 0.8, hidden: true },
+                D4: { x: 4, y: 0.8, hidden: true },
+              },
+              polygons: [
+                { points: ["A1", "A2", "A3", "A4"], fill: "#93c5fd", fillOpacity: 0.65, stroke: "#1e293b" },
+                { points: ["B1", "B2", "B3", "B4"], fill: "#ffffff", fillOpacity: 0.2, stroke: "#1e293b" },
+                { points: ["C1", "C2", "C3", "C4"], fill: "#93c5fd", fillOpacity: 0.65, stroke: "#1e293b" },
+                { points: ["D1", "D2", "D3", "D4"], fill: "#ffffff", fillOpacity: 0.2, stroke: "#1e293b" },
+              ],
+              segments: [
+                { from: [2, 1.4], to: [2, 2.2], color: "#1e293b" },
+                { from: [1, 0], to: [1, 0.8], color: "#1e293b" },
+                { from: [2, 0], to: [2, 0.8], color: "#1e293b" },
+                { from: [3, 0], to: [3, 0.8], color: "#1e293b" },
+                { from: [5, 0], to: [5, 0.8], color: "#1e293b" },
+              ],
+              labels: [
+                { x: 2, y: 2.45, text: "2/3", color: "#1d4ed8" },
+                { x: 2, y: 1.0, text: "4/6", color: "#1d4ed8" },
+              ],
+            }) +
+            "1) Que remarque-t-on sur les deux parties coloriées ? Compléter : $\\frac{2}{3} = \\frac{2 \\times \\dots}{3 \\times \\dots} = \\frac{4}{6}$.\n" +
+            "2) Écrire $\\frac{2{,}4}{0{,}6}$ sous forme de fraction d'entiers, puis simplifier.",
+          `${red("Application :")} 1) Compléter : $\\frac{3}{5} = \\frac{\\dots}{20} = \\frac{21}{\\dots}$ ; $\\frac{1{,}5}{2{,}5} = \\frac{\\dots}{25} = \\frac{3}{\\dots}$.\n` +
+            "2) Rendre irréductibles : $\\frac{24}{36}$ ; $\\frac{45}{75}$ ; $\\frac{140}{210}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Écriture fractionnaire et simplification :")}\n` +
-            `${green("Propriété :")} On ne change pas la valeur d'une écriture fractionnaire si l'on multiplie ou divise son numérateur et son dénominateur par un même nombre non nul :\n` +
-            "$$\\frac{a}{b} = \\frac{a \\times k}{b \\times k} = \\frac{a \\div k}{b \\div k} \\quad (b \\neq 0,\\; k \\neq 0)$$\n" +
-            `${green("Exemple :")} $\\frac{36}{48} = \\frac{36 \\div 12}{48 \\div 12} = \\frac{3}{4}$ (fraction irréductible).`,
-          `${red("2) Comparaison :")}\n` +
-            "• Pour comparer deux fractions, on les **réduit au même dénominateur**, puis on compare leurs numérateurs.\n" +
-            "• $\\frac{a}{b} < 1$ si $a < b$ ; $\\frac{a}{b} > 1$ si $a > b$.",
+          `${red("I. Écriture fractionnaire et simplification :")}`,
+          `${green("Définition :")} Soient $a$ et $b$ deux nombres décimaux positifs avec $b \\neq 0$. Le quotient de $a$ par $b$ se note $\\frac{a}{b}$ ($a$ est le **numérateur**, $b$ est le **dénominateur**). Lorsque $a$ et $b$ sont des entiers, $\\frac{a}{b}$ est une **fraction**.`,
+          `${green("Propriété (Fractions égales) :")} On ne change pas la valeur d'une écriture fractionnaire en **multipliant** ou en **divisant** son numérateur et son dénominateur par un **même nombre non nul** $k$ :\n` +
+            "$$\\frac{a}{b} = \\frac{a \\times k}{b \\times k} \\qquad \\text{et} \\qquad \\frac{a}{b} = \\frac{a \\div k}{b \\div k} \\quad (b \\neq 0, k \\neq 0)$$",
+          `${green("Définition (Simplification) :")} Simplifier une fraction signifie l'écrire avec un numérateur et un dénominateur plus petits. Lorsque $1$ est le seul diviseur commun au numérateur et au dénominateur, la fraction est dite **irréductible**.\n` +
+            `${green("Exemples :")} $\\frac{36}{48} = \\frac{36 \\div 12}{48 \\div 12} = \\frac{3}{4}$ ; $\\frac{2{,}4}{0{,}8} = \\frac{2{,}4 \\times 10}{0{,}8 \\times 10} = \\frac{24}{8} = 3$.`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Guider l'addition et la soustraction par réduction au même dénominateur",
-          tracesEnseignant: `- Présenter :\n${red("3) Addition et soustraction de deux fractions :")}`,
-          evalEnseignant: "- Proposer des exercices d'application",
+          warmup: "- Simplifier au maximum : $\\frac{18}{27}$ et $\\frac{35}{50}$",
+          tissageEnseignant:
+            "- Proposer l'activité de comparaison de proportions (gâteaux / résultats de classe)\n- Guider la mise au même dénominateur et la comparaison à $1$\n- Formaliser les trois cas de comparaison",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("II. Réduction au même dénominateur et comparaison :")}\n${green("- Propriétés (même dénominateur, même numérateur, comparaison à 1) :")}\n${green("- Méthode générale (dénominateur commun) :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur la comparaison et le rangement de fractions",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Ali mange $\\frac{1}{3}$ d'un gâteau et Fatima en mange $\\frac{1}{4}$. Quelle fraction du gâteau ont-ils mangée ensemble ? Quelle fraction reste-t-il ?`,
-          `${red("Application :")} Calculer et simplifier :\n$A = \\frac{5}{6} + \\frac{7}{6}$ ; $B = \\frac{3}{4} + \\frac{5}{12}$ ; $C = \\frac{7}{5} - \\frac{2}{3}$ ; $D = 2 - \\frac{5}{7}$.`,
+          `${red("Activité :")} Dans deux classes de 1AC : en 1AC-A, $\\frac{3}{4}$ des élèves ont réussi le devoir ; en 1AC-B, $\\frac{7}{10}$ des élèves ont réussi.\n` +
+            "1) Trouver un dénominateur commun à $4$ et $10$, puis réécrire les deux fractions avec ce dénominateur.\n" +
+            "2) Quelle classe a obtenu le meilleur taux de réussite ?\n" +
+            "3) Comparer sans calculer les fractions $\\frac{7}{9}$ et $\\frac{11}{8}$ en les comparant chacune à $1$.",
+          `${red("Application :")} 1) Comparer :\n` +
+            "$\\frac{5}{6}$ et $\\frac{7}{9}$ ; $\\frac{8}{11}$ et $\\frac{8}{15}$ ; $\\frac{13}{14}$ et $\\frac{19}{17}$.\n" +
+            "2) Ranger dans l'ordre croissant : $\\frac{3}{4}$ ; $\\frac{5}{6}$ ; $\\frac{7}{12}$ ; $1$ ; $\\frac{2}{3}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Addition et soustraction :")}\n` +
-            `${green("Règle 1 (même dénominateur) :")} $\\frac{a}{c} + \\frac{b}{c} = \\frac{a+b}{c}$ et $\\frac{a}{c} - \\frac{b}{c} = \\frac{a-b}{c}$ ($a \\ge b$).\n` +
-            `${green("Règle 2 (dénominateurs différents) :")} On les réduit d'abord au même dénominateur.\n` +
-            `${green("Exemple :")} $\\frac{1}{3} + \\frac{1}{4} = \\frac{4}{12} + \\frac{3}{12} = \\frac{7}{12}$ ; $1 - \\frac{7}{12} = \\frac{12}{12} - \\frac{7}{12} = \\frac{5}{12}$.`,
+          `${red("II. Comparaison de deux nombres fractionnaires :")}`,
+          `${green("Propriété 1 (Même dénominateur) :")} De deux fractions ayant le **même dénominateur**, la plus grande est celle qui a le **plus grand numérateur**.\n` +
+            `${green("Exemple :")} $\\frac{7}{12} < \\frac{11}{12}$ car $7 < 11$.`,
+          `${green("Propriété 2 (Même numérateur) :")} De deux fractions ayant le **même numérateur**, la plus grande est celle qui a le **plus petit dénominateur**.\n` +
+            `${green("Exemple :")} $\\frac{5}{7} > \\frac{5}{9}$ car $7 < 9$.`,
+          `${green("Propriété 3 (Comparaison à $1$) :")} Pour $a > 0$ et $b > 0$ :\n` +
+            "• Si $a < b$, alors $\\frac{a}{b} < 1$ ; si $a = b$, alors $\\frac{a}{b} = 1$ ; si $a > b$, alors $\\frac{a}{b} > 1$.",
+          `${green("Méthode générale (Dénominateurs différents) :")} On réduit d'abord les deux fractions au **même dénominateur** (en choisissant un multiple commun aux deux dénominateurs), puis on compare leurs numérateurs.\n` +
+            `${green("Exemple :")} Comparer $\\frac{3}{4}$ et $\\frac{7}{10}$ : $\\frac{3}{4} = \\frac{15}{20}$ et $\\frac{7}{10} = \\frac{14}{20}$. Comme $15 > 14$, on a $\\frac{3}{4} > \\frac{7}{10}$.`,
         ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "3 h",
+        duration: "2 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Introduire le produit comme aire d'un rectangle de dimensions fractionnaires et la division par l'inverse",
-          tracesEnseignant: `- Présenter :\n${red("4) Multiplication de deux fractions :")}\n${red("5) Division de deux fractions :")}`,
-          evalEnseignant: "- Proposer des applications combinées",
+          warmup: "- Réduire au même dénominateur : $\\frac{2}{3}$ et $\\frac{5}{6}$, puis $\\frac{3}{4}$ et $\\frac{2}{5}$",
+          tissageEnseignant:
+            "- Proposer l'activité sur le partage d'une somme d'argent ou d'un terrain\n- Mettre en garde contre l'erreur $\\frac{a}{b} + \\frac{c}{d} = \\frac{a+c}{b+d}$\n- Faire distinguer les cas (même dénominateur, multiple, quelconque)",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Addition et soustraction des fractions :")}\n${green("- Règle 1 (même dénominateur) :")}\n${green("- Règle 2 (dénominateurs différents) :")}\n${green("- Exemples :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur l'addition et la soustraction de fractions",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un rectangle a pour dimensions $\\frac{3}{5}\\text{ m}$ et $\\frac{2}{3}\\text{ m}$. Calculer son aire. Vérifier que $\\frac{3}{5} \\times \\frac{5}{3} = 1$.`,
-          `${red("Application :")} Calculer et simplifier :\n$E = \\frac{4}{9} \\times \\frac{15}{8}$ ; $F = \\frac{7}{6} \\div \\frac{14}{9}$ ; $G = \\left(\\frac{1}{2} + \\frac{1}{3}\\right) \\div \\frac{5}{6}$.`,
+          `${red("Activité :")} Un agriculteur sème $\\frac{2}{5}$ de son champ en blé et $\\frac{3}{10}$ en orge.\n` +
+            "1) Quelle fraction du champ est ensemencée ? Expliquer pourquoi on ne peut pas additionner directement $2+3$ et $5+10$.\n" +
+            "2) Quelle fraction du champ reste-t-il en jachère ?",
+          `${red("Application :")} Calculer et simplifier si possible :\n` +
+            "$A = \\frac{5}{9} + \\frac{7}{9}$ ; $B = \\frac{3}{4} + \\frac{5}{8}$ ; $C = \\frac{5}{6} - \\frac{1}{4}$ ;\n" +
+            "$D = 3 - \\frac{7}{4}$ ; $E = \\frac{2}{3} + \\frac{1}{2} - \\frac{5}{6}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("4) Multiplication :")}\n` +
-            `${green("Règle :")} $\\frac{a}{b} \\times \\frac{c}{d} = \\frac{a \\times c}{b \\times d}$ ($b \\neq 0, d \\neq 0$).\n` +
-            `${green("Astuce :")} Simplifier avant de multiplier !\n` +
-            `${green("Exemple :")} $\\frac{4}{9} \\times \\frac{15}{8} = \\frac{4 \\times 3 \\times 5}{3 \\times 3 \\times 4 \\times 2} = \\frac{5}{6}$.`,
-          `${red("5) Division :")}\n` +
-            `${green("Définition :")} L'inverse de $\\frac{c}{d}$ ($c \\neq 0, d \\neq 0$) est $\\frac{d}{c}$.\n` +
-            `${green("Règle :")} Diviser par une fraction non nulle revient à multiplier par son inverse :\n` +
-            "$$\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}$$\n" +
-            `${green("Exemple :")} $\\frac{7}{6} \\div \\frac{14}{9} = \\frac{7}{6} \\times \\frac{9}{14} = \\frac{3}{4}$.`,
+          `${red("III. Addition et soustraction des fractions :")}`,
+          `${green("Règle 1 (Même dénominateur) :")} Pour additionner (ou soustraire) deux fractions de **même dénominateur**, on garde le dénominateur commun et on additionne (ou on soustrait) les numérateurs :\n` +
+            "$$\\frac{a}{d} + \\frac{b}{d} = \\frac{a + b}{d} \\qquad \\text{et} \\qquad \\frac{a}{d} - \\frac{b}{d} = \\frac{a - b}{d} \\quad (d \\neq 0, a \\ge b)$$\n" +
+            `${green("Exemple :")} $\\frac{5}{12} + \\frac{1}{12} = \\frac{6}{12} = \\frac{1}{2}$.`,
+          `${green("Règle 2 (Dénominateurs différents) :")} Pour additionner (ou soustraire) deux fractions de dénominateurs différents, on les **réduit d'abord au même dénominateur**, puis on applique la règle 1.\n` +
+            `${green("Exemples :")}\n` +
+            "* $\\frac{2}{5} + \\frac{3}{10} = \\frac{4}{10} + \\frac{3}{10} = \\frac{7}{10}$\n" +
+            "* $\\frac{5}{6} - \\frac{1}{4} = \\frac{10}{12} - \\frac{3}{12} = \\frac{7}{12}$\n" +
+            "* $2 + \\frac{3}{5} = \\frac{2}{1} + \\frac{3}{5} = \\frac{10}{5} + \\frac{3}{5} = \\frac{13}{5}$.",
         ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-4",
+        kind: "seance",
+        title: "la séance 4",
+        duration: "2 h",
+        planification: makePlanif({
+          warmup: "- Calculer : $\\frac{3}{4} + \\frac{1}{6}$ et $1 - \\frac{5}{8}$",
+          tissageEnseignant:
+            "- Introduire le produit via la fraction d'une fraction (aire d'un rectangle colorié)\n- Introduire l'inverse d'une fraction et la règle de division\n- Rappeler la simplification avant d'effectuer le produit",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("IV. Multiplication et division des fractions :")}\n${green("- Règle de multiplication :")}\n${green("- Inverse d'un nombre non nul :")}\n${green("- Règle de division et exemples :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur les quatre opérations et les priorités\n- Préparer la séance d'exercices",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} Un rectangle d'aire $1$ est découpé en $4$ bandes verticales égales dont $3$ sont coloriées ($\\frac{3}{4}$). On hachure ensuite les $\\frac{2}{5}$ de la partie coloriée.\n` +
+            "1) En combien de petits rectangles identiques le grand rectangle est-il partagé au total ? Combien sont hachurés ?\n" +
+            "2) En déduire le résultat de $\\frac{2}{5} \\times \\frac{3}{4}$.\n" +
+            "3) Calculer $\\frac{3}{4} \\times \\frac{4}{3}$ et $\\frac{5}{2} \\times \\frac{2}{5}$.",
+        ].join("<br><br>"),
+        cours: [
+          `${red("IV. Multiplication et division des fractions :")}`,
+          `${green("Règle 1 (Multiplication) :")} Pour multiplier deux nombres en écriture fractionnaire, on multiplie les numérateurs entre eux et les dénominateurs entre eux :\n` +
+            "$$\\frac{a}{b} \\times \\frac{c}{d} = \\frac{a \\times c}{b \\times d} \\quad (b \\neq 0, d \\neq 0)$$\n" +
+            `${green("Conseil :")} Simplifier avant de multiplier lorsque c'est possible !\n` +
+            `${green("Exemples :")} $\\frac{2}{5} \\times \\frac{3}{4} = \\frac{2 \\times 3}{5 \\times 4} = \\frac{6}{20} = \\frac{3}{10}$ ; $7 \\times \\frac{2}{5} = \\frac{7 \\times 2}{5} = \\frac{14}{5}$.`,
+        ].join("<br><br>"),
+        notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application :")} Calculer et donner le résultat sous forme irréductible :\n` +
+              "$A = \\frac{14}{15} \\times \\frac{25}{21}$ ; $B = \\frac{5}{6} \\div \\frac{10}{9}$ ; $C = \\frac{4}{7} \\div 8$ ;\n" +
+              "$D = \\frac{2}{3} + \\frac{1}{3} \\times \\frac{6}{5}$ ; $E = \\left(\\frac{3}{4} - \\frac{1}{2}\\right) \\div \\frac{5}{8}$.",
+          ].join("<br><br>"),
+          cours: [
+            `${green("Définition (Inverse) :")} Deux nombres positifs non nuls sont **inverses** l'un de l'autre lorsque leur produit est égal à **$1$**. L'inverse de $\\frac{a}{b}$ ($a \\neq 0, b \\neq 0$) est $\\frac{b}{a}$.`,
+            `${green("Règle 2 (Division) :")} Diviser par une fraction non nulle revient à **multiplier par son inverse** :\n` +
+              "$$\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c} \\quad (b \\neq 0, c \\neq 0, d \\neq 0)$$\n" +
+              `${green("Exemples :")}\n` +
+              "* $\\frac{3}{4} \\div \\frac{9}{8} = \\frac{3}{4} \\times \\frac{8}{9} = \\frac{24}{36} = \\frac{2}{3}$\n" +
+              "* $\\frac{2}{3} \\div 5 = \\frac{2}{3} \\times \\frac{1}{5} = \\frac{2}{15}$.",
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       makeExercicesSession(
         [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Calculer et donner le résultat sous forme irréductible :\n$A = \\frac{3}{4} + \\frac{5}{4} \\times \\frac{2}{15}$ ; $B = \\left(\\frac{5}{3} - \\frac{1}{2}\\right) \\div \\frac{7}{6}$.`,
-          `• ${red("Exercice 2 :")} Un réservoir contient $120\\text{ L}$. On utilise les $\\frac{2}{5}$ le matin puis $\\frac{1}{3}$ du reste l'après-midi. Combien reste-t-il d'eau ?`,
+          "- Proposer une série progressive d'exercices :",
+          `• ${red("Exercice 1 (Application directe) :")} Simplifier : $\\frac{36}{54}$ ; $\\frac{105}{70}$ ; $\\frac{3{,}6}{0{,}9}$. Puis ranger dans l'ordre décroissant : $\\frac{5}{4}$ ; $\\frac{7}{6}$ ; $\\frac{11}{12}$ ; $\\frac{2}{3}$.`,
+          `• ${red("Exercice 2 (Entraînement — Opérations) :")} Calculer et simplifier :\n` +
+            "$A = \\frac{5}{8} + \\frac{3}{4} - \\frac{1}{2}$ ; $B = \\frac{18}{25} \\times \\frac{15}{12}$ ; $C = \\frac{7}{9} \\div \\frac{14}{3}$.",
+          `• ${red("Exercice 3 (Entraînement — Priorités) :")} Calculer en respectant les priorités :\n` +
+            "$D = \\frac{5}{6} - \\frac{1}{3} \\times \\frac{3}{4}$ ; $E = \\left(\\frac{2}{3} + \\frac{1}{6}\\right) \\div \\left(2 - \\frac{3}{4}\\right)$.",
+          `• ${red("Exercice 4 (Problème de synthèse) :")} Un réservoir d'eau contient $240\\text{ L}$. Le matin, on utilise les $\\frac{3}{8}$ de sa capacité ; l'après-midi, on utilise les $\\frac{2}{5}$ du **reste**.\n` +
+            "1) Quelle fraction de la capacité totale a été utilisée le matin ? Quelle quantité d'eau reste-t-il à midi ?\n" +
+            "2) Quelle quantité d'eau est utilisée l'après-midi ?\n" +
+            "3) Quelle quantité d'eau reste-t-il le soir, et quelle fraction du réservoir cela représente-t-il ?",
+          "- Donner des recommandations aux apprenants",
         ].join("<br><br>")
       ),
     ],
   },
 
-  // 1AC-S1-06
+  // =========================================================================
+  // 1AC-S1-06 : Puissances (6h) — Exposants entiers naturels uniquement !
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -482,76 +969,169 @@ export const FICHES_1AC: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Connaître et calculer la puissance d'exposant entier positif d'un nombre relatif.\n- Connaître le signe d'une puissance selon la parité de l'exposant.\n- Appliquer les propriétés : $a^n \\times a^m = a^{n+m}$, $(a^n)^m = a^{nm}$, $(ab)^n = a^n b^n$, et les puissances de $10$.",
+      "- Connaître et calculer la puissance d'exposant entier naturel ($n \\ge 0$) d'un nombre décimal relatif.\n- Déterminer le signe d'une puissance selon le signe de la base et la parité de l'exposant, et distinguer $(-a)^n$ de $-a^n$.\n- Utiliser les propriétés des puissances : $a^n \\times a^m = a^{n+m}$, $(a^n)^m = a^{n \\times m}$, $(a \\times b)^n = a^n \\times b^n$, $\\left(\\frac{a}{b}\\right)^n = \\frac{a^n}{b^n}$ et $\\frac{a^n}{a^m} = a^{n-m}$ ($n \\ge m$).\n- Utiliser les puissances de $10$ et exprimer de grands nombres sous la forme $a \\times 10^n$ ($n \\in \\mathbb{N}$).",
     programContents:
-      "- Définition de $a^n$ ($n \\ge 2$), conventions $a^1=a$ et $a^0=1$ ($a \\neq 0$).\n- Signe d'une puissance.\n- Propriétés opératoires et puissances de $10$.",
+      "- Puissance d'un nombre relatif d'exposant entier naturel ($a^n$, $a^1 = a$, $a^0 = 1$ pour $a \\neq 0$).\n- Signe d'une puissance (parité de l'exposant) et distinction entre $(-a)^n$ et $-a^n$.\n- Propriétés opératoires des puissances (produit de même base, puissance d'une puissance, puissance d'un produit/quotient, quotient de même base avec $n \\ge m$).\n- Puissances de $10$ et écriture scientifique des grands nombres ($n$ entier naturel).",
     pedagogicalGuidelines:
-      "Insister sur la distinction entre $-a^n$ et $(-a)^n$. Les exposants négatifs ne sont pas au programme de la 1AC.",
-    prerequisites: "- Multiplication des nombres décimaux relatifs.",
-    extensions: "- Puissances à exposants négatifs et écriture scientifique (2AC / 3AC).",
-    didacticTools: TOOLS,
+      "Insister dès les premières activités sur le sens de la notation $a^n$ (produit de $n$ facteurs égaux à $a$, à ne pas confondre avec $a \\times n$) et sur la différence fondamentale entre $(-a)^n$ et $-a^n$. Respecter impérativement la limite officielle de la 1AC : les exposants doivent être uniquement des entiers naturels positifs ou nuls (les exposants négatifs $a^{-n}$ sont réservés à la 2AC et 3AC).",
+    prerequisites:
+      "- Multiplication des nombres décimaux relatifs et règle des signes.\n- Multiplication des fractions positives.\n- Priorités opératoires.",
+    extensions:
+      "- Puissances d'exposant entier relatif négatif en 2AC et 3AC.\n- Calcul littéral (réduction de $x \\times x = x^2$).\n- Aire du carré, volume du cube et grandeurs physiques.",
+    didacticTools: TOOLS_ALG,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "1 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Proposer une situation de multiplication répétée (aire du carré, volume du cube)",
-          tracesEnseignant: `- Présenter :\n${red("1) Puissance d'un nombre relatif :")}\n${red("2) Signe d'une puissance :")}`,
-          evalEnseignant: "- Proposer des exercices de calcul et comparaison de $-a^n$ et $(-a)^n$",
+          warmup: "- Calculer : $2 \\times 2 \\times 2$ ; $(-3) \\times (-3)$ ; $(-1) \\times (-1) \\times (-1)$",
+          tissageEnseignant:
+            "- Proposer l'activité sur le pliage d'une feuille ou la multiplication répétée\n- Définir $a^n$, $a^1$, $a^0$ et le vocabulaire (base, exposant)\n- Travailler le signe d'une puissance et la distinction $(-a)^n$ / $-a^n$",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("I. Puissance d'un nombre relatif :")}\n${green("- Définition et conventions ($a^1$, $a^0$) :")}\n${green("- Signe d'une puissance (tableau) :")}\n${green("- Remarque importante ($(-a)^n$ et $-a^n$) :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur le calcul et le signe des puissances",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Simplifier l'écriture de $3\\times 3\\times 3\\times 3$ et $(-2)\\times(-2)\\times(-2)$. Calculer $(-2)^4$ et $-2^4$ ; que remarque-t-on ?`,
-          `${red("Application :")} Calculer :\n$2^5$ ; $(-3)^3$ ; $(-3)^4$ ; $-3^4$ ; $(-1)^{2025}$ ; $(0{,}5)^2$ ; $17^1$ ; $(-2026)^0$.`,
+          `${red("Activité 1 :")} Une bactérie se divise en $2$ toutes les heures. Au départ ($0\\text{ h}$), il y a $1$ bactérie.\n` +
+            "1) Combien y a-t-il de bactéries après $1\\text{ h}$, $2\\text{ h}$, $3\\text{ h}$, $5\\text{ h}$ ?\n" +
+            "2) Écrire plus simplement $2 \\times 2 \\times 2 \\times 2 \\times 2$ et $(-3) \\times (-3) \\times (-3) \\times (-3)$.",
+          `${red("Activité 2 :")} Calculer et comparer : $(-2)^4$ et $-2^4$ ; $(-2)^3$ et $-2^3$. Que remarque-t-on ?`,
         ].join("<br><br>"),
         cours: [
-          `${red("1) Puissance d'un nombre décimal relatif :")}\n` +
-            `${green("Définition :")} Soit $a$ un nombre décimal relatif et $n$ un entier naturel supérieur ou égal à $2$ :\n` +
+          `${red("I. Puissance d'un nombre relatif (exposant entier naturel) :")}`,
+          `${green("Définition :")} Soit $a$ un nombre décimal relatif et $n$ un entier naturel supérieur ou égal à $2$. On appelle puissance de $a$ à l'exposant $n$, notée $a^n$, le produit de $n$ facteurs tous égaux à $a$ :\n` +
             "$$a^n = \\underbrace{a \\times a \\times \\dots \\times a}_{n\\text{ facteurs}}$$\n" +
-            "Conventions : $a^1 = a$ et pour $a \\neq 0$, $a^0 = 1$.",
-          `${red("2) Signe d'une puissance :")}\n` +
-            `${green("Propriété :")} Si $a < 0$, alors $a^n$ est **positif** si $n$ est **pair**, et **négatif** si $n$ est **impair**.\n` +
-            `${green("Attention :")} $(-3)^2 = (-3)\\times(-3) = +9$, mais $-3^2 = -(3\\times 3) = -9$.`,
+            "• $a$ est la **base** et $n$ est l'**exposant**.\n" +
+            "• $a^2$ se lit « $a$ au carré » ; $a^3$ se lit « $a$ au cube ».",
+          `${green("Conventions :")} Pour tout nombre relatif $a$ :\n` +
+            "• $a^1 = a$ (ex : $(-7)^1 = -7$) ;\n" +
+            "• Si $a \\neq 0$, alors $a^0 = 1$ (ex : $(-2025)^0 = 1$ ; $5^0 = 1$) ;\n" +
+            "• Si $n \\ge 1$, alors $0^n = 0$ et $1^n = 1$.",
         ].join("<br><br>"),
+        notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application :")} 1) Écrire sous forme d'une puissance : $5 \\times 5 \\times 5 \\times 5$ ; $(-4) \\times (-4) \\times (-4)$.\n` +
+              "2) Calculer : $(-3)^4$ ; $(-2)^5$ ; $-3^4$ ; $(-1)^{12}$ ; $(-1)^{15}$ ; $\\left(\\frac{2}{3}\\right)^3$ ; $2026^0$.\n" +
+              "3) Donner le signe de $(-7{,}5)^{14}$ et $(-0{,}8)^{21}$.",
+          ].join("<br><br>"),
+          cours: [
+            `${green("Propriété (Signe d'une puissance) :")} Soit $a$ un nombre relatif et $n$ un entier naturel ($n \\ge 1$) :\n` +
+              '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:11px;text-align:center;">' +
+              '<tr style="background:#f1f5f9;"><th>Base $a$</th><th>Exposant $n$</th><th>Signe de $a^n$</th><th>Exemple</th></tr>' +
+              "<tr><td>Positif ($a > 0$)</td><td>Pair ou impair</td><td>Positif ($+$)</td><td>$2^3 = 8$ ; $3^2 = 9$</td></tr>" +
+              "<tr><td>Négatif ($a < 0$)</td><td>Pair</td><td>Positif ($+$)</td><td>$(-3)^2 = +9$</td></tr>" +
+              "<tr><td>Négatif ($a < 0$)</td><td>Impair</td><td>Négatif ($-$)</td><td>$(-3)^3 = -27$</td></tr>" +
+              "</table>",
+            `${green("Attention (Parenthèses indispensables) :")} $(-a)^n$ et $-a^n$ n'ont pas toujours la même valeur :\n` +
+              "• $(-5)^2 = (-5) \\times (-5) = +25$, alors que $-5^2 = -(5 \\times 5) = -25$.",
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
-          tissageEnseignant: "- Faire découvrir les règles sur les produits et puissances de $10$",
-          tracesEnseignant: `- Présenter :\n${red("3) Propriétés des puissances :")}\n${red("4) Puissances de 10 :")}`,
-          evalEnseignant: "- Proposer des applications de simplification",
+          warmup: "- Calculer : $(-4)^2$ ; $-4^2$ ; $(-1)^9$ ; $15^0$",
+          tissageEnseignant:
+            "- Proposer l'activité de décomposition en facteurs pour découvrir les 5 propriétés\n- Insister sur la condition $n \\ge m$ pour $\\frac{a^n}{a^m} = a^{n-m}$\n- Rappeler que la puissance est prioritaire sur $\\times$, $\\div$, $+$, $-$",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("II. Propriétés des puissances :")}\n${green("- Produit et quotient de même base :")}\n${green("- Puissance d'une puissance, d'un produit, d'un quotient :")}\n${green("- Priorité opératoire et exemples :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur la simplification d'expressions avec puissances",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Développer et compter le nombre de facteurs : $2^3 \\times 2^4$ ; $(5^2)^3$ ; $(2\\times 3)^4$ ; $10^2 \\times 10^3$.`,
-          `${red("Application :")} Écrire sous forme d'une seule puissance :\n$A = 7^4 \\times 7^5$ ; $B = (3^4)^2$ ; $C = 5^6 \\times 2^6$ ; $D = 320000 = 32 \\times 10^{\\dots}$`,
+          `${red("Activité :")} Décomposer chaque puissance en produit de facteurs puis écrire sous forme d'une seule puissance :\n` +
+            "1) $2^3 \\times 2^2$ ; $(-5)^4 \\times (-5)^3$.\n" +
+            "2) $(3^2)^3$ ; $(2 \\times 5)^3$ et $2^3 \\times 5^3$.\n" +
+            "3) $\\frac{7^5}{7^2}$ (en simplifiant la fraction).",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Propriétés des puissances :")}\n` +
-            "Pour $a, b$ relatifs et $n, m$ entiers naturels ($\\ge 1$) :\n" +
-            "• $a^n \\times a^m = a^{n+m}$\n" +
-            "• $(a^n)^m = a^{n \\times m}$\n" +
-            "• $(a \\times b)^n = a^n \\times b^n$\n" +
-            "• $\\left(\\frac{a}{b}\\right)^n = \\frac{a^n}{b^n}$ ($b \\neq 0$)",
-          `${red("4) Puissances de 10 :")}\n` +
-            "$$10^n = \\underbrace{100\\dots0}_{n\\text{ zéros}}$$\n" +
-            `${green("Exemple :")} $10^5 = 100\\,000$ ; $4{,}5 \\times 10^3 = 4500$.`,
+          `${red("II. Propriétés opératoires des puissances :")}`,
+          `${green("Propriétés :")} Soient $a$ et $b$ deux nombres décimaux relatifs non nuls, et $n$, $m$ deux entiers naturels :\n` +
+            "• **Produit de deux puissances de même base :** $a^n \\times a^m = a^{n+m}$\n" +
+            "• **Puissance d'une puissance :** $(a^n)^m = a^{n \\times m}$\n" +
+            "• **Puissance d'un produit :** $(a \\times b)^n = a^n \\times b^n$\n" +
+            "• **Puissance d'un quotient :** $\\left(\\frac{a}{b}\\right)^n = \\frac{a^n}{b^n}$\n" +
+            "• **Quotient de deux puissances de même base (avec $n \\ge m$) :** $\\frac{a^n}{a^m} = a^{n-m}$",
         ].join("<br><br>"),
+        notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application :")} 1) Écrire sous la forme d'une seule puissance :\n` +
+              "$A = 3^4 \\times 3^7$ ; $B = (-2)^5 \\times (-2) \\times (-2)^3$ ; $C = (5^3)^4$ ;\n" +
+              "$D = 2^6 \\times 7^6$ ; $E = \\frac{(-9)^8}{(-9)^3}$ ; $F = \\frac{15^4}{3^4}$.\n" +
+              "2) Calculer en respectant les priorités : $G = 3 + 2 \\times 5^2$ ; $H = (4 - 7)^3 + 2^4$.",
+          ].join("<br><br>"),
+          cours: [
+            `${green("Exemples :")}\n` +
+              "* $(-4)^3 \\times (-4)^5 = (-4)^{3+5} = (-4)^8$ ;\n" +
+              "* $(7^2)^5 = 7^{2 \\times 5} = 7^{10}$ ;\n" +
+              "* $4^5 \\times 2{,}5^5 = (4 \\times 2{,}5)^5 = 10^5$ ;\n" +
+              "* $\\frac{6^9}{6^4} = 6^{9-4} = 6^5$.",
+            `${green("Priorité opératoire :")} Dans une expression numérique sans parenthèses, le calcul des **puissances est prioritaire** sur la multiplication et la division.\n` +
+              `${green("Exemple :")} $5 \\times 2^3 - 4 = 5 \\times 8 - 4 = 40 - 4 = 36$.`,
+          ].join("<br><br>"),
+          notes: "",
+        },
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h 30",
+        planification: makePlanif({
+          warmup: "- Calculer : $10^2$ ; $10^3$ ; $10^4$ ; $2{,}5 \\times 1000$",
+          tissageEnseignant:
+            "- Proposer l'activité sur les puissances de $10$ et les grandes distances astronomiques\n- Introduire l'écriture $a \\times 10^n$ avec $1 \\le a < 10$ et $n \\in \\mathbb{N}$\n- Corriger collectivement",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Puissances de 10 et écriture des grands nombres :")}\n${green("- Propriété ($10^n$) :")}\n${green("- Écriture scientifique d'un grand nombre ($a \\times 10^n$, $n \\in \\mathbb{N}$) :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur les puissances de $10$\n- Préparer la séance d'exercices",
+        }),
+        tissageEvaluation: [
+          `${red("Activité :")} 1) Calculer $10^1$, $10^2$, $10^3$, $10^5$. Combien y a-t-il de zéros après le chiffre $1$ dans $10^n$ ?\n` +
+            "2) La distance Terre-Soleil est environ $150\\,000\\,000\\text{ km}$. Écrire ce nombre sous la forme $1{,}5 \\times 10^{\\dots}$.",
+          `${red("Application :")} 1) Calculer : $10^4 \\times 10^3$ ; $(10^2)^5$ ; $3{,}45 \\times 10^4$.\n` +
+            "2) Écrire sous la forme $a \\times 10^n$ (avec $1 \\le a < 10$ et $n$ entier naturel) :\n" +
+            "$450\\,000$ ; $12\\,800\\,000$ ; $300\\,000\\,000$ (vitesse de la lumière en $\\text{m/s}$).",
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Puissances de 10 :")}`,
+          `${green("Propriété :")} Pour tout entier naturel $n$ :\n` +
+            "$$10^n = \\underbrace{1000\\dots0}_{n\\text{ zéros}}$$\n" +
+            `${green("Exemples :")} $10^0 = 1$ ; $10^1 = 10$ ; $10^3 = 1000$ ; $10^6 = 1\\,000\\,000$.`,
+          `${green("Règle (Multiplier par $10^n$) :")} Multiplier un nombre décimal par $10^n$ revient à décaler la virgule de $n$ rangs vers la droite (en complétant par des zéros si nécessaire).\n` +
+            `${green("Exemple :")} $4{,}75 \\times 10^4 = 47\\,500$.`,
+          `${green("Application (Écriture d'un grand nombre) :")} Tout grand nombre positif supérieur ou égal à $1$ peut s'écrire sous la forme **$a \\times 10^n$**, où $1 \\le a < 10$ et $n$ est un entier naturel (c'est son **écriture scientifique**).\n` +
+            `${green("Exemple :")} La population du Maroc ($\approx 37\\,000\\,000$ habitants) s'écrit $3{,}7 \\times 10^7$.`,
+        ].join("<br><br>"),
+        notes: "",
       },
       makeExercicesSession(
         [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Calculer en respectant les priorités : $A = 2 + 3 \\times 4^2$ ; $B = (5 - 7)^3 \\times (-1)^{10}$.`,
-          `• ${red("Exercice 2 :")} Simplifier : $C = 2^4 \\times 5^4 \\times 10^3$ ; $D = (x^3)^2 \\times x^5$.`,
+          "- Proposer une série progressive d'exercices :",
+          `• ${red("Exercice 1 (Application directe) :")} Calculer :\n` +
+            "$A = (-2)^4$ ; $B = -2^4$ ; $C = (-5)^3$ ; $D = \\left(\\frac{3}{4}\\right)^2$ ; $E = (-1)^{2025} + (-1)^{2026}$.",
+          `• ${red("Exercice 2 (Entraînement — Propriétés) :")} Simplifier sous la forme d'une seule puissance :\n` +
+            "$F = (-3)^4 \\times (-3)^5 \\times (-3)$ ; $G = (7^3)^2 \\times 7^4$ ; $H = \\frac{5^9 \\times 5^3}{5^7}$ ; $I = 8^4 \\times 125^4$.",
+          `• ${red("Exercice 3 (Entraînement — Priorités et puissances de 10) :")} Calculer :\n` +
+            "$J = 10 - 2 \\times (-3)^2$ ; $K = (2^3 - 3^2)^5$ ; puis écrire sous forme $a \\times 10^n$ ($1 \\le a < 10$) le nombre $L = 45 \\times 10^5$.",
+          `• ${red("Exercice 4 (Problème de synthèse) :")} Un cube a pour arête $a = 10\\text{ cm}$.\n` +
+            "1) Exprimer sous forme d'une puissance de $10$ son volume en $\\text{cm}^3$.\n" +
+            "2) On partage une feuille d'épaisseur $1\\text{ mm}$ en deux chaque étape, en empilant les morceaux. Après $n$ étapes, l'épaisseur est $2^n\\text{ mm}$. Calculer cette épaisseur après $10$ étapes.",
+          "- Donner des recommandations aux apprenants",
         ].join("<br><br>")
       ),
     ],
   },
 
-  // 1AC-S1-07
+  // =========================================================================
+  // 1AC-S1-07 : Les angles (6h)
+  // =========================================================================
   {
     gradeLevel: LEVEL,
     stream: STREAM,
@@ -560,150 +1140,125 @@ export const FICHES_1AC: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Reconnaître deux angles adjacents, complémentaires, supplémentaires, opposés par le sommet.\n- Utiliser la somme des mesures des angles d'un triangle ($180^\\circ$).\n- Connaître les angles particuliers d'un triangle isocèle et équilatéral.",
+      "- Nommer et mesurer un angle à l'aide du rapporteur (aigu, droit, obtus, plat, nul).\n- Reconnaître et utiliser les propriétés de deux angles adjacents, complémentaires, supplémentaires et opposés par le sommet.\n- Utiliser la propriété de la somme des mesures des angles d'un triangle ($180^\\circ$) pour calculer la mesure d'un angle.\n- Connaître et utiliser les propriétés angulaires des triangles particuliers (triangle rectangle, isocèle, équilatéral).",
     programContents:
-      "- Vocabulaire des angles (adjacents, complémentaires, supplémentaires, opposés par le sommet).\n- Somme des angles d'un triangle.\n- Angles d'un triangle particulier.",
+      "- Rappels sur la mesure d'un angle et nature d'un angle ; bissectrice.\n- Paires d'angles : adjacents, complémentaires, supplémentaires, opposés par le sommet.\n- Somme des mesures des angles d'un triangle ($180^\\circ$).\n- Angles des triangles particuliers (rectangle, isocèle, équilatéral, rectangle isocèle).",
     pedagogicalGuidelines:
-      "Faire manipuler le rapporteur et vérifier expérimentalement la somme des angles avant d'institutionnaliser les propriétés.",
-    prerequisites: "- Mesure d'un angle au rapporteur, angles aigus, droits, obtus, plats.",
-    extensions: "- Angles et parallélisme ; triangles ; angles inscrits (3AC).",
-    didacticTools: TOOLS,
+      "Faire manipuler le rapporteur et vérifier expérimentalement (par découpage et pliage des trois sommets d'un triangle) que la somme des mesures des angles d'un triangle vaut $180^\\circ$ avant de l'admettre ou de la justifier. Exploiter des figures géométriques codées (arcs simples/doubles, angles droits). Ne pas aborder les angles inscrits (3AC).",
+    prerequisites:
+      "- Mesure d'un angle au rapporteur (degrés).\n- Angles nul, aigu, droit, obtus, plat.\n- Triangles particuliers (rectangle, isocèle, équilatéral) vus au primaire.",
+    extensions:
+      "- Les triangles (bissectrices, hauteurs, médiatrices).\n- Les quadrilatères usuels (angles opposés et consécutifs).\n- Symétrie centrale (conservation des mesures d'angles).",
+    didacticTools: TOOLS_GEO,
     content: [
       {
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "1 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Proposer des configurations d'angles à observer et mesurer",
-          tracesEnseignant: `- Présenter :\n${red("1) Vocabulaire des paires d'angles :")}`,
-          evalEnseignant: "- Proposer des exercices d'identification et de calcul de mesures",
+          warmup: "- Rappeler les mesures d'un angle droit, plat, aigu et obtus",
+          tissageEnseignant:
+            "- Proposer l'activité sur deux droites sécantes et deux angles adjacents formant un angle droit ou plat\n- Définir les paires d'angles (adjacents, complémentaires, supplémentaires, opposés par le sommet)\n- Justifier l'égalité de deux angles opposés par le sommet",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("I. Vocabulaire des angles :")}\n${green("- Angles adjacents :")}\n${green("- Angles complémentaires / supplémentaires :")}\n${green("- Angles opposés par le sommet (Propriété) :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur la reconnaissance et le calcul de mesures d'angles",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Tracer deux droites sécantes $(AB)$ et $(CD)$ en $O$. Mesurer $\\widehat{AOC}$, $\\widehat{COB}$ et $\\widehat{BOD}$. Que constate-t-on pour $\\widehat{AOC} + \\widehat{COB}$ et pour $\\widehat{AOC}$ et $\\widehat{BOD}$ ?` +
+          `${red("Activité :")} On trace deux droites $(AC)$ et $(BD)$ sécantes en $O$ telles que $\\widehat{AOB} = 50^\\circ$.` +
             ggbBlock({
               type: "geometry",
-              caption: "Angles adjacents supplémentaires et angles opposés par le sommet",
-              ggbCommands: [
-                "O=(0,0)",
-                "A=(-2.4,-1.2)",
-                "B=(2.4,1.2)",
-                "C=(-1.8,1.6)",
-                "D=(1.8,-1.6)",
-                "Line(A,B)",
-                "Line(C,D)",
+              caption: "Deux droites sécantes en O : angles supplémentaires et opposés par le sommet",
+              xRange: [-3.8, 3.8],
+              yRange: [-2.8, 2.8],
+              points: {
+                O: { x: 0, y: 0, offset: [0, -14] },
+                A: { x: -3, y: 0, offset: [-12, -6] },
+                C: { x: 3, y: 0, offset: [8, -6] },
+                B: { x: -1.8, y: 2.15, offset: [-12, 8] },
+                D: { x: 1.8, y: -2.15, offset: [8, -10] },
+              },
+              lines: [
+                { from: "A", to: "C", color: "#1e293b" },
+                { from: "B", to: "D", color: "#1e293b" },
               ],
               angles: [
-                { a: "A", vertex: "O", c: "C", color: "#dc2626", radius: 22 },
-                { a: "B", vertex: "O", c: "D", color: "#dc2626", radius: 22 },
-                { a: "C", vertex: "O", c: "B", color: "#2563eb", radius: 26 },
+                { a: "A", vertex: "O", c: "B", label: "50°", radius: 0.75, arcsCount: 1, color: "#2563eb" },
+                { a: "C", vertex: "O", c: "D", radius: 0.75, arcsCount: 1, color: "#2563eb" },
+                { a: "B", vertex: "O", c: "C", radius: 0.55, arcsCount: 2, color: "#dc2626" },
               ],
-            }),
-          `${red("Application :")} $\\widehat{AOB}$ et $\\widehat{BOC}$ sont adjacents complémentaires avec $\\widehat{AOB} = 34^\\circ$. Calculer $\\widehat{BOC}$.`,
+            }) +
+            "1) Calculer $\\widehat{BOC}$ sachant que $A, O, C$ sont alignés.\n" +
+            "2) Calculer $\\widehat{COD}$ sachant que $B, O, D$ sont alignés. Comparer $\\widehat{AOB}$ et $\\widehat{COD}$.",
         ].join("<br><br>"),
         cours: [
-          `${red("1) Paires d'angles particulières :")}\n` +
-            "• Deux angles sont **adjacents** s'ils ont le même sommet, un côté commun et sont situés de part et d'autre de ce côté.\n" +
-            "• Deux angles sont **complémentaires** si la somme de leurs mesures est $90^\\circ$.\n" +
-            "• Deux angles sont **supplémentaires** si la somme de leurs mesures est $180^\\circ$.\n" +
-            "• Deux angles **opposés par le sommet** ont **la même mesure**.",
+          `${red("I. Vocabulaire des angles :")}`,
+          `${green("Définition 1 (Angles adjacents) :")} Deux angles sont **adjacents** s'ils ont le même sommet, un côté commun et sont situés de part et d'autre de ce côté commun.`,
+          `${green("Définition 2 (Complémentaires et supplémentaires) :")}\n` +
+            "• Deux angles sont **complémentaires** si la somme de leurs mesures est égale à **$90^\\circ$**.\n" +
+            "• Deux angles sont **supplémentaires** si la somme de leurs mesures est égale à **$180^\\circ$**.",
         ].join("<br><br>"),
+        notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application :")} 1) $\\widehat{xOy}$ et $\\widehat{uIv}$ sont complémentaires avec $\\widehat{xOy} = 37^\\circ$. Calculer $\\widehat{uIv}$.\n` +
+              "2) Deux droites $(MN)$ et $(PQ)$ sont sécantes en $I$ avec $\\widehat{MIP} = 115^\\circ$. Calculer $\\widehat{PIN}$, $\\widehat{NIQ}$ et $\\widehat{QIM}$.",
+          ].join("<br><br>"),
+          cours: [
+            `${green("Définition 3 (Opposés par le sommet) :")} Deux angles sont **opposés par le sommet** s'ils ont le même sommet et leurs côtés sont dans le prolongement l'un de l'autre.`,
+            `${green("Propriété :")} **Deux angles opposés par le sommet ont la même mesure.**\n` +
+              `${green("Exemples :")}\n` +
+              "* Deux angles de mesures $35^\\circ$ et $55^\\circ$ sont complémentaires ($35^\\circ + 55^\\circ = 90^\\circ$).\n" +
+              "* Deux angles de mesures $65^\\circ$ et $115^\\circ$ sont supplémentaires ($65^\\circ + 115^\\circ = 180^\\circ$).",
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "1 h 30",
         planification: makePlanif({
-          tissageEnseignant: "- Proposer une activité de mesure/découpage sur la somme des angles d'un triangle",
-          tracesEnseignant: `- Présenter :\n${red("2) Somme des angles d'un triangle :")}\n${red("3) Triangles particuliers :")}`,
-          evalEnseignant: "- Proposer les applications de calcul d'angles dans un triangle",
+          warmup: "- Donner la mesure du supplémentaire d'un angle de $72^\\circ$",
+          tissageEnseignant:
+            "- Faire tracer un triangle quelconque en papier, mesurer les 3 angles et additionner (ou découper et juxtaposer les 3 angles)\n- Énoncer la propriété fondamentale de la somme des angles d'un triangle ($180^\\circ$)\n- Montrer comment déterminer le 3e angle d'un triangle",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("II. Somme des mesures des angles d'un triangle :")}\n${green("- Propriété :")}\n${green("- Exemples et méthode :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur le calcul d'un angle et la vérification d'existence",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Tracer un triangle $ABC$ quelconque. Mesurer $\\widehat{A}$, $\\widehat{B}$ et $\\widehat{C}$ puis calculer $\\widehat{A} + \\widehat{B} + \\widehat{C}$.`,
-          `${red("Application :")} 1) Dans un triangle $EFG$, $\\widehat{E} = 48^\\circ$ et $\\widehat{F} = 67^\\circ$. Calculer $\\widehat{G}$.\n2) Un triangle $IJK$ est isocèle en $I$ avec $\\widehat{I} = 40^\\circ$. Calculer $\\widehat{J}$ et $\\widehat{K}$.`,
+          `${red("Activité :")} Tracer un triangle $ABC$ quelconque sur une feuille, mesurer au rapporteur $\\widehat{A}$, $\\widehat{B}$ et $\\widehat{C}$, puis calculer $\\widehat{A} + \\widehat{B} + \\widehat{C}$.` +
+            ggbBlock({
+              type: "geometry",
+              caption: "Somme des angles d'un triangle ABC",
+              xRange: [-0.8, 5.8],
+              yRange: [-0.8, 3.6],
+              points: {
+                A: { x: 0, y: 0, offset: [-12, -8] },
+                B: { x: 5, y: 0, offset: [8, -8] },
+                C: { x: 1.8, y: 2.8, offset: [0, 10] },
+              },
+              polygons: [{ points: ["A", "B", "C"], fill: "#e0f2fe", fillOpacity: 0.3, stroke: "#1e293b" }],
+              angles: [
+                { a: "B", vertex: "A", c: "C", radius: 0.65, arcsCount: 1, color: "#2563eb" },
+                { a: "C", vertex: "B", c: "A", radius: 0.65, arcsCount: 2, color: "#15803d" },
+                { a: "A", vertex: "C", c: "B", radius: 0.65, arcsCount: 3, color: "#dc2626" },
+              ],
+            }) +
+            "Découper les trois sommets du triangle et les coller côte à côte autour d'un même point. Quel angle obtient-on ?",
+          `${red("Application :")} 1) Dans un triangle $EFG$, on donne $\\widehat{E} = 48^\\circ$ et $\\widehat{F} = 77^\\circ$. Calculer $\\widehat{G}$.\n` +
+            "2) Existe-t-il un triangle $IJK$ tel que $\\widehat{I} = 95^\\circ$, $\\widehat{J} = 60^\\circ$ et $\\widehat{K} = 30^\\circ$ ? Justifier.",
         ].join("<br><br>"),
         cours: [
-          `${red("2) Somme des mesures des angles d'un triangle :")}\n` +
-            `${green("Propriété :")} Dans tout triangle $ABC$, la somme des mesures des trois angles est égale à $180^\\circ$ :\n` +
-            "$$\\widehat{ABC} + \\widehat{BCA} + \\widehat{CAB} = 180^\\circ$$",
-          `${red("3) Cas des triangles particuliers :")}\n` +
-            "• **Triangle rectangle en $A$ :** les deux angles aigus sont complémentaires ($\\widehat{B} + \\widehat{C} = 90^\\circ$).\n" +
-            "• **Triangle isocèle en $A$ :** les deux angles à la base ont la même mesure ($\\widehat{B} = \\widehat{C}$).\n" +
-            "• **Triangle équilatéral :** les trois angles mesurent chacun $60^\\circ$.",
+          `${red("II. Somme des mesures des angles d'un triangle :")}`,
+          `${green("Propriété :")} **Dans tout triangle, la somme des mesures des trois angles est égale à $180^\\circ$ :**\n` +
+            "$$\\widehat{ABC} + \\widehat{BAC} + \\widehat{ACB} = 180^\\circ$$",
+          `${green("Méthode (Calculer le troisième angle) :")} Dans un triangle $ABC$, si $\\widehat{A} = 52^\\circ$ et $\\widehat{B} = 68^\\circ$, alors :\n` +
+            "$$\\widehat{C} = 180^\\circ - (\\widehat{A} + \\widehat{B}) = 180^\\circ - (52^\\circ + 68^\\circ) = 180^\\circ - 120^\\circ = 60^\\circ$$",
+          `${green("Conséquence :")} Un triangle possède au plus un angle droit ou un angle obtus ; ses deux autres angles sont nécessairement aigus.`,
         ].join("<br><br>"),
-      },
-      makeExercicesSession(
-        [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} $ABC$ est un triangle isocèle en $A$ tel que $\\widehat{B} = 52^\\circ$. Calculer $\\widehat{C}$ et $\\widehat{A}$.`,
-          `• ${red("Exercice 2 :")} Déterminer la nature d'un triangle dont deux angles mesurent $37^\\circ$ et $53^\\circ$.`,
-        ].join("<br><br>")
-      ),
-    ],
-  },
-
-  // 1AC-S2-08
-  {
-    gradeLevel: LEVEL,
-    stream: STREAM,
-    semester: 2,
-    lessonTitle: "Calcul littéral",
-    duration: "8h",
-    textbook: TEXTBOOK,
-    capacities:
-      "- Simplifier et réduire une expression littérale.\n- Développer un produit du type $k(a+b)$ ou $(a+b)(c+d)$.\n- Factoriser une expression simple par mise en évidence d'un facteur commun.",
-    programContents:
-      "- Expression littérale et conventions d'écriture.\n- Développement simple et double.\n- Factorisation par facteur commun.",
-    pedagogicalGuidelines:
-      "Introduire l'utilisation de la lettre progressivement via des formules de périmètres, d'aires et de programmes de calcul, sans exiger la mémorisation des identités remarquables formelles.",
-    prerequisites: "- Distributivité numérique, opérations sur les nombres décimaux relatifs.",
-    extensions: "- Équations ; calcul littéral (2AC) ; identités remarquables (3AC).",
-    didacticTools: TOOLS,
-    content: [
-      {
-        id: "session-1",
-        kind: "seance",
-        title: "la séance 1",
-        duration: "2 h 30",
-        planification: makePlanif({
-          tissageEnseignant: "- Proposer un programme de calcul et des formules géométriques",
-          tracesEnseignant: `- Présenter :\n${red("1) Expression littérale et réduction :")}`,
-          evalEnseignant: "- Proposer des exercices de simplification et calcul de valeur numérique",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Un stylo coûte $x$ dirhams et un cahier coûte $y$ dirhams. Exprimer le prix de 3 stylos et 5 cahiers. Simplifier l'écriture de $4 \\times x + 2 \\times x$.`,
-          `${red("Application :")} Réduire : $A = 5x + 3x - 2x$ ; $B = 7a - 4b + 2a + 9b$ ; calculer $B$ pour $a = 2$ et $b = -1$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("1) Expression littérale et réduction :")}\n` +
-            `${green("Définition :")} Une expression littérale est une expression contenant des nombres et une ou plusieurs lettres désignant des nombres.\n` +
-            `${green("Conventions :")} On supprime le signe $\\times$ devant une lettre ou une parenthèse : $3 \\times x = 3x$, $1 \\times x = x$, $x \\times x = x^2$.\n` +
-            `${green("Réduction :")} Réduire une somme consiste à regrouper les termes de même nature :\n$5x + 3x - 2x = (5 + 3 - 2)x = 6x$.`,
-        ].join("<br><br>"),
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "2 h 30",
-        planification: makePlanif({
-          tissageEnseignant: "- Passer du développement numérique au développement littéral",
-          tracesEnseignant: `- Présenter :\n${red("2) Développement simple et double :")}`,
-          evalEnseignant: "- Proposer des applications de développement et réduction",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Exprimer de deux façons l'aire d'un rectangle de largeur $3$ et de longueur $x + 5$.`,
-          `${red("Application :")} Développer et réduire :\n$C = 4(x + 3)$ ; $D = -2(3x - 5)$ ; $E = (x + 2)(x + 5)$ ; $F = (2x - 1)(x + 3)$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("2) Développement :")}\n` +
-            `${green("Définition :")} Développer un produit signifie le transformer en une somme ou une différence.\n` +
-            `${green("Propriétés :")}\n` +
-            "• $k(a + b) = ka + kb$ et $k(a - b) = ka - kb$\n" +
-            "• $(a + b)(c + d) = ac + ad + bc + bd$\n" +
-            `${green("Exemples :")} $4(x+3) = 4x+12$ ; $(x+2)(x+5) = x^2 + 5x + 2x + 10 = x^2 + 7x + 10$.`,
-        ].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-3",
@@ -711,558 +1266,82 @@ export const FICHES_1AC: FicheSeedRecord[] = [
         title: "la séance 3",
         duration: "2 h",
         planification: makePlanif({
-          tissageEnseignant: "- Montrer que la factorisation est l'opération inverse du développement",
-          tracesEnseignant: `- Présenter :\n${red("3) Factorisation par facteur commun :")}`,
-          evalEnseignant: "- Proposer des applications de factorisation",
+          warmup: "- Dans un triangle $ABC$, $\\widehat{A} = 40^\\circ$ et $\\widehat{B} = 85^\\circ$. Calculer $\\widehat{C}$",
+          tissageEnseignant:
+            "- Proposer l'activité sur les angles des triangles rectangle, isocèle et équilatéral\n- Établir les propriétés directes et réciproques\n- Synthétiser dans un tableau comparatif",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Angles des triangles particuliers :")}\n${green("- Triangle rectangle :")}\n${green("- Triangle isocèle :")}\n${green("- Triangle équilatéral :")}\n${green("- Tableau récapitulatif :")}`,
+          evalEnseignant:
+            "- Proposer l'application sur les triangles particuliers\n- Préparer la séance d'exercices",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Trouver le facteur commun dans $5x + 15$ et $3a^2 + 6a$, puis réécrire ces sommes sous forme de produits.`,
-          `${red("Application :")} Factoriser :\n$G = 7x + 21$ ; $H = 4a - 12b$ ; $I = 5x^2 + 10x$ ; $J = (x+1)y + (x+1)\\times 3$.`,
+          `${red("Activité :")} 1) Soit $ABC$ un triangle rectangle en $A$ tel que $\\widehat{B} = 35^\\circ$. Calculer $\\widehat{C}$ puis $\\widehat{B} + \\widehat{C}$.\n` +
+            "2) Soit $EFG$ un triangle isocèle en $E$ tel que $\\widehat{E} = 50^\\circ$. Sachant que ses angles à la base sont égaux, calculer $\\widehat{F}$ et $\\widehat{G}$.\n" +
+            "3) Soit $IJK$ un triangle équilatéral. Calculer la mesure de chacun de ses trois angles.",
         ].join("<br><br>"),
         cours: [
-          `${red("3) Factorisation :")}\n` +
-            `${green("Définition :")} Factoriser une somme signifie la transformer en un produit.\n` +
-            `${green("Propriété :")} $ka + kb = k(a + b)$ et $ka - kb = k(a - b)$ ($k$ est le facteur commun).\n` +
-            `${green("Exemples :")} $7x + 21 = 7(x + 3)$ ; $5x^2 + 10x = 5x(x + 2)$.`,
+          `${red("III. Angles des triangles particuliers :")}`,
+          `${green("1) Triangle rectangle :")} Dans un triangle rectangle, les **deux angles aigus sont complémentaires** (leur somme vaut $90^\\circ$).\n` +
+            "• *Réciproquement*, si un triangle possède deux angles complémentaires, alors il est rectangle.",
+          `${green("2) Triangle isocèle :")} Dans un triangle isocèle, les **deux angles à la base ont la même mesure**.\n` +
+            "• *Réciproquement*, si un triangle possède deux angles de même mesure, alors il est isocèle.\n" +
+            "• *Cas particulier :* Un **triangle rectangle isocèle** a un angle de $90^\\circ$ et deux angles de $45^\\circ$.",
+          `${green("3) Triangle équilatéral :")} Dans un triangle équilatéral, les trois angles mesurent **$60^\\circ$**.\n` +
+            "• *Réciproquement*, si un triangle a trois angles égaux (ou deux angles de $60^\\circ$), alors il est équilatéral.",
         ].join("<br><br>"),
-      },
-      makeExercicesSession(
-        [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Développer et réduire : $A = 3(2x - 4) - 2(x - 5)$ ; $B = (3x + 1)(x - 2)$.`,
-          `• ${red("Exercice 2 :")} Factoriser : $C = 18x - 24$ ; $D = 6x^2 - 9x$.`,
-        ].join("<br><br>")
-      ),
-    ],
-  },
-
-  // 1AC-S2-09
-  {
-    gradeLevel: LEVEL,
-    stream: STREAM,
-    semester: 2,
-    lessonTitle: "Équations et Problèmes",
-    duration: "6h",
-    textbook: TEXTBOOK,
-    capacities:
-      "- Reconnaître une équation du 1er degré à une inconnue.\n- Résoudre une équation du type $x + a = b$, $ax = b$ ou $ax + b = c$.\n- Mettre en équation et résoudre un problème simple.",
-    programContents:
-      "- Notion d'égalité et d'équation.\n- Résolution d'équations du 1er degré à une inconnue.\n- Mise en équation et résolution de problèmes.",
-    pedagogicalGuidelines:
-      "Utiliser l'analogie de la balance à l'équilibre pour justifier les opérations sur les deux membres. Exiger la vérification de la solution et une phrase réponse pour les problèmes.",
-    prerequisites: "- Calcul littéral, opérations sur les relatifs.",
-    extensions: "- Équations du 1er degré (2AC) ; équations produit nul et inéquations (3AC).",
-    didacticTools: TOOLS,
-    content: [
-      {
-        id: "session-1",
-        kind: "seance",
-        title: "la séance 1",
-        duration: "2 h 30",
-        planification: makePlanif({
-          tissageEnseignant: "- Proposer l'activité de la balance à plateaux",
-          tracesEnseignant: `- Présenter :\n${red("1) Notion d'équation :")}\n${red("2) Règles de résolution :")}`,
-          evalEnseignant: "- Proposer des équations simples à résoudre et vérifier",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Une balance est en équilibre : sur le plateau gauche se trouvent 2 masses inconnues $x$ et une masse de $3\\text{ kg}$, sur le plateau droit une masse de $11\\text{ kg}$. Traduire par une égalité et trouver $x$.`,
-          `${red("Application :")} Résoudre :\n$x + 7 = 12$ ; $x - 5 = -2$ ; $3x = 21$ ; $-4x = 12$ ; $2x + 3 = 11$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("1) Notion d'équation :")}\n` +
-            `${green("Définition :")} Une équation du 1er degré à une inconnue $x$ est une égalité qui comporte une lettre $x$ appelée **inconnue**. Résoudre une équation consiste à trouver toutes les valeurs de $x$ qui vérifient l'égalité.`,
-          `${red("2) Règles de résolution :")}\n` +
-            "• On ne change pas les solutions d'une équation en **ajoutant ou retranchant** un même nombre aux deux membres.\n" +
-            "• On ne change pas les solutions en **multipliant ou divisant** les deux membres par un même nombre non nul.\n" +
-            `${green("Exemple :")} $2x + 3 = 11 \\Rightarrow 2x = 11 - 3 = 8 \\Rightarrow x = \\frac{8}{2} = 4$.`,
-        ].join("<br><br>"),
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "2 h 30",
-        planification: makePlanif({
-          tissageEnseignant: "- Entraîner à la démarche en 4 étapes pour résoudre un problème",
-          tracesEnseignant: `- Présenter :\n${red("3) Méthode de résolution de problèmes :")}`,
-          evalEnseignant: "- Proposer deux problèmes concrets",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Le périmètre d'un rectangle est $34\\text{ cm}$. Sa longueur dépasse sa largeur de $5\\text{ cm}$. Quelles sont ses dimensions ?`,
-          `${red("Application :")} Ahmed a $14$ ans et son père a $42$ ans. Dans combien d'années l'âge du père sera-t-il le double de celui d'Ahmed ?`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("3) Résolution d'un problème par mise en équation :")}\n` +
-            `${green("Les 4 étapes :")}\n` +
-            "1. **Choix de l'inconnue** (soit $x$ ...).\n" +
-            "2. **Mise en équation** selon l'énoncé.\n" +
-            "3. **Résolution de l'équation**.\n" +
-            "4. **Vérification et conclusion** par une phrase.",
-        ].join("<br><br>"),
-      },
-      makeExercicesSession(
-        [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Résoudre : $5x - 3 = 2x + 9$ ; $3(x - 2) = 15$ ; $\\frac{x}{4} + 1 = 5$.`,
-          `• ${red("Exercice 2 :")} La somme de trois entiers consécutifs est $78$. Trouver ces trois entiers.`,
-        ].join("<br><br>")
-      ),
-    ],
-  },
-
-  // 1AC-S2-10
-  {
-    gradeLevel: LEVEL,
-    stream: STREAM,
-    semester: 2,
-    lessonTitle: "La proportionnalité",
-    duration: "6h",
-    textbook: TEXTBOOK,
-    capacities:
-      "- Reconnaître un tableau de proportionnalité et calculer le coefficient de proportionnalité.\n- Calculer une quatrième proportionnelle.\n- Appliquer la proportionnalité aux pourcentages, à l'échelle et à la vitesse moyenne.",
-    programContents:
-      "- Tableau et coefficient de proportionnalité.\n- Représentation graphique (points alignés avec l'origine).\n- Pourcentages, échelles, mouvement uniforme.",
-    pedagogicalGuidelines:
-      "Relier aux situations concrètes (cartes routières du Maroc, remises commerciales, vitesse). Ne pas encore formaliser la notion de fonction linéaire (réservée à la 3AC).",
-    prerequisites: "- Fractions, repérage dans le plan.",
-    extensions: "- Statistiques ; Thalès ; fonctions linéaires (3AC).",
-    didacticTools: TOOLS,
-    content: [
-      {
-        id: "session-1",
-        kind: "seance",
-        title: "la séance 1",
-        duration: "2 h 30",
-        planification: makePlanif({
-          tissageEnseignant: "- Proposer des tableaux de prix et des graphiques à analyser",
-          tracesEnseignant: `- Présenter :\n${red("1) Tableau de proportionnalité et 4ème proportionnelle :")}\n${red("2) Représentation graphique :")}`,
-          evalEnseignant: "- Proposer des applications de calcul de quatrième proportionnelle",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Un automobiliste parcourt $180\\text{ km}$ en $2\\text{ h}$ à vitesse constante. Quelle distance parcourt-il en $3\\text{ h}$, en $5\\text{ h}$ ? Représenter la distance en fonction du temps.`,
-          `${red("Application :")} Calculer $x$ dans le tableau de proportionnalité : $\\frac{4}{10} = \\frac{x}{25}$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("1) Tableau de proportionnalité :")}\n` +
-            `${green("Définition :")} Deux grandeurs sont proportionnelles si l'on passe des valeurs de l'une aux valeurs de l'autre en multipliant par un même nombre non nul $k$ appelé **coefficient de proportionnalité**.\n` +
-            `${green("Quatrième proportionnelle :")} Si $\\frac{a}{b} = \\frac{c}{x}$, alors $x = \\frac{b \\times c}{a}$.`,
-          `${red("2) Caractérisation graphique :")}\n` +
-            `${green("Propriété :")} Une situation de proportionnalité est représentée graphiquement par des points **alignés avec l'origine** du repère.` +
-            ggbBlock({
-              type: "plot",
-              title: "Droite passant par l'origine",
-              caption: "Représentation graphique d'une situation de proportionnalité (y = 2x)",
-              xMin: 0,
-              xMax: 5,
-              yMin: 0,
-              yMax: 10,
-              functions: [{ expr: "2*x", label: "d = 2t", color: "#2563eb", domain: [0, 5] }],
-              points: [
-                { x: 0, y: 0, label: "O(0;0)" },
-                { x: 2, y: 4, label: "(2;4)" },
-                { x: 4, y: 8, label: "(4;8)" },
-              ],
-            }),
-        ].join("<br><br>"),
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "2 h 30",
-        planification: makePlanif({
-          tissageEnseignant: "- Proposer des problèmes de pourcentage, d'échelle et de vitesse",
-          tracesEnseignant: `- Présenter :\n${red("3) Pourcentage, échelle et vitesse moyenne :")}`,
-          evalEnseignant: "- Proposer des applications pratiques",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Sur une carte du Maroc à l'échelle $\\frac{1}{2\\,000\\,000}$, la distance entre Rabat et Fès est $10\\text{ cm}$. Quelle est la distance réelle en km ?`,
-          `${red("Application :")} Un article coûte $450\\text{ DH}$. Son prix baisse de $20\\%$. Calculer son nouveau prix.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("3) Applications de la proportionnalité :")}\n` +
-            `• ${green("Pourcentage :")} Calculer $t\\%$ d'une quantité $Q$ revient à calculer $Q \\times \\frac{t}{100}$.\n` +
-            `• ${green("Échelle :")} $e = \\frac{\\text{distance sur le plan}}{\\text{distance réelle}}$ (dans la même unité).\n` +
-            `• ${green("Vitesse moyenne :")} $v = \\frac{d}{t}$ ($d$ distance, $t$ durée).`,
-        ].join("<br><br>"),
-      },
-      makeExercicesSession(
-        [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Dans une classe de $36$ élèves, $25\\%$ sont dans le club de mathématiques. Combien d'élèves sont dans ce club ?`,
-          `• ${red("Exercice 2 :")} Un train roule à $120\\text{ km/h}$. Quelle distance parcourt-il en $2\\text{ h } 30\\text{ min}$ ?`,
-        ].join("<br><br>")
-      ),
-    ],
-  },
-
-  // 1AC-S2-11
-  {
-    gradeLevel: LEVEL,
-    stream: STREAM,
-    semester: 2,
-    lessonTitle: "Les triangles",
-    duration: "10h",
-    textbook: TEXTBOOK,
-    capacities:
-      "- Utiliser l'inégalité triangulaire pour vérifier la constructibilité d'un triangle.\n- Construire la médiatrice d'un segment, le cercle circonscrit, les hauteurs et les bissectrices d'un triangle.",
-    programContents:
-      "- Inégalité triangulaire.\n- Médiatrice d'un segment et propriété d'équidistance.\n- Cercle circonscrit, hauteurs et bissectrices d'un triangle.",
-    pedagogicalGuidelines:
-      "Privilégier les constructions précises à la règle et au compas. Les médianes et le centre de gravité relèvent de la 2AC.",
-    prerequisites: "- Angles, compas, règle graduée, équerre.",
-    extensions: "- Droites remarquables (2AC) ; Thalès et Pythagore (3AC).",
-    didacticTools: TOOLS,
-    content: [
-      {
-        id: "session-1",
-        kind: "seance",
-        title: "la séance 1",
-        duration: "3 h",
-        planification: makePlanif({
-          tissageEnseignant: "- Proposer l'activité de construction avec des baguettes de différentes longueurs",
-          tracesEnseignant: `- Présenter :\n${red("1) Inégalité triangulaire :")}`,
-          evalEnseignant: "- Proposer des triplets de longueurs à tester",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Peut-on construire un triangle de côtés $4\\text{ cm}$, $5\\text{ cm}$, $8\\text{ cm}$ ? Et un triangle de côtés $3\\text{ cm}$, $4\\text{ cm}$, $9\\text{ cm}$ ? Et $3\\text{ cm}$, $5\\text{ cm}$, $8\\text{ cm}$ ?`,
-          `${red("Application :")} Dire dans chaque cas si le triangle $ABC$ existe : a) $AB=6, BC=7, AC=10$ ; b) $AB=4, BC=5, AC=11$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("1) Inégalité triangulaire :")}\n` +
-            `${green("Propriété :")} Dans tout triangle $ABC$, la longueur de chaque côté est inférieure à la somme des longueurs des deux autres côtés :\n` +
-            "$$AB < AC + BC \\quad ; \\quad AC < AB + BC \\quad ; \\quad BC < AB + AC$$\n" +
-            `${green("Cas d'alignement :")} Si $AB = AC + CB$, alors le point $C$ appartient au segment $[AB]$.`,
-        ].join("<br><br>"),
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "3 h",
-        planification: makePlanif({
-          tissageEnseignant: "- Guider la construction de la médiatrice au compas et celle du cercle circonscrit",
-          tracesEnseignant: `- Présenter :\n${red("2) Médiatrice d'un segment et cercle circonscrit :")}`,
-          evalEnseignant: "- Proposer l'application de construction",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Construire un triangle $ABC$ et tracer les médiatrices de $[AB]$, $[BC]$ et $[AC]$. Que remarque-t-on ? Tracer le cercle de centre leur point d'intersection passant par $A$.`,
-          `${red("Application :")} Tracer un triangle $EFG$ tel que $EF=6\\text{ cm}$, $EG=5\\text{ cm}$, $FG=4\\text{ cm}$ et construire son cercle circonscrit.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("2) Médiatrice d'un segment et cercle circonscrit :")}\n` +
-            `${green("Définition :")} La **médiatrice** d'un segment est la droite perpendiculaire à ce segment en son milieu.\n` +
-            `${green("Propriété caractéristique :")} Tout point de la médiatrice d'un segment $[AB]$ est équidistant de $A$ et de $B$.\n` +
-            `${green("Cercle circonscrit :")} Les trois médiatrices d'un triangle sont **concourantes** en un point $O$ qui est le centre du **cercle circonscrit** au triangle.` +
+        notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application :")} 1) $ABC$ est un triangle isocèle en $A$ avec $\\widehat{B} = 65^\\circ$. Calculer $\\widehat{C}$ et $\\widehat{A}$.\n` +
+              "2) $MNP$ est un triangle tel que $\\widehat{M} = 38^\\circ$ et $\\widehat{N} = 52^\\circ$. Quelle est la nature de $MNP$ ?\n" +
+              "3) $RST$ est un triangle isocèle en $R$ avec $\\widehat{R} = 60^\\circ$. Quelle est sa nature exacte ?",
+          ].join("<br><br>"),
+          cours: [
             ggbBlock({
               type: "geometry",
-              caption: "Médiatrices concourantes en O, centre du cercle circonscrit",
-              constructions: [
-                { op: "triangleSSS", pts: ["A", "B", "C"], ab: 5, ac: 4.5, bc: 6 },
-                { op: "circumcircle", outCenter: "O", pts: ["A", "B", "C"], stroke: "#2563eb" },
-              ],
-              polygons: [{ points: ["A", "B", "C"], stroke: "#1e293b" }],
-              segments: [
-                { from: "O", to: "A", dashed: true, color: "#059669" },
-                { from: "O", to: "B", dashed: true, color: "#059669" },
-                { from: "O", to: "C", dashed: true, color: "#059669" },
-              ],
-            }),
-        ].join("<br><br>"),
-      },
-      {
-        id: "session-3",
-        kind: "seance",
-        title: "la séance 3",
-        duration: "3 h",
-        planification: makePlanif({
-          tissageEnseignant: "- Guider la construction des hauteurs et des bissectrices",
-          tracesEnseignant: `- Présenter :\n${red("3) Hauteurs d'un triangle :")}\n${red("4) Bissectrices d'un triangle :")}`,
-          evalEnseignant: "- Proposer des exercices de construction et démonstration",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Tracer un triangle $ABC$, construire les hauteurs issues de $A$ et de $B$, puis les bissectrices des angles $\\widehat{A}$ et $\\widehat{B}$.`,
-          `${red("Application :")} Dans un triangle $ABC$, $H$ est l'orthocentre. Calculer $\\widehat{HBC}$ sachant que $\\widehat{ACB} = 55^\\circ$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("3) Hauteurs et orthocentre :")}\n` +
-            `${green("Définition :")} Une **hauteur** d'un triangle est la droite passant par un sommet et perpendiculaire au côté opposé. Les trois hauteurs sont concourantes en un point appelé **orthocentre**.\n` +
-            `${red("4) Bissectrices et cercle inscrit :")}\n` +
-            `${green("Définition :")} La **bissectrice** d'un angle est la demi-droite qui partage cet angle en deux angles de même mesure. Les trois bissectrices d'un triangle sont concourantes au centre du **cercle inscrit**.`,
-        ].join("<br><br>"),
-      },
-      makeExercicesSession(
-        [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Construire un triangle $MNP$ avec $MN=7\\text{ cm}$, $\\widehat{M}=50^\\circ$, $\\widehat{N}=60^\\circ$ puis tracer ses hauteurs.`,
-          `• ${red("Exercice 2 :")} Soit $M$ un point de la médiatrice de $[AB]$. Montrer que le triangle $MAB$ est isocèle en $M$.`,
-        ].join("<br><br>")
-      ),
-    ],
-  },
-
-  // 1AC-S2-12
-  {
-    gradeLevel: LEVEL,
-    stream: STREAM,
-    semester: 2,
-    lessonTitle: "La symétrie centrale",
-    duration: "8h",
-    textbook: TEXTBOOK,
-    capacities:
-      "- Construire le symétrique d'un point, d'un segment, d'une droite, d'une demi-droite, d'un angle et d'un cercle par symétrie centrale.\n- Utiliser les propriétés de conservation (alignement, longueurs, angles, parallélisme) dans des démonstrations simples.",
-    programContents:
-      "- Symétrique d'un point par rapport à un centre $O$.\n- Conservation des distances, alignement, angles et aires.\n- Symétrique d'une droite (parallélisme) et centre de symétrie d'une figure.",
-    pedagogicalGuidelines:
-      "Insister sur le fait que le symétrique d'une droite est une droite parallèle et faire justifier les démonstrations à l'aide des propriétés de conservation.",
-    prerequisites: "- Milieu d'un segment, constructions à la règle et au compas.",
-    extensions: "- Quadrilatères usuels (parallélogramme) ; vecteurs et translation.",
-    didacticTools: TOOLS,
-    content: [
-      {
-        id: "session-1",
-        kind: "seance",
-        title: "la séance 1",
-        duration: "3 h",
-        planification: makePlanif({
-          tissageEnseignant: "- Proposer la construction du symétrique d'un point et d'un segment par demi-tour",
-          tracesEnseignant: `- Présenter :\n${red("1) Symétrique d'un point :")}\n${red("2) Symétrique d'un segment et d'une droite :")}`,
-          evalEnseignant: "- Proposer des constructions géométriques précises",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Placer trois points $A, B, O$ non alignés. Construire $A'$ et $B'$ tels que $O$ soit le milieu de $[AA']$ et de $[BB']$. Comparer les longueurs $AB$ et $A'B'$, et la position des droites $(AB)$ et $(A'B')$.` +
-            ggbBlock({
-              type: "geometry",
-              caption: "Symétrie centrale de centre O : [A'B'] est parallèle et égal à [AB]",
-              ggbCommands: [
-                "O=(0,0)",
-                "A=(-2.5,1.4)",
-                "B=(-0.8,2.2)",
-                "A'=Reflect(A,O)",
-                "B'=Reflect(B,O)",
-                "Segment(A,B)",
-                "Segment(A',B')",
-                "Segment(A,A')",
-                "Segment(B,B')",
-              ],
-              segments: [
-                { from: "A", to: "A'", dashed: true, color: "#94a3b8" },
-                { from: "B", to: "B'", dashed: true, color: "#94a3b8" },
-                { from: "A", to: "B", color: "#2563eb" },
-                { from: "A'", to: "B'", color: "#dc2626" },
-              ],
-            }),
-          `${red("Application :")} Construire un triangle $ABC$ et son symétrique $A'B'C'$ par rapport à un point $O$ extérieur au triangle.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("1) Symétrique d'un point :")}\n` +
-            `${green("Définition :")} Le symétrique d'un point $A$ par rapport à un point $O$ est le point $A'$ tel que $O$ soit le **milieu** du segment $[AA']$. Le symétrique de $O$ par rapport à $O$ est $O$ lui-même.`,
-          `${red("2) Symétrique d'une droite et d'un segment :")}\n` +
-            "• Le symétrique d'un segment $[AB]$ est un segment $[A'B']$ de **même longueur** ($AB = A'B'$).\n" +
-            "• Le symétrique d'une droite $(D)$ est une droite $(D')$ **parallèle** à $(D)$.",
-        ].join("<br><br>"),
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "4 h",
-        planification: makePlanif({
-          tissageEnseignant: "- Faire découvrir la conservation des angles, de l'alignement et du cercle",
-          tracesEnseignant: `- Présenter :\n${red("3) Propriétés de conservation :")}\n${red("4) Centre de symétrie d'une figure :")}`,
-          evalEnseignant: "- Proposer des démonstrations simples utilisant la conservation",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Soit $\\widehat{BAC} = 60^\\circ$ et un point $O$. Construire les symétriques $A', B', C'$ par rapport à $O$ et mesurer $\\widehat{B'A'C'}$.`,
-          `${red("Application :")} Soit $(C)$ un cercle de centre $I$ et de rayon $3\\text{ cm}$. Construire son symétrique par rapport à un point $O$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("3) Propriétés de conservation :")}\n` +
-            `${green("Propriété :")} La symétrie centrale conserve :\n` +
-            "• l'alignement des points ;\n• les longueurs et les aires ;\n• les mesures des angles ;\n• le parallélisme et la perpendicularité.\n" +
-            "Le symétrique d'un cercle de centre $I$ et de rayon $R$ est un cercle de centre $I'$ (symétrique de $I$) et de **même rayon** $R$.",
-          `${red("4) Centre de symétrie :")}\n` +
-            "Une figure admet un centre de symétrie $O$ si elle est confondue avec son propre symétrique par rapport à $O$.",
-        ].join("<br><br>"),
-      },
-      makeExercicesSession(
-        [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} $ABC$ est un triangle rectangle en $A$ tel que $AB=4\\text{ cm}, AC=3\\text{ cm}$. $B'$ et $C'$ sont les symétriques de $B$ et $C$ par rapport à $A$. Quelle est la nature du quadrilatère $BCB'C'$ ?`,
-          `• ${red("Exercice 2 :")} Démontrer à l'aide de la symétrie centrale que deux droites $(D)$ et $(D')$ symétriques par rapport à $O$ sont parallèles.`,
-        ].join("<br><br>")
-      ),
-    ],
-  },
-
-  // 1AC-S2-13
-  {
-    gradeLevel: LEVEL,
-    stream: STREAM,
-    semester: 2,
-    lessonTitle: "Les quadrilatères usuels",
-    duration: "12h",
-    textbook: TEXTBOOK,
-    capacities:
-      "- Connaître et utiliser les propriétés du parallélogramme (diagonales, côtés opposés, angles).\n- Reconnaître et démontrer qu'un quadrilatère est un parallélogramme, un rectangle, un losange ou un carré.",
-    programContents:
-      "- Le parallélogramme : définition et propriétés directes et réciproques.\n- Le rectangle, le losange et le carré : caractérisations par les diagonales et les angles.",
-    pedagogicalGuidelines:
-      "Relier les propriétés du parallélogramme à la symétrie centrale par rapport à l'intersection de ses diagonales.",
-    prerequisites: "- Symétrie centrale, droites parallèles et perpendiculaires.",
-    extensions: "- Calcul vectoriel (2AC / 3AC) ; théorème de Thalès.",
-    didacticTools: TOOLS,
-    content: [
-      {
-        id: "session-1",
-        kind: "seance",
-        title: "la séance 1",
-        duration: "4 h",
-        planification: makePlanif({
-          tissageEnseignant: "- Introduire le parallélogramme via la symétrie centrale",
-          tracesEnseignant: `- Présenter :\n${red("1) Le parallélogramme :")}\n${green("- Définition & Propriétés :")}`,
-          evalEnseignant: "- Proposer des démonstrations d'identification d'un parallélogramme",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Tracer deux segments $[AC]$ et $[BD]$ ayant le même milieu $O$. Construire le quadrilatère $ABCD$. Que constate-t-on pour les droites $(AB)$ et $(DC)$, et $(AD)$ et $(BC)$ ?` +
-            ggbBlock({
-              type: "geometry",
-              caption: "Parallélogramme ABCD de centre O",
-              ggbCommands: [
-                "A=(0,0)",
-                "B=(4,0)",
-                "D=(1.2,2.4)",
-                "C=B+D-A",
-                "O=Midpoint(A,C)",
-                "Polygon(A,B,C,D)",
-                "Segment(A,C)",
-                "Segment(B,D)",
-              ],
-              segments: [
-                { from: "A", to: "C", dashed: true, color: "#64748b" },
-                { from: "B", to: "D", dashed: true, color: "#64748b" },
-                { from: "A", to: "B", ticks: 2 },
-                { from: "D", to: "C", ticks: 2 },
-                { from: "A", to: "D", ticks: 1 },
-                { from: "B", to: "C", ticks: 1 },
-              ],
-            }),
-          `${red("Application :")} $ABCD$ est un parallélogramme de centre $O$ tel que $AB=6\\text{ cm}$ et $\\widehat{ABC}=110^\\circ$. Calculer $DC$ et $\\widehat{ADC}$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("1) Le parallélogramme :")}\n` +
-            `${green("Définition :")} Un parallélogramme est un quadrilatère dont les côtés opposés sont parallèles deux à deux.\n` +
-            `${green("Propriétés directes et réciproques :")}\n` +
-            "Un quadrilatère $ABCD$ est un parallélogramme si et seulement si l'une des conditions est vérifiée :\n" +
-            "• Ses **diagonales se coupent en leur milieu** (centre de symétrie).\n" +
-            "• Ses **côtés opposés sont de même longueur** deux à deux ($AB=DC$ et $AD=BC$).\n" +
-            "• Deux côtés opposés sont parallèles et de même longueur.",
-        ].join("<br><br>"),
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "6 h",
-        planification: makePlanif({
-          tissageEnseignant: "- Faire classer le rectangle, le losange et le carré comme parallélogrammes particuliers",
-          tracesEnseignant: `- Présenter :\n${red("2) Le rectangle :")}\n${red("3) Le losange :")}\n${red("4) Le carré :")}`,
-          evalEnseignant: "- Proposer des exercices de reconnaissance par les diagonales",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Quel parallélogramme particulier obtient-on si ses diagonales : a) ont la même longueur ? b) sont perpendiculaires ? c) ont la même longueur et sont perpendiculaires ?`,
-          `${red("Application :")} Soit $ABCD$ un parallélogramme tel que $AC = BD = 8\\text{ cm}$. Quelle est la nature de $ABCD$ ?`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("2) Le rectangle :")}\n` +
-            "Parallélogramme ayant **un angle droit** $\\Longleftrightarrow$ Parallélogramme dont les **diagonales ont la même longueur**.\n" +
-            `${red("3) Le losange :")}\n` +
-            "Parallélogramme ayant **deux côtés consécutifs de même longueur** $\\Longleftrightarrow$ Parallélogramme dont les **diagonales sont perpendiculaires**.\n" +
-            `${red("4) Le carré :")}\n` +
-            "Quadrilatère à la fois **rectangle et losange** (diagonales de même longueur, perpendiculaires et se coupant en leur milieu).",
-        ].join("<br><br>"),
-      },
-      makeExercicesSession(
-        [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Tracer un cercle de centre $O$ et deux diamètres perpendiculaires $[AC]$ et $[BD]$. Montrer que $ABCD$ est un carré.`,
-          `• ${red("Exercice 2 :")} $ABC$ est un triangle et $I$ le milieu de $[BC]$. $D$ est le symétrique de $A$ par rapport à $I$. Montrer que $ABDC$ est un parallélogramme.`,
-        ].join("<br><br>")
-      ),
-    ],
-  },
-
-  // 1AC-S2-14
-  {
-    gradeLevel: LEVEL,
-    stream: STREAM,
-    semester: 2,
-    lessonTitle: "Repère dans le plan",
-    duration: "6h",
-    textbook: TEXTBOOK,
-    capacities:
-      "- Lire les coordonnées (abscisse, ordonnée) d'un point dans un repère orthogonal.\n- Placer un point de coordonnées données dans le plan muni d'un repère.",
-    programContents:
-      "- Repère orthogonal du plan (origine, axe des abscisses, axe des ordonnées).\n- Lecture et placement de points.",
-    pedagogicalGuidelines:
-      "Relier le repérage à la géographie (latitude/longitude) ou à des graphiques statistiques. Ne pas introduire les formules de distance ou de milieu (réservées à la 3AC).",
-    prerequisites: "- Droite graduée, nombres décimaux relatifs.",
-    extensions: "- Proportionnalité graphique ; repère et coordonnées de vecteurs (3AC).",
-    didacticTools: TOOLS,
-    content: [
-      {
-        id: "session-1",
-        kind: "seance",
-        title: "la séance 1",
-        duration: "4 h",
-        planification: makePlanif({
-          tissageEnseignant: "- Introduire les deux axes gradués perpendiculaires via un jeu de repérage",
-          tracesEnseignant: `- Présenter :\n${red("1) Repère du plan :")}\n${red("2) Coordonnées d'un point :")}`,
-          evalEnseignant: "- Proposer des lectures et placements de points dans les 4 quadrants",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Lire les coordonnées des points $A$, $B$, $C$, $D$ dans le repère ci-dessous.` +
-            ggbBlock({
-              type: "geometry",
-              caption: "Repère orthogonal (O, I, J) et placement de points",
-              showGrid: true,
-              showAxes: true,
-              xRange: [-4.5, 4.5],
-              yRange: [-3.5, 3.5],
-              ggbCommands: [
-                "O=(0,0)",
-                "A=(3,2)",
-                "B=(-2,3)",
-                "C=(-3,-2)",
-                "D=(2,-1)",
-              ],
+              caption: "Triangle ABC rectangle en A (angle droit en A)",
+              xRange: [-0.8, 4.8],
+              yRange: [-0.8, 3.6],
               points: {
-                O: { x: 0, y: 0, label: "O(0;0)", offset: [6, 12] },
-                A: { x: 3, y: 2, label: "A(3;2)", color: "#2563eb" },
-                B: { x: -2, y: 3, label: "B(-2;3)", color: "#dc2626" },
-                C: { x: -3, y: -2, label: "C(-3;-2)", color: "#15803d" },
-                D: { x: 2, y: -1, label: "D(2;-1)", color: "#7c3aed" },
+                A: { x: 0, y: 0, offset: [-12, -8] },
+                B: { x: 4, y: 0, offset: [8, -8] },
+                C: { x: 0, y: 3, offset: [-12, 8] },
               },
-            }),
-          `${red("Application :")} Placer dans un repère orthogonal : $E(2 ; -3)$, $F(-4 ; 0)$, $G(0 ; 3)$, $H(-1{,}5 ; 2{,}5)$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("1) Repère orthogonal du plan :")}\n` +
-            "Un repère orthogonal $(O; I; J)$ est constitué de deux droites graduées perpendiculaires sécantes en leur origine $O$ :\n" +
-            "• L'axe horizontal $(OI)$ est **l'axe des abscisses**.\n" +
-            "• L'axe vertical $(OJ)$ est **l'axe des ordonnées**.",
-          `${red("2) Coordonnées d'un point :")}\n` +
-            `${green("Définition :")} Tout point $M$ du plan est repéré par un unique couple $(x_M ; y_M)$ où $x_M$ est son **abscisse** et $y_M$ son **ordonnée**.\n` +
-            `${green("Cas particuliers :")} Un point sur l'axe des abscisses a pour ordonnée $0$ ; un point sur l'axe des ordonnées a pour abscisse $0$.`,
-        ].join("<br><br>"),
+              polygons: [{ points: ["A", "B", "C"], fill: "#fef3c7", fillOpacity: 0.3, stroke: "#1e293b" }],
+              rightAngles: [{ a: "B", vertex: "A", c: "C", color: "#dc2626" }],
+              angles: [
+                { a: "C", vertex: "B", c: "A", radius: 0.6, arcsCount: 1, color: "#2563eb" },
+                { a: "A", vertex: "C", c: "B", radius: 0.6, arcsCount: 2, color: "#15803d" },
+              ],
+            }) +
+              '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:11px;">' +
+              '<tr style="background:#f1f5f9;"><th>Triangle particulier</th><th>Propriété des angles</th></tr>' +
+              "<tr><td>Rectangle</td><td>Un angle de $90^\\circ$ ; les deux autres sont complémentaires</td></tr>" +
+              "<tr><td>Isocèle</td><td>Les deux angles à la base sont égaux</td></tr>" +
+              "<tr><td>Rectangle isocèle</td><td>$90^\\circ$ ; $45^\\circ$ ; $45^\\circ$</td></tr>" +
+              "<tr><td>Équilatéral</td><td>Trois angles égaux à $60^\\circ$</td></tr>" +
+              "</table>",
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       makeExercicesSession(
         [
-          "- Proposer la série d'exercices :",
-          `• ${red("Exercice 1 :")} Dans un repère orthogonal, placer $A(-2 ; 1)$, $B(3 ; 1)$, $C(3 ; -2)$. Trouver les coordonnées de $D$ pour que $ABCD$ soit un rectangle.`,
-          `• ${red("Exercice 2 :")} Placer $M(2 ; -3)$ et son symétrique $M'$ par rapport à l'origine $O$. Que remarque-t-on sur leurs coordonnées ?`,
+          "- Proposer une série progressive d'exercices :",
+          `• ${red("Exercice 1 (Application directe) :")} Deux droites $(AB)$ et $(CD)$ sont sécantes en $O$ telles que $\\widehat{AOC} = 42^\\circ$. Calculer les mesures de $\\widehat{BOD}$, $\\widehat{BOC}$ et $\\widehat{AOD}$.`,
+          `• ${red("Exercice 2 (Entraînement — Triangles particuliers) :")} 1) Calculer les angles d'un triangle $EFG$ isocèle en $E$ sachant que $\\widehat{E} = 110^\\circ$.\n` +
+            "2) Un triangle $IJK$ vérifie $\\widehat{I} = 44^\\circ$ et $\\widehat{J} = 92^\\circ$. Calculer $\\widehat{K}$ et préciser la nature du triangle $IJK$.",
+          `• ${red("Exercice 3 (Entraînement — Points alignés) :")} On place trois points $A$, $B$, $C$ et deux autres points $D$, $E$ tels que $\\widehat{ABD} = 65^\\circ$, $\\widehat{DBE} = 45^\\circ$ et $\\widehat{EBC} = 70^\\circ$ (angles adjacents). Les points $A$, $B$ et $C$ sont-ils alignés ? Justifier.`,
+          `• ${red("Exercice 4 (Problème de synthèse) :")} Soit $ABC$ un triangle tel que $\\widehat{B} = 50^\\circ$ et $\\widehat{C} = 70^\\circ$. La bissectrice de l'angle $\\widehat{BAC}$ coupe $[BC]$ en $D$.\n` +
+            "1) Calculer $\\widehat{BAC}$, puis $\\widehat{BAD}$ et $\\widehat{DAC}$.\n" +
+            "2) Calculer $\\widehat{ADB}$ et $\\widehat{ADC}$. Vérifier que $\\widehat{ADB} + \\widehat{ADC} = 180^\\circ$.",
+          "- Donner des recommandations aux apprenants",
         ].join("<br><br>")
       ),
     ],
   },
+];
+
+export const FICHES_1AC: FicheSeedRecord[] = [
+  ...FICHES_1AC_S1,
+  ...FICHES_1AC_S2,
 ];

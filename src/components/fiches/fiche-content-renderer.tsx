@@ -93,7 +93,7 @@ export function FicheContentRenderer({ content }: FicheContentRendererProps) {
         }
       )
       .replace(
-        /(?:\$\$|\\\[)\s*(\\begin\{(?:array|tabular)\}[\s\S]*?\\end\{(?:array|tabular)\})\s*(?:\$\$|\\\])/g,
+        /(?:\$\$|\$|\\\[|\\\()\s*(\\begin\{(?:array|tabular)\}[\s\S]*?\\end\{(?:array|tabular)\})\s*(?:\$\$|\$|\\\]|\\\))/g,
         "$1"
       )
       .replace(
