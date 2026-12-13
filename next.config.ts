@@ -81,7 +81,7 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname),
   },
 
-  serverExternalPackages: ['puppeteer', 'puppeteer-core'],
+  serverExternalPackages: ['puppeteer', 'puppeteer-core', '@sparticuz/chromium-min'],
 
   async headers() {
     return [

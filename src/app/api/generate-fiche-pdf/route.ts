@@ -2,19 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import puppeteer from "puppeteer-core";
 import { getPuppeteerOptions } from "@/lib/puppeteer-config";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 
 export const maxDuration = 60; // Set max execution time to 60s for Vercel
-
-// Define a type for the response to avoid implicit any errors if needed,
-// though NextResponse covers it.
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const session = await auth();
-  // Allow if user is authenticated (teacher)
-  if (!session?.user) {
-    return new NextResponse("Unauthorized", { status: 401 });
-  }
-
   const { searchParams } = new URL(req.url);
   const ficheId = searchParams.get("id");
 
@@ -22,10 +15,24 @@ export async function GET(req: NextRequest) {
     return new NextResponse("Missing fiche ID", { status: 400 });
   }
 
-  // Define the URL to capture
-  // Needs to be an absolute URL. Using headers to get host.
-  const host = req.headers.get("host");
-  const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
+  const session = await auth();
+  if (!session?.user) {
+    const fiche = await prisma.pedagogicalSheet.findUnique({
+      where: { id: ficheId },
+      select: { isPublic: true },
+    });
+    if (!fiche?.isPublic) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+  }
+
+  // Construct absolute origin using forwarded headers first on Vercel
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const protocol =
+    req.headers.get("x-forwarded-proto") ||
+    (process.env.NODE_ENV === "development" ? "http" : "https");
+  const origin = `${protocol}://${host}`;
+
   const customizationKeys = [
     "teacherName",
     "schoolName",
@@ -44,7 +51,7 @@ export async function GET(req: NextRequest) {
       customizationParams.set(key, searchParams.get(key) || "");
     }
   });
-  const url = `${protocol}://${host}/print/fiche/${ficheId}${customizationParams.size ? `?${customizationParams.toString()}` : ""}`;
+  const url = `${origin}/print/fiche/${ficheId}${customizationParams.size ? `?${customizationParams.toString()}` : ""}`;
 
   let browser;
 
@@ -54,25 +61,22 @@ export async function GET(req: NextRequest) {
 
     const page = await browser.newPage();
 
-    // Set viewport to A4 size roughly (at 96 DPI)
-    // A4 width ~794px, height ~1123px
     await page.setViewport({ width: 1200, height: 1600, deviceScaleFactor: 2 });
 
-    // We need to pass the session cookie to the puppeteer instance so it can access the protected print page
-    // HOWEVER, the print page might need to be publicly accessible via a special token if cookies appear tricky.
-    // simpler: The print page checks auth, so we must share cookies.
-    const cookies = req.cookies.getAll();
-    // Puppeteer setCookie format
-    const puppeteerCookies = cookies.map((c) => ({
-      name: c.name,
-      value: c.value,
-      domain: host?.split(":")[0], // strip port
-      path: "/",
-    }));
-
+    // Forward cookies safely via `url` (avoids Chromium ProtocolError when setting `domain` on `__Host-` cookies)
     if (host) {
-      // check needed for TS
-      await page.setCookie(...puppeteerCookies);
+      for (const c of req.cookies.getAll()) {
+        try {
+          await page.setCookie({
+            name: c.name,
+            value: c.value,
+            url: origin,
+            path: "/",
+          });
+        } catch {
+          // /print/* routes are public in middleware, so non-essential cookies can be skipped safely
+        }
+      }
     }
 
     await page.emulateMediaFeatures([
@@ -80,7 +84,7 @@ export async function GET(req: NextRequest) {
     ]);
     await page.emulateMediaType("print");
 
-    await page.goto(url, { waitUntil: "networkidle0", timeout: 30000 });
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
 
     await page.evaluate(async () => {
       document.documentElement.classList.remove("dark");
@@ -157,8 +161,12 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("PDF Generation Error:", error);
-    if (browser) await browser.close();
-    return new NextResponse("Failed to generate PDF", { status: 500 });
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("PDF Generation Error:", message, error);
+    if (browser) await browser.close().catch(() => {});
+    return NextResponse.json(
+      { error: "Failed to generate PDF", details: message },
+      { status: 500 },
+    );
   }
 }

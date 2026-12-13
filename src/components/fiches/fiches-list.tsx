@@ -36,6 +36,7 @@ import {
   ZoomIn,
   ZoomOut,
   Download,
+  Printer,
 } from "lucide-react";
 import { toast } from "sonner";
 import { InlineLatex } from "@/components/inline-latex";
@@ -132,6 +133,18 @@ export function FichesList({
     ? `/print/fiche/${selectedPdfFiche.id}?${getCustomizationParams()}`
     : "";
 
+  const handlePrintIframe = () => {
+    const iframe = document.getElementById(
+      "pdf-preview-iframe",
+    ) as HTMLIFrameElement | null;
+    if (iframe?.contentWindow) {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      return true;
+    }
+    return false;
+  };
+
   const handleDownloadPdf = async () => {
     if (!selectedPdfFiche) return;
 
@@ -141,7 +154,17 @@ export function FichesList({
       const response = await fetch(
         `/api/generate-fiche-pdf?id=${selectedPdfFiche.id}${params ? `&${params}` : ""}`,
       );
-      if (!response.ok) throw new Error("Impossible de générer le PDF.");
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => null);
+        console.error("PDF endpoint failed:", response.status, errBody);
+        if (handlePrintIframe()) {
+          toast.info(
+            "Ouverture de la boîte d'impression : choisissez « Enregistrer au format PDF ».",
+          );
+          return;
+        }
+        throw new Error("Impossible de générer le PDF.");
+      }
 
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
@@ -152,6 +175,12 @@ export function FichesList({
       URL.revokeObjectURL(url);
       toast.success("PDF téléchargé avec succès");
     } catch (error) {
+      if (handlePrintIframe()) {
+        toast.info(
+          "Ouverture de la boîte d'impression : choisissez « Enregistrer au format PDF ».",
+        );
+        return;
+      }
       toast.error(
         error instanceof Error
           ? error.message
@@ -705,6 +734,13 @@ export function FichesList({
                 }}
               >
                 <Code className="w-4 h-4 mr-2" /> LaTeX
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handlePrintIframe()}
+              >
+                <Printer className="w-4 h-4 mr-2" /> Imprimer / PDF
               </Button>
               <Button onClick={handleDownloadPdf} disabled={isDownloading}>
                 <Download className="w-4 h-4 mr-2" />
