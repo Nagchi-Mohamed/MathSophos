@@ -79,6 +79,17 @@ export function generateLatexForFiche(fiche: any): string {
     const sessionTitle = s.title || s.type || `Séance ${sessionNum}`
     const sessionDur = s.duration || ""
 
+    const isModern = s.kind === "exercices" || s.kind === "seance" || Array.isArray(s.planification) || s.tissageEvaluation !== undefined || s.cours !== undefined
+    const demarcheCol = isModern
+      ? (s.planification || []).map((p: any) => `\\textbf{${p.etape}} (${p.methodologie}): ${p.enseignant}`).join("\\\\ ")
+      : (s.demarche || s.content || "")
+    const traceCol = isModern
+      ? (s.cours || s.exercicesRows?.[0]?.enseignant || "")
+      : (s.traceEcrite || s.content || "")
+    const evalCol = isModern
+      ? (s.tissageEvaluation || "")
+      : (s.evaluation || s.observations || "")
+
     // Session header row
     tableRows += `
 % ----- SÉANCE ${sessionNum} -----
@@ -87,9 +98,9 @@ export function generateLatexForFiche(fiche: any): string {
 \\hline
 
 \\textbf{Séance ${sessionNum}}\\\\ \\itshape ${sessionDur} &
-${cleanTextForLatex(s.demarche || s.content || "")} &
-${cleanTextForLatex(s.traceEcrite || s.content || "")} &
-${cleanTextForLatex(s.evaluation || s.observations || "")} \\\\
+${cleanTextForLatex(demarcheCol)} &
+${cleanTextForLatex(traceCol)} &
+${cleanTextForLatex(evalCol)} \\\\
 \\hline
 `
   })

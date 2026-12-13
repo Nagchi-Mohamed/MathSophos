@@ -13,13 +13,36 @@ export type FicheContentStep = {
   observations?: string;
 };
 
+export type FichePlanificationStep = {
+  etape: string;
+  apprenant: string;
+  methodologie: string;
+  enseignant: string;
+};
+
+export type FicheSessionContinuation = {
+  tissageEvaluation?: string;
+  cours?: string;
+  notes?: string;
+};
+
 export type FicheSession = {
   id: string;
+  kind?: "seance" | "exercices";
   title: string;
-  duration: string;
-  demarche: string;
-  traceEcrite: string;
-  evaluation: string;
+  duration?: string;
+  // Official Moroccan Fiche de planification + Fiche de gestion (7-column structure)
+  planification?: FichePlanificationStep[];
+  tissageEvaluation?: string;
+  cours?: string;
+  notes?: string;
+  continuation?: FicheSessionContinuation;
+  // Official Moroccan Fiche de gestion des séances d'exercices (4-column structure)
+  exercicesRows?: FichePlanificationStep[];
+  // Legacy 4-column fields kept optional for backward compatibility
+  demarche?: string;
+  traceEcrite?: string;
+  evaluation?: string;
 };
 
 export type CreateFicheInput = {

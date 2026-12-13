@@ -68,12 +68,10 @@ export function AiGeneratorModal({ open, onOpenChange, onGenerated, metadata }: 
     }
 
     const sessions = (response.content || []).map((s: any, i: number) => ({
-      id: crypto.randomUUID(),
-      title: s.title || `Séance ${i + 1}`,
+      ...s,
+      id: s.id || crypto.randomUUID(),
+      title: s.title || `la séance ${i + 1}`,
       duration: s.duration || "2 h",
-      demarche: s.demarche || s.content || "",
-      traceEcrite: s.traceEcrite || s.content || "",
-      evaluation: s.evaluation || s.observations || ""
     }))
 
     onGenerated({ metadata: updatedMetadata, sessions })

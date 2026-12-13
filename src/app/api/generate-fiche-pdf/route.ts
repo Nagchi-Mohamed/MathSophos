@@ -118,6 +118,12 @@ export async function GET(req: NextRequest) {
           if (!document.querySelector(".fiche-document-root .a4-page-sheet")) {
             return false;
           }
+          if (
+            document.querySelectorAll('.fiche-document-root [data-katex-done="false"]')
+              .length > 0
+          ) {
+            return false;
+          }
           const elements = Array.from(
             document.querySelectorAll(".fiche-document-root .katex"),
           );

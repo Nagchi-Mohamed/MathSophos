@@ -164,11 +164,45 @@ Tu dois répondre UNIQUEMENT avec un objet JSON valide :
   "didacticTools": "Outils didactiques (Tableau, craie, manuel scolaire Najah...)",
   "content": [
     {
-      "title": "Séance 1 --- Titre explicite",
+      "kind": "seance",
+      "title": "la séance 1",
       "duration": "2 h",
-      "demarche": "Démarche détaillée (Activités avec consignes claires, questions guidées, formules entre $...$)",
-      "traceEcrite": "Trace écrite (Définitions rigoureuses, Théorèmes, Propriétés, Démonstrations, Exemples rédigés avec mathématiques $...$)",
-      "evaluation": "Évaluation & Applications (Exercices d'application directe avec questions précises)"
+      "planification": [
+        {
+          "etape": "Tissage",
+          "apprenant": "- Répondre aux questions\n- Présenter les difficultés\n- Élaborer la propriété obtenue",
+          "methodologie": "Collectif",
+          "enseignant": "- Proposer des activités aux apprenants\n- Donner des recommandations"
+        },
+        {
+          "etape": "Traces écrites",
+          "apprenant": "- Relecture de la règle ou propriété\n- Participation à l'élaboration d'exemples",
+          "methodologie": "Individuelle",
+          "enseignant": "- Présenter la partie concernée du cours"
+        },
+        {
+          "etape": "évaluation",
+          "apprenant": "- Répondre aux questions de l'exercice\n- Corriger sur tableau l'exercice",
+          "methodologie": "Collectif",
+          "enseignant": "- Proposer l'application aux apprenants"
+        }
+      ],
+      "tissageEvaluation": "Activité et Applications détaillées avec formules entre $...$",
+      "cours": "Contenu complet du cours (Définitions, Théorèmes, Propriétés, Exemples, Remarques) avec formules entre $...$ et $$...$$",
+      "notes": ""
+    },
+    {
+      "kind": "exercices",
+      "title": "Séance d’exercices",
+      "duration": "1 h",
+      "exercicesRows": [
+        {
+          "etape": "évaluation",
+          "apprenant": "- Échange et comparaison des réponses\n- Corriger sur tableau les exercices",
+          "methodologie": "Collectif",
+          "enseignant": "- Proposer une série d'exercices du chapitre"
+        }
+      ]
     }
   ],
   "bilanSequence": "Bilan global de la séquence",

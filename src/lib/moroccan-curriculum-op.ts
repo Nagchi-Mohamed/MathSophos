@@ -986,7 +986,8 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
       "Factorisations combinées à deux étapes."
     ],
     ["Proposer une activité de découverte géométrique ou numérique, puis entraîner la reconnaissance de $a^2-b^2$ avec des expressions composées."],
-    ["Identités de degré 3 ($a^3 \\pm b^3$) réservées au Tronc Commun."]
+    ["Identités de degré 3 ($a^3 \\pm b^3$) réservées au Tronc Commun."],
+    ["Développement, factorisation et identités remarquables", "Développement, factorisation et identités remarquable"]
   ),
   makeLesson(
     "3AC-S1-02",
@@ -1151,27 +1152,50 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
       "Cas particulier du triangle rectangle inscrit dans un demi-cercle."
     ],
     ["Démontrer la propriété sur les cas simples (un côté passant par le centre)."],
-    ["Angles orientés modulo $2\\pi$."]
+    ["Angles orientés modulo $2\\pi$."],
+    ["Angle inscrit et angle au centre", "Angles au centre et angles inscrits"]
   ),
   makeLesson(
     "3AC-S1-09",
-    "Triangles isométriques et semblables",
+    "Triangles isométriques",
     EducationalLevel.COLLEGE_3AC,
     [Stream.NONE],
     1,
     9,
     "Géométrie",
-    "8h",
+    "6h",
     "Al Moufid en Mathématiques 3AC",
-    ["Thalès, angles, droites remarquables"],
+    ["Triangles, droites remarquables, Thalès"],
     [
-      "Reconnaître et démontrer que deux triangles sont isométriques (3 cas d'isométrie).",
-      "Reconnaître et démontrer que deux triangles sont semblables (3 cas de similitude) et utiliser le rapport de similitude."
+      "Reconnaître les triangles isométriques.",
+      "Utiliser les cas d'isométrie des triangles pour résoudre des problèmes."
     ],
     [
-      "Cas d'isométrie de deux triangles (CCC, CAC, ACA).",
-      "Triangles semblables : définition et cas de similitude.",
-      "Conservation des angles et proportionnalité des côtés."
+      "Triangles isométriques.",
+      "Cas d'isométrie (CCC, CAC, ACA)."
+    ],
+    ["Insister sur l'ordre des sommets homologues."],
+    ["Similitudes directes complexes (2BAC SM)."],
+    ["Triangles isométriques et semblables"]
+  ),
+  makeLesson(
+    "3AC-S1-10",
+    "Triangles semblables",
+    EducationalLevel.COLLEGE_3AC,
+    [Stream.NONE],
+    1,
+    10,
+    "Géométrie",
+    "6h",
+    "Al Moufid en Mathématiques 3AC",
+    ["Triangles isométriques, théorème de Thalès"],
+    [
+      "Reconnaître les triangles semblables.",
+      "Utiliser les cas de similitude et le rapport de similitude pour résoudre des problèmes."
+    ],
+    [
+      "Triangles semblables.",
+      "Cas de similitude."
     ],
     ["Insister sur l'ordre des sommets homologues lors de l'écriture des rapports égaux."],
     ["Similitudes directes complexes (2BAC SM)."]

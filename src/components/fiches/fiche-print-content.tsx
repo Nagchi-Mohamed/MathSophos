@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { FicheContentRenderer } from "./fiche-content-renderer";
+import { useEffect, useMemo, useState } from "react";
+import {
+  FicheContentRenderer,
+  renderMathInFicheHtml,
+} from "./fiche-content-renderer";
 import { latexPreprocessor } from "@/lib/latex-preprocessor";
 import { formatFicheHtmlText } from "@/lib/latex-repair";
 import "katex/dist/katex.min.css";
@@ -11,7 +14,6 @@ interface FichePrintContentProps {
   isPrintView?: boolean;
 }
 
-// Component to render text with LaTeX math support
 function LatexText({
   content,
   className,
@@ -19,46 +21,20 @@ function LatexText({
   content: string;
   className?: string;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const clean = formatFicheHtmlText(content || "");
-  const normalized = clean ? latexPreprocessor.normalizeLatex(clean) : "";
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && containerRef.current && normalized) {
-      const renderMath = async () => {
-        try {
-          const renderMathInElement = (
-            await import("katex/dist/contrib/auto-render.min.js")
-          ).default;
-          if (containerRef.current) {
-            renderMathInElement(containerRef.current, {
-              delimiters: [
-                { left: "$$", right: "$$", display: true },
-                { left: "$", right: "$", display: false },
-                { left: "\\[", right: "\\]", display: true },
-                { left: "\\(", right: "\\)", display: false },
-              ],
-              throwOnError: false,
-              strict: false,
-            });
-          }
-        } catch (error) {
-          console.error("Error rendering LaTeX math:", error);
-        }
-      };
-
-      setTimeout(renderMath, 30);
-    }
-  }, [normalized]);
+  const renderedHtml = useMemo(() => {
+    if (!content) return "";
+    const clean = formatFicheHtmlText(content);
+    const normalized = clean ? latexPreprocessor.normalizeLatex(clean) : "";
+    return renderMathInFicheHtml(normalized);
+  }, [content]);
 
   if (!content) return null;
 
   return (
     <div
-      ref={containerRef}
+      data-katex-done="true"
       className={className}
-      dangerouslySetInnerHTML={{ __html: normalized }}
+      dangerouslySetInnerHTML={{ __html: renderedHtml }}
     />
   );
 }
@@ -92,9 +68,68 @@ function BulletList({ text }: { text: string }) {
   );
 }
 
+type PlanificationRow = {
+  etape: string;
+  apprenant: string;
+  methodologie: string;
+  enseignant: string;
+};
+
+type NormalizedSession = {
+  id: string;
+  mode: "modern" | "legacy";
+  kind: "seance" | "exercices";
+  title: string;
+  duration: string;
+  planification: PlanificationRow[];
+  tissageEvaluation: string;
+  cours: string;
+  notes: string;
+  continuation?: {
+    tissageEvaluation?: string;
+    cours?: string;
+    notes?: string;
+  };
+  exercicesRows: PlanificationRow[];
+  // Legacy fields
+  demarche: string;
+  traceEcrite: string;
+  evaluation: string;
+};
+
+type LandscapePageItem =
+  | {
+      type: "seance";
+      session: NormalizedSession;
+      isContinuation: boolean;
+    }
+  | {
+      type: "exercices";
+      session: NormalizedSession;
+    }
+  | {
+      type: "legacy";
+      sessions: NormalizedSession[];
+      chunkIdx: number;
+      totalLegacyChunks: number;
+      isLastLegacy: boolean;
+    };
+
+function isModernSession(item: any): boolean {
+  return Boolean(
+    item &&
+      (item.kind === "exercices" ||
+        item.kind === "seance" ||
+        Array.isArray(item.planification) ||
+        Array.isArray(item.exercicesRows) ||
+        item.tissageEvaluation !== undefined ||
+        item.cours !== undefined)
+  );
+}
+
 export function FichePrintContent({ fiche }: FichePrintContentProps) {
-  const [sessions, setSessions] = useState<any[]>([]);
-  const [sessionChunks, setSessionChunks] = useState<any[][]>([]);
+  const [sessions, setSessions] = useState<NormalizedSession[]>([]);
+  const [legacyChunks, setLegacyChunks] = useState<NormalizedSession[][]>([]);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -107,12 +142,20 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
         parsed = fiche.content;
       }
 
-      // Normalize all items to 4-column structured sessions
-      const normalized = parsed.map((item: any, idx: number) => {
+      const normalized: NormalizedSession[] = parsed.map((item: any, idx: number) => {
+        const modern = isModernSession(item);
         return {
           id: item.id || `session-${idx + 1}`,
-          title: item.title || item.type || `Séance ${idx + 1}`,
+          mode: modern ? "modern" : "legacy",
+          kind: item.kind === "exercices" ? "exercices" : "seance",
+          title: item.title || item.type || `la séance ${idx + 1}`,
           duration: item.duration || "",
+          planification: Array.isArray(item.planification) ? item.planification : [],
+          tissageEvaluation: item.tissageEvaluation || "",
+          cours: item.cours || "",
+          notes: item.notes || "",
+          continuation: item.continuation,
+          exercicesRows: Array.isArray(item.exercicesRows) ? item.exercicesRows : [],
           demarche: item.demarche || item.content || "",
           traceEcrite: item.traceEcrite || item.content || "",
           evaluation: item.evaluation || item.observations || "",
@@ -125,36 +168,39 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
     }
   }, [fiche.content]);
 
+  const legacySessions = sessions.filter((s) => s.mode === "legacy");
+  const hasModernSessions = sessions.some((s) => s.mode === "modern");
+
   useEffect(() => {
-    if (sessions.length === 0) {
-      setSessionChunks([[]]);
+    if (legacySessions.length === 0) {
+      setLegacyChunks([]);
       return;
     }
 
     const timer = window.setTimeout(() => {
       const measureRows = Array.from(
         document.querySelectorAll<HTMLElement>(
-          "[data-fiche-session-measure] tr",
-        ),
+          "[data-fiche-session-measure] tr"
+        )
       );
 
-      if (measureRows.length !== sessions.length) {
-        setSessionChunks([sessions]);
+      if (measureRows.length !== legacySessions.length) {
+        setLegacyChunks([legacySessions]);
         return;
       }
 
       const rowHeights = measureRows.map(
-        (row) => row.getBoundingClientRect().height,
+        (row) => row.getBoundingClientRect().height
       );
       const regularPageHeight = 620;
       const finalPageHeight = 500;
-      const chunks: any[][] = [];
-      let chunk: any[] = [];
+      const chunks: NormalizedSession[][] = [];
+      let chunk: NormalizedSession[] = [];
       let height = 0;
 
-      sessions.forEach((session, index) => {
+      legacySessions.forEach((session, index) => {
         const rowHeight = rowHeights[index] || 90;
-        const isPotentialFinal = index === sessions.length - 1;
+        const isPotentialFinal = index === legacySessions.length - 1;
         const availableHeight = isPotentialFinal
           ? finalPageHeight
           : regularPageHeight;
@@ -170,21 +216,61 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
       });
 
       if (chunk.length > 0) chunks.push(chunk);
-      setSessionChunks(chunks);
+      setLegacyChunks(chunks);
     }, 180);
 
     return () => window.clearTimeout(timer);
-  }, [mounted, sessions]);
+  }, [mounted, sessions, legacySessions.length]);
 
   if (!mounted) return null;
 
   const teacherNameClean = fiche.teacherName || "";
 
-  // Total pages = Page 1 (Admin/Pedagogical) + Session Pages
-  // If the last session page already has 2 sessions, we could have Bilan with it or on its own page
-  const totalPages = 1 + sessionChunks.length;
+  // Build ordered landscape pages
+  const landscapePages: LandscapePageItem[] = [];
+  if (hasModernSessions) {
+    sessions.forEach((session) => {
+      if (session.mode === "modern") {
+        if (session.kind === "exercices") {
+          landscapePages.push({ type: "exercices", session });
+        } else {
+          landscapePages.push({
+            type: "seance",
+            session,
+            isContinuation: false,
+          });
+          if (
+            session.continuation &&
+            (session.continuation.tissageEvaluation ||
+              session.continuation.cours ||
+              session.continuation.notes)
+          ) {
+            landscapePages.push({
+              type: "seance",
+              session,
+              isContinuation: true,
+            });
+          }
+        }
+      }
+    });
+  }
 
-  const renderHeader = (pageNumber: number) => (
+  if (legacyChunks.length > 0) {
+    legacyChunks.forEach((chunk, chunkIdx) => {
+      landscapePages.push({
+        type: "legacy",
+        sessions: chunk,
+        chunkIdx,
+        totalLegacyChunks: legacyChunks.length,
+        isLastLegacy: chunkIdx === legacyChunks.length - 1,
+      });
+    });
+  }
+
+  const totalPages = 1 + landscapePages.length;
+
+  const renderHeader = () => (
     <div className="flex justify-between items-center text-[10px] font-sans text-[#1B3A5C] pb-1.5 mb-3 border-b-2 border-[#1B3A5C]">
       <div className="font-bold">
         {fiche.subject || "Mathématiques"} ---{" "}
@@ -193,7 +279,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
       <div>
         Fiche pédagogique ---{" "}
         <LatexText
-          content={fiche.lessonTitle || "Arithmétique dans ℕ"}
+          content={fiche.lessonTitle || "Chapitre"}
           className="inline"
         />
       </div>
@@ -202,7 +288,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
   );
 
   const renderFooter = (pageNumber: number) => (
-    <div className="mt-auto pt-2 border-t border-[#C9D2DC] flex justify-between items-center text-[10px] font-sans text-[#1B3A5C]">
+    <div className="mt-auto pt-1.5 border-t border-[#C9D2DC] flex justify-between items-center text-[10px] font-sans text-[#1B3A5C]">
       <span className="font-normal" style={{ color: "#111111" }} />
       <span className="font-bold bg-white px-2 py-0.5 rounded border border-slate-300">
         Page {pageNumber} / {totalPages}
@@ -221,22 +307,54 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
       <style>{`
         #pdf-border-red, #pdf-border-black { display: none !important; }
 
-        .fiche-document-root,
-        .fiche-document-root * {
-          color: #111111;
-        }
-
         .fiche-document-root {
           width: 100%;
           background: #ffffff;
+          color: #111111;
           font-family: Georgia, 'Times New Roman', serif;
           font-size: 11px;
           line-height: 1.42;
         }
 
+        .fiche-document-root .a4-page-sheet,
+        .fiche-document-root .a4-page-sheet .fiche-content,
+        .fiche-document-root .a4-page-sheet .fiche-content p,
+        .fiche-document-root .a4-page-sheet .fiche-content li,
+        .fiche-document-root .a4-page-sheet .fiche-content td,
+        .fiche-document-root .a4-page-sheet .fiche-content th,
+        .fiche-document-root .a4-page-sheet .fiche-content strong,
+        .fiche-document-root .a4-page-sheet .fiche-content em {
+          color: #111827 !important;
+        }
+
         .fiche-document-root .katex,
         .fiche-document-root .katex * {
-          color: #111111 !important;
+          color: inherit !important;
+        }
+
+        /* Semantic pedagogical highlights matching Moroccan fiches */
+        .fiche-document-root .a4-page-sheet .fiche-red,
+        .fiche-document-root .a4-page-sheet .fiche-content .fiche-red,
+        .fiche-document-root .a4-page-sheet .fiche-h-red {
+          color: #c53030 !important;
+          font-weight: 700;
+        }
+        .fiche-document-root .a4-page-sheet .fiche-green,
+        .fiche-document-root .a4-page-sheet .fiche-content .fiche-green,
+        .fiche-document-root .a4-page-sheet .fiche-h-green {
+          color: #15803d !important;
+          font-weight: 700;
+        }
+        .fiche-document-root .a4-page-sheet .fiche-blue,
+        .fiche-document-root .a4-page-sheet .fiche-content .fiche-blue,
+        .fiche-document-root .a4-page-sheet .fiche-h-blue {
+          color: #1d4ed8 !important;
+          font-weight: 700;
+        }
+        .fiche-document-root .a4-page-sheet .fiche-teal,
+        .fiche-document-root .a4-page-sheet .fiche-content .fiche-teal {
+          color: #0e7490 !important;
+          font-weight: 700;
         }
 
         .a4-page-sheet {
@@ -263,7 +381,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           height: 210mm;
           min-height: 210mm;
           max-height: 210mm;
-          padding: 8mm 9mm 7mm 9mm;
+          padding: 7mm 8mm 6mm 8mm;
         }
 
         .a4-page-sheet.page-landscape .pedabox-container {
@@ -274,18 +392,144 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
         .a4-page-sheet.page-landscape th {
           font-size: 9px;
           line-height: 1.18;
-          padding: 5px 4px;
+          padding: 4px 4px;
         }
 
         .a4-page-sheet.page-landscape td {
-          font-size: 9.5px;
-          line-height: 1.28;
-          padding: 5px 6px;
+          font-size: 9.2px;
+          line-height: 1.26;
+          padding: 4px 5px;
         }
 
         .a4-page-sheet.page-landscape table td,
         .a4-page-sheet.page-landscape table th {
           overflow-wrap: anywhere;
+        }
+
+        .a4-page-sheet.page-landscape td figure {
+          margin: 2px auto !important;
+          max-width: 100% !important;
+        }
+
+        .a4-page-sheet.page-landscape td figure svg {
+          max-width: 100% !important;
+          max-height: 130px !important;
+          width: auto !important;
+          height: auto !important;
+        }
+
+        .a4-page-sheet.page-landscape td figure figcaption {
+          font-size: 8px !important;
+          margin-top: 2px !important;
+        }
+
+        .fiche-fig-row {
+          display: flex;
+          flex-wrap: nowrap;
+          gap: 4px;
+          align-items: flex-start;
+          justify-content: center;
+          margin: 4px 0;
+        }
+
+        .fiche-fig-row figure {
+          flex: 1 1 0;
+          min-width: 0;
+          margin: 0 !important;
+        }
+
+        .fiche-fig-row figure svg {
+          max-height: 112px !important;
+        }
+
+        .fiche-fig-grid-2 {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 4px;
+          margin: 4px 0;
+        }
+
+        .fiche-fig-grid-2 figure {
+          margin: 0 !important;
+        }
+
+        .fiche-fig-grid-2 figure svg {
+          max-height: 105px !important;
+        }
+
+        /* Vertical rotated labels for Étapes & Méthodologie columns */
+        .fiche-vertical-cell {
+          text-align: center;
+          vertical-align: middle !important;
+          padding: 3px 2px !important;
+        }
+
+        .fiche-vertical-text {
+          writing-mode: vertical-rl;
+          transform: rotate(180deg);
+          display: inline-block;
+          font-family: Arial, Helvetica, sans-serif;
+          font-weight: 700;
+          font-size: 8.5px;
+          line-height: 1.1;
+          white-space: nowrap;
+          color: #111111;
+        }
+
+        /* PDF-inspired 7-column Moroccan Fiche Table */
+        .moroccan-fiche-table {
+          border-collapse: collapse;
+          table-layout: fixed;
+          width: 100%;
+          border: 1px solid #8fa8c8;
+        }
+
+        .moroccan-fiche-table th,
+        .moroccan-fiche-table td {
+          border: 1px solid #9ab0cc !important;
+        }
+
+        .moroccan-fiche-banner {
+          background: #4d8ac4 !important;
+          color: #ffffff !important;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 11px;
+          font-weight: 700;
+          text-align: center;
+          padding: 4px 8px;
+          border: 1px solid #4d8ac4;
+        }
+
+        .moroccan-fiche-superhead {
+          background: #d7e5f3 !important;
+          color: #111111 !important;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 12.5px !important;
+          font-weight: 600 !important;
+          text-align: center;
+          padding: 4px 6px !important;
+        }
+
+        .moroccan-fiche-colhead {
+          background: #ffffff !important;
+          color: #111111 !important;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 10px !important;
+          font-weight: 700 !important;
+          text-align: center;
+          vertical-align: middle !important;
+          padding: 4px 3px !important;
+        }
+
+        .moroccan-fiche-body-cell {
+          background: #eef4fa;
+          color: #111111;
+          vertical-align: top;
+          font-family: Georgia, 'Times New Roman', serif;
+        }
+
+        .moroccan-fiche-body-cell .fiche-content p {
+          margin-bottom: 3px;
         }
 
         .a4-page-sheet figure,
@@ -309,7 +553,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           width: 100%;
         }
 
-        .fiche-document-root th {
+        .fiche-document-root .legacy-table th {
           background: #1b3a5c;
           color: #ffffff !important;
           font-family: Arial, Helvetica, sans-serif;
@@ -320,20 +564,13 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           border: 1px solid #ffffff;
         }
 
-        .fiche-document-root td {
-          font-size: 10.5px;
-          line-height: 1.38;
-          padding: 7px 8px;
-          vertical-align: top;
-        }
-
         .fiche-document-root .pedabox-container {
           background: #ffffff;
           border: 1px solid #b8c2ce;
           border-radius: 4px;
           position: relative;
           padding: 13px 10px 8px 10px;
-          margin: 8px 0 14px 0;
+          margin: 8px 0 12px 0;
         }
 
         .fiche-document-root .pedabox-title {
@@ -355,10 +592,6 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           color: #ffffff !important;
         }
 
-        .fiche-document-root th,
-        .fiche-document-root th *,
-        .fiche-document-root th .katex,
-        .fiche-document-root th .katex *,
         .fiche-document-root .text-white,
         .fiche-document-root .text-white *,
         .fiche-document-root .text-white .katex,
@@ -416,7 +649,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
             height: 210mm !important;
             min-height: 210mm !important;
             max-height: 210mm !important;
-            padding: 8mm 9mm 7mm 9mm !important;
+            padding: 7mm 8mm 6mm 8mm !important;
           }
 
           .a4-page-sheet:last-child {
@@ -426,7 +659,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
         }
       `}</style>
 
-      {sessions.length > 0 && (
+      {legacySessions.length > 0 && (
         <div
           data-fiche-session-measure
           style={{
@@ -439,7 +672,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
         >
           <table style={{ width: "100%", tableLayout: "fixed" }}>
             <tbody>
-              {sessions.map((session) => (
+              {legacySessions.map((session) => (
                 <tr key={`measure-${session.id}`}>
                   <td style={{ width: "12%" }}>{session.title}</td>
                   <td style={{ width: "28%" }}>
@@ -459,11 +692,11 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
       )}
 
       {/* =========================================================================
-          PAGE 1 : CADRE ADMINISTRATIF & PÉDAGOGIQUE
+          PAGE 1 : CADRE ADMINISTRATIF & PÉDAGOGIQUE (UNCHANGED DESIGN)
       ========================================================================= */}
       <div className="a4-page-sheet page-portrait">
         <div>
-          {renderHeader(1)}
+          {renderHeader()}
 
           {/* 1. BANNIÈRE DE TITRE */}
           <div
@@ -586,14 +819,19 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
                     Prérequis
                   </td>
                   <td className="py-1.5">
-                    <LatexText
-                      content={
-                        fiche.prerequisites ||
-                        "Opérations dans ℕ ; notion élémentaire de divisibilité."
-                      }
-                    />
+                    <BulletList text={fiche.prerequisites} />
                   </td>
                 </tr>
+                {fiche.extensions && fiche.extensions.trim() !== "" && (
+                  <tr className="border-b border-[#C9D2DC]">
+                    <td className="py-1.5 font-bold text-[#1B3A5C] align-top">
+                      Extensions
+                    </td>
+                    <td className="py-1.5">
+                      <BulletList text={fiche.extensions} />
+                    </td>
+                  </tr>
+                )}
                 <tr>
                   <td className="py-1.5 font-bold text-[#1B3A5C] align-top">
                     Outils didactiques
@@ -616,22 +854,281 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
       </div>
 
       {/* =========================================================================
-          PAGES 2 À N : SCÉNARIO PÉDAGOGIQUE (4 COLONNES) & BILAN
+          PAGES 2 À N : SÉANCES (MODÈLE OFFICIEL MAROCAIN)
       ========================================================================= */}
-      {sessionChunks.map((chunk, chunkIdx) => {
-        const pageNumber = 2 + chunkIdx;
-        const isLastPage = pageNumber === totalPages;
+      {landscapePages.map((item, pageIdx) => {
+        const pageNumber = 2 + pageIdx;
 
+        if (item.type === "seance") {
+          const { session, isContinuation } = item;
+          const rows: PlanificationRow[] =
+            session.planification && session.planification.length > 0
+              ? session.planification
+              : [
+                  {
+                    etape: "Tissage",
+                    apprenant:
+                      "- Répondre aux questions\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Élaborer la propriété (règle) obtenue",
+                    methodologie: "Collectif",
+                    enseignant:
+                      "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
+                  },
+                  {
+                    etape: "Traces écrites",
+                    apprenant:
+                      "- Relecture de la règle ou propriété (les propriétés)\n- Participation oralement ou par écrit à l'élaboration d'exemples",
+                    methodologie: "Individuelle",
+                    enseignant: "- Présenter la partie concernée du cours",
+                  },
+                  {
+                    etape: "évaluation",
+                    apprenant:
+                      "- Répondre aux questions de l'exercice\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Corriger sur tableau l'exercice",
+                    methodologie: "Collectif",
+                    enseignant:
+                      "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants",
+                  },
+                ];
+
+          const tissageContent = isContinuation
+            ? session.continuation?.tissageEvaluation || ""
+            : session.tissageEvaluation || "";
+          const coursContent = isContinuation
+            ? session.continuation?.cours || ""
+            : session.cours || "";
+          const notesContent = isContinuation
+            ? session.continuation?.notes || ""
+            : session.notes || "";
+
+          return (
+            <div
+              key={`page-${pageNumber}`}
+              className="a4-page-sheet page-landscape"
+            >
+              <div>
+                {renderHeader()}
+
+                <table className="moroccan-fiche-table">
+                  <colgroup>
+                    <col style={{ width: "3.2%" }} />
+                    <col style={{ width: "14.5%" }} />
+                    <col style={{ width: "3.2%" }} />
+                    <col style={{ width: "17.6%" }} />
+                    <col style={{ width: "28.0%" }} />
+                    <col style={{ width: "29.5%" }} />
+                    <col style={{ width: "4.0%" }} />
+                  </colgroup>
+
+                  {!isContinuation && (
+                    <thead>
+                      <tr>
+                        <th colSpan={7} className="moroccan-fiche-banner">
+                          <span>{session.title}</span>
+                          {session.duration ? (
+                            <span className="ml-2 font-normal opacity-90">
+                              ({session.duration})
+                            </span>
+                          ) : null}
+                        </th>
+                      </tr>
+                      <tr>
+                        <th colSpan={4} className="moroccan-fiche-superhead">
+                          Fiche de planification
+                        </th>
+                        <th colSpan={3} className="moroccan-fiche-superhead">
+                          Fiche de gestion
+                        </th>
+                      </tr>
+                      <tr>
+                        <th className="moroccan-fiche-colhead">
+                          <span className="fiche-vertical-text">étapes</span>
+                        </th>
+                        <th className="moroccan-fiche-colhead">
+                          Ce que fait l&apos;apprenant
+                        </th>
+                        <th className="moroccan-fiche-colhead">
+                          <span className="fiche-vertical-text">
+                            Méthodologie
+                          </span>
+                        </th>
+                        <th className="moroccan-fiche-colhead">
+                          Ce que fait l&apos;enseignant
+                        </th>
+                        <th className="moroccan-fiche-colhead">
+                          Tissage et évaluation
+                        </th>
+                        <th className="moroccan-fiche-colhead">Cours</th>
+                        <th className="moroccan-fiche-colhead">Notes</th>
+                      </tr>
+                    </thead>
+                  )}
+
+                  <tbody>
+                    {isContinuation ? (
+                      <tr>
+                        <td className="moroccan-fiche-body-cell" />
+                        <td className="moroccan-fiche-body-cell" />
+                        <td className="moroccan-fiche-body-cell" />
+                        <td className="moroccan-fiche-body-cell" />
+                        <td className="moroccan-fiche-body-cell">
+                          <FicheContentRenderer content={tissageContent} />
+                        </td>
+                        <td className="moroccan-fiche-body-cell">
+                          <FicheContentRenderer content={coursContent} />
+                        </td>
+                        <td className="moroccan-fiche-body-cell">
+                          <FicheContentRenderer content={notesContent} />
+                        </td>
+                      </tr>
+                    ) : (
+                      rows.map((row, rIdx) => (
+                        <tr key={`${session.id}-row-${rIdx}`}>
+                          <td className="moroccan-fiche-body-cell fiche-vertical-cell">
+                            <span className="fiche-vertical-text">
+                              {row.etape}
+                            </span>
+                          </td>
+                          <td className="moroccan-fiche-body-cell">
+                            <FicheContentRenderer content={row.apprenant} />
+                          </td>
+                          <td className="moroccan-fiche-body-cell fiche-vertical-cell">
+                            <span className="fiche-vertical-text">
+                              {row.methodologie}
+                            </span>
+                          </td>
+                          <td className="moroccan-fiche-body-cell">
+                            <FicheContentRenderer content={row.enseignant} />
+                          </td>
+                          {rIdx === 0 && (
+                            <>
+                              <td
+                                rowSpan={rows.length}
+                                className="moroccan-fiche-body-cell"
+                              >
+                                <FicheContentRenderer content={tissageContent} />
+                              </td>
+                              <td
+                                rowSpan={rows.length}
+                                className="moroccan-fiche-body-cell"
+                              >
+                                <FicheContentRenderer content={coursContent} />
+                              </td>
+                              <td
+                                rowSpan={rows.length}
+                                className="moroccan-fiche-body-cell"
+                              >
+                                <FicheContentRenderer content={notesContent} />
+                              </td>
+                            </>
+                          )}
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {renderFooter(pageNumber)}
+            </div>
+          );
+        }
+
+        if (item.type === "exercices") {
+          const { session } = item;
+          const rows: PlanificationRow[] =
+            session.exercicesRows && session.exercicesRows.length > 0
+              ? session.exercicesRows
+              : [
+                  {
+                    etape: "évaluation",
+                    apprenant:
+                      "- Échange et comparaison des réponses avec les apprenants\n- Présenter les difficultés\n- Corriger sur tableau les exercices",
+                    methodologie: "Collectif",
+                    enseignant:
+                      session.tissageEvaluation ||
+                      session.evaluation ||
+                      "- Proposer une série d'exercices ou des exercices du manuel scolaire",
+                  },
+                ];
+
+          return (
+            <div
+              key={`page-${pageNumber}`}
+              className="a4-page-sheet page-landscape"
+            >
+              <div>
+                {renderHeader()}
+
+                <table className="moroccan-fiche-table">
+                  <colgroup>
+                    <col style={{ width: "11%" }} />
+                    <col style={{ width: "24%" }} />
+                    <col style={{ width: "11%" }} />
+                    <col style={{ width: "54%" }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th colSpan={4} className="moroccan-fiche-banner">
+                        <span>{session.title || "Séance d'exercices"}</span>
+                        {session.duration ? (
+                          <span className="ml-2 font-normal opacity-90">
+                            ({session.duration})
+                          </span>
+                        ) : null}
+                      </th>
+                    </tr>
+                    <tr>
+                      <th colSpan={4} className="moroccan-fiche-superhead">
+                        Fiche de gestion des séances d&apos;exercices
+                      </th>
+                    </tr>
+                    <tr>
+                      <th className="moroccan-fiche-colhead">Les étapes</th>
+                      <th className="moroccan-fiche-colhead">
+                        Ce que fait l&apos;apprenant
+                      </th>
+                      <th className="moroccan-fiche-colhead">Méthodologie</th>
+                      <th className="moroccan-fiche-colhead">
+                        Ce que fait l&apos;enseignant
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row, rIdx) => (
+                      <tr key={`${session.id}-ex-${rIdx}`}>
+                        <td className="moroccan-fiche-body-cell text-center align-middle font-sans font-semibold">
+                          {row.etape}
+                        </td>
+                        <td className="moroccan-fiche-body-cell">
+                          <FicheContentRenderer content={row.apprenant} />
+                        </td>
+                        <td className="moroccan-fiche-body-cell text-center align-middle font-sans font-semibold">
+                          {row.methodologie}
+                        </td>
+                        <td className="moroccan-fiche-body-cell">
+                          <FicheContentRenderer content={row.enseignant} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {renderFooter(pageNumber)}
+            </div>
+          );
+        }
+
+        // Legacy fallback page
         return (
           <div
             key={`page-${pageNumber}`}
             className="a4-page-sheet page-landscape"
           >
             <div>
-              {renderHeader(pageNumber)}
+              {renderHeader()}
 
-              {/* 4. DÉROULEMENT DU PLAN DE SÉQUENCE */}
-              {chunk.length > 0 && (
+              {item.sessions.length > 0 && (
                 <div className="mb-4">
                   <div
                     className="bg-[#1B3A5C] text-white px-3 py-1.5 rounded-t-md font-sans font-bold text-xs flex justify-between items-center"
@@ -641,10 +1138,10 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
                       DÉROULEMENT DU PLAN DE SÉQUENCE (SCÉNARIO PÉDAGOGIQUE)
                     </span>
                     <span className="text-[10px] text-white font-normal">
-                      Partie {chunkIdx + 1} / {sessionChunks.length}
+                      Partie {item.chunkIdx + 1} / {item.totalLegacyChunks}
                     </span>
                   </div>
-                  <table className="w-full text-xs border-collapse border border-[#C9D2DC]">
+                  <table className="legacy-table w-full text-xs border-collapse border border-[#C9D2DC]">
                     <thead>
                       <tr
                         className="bg-[#1B3A5C] text-white font-sans text-xs"
@@ -665,7 +1162,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {chunk.map((session, sIdx) => {
+                      {item.sessions.map((session, sIdx) => {
                         const isEven = sIdx % 2 === 1;
                         return (
                           <tr
@@ -686,9 +1183,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
                               )}
                             </td>
                             <td className="border border-[#C9D2DC] p-2.5 align-top leading-relaxed font-serif text-[11px]">
-                              <FicheContentRenderer
-                                content={session.demarche}
-                              />
+                              <FicheContentRenderer content={session.demarche} />
                             </td>
                             <td className="border border-[#C9D2DC] p-2.5 align-top leading-relaxed font-serif text-[11px]">
                               <FicheContentRenderer
@@ -703,70 +1198,6 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
                           </tr>
                         );
                       })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* 5. BILAN DE LA SÉQUENCE (SUR LA DERNIÈRE PAGE) */}
-              {isLastPage && (
-                <div className="pedabox-container mt-3">
-                  <div
-                    className="pedabox-title"
-                    style={{ color: "#ffffff", backgroundColor: "#1b3a5c" }}
-                  >
-                    Bilan de la séquence
-                  </div>
-                  <table className="w-full text-xs font-sans border-collapse">
-                    <tbody>
-                      <tr className="border-b border-[#C9D2DC]">
-                        <td className="w-[12%] py-1.5 font-bold text-[#1B3A5C] align-top">
-                          Bilan
-                        </td>
-                        <td className="w-[38%] py-1.5 min-h-5 align-top">
-                          <LatexText
-                            content={
-                              fiche.bilanSequence ||
-                              "Séquence réalisée conformément aux objectifs pédagogiques prévus."
-                            }
-                          />
-                        </td>
-                        <td className="w-[12%] py-1.5 font-bold text-[#1B3A5C] align-top border-l border-[#C9D2DC]">
-                          Difficultés
-                        </td>
-                        <td className="w-[38%] py-1.5 min-h-5 align-top">
-                          <LatexText
-                            content={
-                              fiche.difficultiesObserved ||
-                              "Difficultés d'assimilation sur certaines démonstrations formelles."
-                            }
-                          />
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="w-[12%] py-1.5 font-bold text-[#1B3A5C] align-top">
-                          Remédiation
-                        </td>
-                        <td className="w-[38%] py-1.5 min-h-5 align-top">
-                          <LatexText
-                            content={
-                              fiche.remediationProposed ||
-                              "Exercices d'application guidés et fiches de soutien ciblées."
-                            }
-                          />
-                        </td>
-                        <td className="w-[12%] py-1.5 font-bold text-[#1B3A5C] align-top border-l border-[#C9D2DC]">
-                          Observations
-                        </td>
-                        <td className="w-[38%] py-1.5 min-h-5 align-top">
-                          <LatexText
-                            content={
-                              fiche.observations ||
-                              "Participation active et bon engagement des élèves."
-                            }
-                          />
-                        </td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>

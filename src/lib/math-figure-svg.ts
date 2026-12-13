@@ -95,12 +95,14 @@ export interface GeometrySpec {
         label?: string;
         offset?: [number, number];
         hollow?: boolean;
+        hidden?: boolean;
         color?: string;
       }
   >;
   polygons?: Array<{
     points: GeometryPointRef[];
     fill?: string;
+    fillOpacity?: number;
     stroke?: string;
     dashed?: boolean;
     label?: string;
@@ -113,17 +115,30 @@ export interface GeometrySpec {
     dashed?: boolean;
     label?: string;
   }>;
+  arcs?: Array<{
+    center: GeometryPointRef;
+    from: GeometryPointRef;
+    to: GeometryPointRef;
+    radius?: number;
+    color?: string;
+    strokeWidth?: number;
+    largeArc?: boolean;
+    label?: string;
+  }>;
   segments?: Array<{
     from: GeometryPointRef;
     to: GeometryPointRef;
     dashed?: boolean;
     color?: string;
     ticks?: number;
+    arrowEnd?: boolean;
+    arrowBoth?: boolean;
     label?: string;
   }>;
   lines?: Array<{
     from: GeometryPointRef;
     to: GeometryPointRef;
+    kind?: "line" | "ray";
     dashed?: boolean;
     color?: string;
     label?: string;
@@ -146,6 +161,8 @@ export interface GeometrySpec {
     c: GeometryPointRef;
     label?: string;
     radius?: number;
+    arcsCount?: number;
+    ticks?: number;
     color?: string;
   }>;
   labels?: Array<{
@@ -525,7 +542,7 @@ function renderPlotSvg(spec: PlotSpec): string {
  * and derived circles before SVG rendering, validation, or interactive GeoGebra export.
  */
 export function resolveGeometrySpec(spec: GeometrySpec): {
-  pointMap: Map<string, { x: number; y: number; label?: string; offset?: [number, number]; hollow?: boolean; color?: string }>;
+  pointMap: Map<string, { x: number; y: number; label?: string; offset?: [number, number]; hollow?: boolean; hidden?: boolean; color?: string }>;
   circles: NonNullable<GeometrySpec["circles"]>;
   polygons: NonNullable<GeometrySpec["polygons"]>;
   segments: NonNullable<GeometrySpec["segments"]>;
@@ -534,7 +551,7 @@ export function resolveGeometrySpec(spec: GeometrySpec): {
   rightAngles: NonNullable<GeometrySpec["rightAngles"]>;
   ggbErrors: string[];
 } {
-  const pointMap = new Map<string, { x: number; y: number; label?: string; offset?: [number, number]; hollow?: boolean; color?: string }>();
+  const pointMap = new Map<string, { x: number; y: number; label?: string; offset?: [number, number]; hollow?: boolean; hidden?: boolean; color?: string }>();
   if (spec.points) {
     for (const [k, v] of Object.entries(spec.points)) {
       if (Array.isArray(v)) {
@@ -546,6 +563,7 @@ export function resolveGeometrySpec(spec: GeometrySpec): {
           label: v.label !== undefined ? v.label : k,
           offset: v.offset,
           hollow: v.hollow,
+          hidden: v.hidden,
           color: v.color,
         });
       }
@@ -606,6 +624,7 @@ export function resolveGeometrySpec(spec: GeometrySpec): {
       lines.push({
         from: l.fromName || [l.p1.x, l.p1.y],
         to: l.toName || [l.p2.x, l.p2.y],
+        kind: l.kind === "ray" ? "ray" : "line",
         dashed: l.dashed,
         color: l.color,
       });
@@ -917,9 +936,15 @@ function renderGeometrySvg(spec: GeometrySpec): string {
   const toPxY = (y: number) => padT + drawH / 2 - (y - midY) * scale;
 
   const arrowId = `geo-arr-${Math.random().toString(36).slice(2, 8)}`;
+  const segArrowEndId = `geo-sege-${Math.random().toString(36).slice(2, 8)}`;
+  const segArrowStartId = `geo-segs-${Math.random().toString(36).slice(2, 8)}`;
   const parts: string[] = [];
   parts.push(
-    `<defs><marker id="${arrowId}" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#2563eb" /></marker></defs>`
+    `<defs>` +
+      `<marker id="${arrowId}" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#2563eb" /></marker>` +
+      `<marker id="${segArrowEndId}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><polygon points="0 0, 7 3, 0 6" fill="#334155" /></marker>` +
+      `<marker id="${segArrowStartId}" markerWidth="7" markerHeight="7" refX="1" refY="3" orient="auto"><polygon points="7 0, 0 3, 7 6" fill="#334155" /></marker>` +
+    `</defs>`
   );
   parts.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#ffffff" />`);
 
@@ -950,8 +975,9 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     const coords = poly.points.map(resolvePt).filter(Boolean) as Array<{ x: number; y: number }>;
     if (coords.length < 3) continue;
     const ptsAttr = coords.map((p) => `${toPxX(p.x).toFixed(1)},${toPxY(p.y).toFixed(1)}`).join(" ");
+    const opacity = poly.fill === "none" ? 0 : (poly.fillOpacity ?? 0.10);
     parts.push(
-      `<polygon points="${ptsAttr}" fill="${escapeAttr(poly.fill || "#3b82f6")}" fill-opacity="${poly.fill === "none" ? "0" : "0.10"}" stroke="${escapeAttr(poly.stroke || "#1e293b")}" stroke-width="1.8" ${poly.dashed ? 'stroke-dasharray="5,4"' : ""} />`
+      `<polygon points="${ptsAttr}" fill="${escapeAttr(poly.fill || "#3b82f6")}" fill-opacity="${opacity}" stroke="${escapeAttr(poly.stroke || "#1e293b")}" stroke-width="1.8" ${poly.dashed ? 'stroke-dasharray="5,4"' : ""} />`
     );
   }
 
@@ -970,7 +996,29 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     }
   }
 
-  // Extended lines
+  // Highlighted circle arcs
+  for (const arc of spec.arcs || []) {
+    const cp = resolvePt(arc.center);
+    const fp = resolvePt(arc.from);
+    const tp = resolvePt(arc.to);
+    if (!cp || !fp || !tp) continue;
+    const cx = toPxX(cp.x), cy = toPxY(cp.y);
+    const rPx = arc.radius ? arc.radius * scale : Math.hypot(toPxX(fp.x) - cx, toPxY(fp.y) - cy);
+    const a1 = Math.atan2(toPxY(fp.y) - cy, toPxX(fp.x) - cx);
+    const a2 = Math.atan2(toPxY(tp.y) - cy, toPxX(tp.x) - cx);
+    const sx = cx + rPx * Math.cos(a1), sy = cy + rPx * Math.sin(a1);
+    const ex = cx + rPx * Math.cos(a2), ey = cy + rPx * Math.sin(a2);
+    let diff = a2 - a1;
+    while (diff <= -Math.PI) diff += 2 * Math.PI;
+    while (diff > Math.PI) diff -= 2 * Math.PI;
+    const sweep = diff >= 0 ? 1 : 0;
+    const largeArc = arc.largeArc ? 1 : 0;
+    const color = arc.color || "#dc2626";
+    const sw = arc.strokeWidth || 2.8;
+    parts.push(`<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${rPx.toFixed(1)} ${rPx.toFixed(1)} 0 ${largeArc} ${sweep} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${escapeAttr(color)}" stroke-width="${sw}" stroke-linecap="round" />`);
+  }
+
+  // Extended lines & rays
   for (const l of resolvedLines) {
     const p1 = resolvePt(l.from);
     const p2 = resolvePt(l.to);
@@ -979,7 +1027,8 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     const dx = x2 - x1, dy = y2 - y1;
     const len = Math.hypot(dx, dy) || 1;
     const ext = 250;
-    const ex1 = x1 - (dx / len) * ext, ey1 = y1 - (dy / len) * ext;
+    const ex1 = l.kind === "ray" ? x1 : x1 - (dx / len) * ext;
+    const ey1 = l.kind === "ray" ? y1 : y1 - (dy / len) * ext;
     const ex2 = x2 + (dx / len) * ext, ey2 = y2 + (dy / len) * ext;
     parts.push(
       `<line x1="${ex1.toFixed(1)}" y1="${ey1.toFixed(1)}" x2="${ex2.toFixed(1)}" y2="${ey2.toFixed(1)}" stroke="${escapeAttr(l.color || "#64748b")}" stroke-width="1.5" ${l.dashed ? 'stroke-dasharray="5,4"' : ""} />`
@@ -1018,19 +1067,34 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     const vx = toPxX(v.x), vy = toPxY(v.y);
     const ang1 = Math.atan2(toPxY(a.y) - vy, toPxX(a.x) - vx);
     const ang2 = Math.atan2(toPxY(c.y) - vy, toPxX(c.x) - vx);
-    const r = ang.radius || 22;
-    const sx = vx + r * Math.cos(ang1), sy = vy + r * Math.sin(ang1);
-    const ex = vx + r * Math.cos(ang2), ey = vy + r * Math.sin(ang2);
+    const baseR = ang.radius || 22;
     let diff = ang2 - ang1;
     while (diff <= -Math.PI) diff += 2 * Math.PI;
     while (diff > Math.PI) diff -= 2 * Math.PI;
     const sweep = diff >= 0 ? 1 : 0;
     const color = ang.color || "#d97706";
-    parts.push(`<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 0 ${sweep} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${escapeAttr(color)}" stroke-width="1.8" />`);
+    const count = Math.max(1, Math.min(3, ang.arcsCount || 1));
+    for (let k = 0; k < count; k++) {
+      const r = baseR + k * 4.5;
+      const sx = vx + r * Math.cos(ang1), sy = vy + r * Math.sin(ang1);
+      const ex = vx + r * Math.cos(ang2), ey = vy + r * Math.sin(ang2);
+      parts.push(`<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 0 ${sweep} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${escapeAttr(color)}" stroke-width="1.7" />`);
+    }
+    if (ang.ticks && ang.ticks > 0) {
+      const midAng = ang1 + diff / 2;
+      const rMid = baseR + (count - 1) * 2.25;
+      for (let t = 0; t < ang.ticks; t++) {
+        const aTick = midAng + (t - (ang.ticks - 1) / 2) * 0.14;
+        const tx1 = vx + (rMid - 4) * Math.cos(aTick), ty1 = vy + (rMid - 4) * Math.sin(aTick);
+        const tx2 = vx + (rMid + 4) * Math.cos(aTick), ty2 = vy + (rMid + 4) * Math.sin(aTick);
+        parts.push(`<line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="1.5" />`);
+      }
+    }
     if (ang.label) {
       const midAng = ang1 + diff / 2;
-      const lx = vx + (r + 13) * Math.cos(midAng);
-      const ly = vy + (r + 13) * Math.sin(midAng);
+      const rOuter = baseR + (count - 1) * 4.5;
+      const lx = vx + (rOuter + 13) * Math.cos(midAng);
+      const ly = vy + (rOuter + 13) * Math.sin(midAng);
       parts.push(`<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${escapeXml(ang.label)}</text>`);
     }
   }
@@ -1042,8 +1106,13 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     if (!p1 || !p2) continue;
     const x1 = toPxX(p1.x), y1 = toPxY(p1.y), x2 = toPxX(p2.x), y2 = toPxY(p2.y);
     const color = s.color || "#1e293b";
+    const markerAttrs = s.arrowBoth
+      ? ` marker-start="url(#${segArrowStartId})" marker-end="url(#${segArrowEndId})"`
+      : s.arrowEnd
+        ? ` marker-end="url(#${segArrowEndId})"`
+        : "";
     parts.push(
-      `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="1.9" ${s.dashed ? 'stroke-dasharray="5,4"' : ""} />`
+      `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="1.8" ${s.dashed ? 'stroke-dasharray="5,4"' : ""}${markerAttrs} />`
     );
     const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
     const len = Math.hypot(x2 - x1, y2 - y1) || 1;
@@ -1079,7 +1148,9 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     const px = toPxX(pt.x);
     const py = toPxY(pt.y);
     const color = pt.color || "#0f172a";
-    parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="${pt.hollow ? "#ffffff" : escapeAttr(color)}" stroke="${escapeAttr(color)}" stroke-width="1.6" />`);
+    if (!pt.hidden) {
+      parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="${pt.hollow ? "#ffffff" : escapeAttr(color)}" stroke="${escapeAttr(color)}" stroke-width="1.5" />`);
+    }
     if (pt.label) {
       const ox = pt.offset ? pt.offset[0] : 8;
       const oy = pt.offset ? pt.offset[1] : -8;

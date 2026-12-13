@@ -20,12 +20,25 @@ const FicheSchema = z.object({
   extensions: z.string().optional().describe("Extensions et activités complémentaires"),
   didacticTools: z.string().describe("Outils didactiques (Tableau, craie, manuel scolaire Najah, GeoGebra...)"),
   content: z.array(z.object({
-    title: z.string().describe("Titre de la séance (ex: 'Séance 1 --- Ensemble $\\mathbb{N}$ et Parité')"),
+    kind: z.enum(["seance", "exercices"]).optional().default("seance"),
+    title: z.string().describe("Titre de la séance (ex: 'la séance 1' ou 'Séance d’exercices')"),
     duration: z.string().describe("Durée de la séance (ex: '2 h' ou '1 h 30')"),
-    demarche: z.string().describe("Démarche & Activités (ex: Activités d'initiation, questions guidées, investigations)"),
-    traceEcrite: z.string().describe("Trace écrite (Contenu du cours: Définitions, Théorèmes, Propriétés, Exemples avec LaTeX math $...$ et $$...$$)"),
-    evaluation: z.string().describe("Évaluation / Applications (Exercices d'application directe)")
-  })).describe("Liste des séances de déroulement du plan de séquence"),
+    planification: z.array(z.object({
+      etape: z.string().describe("Étape : 'évaluation', 'Tissage', 'Traces écrites', 'évaluation'"),
+      apprenant: z.string().describe("Ce que fait l'apprenant"),
+      methodologie: z.string().describe("Méthodologie : 'Collectif' ou 'Individuelle'"),
+      enseignant: z.string().describe("Ce que fait l'enseignant"),
+    })).optional(),
+    tissageEvaluation: z.string().optional().describe("Colonne Tissage et évaluation : Activités d'approche et Applications avec formules LaTeX $...$"),
+    cours: z.string().optional().describe("Colonne Cours : Trace écrite complète (Définitions, Propriétés, Théorèmes, Exemples, Remarques)"),
+    notes: z.string().optional().describe("Notes de l'enseignant"),
+    exercicesRows: z.array(z.object({
+      etape: z.string(),
+      apprenant: z.string(),
+      methodologie: z.string(),
+      enseignant: z.string(),
+    })).optional(),
+  })).describe("Liste des séances (cours + séance d'exercices finale)"),
   bilanSequence: z.string().optional().describe("Bilan de la séquence"),
   difficultiesObserved: z.string().optional().describe("Difficultés constatées"),
   remediationProposed: z.string().optional().describe("Remédiation proposée"),
@@ -83,11 +96,11 @@ export async function generateFicheInternal(prompt: string, context?: string, fi
         Output requirements:
         - Strictly follow the structure defined in the schema.
         - Language: French.
-        - Structure the sequence into discrete Sessions ("Séances") with:
-          1. Title & Duration
-          2. Démarche & Activités
-          3. Trace écrite (Contenu du cours with rigorous definitions, theorems, LaTeX formulas using $ for inline and $$ for block math)
-          4. Évaluation & Applications
+        - Structure the sequence into discrete Sessions ("Séances") matching the official Moroccan 2-part layout (Fiche de planification + Fiche de gestion), ending with a "Séance d'exercices":
+          1. kind ("seance" or "exercices"), title & duration
+          2. planification steps (Tissage, Traces écrites, évaluation) with apprenant, methodologie, enseignant
+          3. tissageEvaluation (Activités + Applications)
+          4. cours (Trace écrite: Définitions, Théorèmes, Propriétés, Exemples with LaTeX $...$ and $$...$$)
         - Include complete pedagogical framework: Capacités attendues (bulleted list), Contenus du programme (bulleted list), Recommandations, Prérequis, Outils didactiques.
         - Ensure mathematical accuracy and clarity.
         `

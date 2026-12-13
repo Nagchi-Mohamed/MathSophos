@@ -13,7 +13,6 @@ import { latexPreprocessor } from "@/lib/latex-preprocessor"
 
 import { STRICT_EXAM_EXERCISE_PROMPT, STRICT_MATH_LESSON_PROMPT, AGGRESSIVE_MATH_CONTENT_PROTOCOL } from "@/lib/ai-prompts"
 import { buildMinisterialPromptContext } from "@/lib/moroccan-curriculum-op"
-import { callMinisterAI } from "@/lib/ai-minister"
 
 export interface ModelConfig {
   provider: 'google' | 'openai' | 'anthropic'
@@ -475,15 +474,29 @@ ${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
 ${systemPrompt}
 
 Réponds à l'élève en français clair en utilisant uniquement les délimiteurs LaTeX $...$ (inline) et $$...$$ (bloc).`
-    const res = await callMinisterAI({
-      systemPrompt: system,
-      userPrompt: `Question de l'élève sur le forum :\n\n${postContent}`,
-      expectJson: false,
-      temperature: 0.5,
-      maxOutputTokens: 4096,
-    })
+    const keyCount = Math.max(1, getAdminKeyCount())
+    let rawReply = ""
+    let lastErr: any = null
+    for (let k = 0; k < keyCount; k++) {
+      try {
+        const client = getRotatedAdminClient(k)
+        const model = client.getGenerativeModel({
+          model: "gemini-2.5-flash",
+          systemInstruction: system,
+          generationConfig: { temperature: 0.5, maxOutputTokens: 4096 },
+        })
+        const res = await model.generateContent(`Question de l'élève sur le forum :\n\n${postContent}`)
+        rawReply = res.response.text()
+        if (rawReply && rawReply.trim()) break
+      } catch (err) {
+        lastErr = err
+      }
+    }
+    if (!rawReply) {
+      throw lastErr || new Error("Impossible de générer la réponse IA.")
+    }
     const cleaned = ContentValidator.sanitizeContent(
-      latexPreprocessor.normalizeDelimiters(res.text)
+      latexPreprocessor.normalizeDelimiters(rawReply)
     ).sanitized
     return { data: cleaned }
   } catch (error: any) {

@@ -36,7 +36,6 @@ import {
   ZoomIn,
   ZoomOut,
   Download,
-  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { InlineLatex } from "@/components/inline-latex";
@@ -81,7 +80,6 @@ export function FichesList({
     useState<PedagogicalSheet | null>(null);
   const [previewZoom, setPreviewZoom] = useState(75);
   const [isDownloading, setIsDownloading] = useState(false);
-  const [isRewriting, setIsRewriting] = useState(false);
   const [downloadFields, setDownloadFields] = useState({
     teacherName: "",
     schoolName: "",
@@ -201,6 +199,7 @@ export function FichesList({
     const upper = raw.toUpperCase();
     if (upper in Stream) return upper as Stream;
     if (/TC\s*SCIENTIFIQUE|TCSF|SCIENCES/i.test(raw)) return Stream.TC_SCIENCES;
+    if (/TC\s*TECH/i.test(raw)) return Stream.TC_TECHNOLOGIE;
     if (/TC\s*LETTRES/i.test(raw)) return Stream.TC_LETTRES;
     if (/MATHS?\s*B/i.test(raw)) return Stream.SC_MATH_B;
     if (/MATHS?\s*A/i.test(raw)) return Stream.SC_MATH_A;
@@ -224,7 +223,19 @@ export function FichesList({
     if (cycle === "LYCEE" && !fiche.gradeLevel.startsWith("LYCEE"))
       return false;
     if (level !== "ALL" && fiche.gradeLevel !== level) return false;
-    if (stream !== "ALL" && fiche.stream !== stream) return false;
+    if (stream !== "ALL") {
+      const normalized = normalizeStreamForOP(fiche.stream);
+      const spec = getOfficialLessonSpec(
+        fiche.gradeLevel,
+        normalized,
+        fiche.lessonTitle || "",
+      );
+      const matchesStream =
+        fiche.stream === stream ||
+        normalized === stream ||
+        Boolean(spec?.streams?.includes(stream as Stream));
+      if (!matchesStream) return false;
+    }
     if (semester !== "ALL" && fiche.semester.toString() !== semester)
       return false;
     return true;
@@ -299,59 +310,6 @@ export function FichesList({
       console.error(error);
     } finally {
       setIsDeleting(false);
-    }
-  };
-
-  const handleRewriteAllFiches = async () => {
-    if (
-      !window.confirm(
-        "Réécrire toutes les fiches Collège/Lycée avec le nouveau format officiel et les figures GeoGebra ?",
-      )
-    ) {
-      return;
-    }
-
-    setIsRewriting(true);
-    try {
-      let totalRewritten = 0;
-      let totalFailed = 0;
-
-      for (;;) {
-        const response = await fetch("/api/admin/fiches/rewrite-all?limit=5", {
-          method: "POST",
-        });
-        const responseText = await response.text();
-        let result: any;
-        try {
-          result = JSON.parse(responseText);
-        } catch {
-          throw new Error(
-            responseText.includes("<!DOCTYPE")
-              ? "Le serveur a retourné une erreur 500. Consultez les logs Vercel."
-              : "Réponse serveur invalide.",
-          );
-        }
-        if (!response.ok)
-          throw new Error(result.error || "Impossible de réécrire les fiches.");
-
-        totalRewritten += result.rewritten || 0;
-        totalFailed += result.failed || 0;
-
-        if (!result.remaining || result.remaining <= 0) break;
-        await new Promise((resolve) => window.setTimeout(resolve, 500));
-      }
-
-      toast.success(`${totalRewritten} fiche(s) réécrite(s)`);
-      if (totalFailed > 0) {
-        toast.warning(`${totalFailed} fiche(s) n'ont pas pu être réécrites`);
-      }
-      router.refresh();
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Erreur lors de la réécriture",
-      );
-    } finally {
-      setIsRewriting(false);
     }
   };
 
@@ -435,23 +393,6 @@ export function FichesList({
             <SelectItem value="2">Semestre 2</SelectItem>
           </SelectContent>
         </Select>
-
-        {isAdmin && (
-          <Button
-            variant="default"
-            size="sm"
-            onClick={handleRewriteAllFiches}
-            disabled={isRewriting}
-            className="ml-auto"
-          >
-            <RefreshCw
-              className={`h-4 w-4 mr-2 ${isRewriting ? "animate-spin" : ""}`}
-            />
-            {isRewriting
-              ? "Réécriture en cours..."
-              : "Réécrire toutes les fiches"}
-          </Button>
-        )}
 
         {(cycle !== "ALL" ||
           level !== "ALL" ||

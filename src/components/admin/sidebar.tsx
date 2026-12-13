@@ -14,15 +14,13 @@ import {
   Mail,
   Megaphone,
   MessageSquare,
-  Video,
-  ShieldCheck
+  Video
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ReportsBadge } from "./reports-badge"
 
 const navigation = [
   { name: "Vue d'ensemble", href: "/admin", icon: LayoutDashboard },
-  { name: "Ministre IA", href: "/admin/ai-minister", icon: ShieldCheck },
   { name: "Leçons", href: "/admin/lessons", icon: BookOpen },
   { name: "Exercices", href: "/admin/exercises", icon: Dumbbell },
   { name: "Examens", href: "/admin/exams", icon: FileText },

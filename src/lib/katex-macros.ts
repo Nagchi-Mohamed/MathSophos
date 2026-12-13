@@ -1,0 +1,16 @@
+export const FICHE_KATEX_MACROS: Record<string, string> = {
+  "\\ch": "\\operatorname{ch}",
+  "\\sh": "\\operatorname{sh}",
+  "\\th": "\\operatorname{th}",
+  "\\tg": "\\operatorname{tg}",
+  "\\cotg": "\\operatorname{cotg}",
+  "\\cotan": "\\operatorname{cotan}",
+  "\\card": "\\operatorname{card}",
+  "\\Card": "\\operatorname{Card}",
+  "\\vect": "\\operatorname{Vect}",
+  "\\Vect": "\\operatorname{Vect}",
+  "\\rg": "\\operatorname{rg}",
+  "\\im": "\\operatorname{Im}",
+  "\\pgcd": "\\operatorname{PGCD}",
+  "\\ppmc": "\\operatorname{PPMC}",
+};

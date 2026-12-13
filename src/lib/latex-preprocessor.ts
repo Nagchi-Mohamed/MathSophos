@@ -105,7 +105,7 @@ export const latexPreprocessor = {
     let lastIndex = 0;
 
     // Find all existing math delimiters
-    const mathRegex = /(\$\$[\s\S]*?\$\$|\$[^\$]+?\$|\\$$[\s\S]*?\\$$|\\$$[^\\$$]+?\\$$)/g;
+    const mathRegex = /(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g;
     let match;
 
     while ((match = mathRegex.exec(content)) !== null) {

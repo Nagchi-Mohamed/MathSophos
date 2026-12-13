@@ -63,7 +63,8 @@ type GeoObj =
   | { type: "number"; value: number }
   | { type: "line"; kind: "line" | "segment" | "ray"; p1: { x: number; y: number }; p2: { x: number; y: number }; fromName?: string; toName?: string }
   | { type: "circle"; center: { x: number; y: number }; radius: number; centerName?: string }
-  | { type: "vector"; p1: { x: number; y: number }; p2: { x: number; y: number }; fromName?: string; toName?: string };
+  | { type: "vector"; p1: { x: number; y: number }; p2: { x: number; y: number }; fromName?: string; toName?: string }
+  | { type: "void" };
 
 /** Splits top-level comma-separated arguments respecting nested () and []. */
 function splitTopLevelArgs(inner: string): string[] {
@@ -311,7 +312,7 @@ export function compileGeoGebraCommands(
             fromName: a.name,
             toName: b.name,
           };
-          if (!assignedName) segments.push(seg);
+          segments.push(seg);
           return { type: "line", kind: "segment", p1: seg.p1, p2: seg.p2, fromName: a.name, toName: b.name };
         }
         return null;
@@ -474,14 +475,14 @@ export function compileGeoGebraCommands(
           const c = asPoint(0);
           if (c && evalArgs[1]?.type === "number") {
             const circ: GeoGebraCircle = { center: c, centerName: c.name, radius: evalArgs[1].value };
-            if (!assignedName) circles.push(circ);
+            circles.push(circ);
             return { type: "circle", center: c, radius: evalArgs[1].value, centerName: c.name };
           }
           const p = asPoint(1);
           if (c && p) {
             const r = Math.hypot(p.x - c.x, p.y - c.y);
             const circ: GeoGebraCircle = { center: c, centerName: c.name, radius: r };
-            if (!assignedName) circles.push(circ);
+            circles.push(circ);
             return { type: "circle", center: c, radius: r, centerName: c.name };
           }
         } else if (evalArgs.length === 3) {
@@ -498,7 +499,7 @@ export function compileGeoGebraCommands(
               const uy = (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d;
               const r = Math.hypot(a.x - ux, a.y - uy);
               const circ: GeoGebraCircle = { center: { x: ux, y: uy }, radius: r };
-              if (!assignedName) circles.push(circ);
+              circles.push(circ);
               return { type: "circle", center: circ.center, radius: r };
             }
           }
@@ -517,6 +518,7 @@ export function compileGeoGebraCommands(
         }
         if (names.length >= 3) {
           polygons.push({ points: names });
+          return { type: "void" };
         }
         return null;
       }
@@ -634,9 +636,22 @@ export function compileGeoGebraCommands(
               rightAngles.push({ a: a.name, vertex: v.name, c: c.name });
             }
           }
+          return { type: "void" };
         }
         return null;
       }
+
+      case "showaxes":
+      case "showgrid":
+      case "setcolor":
+      case "setfilling":
+      case "setpointsize":
+      case "setlinethickness":
+      case "setlinestyle":
+      case "setlabelmode":
+      case "showlabel":
+      case "setcaption":
+        return { type: "void" };
 
       default:
         return null;

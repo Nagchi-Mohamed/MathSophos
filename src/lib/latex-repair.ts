@@ -488,12 +488,18 @@ export function formatFicheHtmlText(content: string): string {
   const svgBlocks: string[] = [];
   let prepped = repairCorruptedLatex(content)
     .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:\s*[\s\S]*?\]\](?:\s*-->)?/gi, "");
-  // Render ```mathfigure``` blocks to crisp vector <figure><svg> and protect them from <br> injection
-  prepped = convertMathFigureBlocksToHtml(prepped).replace(/<figure[\s\S]*?<\/figure>/g, (m) => {
-    const idx = svgBlocks.length;
-    svgBlocks.push(m);
-    return `__MS_FICHE_SVG_${idx}__`;
-  });
+  // Render ```mathfigure``` blocks to crisp vector <figure><svg> and protect them + HTML tables/lists from <br> injection
+  prepped = convertMathFigureBlocksToHtml(prepped)
+    .replace(/<figure[\s\S]*?<\/figure>/g, (m) => {
+      const idx = svgBlocks.length;
+      svgBlocks.push(m);
+      return `__MS_FICHE_SVG_${idx}__`;
+    })
+    .replace(/<(table|ul|ol)\b[\s\S]*?<\/\1>/gi, (m) => {
+      const idx = svgBlocks.length;
+      svgBlocks.push(m);
+      return `__MS_FICHE_SVG_${idx}__`;
+    });
 
   let text = prepped
     // Strip backticks around inline or display math: `$x$` -> $x$
@@ -520,8 +526,6 @@ export function formatFicheHtmlText(content: string): string {
     .replace(/\\underline\{([^}]+)\}/g, "<u>$1</u>")
     // Spacing
     .replace(/\\(smallskip|medskip|bigskip)/g, "<br>")
-    .replace(/\\quad/g, "&nbsp;&nbsp;")
-    .replace(/\\qquad/g, "&nbsp;&nbsp;&nbsp;&nbsp;")
     // Center environment
     .replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, '<div class="text-center my-2">$1</div>')
     // Itemize & Enumerate environments
@@ -537,18 +541,32 @@ export function formatFicheHtmlText(content: string): string {
     .replace(/\\(noindent|leavevmode)/g, "");
 
   // Format Markdown bold, italic & bullets strictly OUTSIDE math delimiters
-  const parts = text.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g);
-  text = parts
-    .map((part, idx) => {
-      if (idx % 2 === 1) return part; // untouched math segment
-      return part
-        .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
-        .replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g, "<em>$1</em>")
-        .replace(/^\s*[-•]\s+/gm, "• ")
-        .replace(/\n\n+/g, "<br><br>")
-        .replace(/\n/g, "<br>");
-    })
-    .join("");
+  const mathSegments: string[] = [];
+  let maskedText = text.replace(
+    /(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g,
+    (m) => {
+      const idx = mathSegments.length;
+      mathSegments.push(m);
+      return `__MS_MATH_${idx}__`;
+    }
+  );
+  maskedText = maskedText
+    .replace(/\\quad/g, "&nbsp;&nbsp;")
+    .replace(/\\qquad/g, "&nbsp;&nbsp;&nbsp;&nbsp;")
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(?<![*\w])\*([^*\n]+)\*(?![*\w])/g, "<em>$1</em>")
+    .replace(/^\s*[-•]\s+/gm, "• ")
+    .replace(/\n\n+/g, "<br><br>")
+    .replace(/\n/g, "<br>");
 
-  return text.replace(/__MS_FICHE_SVG_(\d+)__/g, (_, idx) => svgBlocks[Number(idx)] || "");
+  text = maskedText.replace(
+    /__MS_MATH_(\d+)__/g,
+    (_, idx) => mathSegments[Number(idx)] || ""
+  );
+
+  const restored = text.replace(/__MS_FICHE_SVG_(\d+)__/g, (_, idx) => svgBlocks[Number(idx)] || "");
+  return restored.replace(
+    /<div class="(fiche-fig-(?:row|grid-2))">([\s\S]*?)<\/div>/g,
+    (_m, cls, inner) => `<div class="${cls}">${String(inner).replace(/(?:<br\s*\/?>|\s)+(?=<figure)|(?<=<\/figure>)(?:<br\s*\/?>|\s)+/gi, "")}</div>`
+  );
 }

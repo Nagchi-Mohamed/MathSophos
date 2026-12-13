@@ -1,110 +1,119 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useCallback } from "react"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Textarea } from "@/components/ui/textarea"
-import { AlertCircle, CheckCircle2 } from "lucide-react"
-import { FicheContentStep } from "@/actions/fiches"
+import { useState, useEffect } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Textarea } from "@/components/ui/textarea";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { FicheContentStep, FicheSession } from "@/actions/fiches";
 
-// Helper to extract JSON from potential text/markdown
 const extractJson = (input: string) => {
-  let clean = input.trim()
-  // Try to find markdown code blocks
-  const match = clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/)
+  const clean = input.trim();
+  const match = clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
   if (match) {
-    return match[1]
+    return match[1];
   }
-  // Try to find start of JSON array
-  const startArr = clean.indexOf('[')
+  const startArr = clean.indexOf("[");
   if (startArr !== -1) {
-    const lastArr = clean.lastIndexOf(']')
+    const lastArr = clean.lastIndexOf("]");
     if (lastArr > startArr) {
-      return clean.substring(startArr, lastArr + 1)
+      return clean.substring(startArr, lastArr + 1);
     }
   }
-  return clean
-}
+  return clean;
+};
 
-// Helper to fix common JSON escaping issues in LaTeX content
 const sanitizeJsonString = (str: string) => {
-  // Simple approach: double-escape single backslashes that are NOT valid JSON escapes
   return str.replace(/\\([a-zA-Z])/g, (match, letter) => {
-    const validEscapes = ['n', 't', 'r', 'b', 'f', 'u']
+    const validEscapes = ["n", "t", "r", "b", "f", "u"];
     if (validEscapes.includes(letter)) {
-      return match
+      return match;
     }
-    return '\\\\' + letter
-  })
-}
+    return "\\\\" + letter;
+  });
+};
 
 interface FicheJsonEditorProps {
-  steps: FicheContentStep[]
-  onStepsChange: (steps: FicheContentStep[]) => void
-  onValidityChange: (isValid: boolean) => void
+  steps: Array<FicheSession | FicheContentStep>;
+  onStepsChange: (steps: any[]) => void;
+  onValidityChange: (isValid: boolean) => void;
 }
 
-export function FicheJsonEditor({ steps, onStepsChange, onValidityChange }: FicheJsonEditorProps) {
-  // Initialize with formatted JSON
-  // We use a ref to track if we should update from props (only on mount or external reset)
-  const [jsonContent, setJsonContent] = useState(() => JSON.stringify(steps, null, 2))
-  const [status, setStatus] = useState<'valid' | 'error'>('valid')
-  const [errorMsg, setErrorMsg] = useState("")
+export function FicheJsonEditor({
+  steps,
+  onStepsChange,
+  onValidityChange,
+}: FicheJsonEditorProps) {
+  const [jsonContent, setJsonContent] = useState(() =>
+    JSON.stringify(steps, null, 2)
+  );
+  const [status, setStatus] = useState<"valid" | "error">("valid");
+  const [errorMsg, setErrorMsg] = useState("");
 
-  // Validate and parse on content change
   useEffect(() => {
     if (!jsonContent.trim()) {
-      // Empty is valid-ish? Or error? Let's say valid empty array if desired, or just nothing.
-      // But steps=[] is valid.
-      // If user clears everything, assume []
       if (jsonContent === "") {
-        onStepsChange([])
-        onValidityChange(true)
-        setStatus('valid')
+        onStepsChange([]);
+        onValidityChange(true);
+        setStatus("valid");
       }
-      return
+      return;
     }
 
     try {
-      let cleaned = extractJson(jsonContent)
-      let parsed: any
+      const cleaned = extractJson(jsonContent);
+      let parsed: any;
       try {
-        parsed = JSON.parse(cleaned)
-      } catch (e) {
-        // Try sanitizing
-        const fixed = sanitizeJsonString(cleaned)
-        parsed = JSON.parse(fixed)
+        parsed = JSON.parse(cleaned);
+      } catch {
+        const fixed = sanitizeJsonString(cleaned);
+        parsed = JSON.parse(fixed);
       }
 
       if (!Array.isArray(parsed)) {
-        throw new Error("Le contenu doit être un tableau d'étapes (JSON Array)")
+        throw new Error(
+          "Le contenu doit être un tableau de séances (JSON Array)"
+        );
       }
 
-      // Validate items structure (loose check)
       parsed.forEach((item, idx) => {
-        if (!item.type || !item.content) {
-          throw new Error(`Élément ${idx + 1}: 'type' et 'content' sont requis`)
+        const hasModern =
+          item &&
+          typeof item === "object" &&
+          (item.title ||
+            item.planification ||
+            item.tissageEvaluation !== undefined ||
+            item.cours !== undefined ||
+            item.exercicesRows);
+        const hasLegacy =
+          item &&
+          typeof item === "object" &&
+          ((item.type && item.content) ||
+            item.demarche !== undefined ||
+            item.traceEcrite !== undefined);
+        if (!hasModern && !hasLegacy) {
+          throw new Error(
+            `Élément ${idx + 1}: structure de séance invalide (title / cours / tissageEvaluation requis)`
+          );
         }
-      })
+      });
 
-      // Success
-      setStatus('valid')
-      setErrorMsg("")
-      onValidityChange(true)
+      setStatus("valid");
+      setErrorMsg("");
+      onValidityChange(true);
 
-      // Inject IDs if missing
-      const newSteps = parsed.map((s: any) => ({
+      const newSteps = parsed.map((s: any, idx: number) => ({
         ...s,
-        id: s.id || crypto.randomUUID()
-      }))
+        id: s.id || `session-${idx + 1}`,
+      }));
 
-      onStepsChange(newSteps)
-
+      onStepsChange(newSteps);
     } catch (e: any) {
-      setStatus('error')
-      setErrorMsg(e.message || "Erreur de syntaxe JSON")
-      onValidityChange(false)
+      setStatus("error");
+      setErrorMsg(e.message || "Erreur de syntaxe JSON");
+      onValidityChange(false);
     }
-  }, [jsonContent])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jsonContent]);
 
   return (
     <div className="space-y-4">
@@ -113,10 +122,10 @@ export function FicheJsonEditor({ steps, onStepsChange, onValidityChange }: Fich
           value={jsonContent}
           onChange={(e) => setJsonContent(e.target.value)}
           className="font-mono text-xs border-0 resize-none p-4 h-full w-full focus-visible:ring-0 rounded-none"
-          placeholder="[{ 'type': 'Exemple', 'content': '...' }]"
+          placeholder='[{ "kind": "seance", "title": "la séance 1", "planification": [...], "tissageEvaluation": "...", "cours": "..." }]'
         />
         <div className="absolute top-4 right-4 pointer-events-none">
-          {status === 'valid' ? (
+          {status === "valid" ? (
             <CheckCircle2 className="w-5 h-5 text-green-500 bg-background rounded-full" />
           ) : (
             <AlertCircle className="w-5 h-5 text-red-500 bg-background rounded-full" />
@@ -124,7 +133,7 @@ export function FicheJsonEditor({ steps, onStepsChange, onValidityChange }: Fich
         </div>
       </div>
 
-      {status === 'error' && (
+      {status === "error" && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Erreur JSON</AlertTitle>
@@ -132,15 +141,16 @@ export function FicheJsonEditor({ steps, onStepsChange, onValidityChange }: Fich
         </Alert>
       )}
 
-      {status === 'valid' && (
+      {status === "valid" && (
         <Alert className="border-green-500 bg-green-50 dark:bg-green-950/30">
           <CheckCircle2 className="h-4 w-4 text-green-600" />
           <AlertTitle className="text-green-600">JSON valide</AlertTitle>
           <AlertDescription className="text-green-600 text-xs">
-            Les modifications sont synchronisées. Vous pouvez enregistrer la fiche.
+            Les modifications sont synchronisées. Vous pouvez enregistrer la
+            fiche.
           </AlertDescription>
         </Alert>
       )}
     </div>
-  )
+  );
 }
