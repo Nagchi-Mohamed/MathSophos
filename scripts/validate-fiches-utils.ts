@@ -157,6 +157,15 @@ export function validateFicheRecord(fiche: FicheSeedRecord): ValidationIssue[] {
           ...validateTextBlock(s.continuation.notes || "", label, `${sLoc}.continuation.notes`)
         );
       }
+      if (Array.isArray(s.continuations)) {
+        s.continuations.forEach((cont, cIdx) => {
+          issues.push(
+            ...validateTextBlock(cont.tissageEvaluation || "", label, `${sLoc}.continuations[${cIdx}].tissageEvaluation`),
+            ...validateTextBlock(cont.cours || "", label, `${sLoc}.continuations[${cIdx}].cours`),
+            ...validateTextBlock(cont.notes || "", label, `${sLoc}.continuations[${cIdx}].notes`)
+          );
+        });
+      }
     }
   });
 

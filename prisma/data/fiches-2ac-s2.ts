@@ -250,6 +250,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "• Si $a \\le b$ et **$k < 0$**, alors $ka \\ge kb$ (**l'ordre change de sens**).\n" +
             "• *Conséquence ($k = -1$) :* Si $a \\le b$, alors **$-a \\ge -b$**.",
           `${green("Exemple résolu :")} Si $x \\ge 3$, comme $-4 < 0$, on a $-4x \\le -4 \\times 3 = -12$, puis en ajoutant $7$ : $-4x + 7 \\le -5$.`,
+          `${green("Démonstration (Règle de multiplication) :")} $ka - kb = k(a - b)$. Si $a \\le b$, alors $a - b \\le 0$.\n` +
+            "• Si $k > 0$, le produit $k(a - b) \\le 0$, d'où $ka \\le kb$.\n" +
+            "• Si $k < 0$, le produit $k(a - b) \\ge 0$ (produit de deux nombres négatifs), d'où $ka \\ge kb$.",
         ].join("<br><br>"),
         notes: "",
       },
@@ -282,6 +285,19 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "• En additionnant $-3 \\le x \\le 2$ et $-4 < -y < -1$, on obtient : **$-7 < x - y < 1$**.",
         ].join("<br><br>"),
         notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application 2 :")} Encadrer $3x - 2y$ sachant que $-2 \\le x \\le 4$ et $-5 \\le y \\le -1$.`,
+            `${red("Application 3 :")} Donner les valeurs approchées par défaut et par excès à $0{,}1$ près de $\\frac{22}{7}$, puis un encadrement d'amplitude $0{,}01$.`,
+          ].join("<br><br>"),
+          cours: [
+            `${green("Propriété (Addition d'encadrements et encadrement d'un opposé) :")}\n` +
+              "• Si $a \\le x \\le b$ et $c \\le y \\le d$, alors **$a + c \\le x + y \\le b + d$**.\n" +
+              "• Si $c \\le y \\le d$, alors **$-d \\le -y \\le -c$**, puis **$a - d \\le x - y \\le b - c$**.",
+            `${green("Remarque :")} Lorsque l'une des inégalités est stricte ($<$) et l'autre large ($\\le$), la somme donne une inégalité **stricte** ($<$).`,
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       makeExercicesSession(
         [
@@ -408,6 +424,21 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "Les parts sont donc **$120\\text{ DH}$**, **$240\\text{ DH}$** et **$180\\text{ DH}$** ($120 + 240 + 180 = 540$).",
         ].join("<br><br>"),
         notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application 2 :")} Résoudre dans $\\mathbb{Q}$ : $(3x - 1)^2 - (x + 2)^2 = 0$ et $\\frac{x - 1}{2} + \\frac{2x + 3}{5} = \\frac{x}{10}$.`,
+          ].join("<br><br>"),
+          cours: [
+            `${green("Remarque (Équations et géométrie) :")} En géométrie, après avoir résolu l'équation donnant $x$, on vérifie toujours que chaque longueur est **strictement positive** et respecte l'inégalité triangulaire.`,
+            '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10.5px;text-align:center;">' +
+              '<tr style="background:#dbeafe;"><th>Type d\'équation</th><th>Méthode clé</th><th>Exemple</th></tr>' +
+              "<tr><td>$ax + b = cx + d$</td><td>Regrouper $x$ et constantes</td><td>$5x - 2 = 3x + 8 \\implies x = 5$</td></tr>" +
+              "<tr><td>Fractions</td><td>Dénominateur commun</td><td>$\\frac{x}{2} + \\frac{x}{3} = 5 \\implies 3x + 2x = 30 \\implies x = 6$</td></tr>" +
+              "<tr><td>Degré 2 factorisable</td><td>Factoriser puis produit nul</td><td>$x^2 - 9 = 0 \\implies (x-3)(x+3) = 0$</td></tr>" +
+              "</table>",
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       makeExercicesSession(
         [
@@ -818,6 +849,19 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "$V = \\frac{1}{3} \\times 36 \\times 4 = 48\\text{ cm}^3$ et $\\mathcal{A}_L = 4 \\times \\frac{6 \\times 5}{2} = 60\\text{ cm}^2$.",
         ].join("<br><br>"),
         notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application 2 :")} Un patron de cône de révolution est un secteur circulaire de rayon $g = 12\\text{ cm}$ et d'angle $\\alpha = 90^\\circ$.\n` +
+              "1) Calculer le rayon $R$ de la base de ce cône.\n" +
+              "2) En déduire sa hauteur $h$ (arrondie au mm) puis son aire latérale.",
+          ].join("<br><br>"),
+          cours: [
+            `${green("Démonstration (Angle $\\alpha$ du patron du cône) :")} Le secteur circulaire fait partie d'un disque complet de rayon $g$ dont le périmètre est $2\\pi g$ (pour $360^\\circ$). L'arc du secteur doit épouser le disque de base de périmètre $2\\pi R$. Par proportionnalité :\n` +
+              "$$\\frac{\\alpha}{360^\\circ} = \\frac{2\\pi R}{2\\pi g} = \\frac{R}{g} \\implies \\alpha = \\frac{360 \\times R}{g}$$",
+            `${green("Remarque :")} La hauteur d'une pyramide régulière à base carrée de côté $c$ et d'arête latérale $a$ vérifie deux triangles rectangles utiles en 2AC : $SO^2 + OM^2 = SM^2$ ($OM = \\frac{c}{2}$) et $SO^2 + OA^2 = SA^2$ ($OA = \\frac{c\\sqrt{2}}{2}$).`,
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       makeExercicesSession(
         [
@@ -884,6 +928,13 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
           `${green("Indicateurs cumulés et fréquences :")}\n` +
             "• **Effectif cumulé croissant (ECC) :** somme des effectifs des valeurs $\\le x_i$.\n" +
             "• **Fréquence :** $f_i = \\frac{n_i}{N}$ (en pourcentage : $\\frac{n_i}{N} \\times 100\\%$). Toujours $\\sum f_i = 1$ et $\\text{FCC} = \\frac{\\text{ECC}}{N}$.",
+          '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10.5px;text-align:center;">' +
+            '<tr style="background:#dbeafe;"><th>Note $x_i$</th><td>$8$</td><td>$10$</td><td>$12$</td><td>$14$</td><td>$16$</td><td><b>Total</b></td></tr>' +
+            "<tr><td><b>Effectif $n_i$</b></td><td>$3$</td><td>$5$</td><td>$7$</td><td>$3$</td><td>$2$</td><td><b>$20$</b></td></tr>" +
+            "<tr><td><b>ECC</b></td><td>$3$</td><td>$8$</td><td>$15$</td><td>$18$</td><td>$20$</td><td>—</td></tr>" +
+            "<tr><td><b>Fréquence $f_i$</b></td><td>$0{,}15$</td><td>$0{,}25$</td><td>$0{,}35$</td><td>$0{,}15$</td><td>$0{,}10$</td><td><b>$1$</b></td></tr>" +
+            "<tr><td><b>Pourcentage</b></td><td>$15\\%$</td><td>$25\\%$</td><td>$35\\%$</td><td>$15\\%$</td><td>$10\\%$</td><td><b>$100\\%$</b></td></tr>" +
+            "</table>",
         ].join("<br><br>"),
         notes: "",
       },
@@ -926,6 +977,22 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "$$\\alpha_i = \\frac{n_i}{N} \\times 360^\\circ = f_i \\times 360^\\circ$$",
         ].join("<br><br>"),
         notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application 2 (Regroupement en classes) :")} Dans un contrôle, les $40$ notes sont réparties ainsi : $[0;5[$ ($4$), $[5;10[$ ($10$), $[10;15[$ ($18$), $[15;20]$ ($8$).\n` +
+              "1) Calculer les centres de classes et estimer la moyenne de la classe.\n" +
+              "2) Calculer l'effectif cumulé des élèves ayant moins de $10$, puis le pourcentage de ceux ayant au moins $10$.",
+          ].join("<br><br>"),
+          cours: [
+            `${green("Exemple résolu (Diagramme circulaire et classes) :")} Pour le club de $40$ élèves :\n` +
+              "• $12$ ans ($10$) : $\\alpha_1 = \\frac{10}{40}\\times 360^\\circ = 90^\\circ$ ; $13$ ans ($16$) : $\\alpha_2 = 144^\\circ$ ;\n" +
+              "• $14$ ans ($8$) : $\\alpha_3 = 72^\\circ$ ; $15$ ans ($6$) : $\\alpha_4 = 54^\\circ$ (Total : $90+144+72+54 = 360^\\circ$).",
+            `${green("Remarques :")}\n` +
+              "• La somme de toutes les fréquences vaut toujours **$1$** (ou **$100\\%$**) et la somme des angles d'un diagramme circulaire vaut **$360^\\circ$** (ou $180^\\circ$ pour un semi-circulaire).\n" +
+              "• Pour une série continue en classes de même amplitude, la hauteur des rectangles de l'histogramme est proportionnelle à l'effectif.",
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       makeExercicesSession(
         [

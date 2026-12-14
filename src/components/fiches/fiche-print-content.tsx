@@ -85,11 +85,8 @@ type NormalizedSession = {
   tissageEvaluation: string;
   cours: string;
   notes: string;
-  continuation?: {
-    tissageEvaluation?: string;
-    cours?: string;
-    notes?: string;
-  };
+  continuation?: FicheSessionContinuation;
+  continuations?: FicheSessionContinuation[];
   exercicesRows: PlanificationRow[];
   // Legacy fields
   demarche: string;
@@ -97,11 +94,18 @@ type NormalizedSession = {
   evaluation: string;
 };
 
+type FicheSessionContinuation = {
+  tissageEvaluation?: string;
+  cours?: string;
+  notes?: string;
+};
+
 type LandscapePageItem =
   | {
       type: "seance";
       session: NormalizedSession;
       isContinuation: boolean;
+      continuationData?: FicheSessionContinuation;
     }
   | {
       type: "exercices";
@@ -155,6 +159,9 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           cours: item.cours || "",
           notes: item.notes || "",
           continuation: item.continuation,
+          continuations: Array.isArray(item.continuations)
+            ? item.continuations
+            : undefined,
           exercicesRows: Array.isArray(item.exercicesRows) ? item.exercicesRows : [],
           demarche: item.demarche || item.content || "",
           traceEcrite: item.traceEcrite || item.content || "",
@@ -249,6 +256,19 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
               type: "seance",
               session,
               isContinuation: true,
+              continuationData: session.continuation,
+            });
+          }
+          if (Array.isArray(session.continuations)) {
+            session.continuations.forEach((cont) => {
+              if (cont && (cont.tissageEvaluation || cont.cours || cont.notes)) {
+                landscapePages.push({
+                  type: "seance",
+                  session,
+                  isContinuation: true,
+                  continuationData: cont,
+                });
+              }
             });
           }
         }
@@ -611,9 +631,14 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           @page portrait-page { size: A4 portrait; margin: 0 !important; }
           @page landscape-page { size: A4 landscape; margin: 0 !important; }
 
-          html, body {
+          body:has(.fiche-document-root) > *:not(:has(.fiche-document-root)):not(.fiche-document-root) {
+            display: none !important;
+          }
+
+          html, html body, body > div, div:has(> .fiche-document-root) {
             width: auto !important;
             min-height: 0 !important;
+            height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
@@ -622,21 +647,29 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
             print-color-adjust: exact !important;
           }
 
+          .fiche-document-root {
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+
           .a4-page-sheet {
             width: 210mm !important;
-            height: 297mm !important;
-            min-height: 297mm !important;
-            max-height: 297mm !important;
+            height: 296mm !important;
+            min-height: 296mm !important;
+            max-height: 296mm !important;
             margin: 0 !important;
             padding: 12mm 12mm 10mm 12mm !important;
             box-shadow: none !important;
             border: none !important;
             border-radius: 0 !important;
-            page-break-after: always !important;
-            break-after: page !important;
             page-break-inside: avoid !important;
             break-inside: avoid !important;
             overflow: hidden !important;
+          }
+
+          .a4-page-sheet + .a4-page-sheet {
+            page-break-before: always !important;
+            break-before: page !important;
           }
 
           .a4-page-sheet.page-portrait {
@@ -646,15 +679,10 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           .a4-page-sheet.page-landscape {
             page: landscape-page;
             width: 297mm !important;
-            height: 210mm !important;
-            min-height: 210mm !important;
-            max-height: 210mm !important;
+            height: 209mm !important;
+            min-height: 209mm !important;
+            max-height: 209mm !important;
             padding: 7mm 8mm 6mm 8mm !important;
-          }
-
-          .a4-page-sheet:last-child {
-            page-break-after: auto !important;
-            break-after: auto !important;
           }
         }
       `}</style>
@@ -860,7 +888,8 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
         const pageNumber = 2 + pageIdx;
 
         if (item.type === "seance") {
-          const { session, isContinuation } = item;
+          const { session, isContinuation, continuationData } = item;
+          const activeCont = continuationData || session.continuation;
           const rows: PlanificationRow[] =
             session.planification && session.planification.length > 0
               ? session.planification
@@ -891,13 +920,13 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
                 ];
 
           const tissageContent = isContinuation
-            ? session.continuation?.tissageEvaluation || ""
+            ? activeCont?.tissageEvaluation || ""
             : session.tissageEvaluation || "";
           const coursContent = isContinuation
-            ? session.continuation?.cours || ""
+            ? activeCont?.cours || ""
             : session.cours || "";
           const notesContent = isContinuation
-            ? session.continuation?.notes || ""
+            ? activeCont?.notes || ""
             : session.notes || "";
 
           return (

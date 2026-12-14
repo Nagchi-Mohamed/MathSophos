@@ -2,7 +2,6 @@ import { EducationalLevel } from "@prisma/client";
 import {
   FicheSeedRecord,
   TOOLS_LYCEE,
-  blue,
   ggbBlock,
   green,
   makeExercicesSession,
@@ -41,57 +40,32 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          warmup: "- Quelle est la somme de $1 + 2 + \\dots + 10$ et le 5e terme de $v_n = 3\\times 2^n$ ?",
+          warmup: "- Rappeler le terme général d'une suite arithmétique et d'une suite géométrique",
           tissageEnseignant:
-            "- Consolider les formules de terme général et somme des suites arithmétiques/géométriques\n- Introduire les limites usuelles ($n^p$, $\\frac{1}{n^p}$, $q^n$) et le calcul de limite d'un quotient de polynômes en $n$",
-          tracesEnseignant: `- Présenter le cours :\n${red("I. Rappels et limites des suites usuelles :")}`,
-          evalEnseignant: "- Faire calculer des limites de suites rationnelles simples et de $q^n$",
+            "- Consolider terme général et somme (suites arithmétiques et géométriques)\n- Calculer les limites en $+\\infty$ ($n, n^2, \\frac{1}{n}, q^n$) et traiter une suite $u_{n+1} = au_n + b$ guidée par suite auxiliaire $v_n$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Rappels et limites de suites de référence :")}\n${red("II. Étude guidée de $u_{n+1} = au_n + b$ :")}`,
+          evalEnseignant:
+            "- Faire résoudre un exercice type Examen National Lettres sur $u_{n+1} = au_n + b$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Calculer la limite quand $n \\to +\\infty$ de :\n` +
-            "1) $u_n = 3n - 5$ ; $\\quad$ 2) $v_n = \\left(\\frac{1}{2}\\right)^n + 4$ ; $\\quad$ 3) $w_n = \\frac{4n + 3}{2n - 1}$ ; $\\quad$ 4) $t_n = 2\\cdot 3^n - 5$.",
+          `${red("Activité :")} Soit $u_0 = 2$ et $u_{n+1} = \\frac{1}{2}u_n + 3$. On pose $v_n = u_n - 6$.\n` +
+            "1) Calculer $u_1$, $u_2$, $v_0$, puis montrer que $(v_n)$ est géométrique de raison $\\frac{1}{2}$.\n" +
+            "2) Exprimer $v_n$ puis $u_n$ en fonction de $n$, et calculer $\\lim_{n\\to +\\infty} u_n$.",
+          `${red("Application 1 :")} Calculer $\\lim_{n\\to+\\infty} (3n + 1)$, $\\lim_{n\\to+\\infty} \\frac{4n - 1}{2n + 5}$ et $\\lim_{n\\to+\\infty} \\left(\\left(\\frac{1}{3}\\right)^n + 2\\right)$.`,
         ].join("<br><br>"),
         cours: [
-          `${red("I. Rappels et limites en $+\\infty$ :")}`,
-          `${green("1) Limites usuelles ($p \\in \\mathbb{N}^*$) :")} $\\lim n^p = +\\infty$ ; $\\lim \\frac{1}{n^p} = 0$ ; $\\lim \\sqrt{n} = +\\infty$.\n` +
-            `${green("2) Limite de $q^n$ ($q > 0$) :")} Si $q > 1$, $\\lim q^n = +\\infty$ ; si $q = 1$, $\\lim q^n = 1$ ; si **$-1 < q < 1$**, **$\\lim q^n = 0$**.\n` +
-            `${green("3) Quotient de polynômes en $n$ :")} On met le terme de plus haut degré en facteur (même limite que le quotient des termes dominants).`,
-        ].join("<br><br>"),
-        notes: "",
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "3 h",
-        planification: makePlanif({
-          warmup: "- Comment exprimer $u_n$ si $v_n = u_n - 5$ est géométrique ?",
-          tissageEnseignant:
-            "- Traiter des exercices types du Bac Lettres avec $u_{n+1} = au_n + b$ et suite auxiliaire donnée dans l'énoncé\n- Calculer la limite finale en utilisant $\\lim q^n = 0$ ($|q| < 1$)",
-          tracesEnseignant: `- Présenter le cours :\n${red("II. Étude guidée d'une suite récurrente $u_{n+1} = a u_n + b$ :")}`,
-          evalEnseignant: "- Faire rédiger un exercice complet type Examen National 2BAC LSH",
-        }),
-        tissageEvaluation: [
-          `${red("Activité (Type National Lettres) :")} Soit $(u_n)$ définie par $u_0 = 2$ et $u_{n+1} = \\frac{1}{2}u_n + 3$.\n` +
-            "1) Calculer $u_1$ et $u_2$.\n" +
-            "2) On pose $v_n = u_n - 6$. Montrer que $(v_n)$ est géométrique de raison $\\frac{1}{2}$, puis exprimer $v_n$ et $u_n$ en fonction de $n$.\n" +
-            "3) Calculer $\\lim_{n\\to +\\infty} u_n$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Méthode d'étude d'une suite $u_{n+1} = au_n + b$ :")}`,
-          `${green("Étapes guidées :")}\n` +
-            "1. Exprimer $v_{n+1}$ en fonction de $u_{n+1}$, remplacer par $a u_n + b$ et factoriser par $a$ pour obtenir $v_{n+1} = a\\, v_n$.\n" +
-            "2. En déduire $v_n = v_0\\, a^n$, puis $u_n = v_n + c$.\n" +
-            "3. Conclure sur la limite de $u_n$ à l'aide de $\\lim a^n$.",
+          `${red("I. Limites de référence ($n \\to +\\infty$) :")}`,
+          "• $\\lim n = +\\infty$, $\\lim n^2 = +\\infty$, $\\lim \\frac{1}{n} = 0$, $\\lim \\frac{1}{n^2} = 0$.\n" +
+            "• **Pour $q^n$ :** si $q > 1$, $\\lim q^n = +\\infty$ ; si $-1 < q < 1$, **$\\lim q^n = 0$** ; si $q = 1$, $\\lim q^n = 1$.",
+          `${red("II. Suites arithmético-géométriques :")}`,
+          "• Pour $u_{n+1} = au_n + b$, on utilise la suite auxiliaire donnée $v_n = u_n - \\ell$, on montre $v_{n+1} = a v_n$, on écrit $v_n = v_0 a^n$, puis $u_n = \\ell + v_0 a^n$ et on passe à la limite.",
         ].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
         [
-          `${blue("Exercice 1 :")} Calculer $\\lim_{n\\to+\\infty} \\frac{3n^2 + 2n}{n^2 + 5}$ et $\\lim_{n\\to+\\infty} 5\\left(\\frac{2}{3}\\right)^n - 1$.`,
-          `${blue("Exercice 2 :")} $(u_n)$ est arithmétique avec $u_0 = 4, r = -2$ et $(v_n)$ géométrique avec $v_0 = 3, q = 1{,}5$. Calculer leurs limites en $+\\infty$.`,
-          `${blue("Exercice 3 :")} Soit $u_0 = 1$ et $u_{n+1} = \\frac{1}{3}u_n + 4$. Avec $v_n = u_n - 6$, trouver $u_n$ et $\\lim u_n$.`,
-          `${red("Points de vigilance :")} Veiller à ne pas traiter les suites adjacentes ni l'IAF (hors programme 2BAC Lettres).`,
+          `${red("1. Exercices d'application directe (Type National Lettres) :")}\n` +
+            "• **Exercice 1 :** Soit $(u_n)$ définie par $u_0 = 1$ et $u_{n+1} = \\frac{1}{3}u_n + 4$. Poser $v_n = u_n - 6$, montrer que $(v_n)$ est géométrique, trouver $u_n$, $\\lim u_n$ et $\\sum_{k=0}^n v_k$.",
         ].join("<br><br>")
       ),
     ],
@@ -121,53 +95,33 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h 30",
+        duration: "3 h",
         planification: makePlanif({
-          warmup: "- Quelle est la limite en $+\\infty$ et en $2^+$ de $\\frac{3x + 1}{x - 2}$ ?",
+          warmup: "- Dériver $f(x) = x^3 - 3x + 4$ et dresser le tableau de signes de $f'(x)$",
           tissageEnseignant:
-            "- Consolider calcul de limites, identification des asymptotes V et H et continuité intuitive\n- Réviser la dérivation des polynômes et quotients $\\frac{u}{v}$ et l'équation de tangente",
-          tracesEnseignant: `- Présenter le cours :\n${red("I. Limites, asymptotes et dérivation (révision consolidée) :")}`,
-          evalEnseignant: "- Faire trouver les asymptotes et dériver une fonction polynôme et une homographique",
+            "- Consolider limites aux bornes, asymptotes ($x = a, y = b$), dérivation ($u+v, ku, u/v$), tangente et point d'inflexion\n- Entraîner au passage du tableau de variations au tracé complet de polynômes ($\\deg \\le 3$) et homographiques",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Limites, asymptotes et dérivées usuelles :")}\n${red("II. Plan d'étude et représentation graphique :")}`,
+          evalEnseignant:
+            "- Faire réaliser l'étude et le tracé complet d'un polynôme de degré $3$ et d'une fonction homographique",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = x^3 - 3x^2 + 2$ sur $\\mathbb{R}$.\n` +
-            "1) Calculer $\\lim_{\\pm\\infty} f(x)$, $f'(x)$ et dresser le tableau de variations.\n" +
-            "2) Écrire l'équation de la tangente au point d'abscisse $x_0 = 2$ et le point d'inflexion ($f''(x) = 0$).",
+          `${red("Activité :")} Soit $f(x) = \\frac{2x + 3}{x - 1}$ sur $\\mathbb{R}\\setminus\\{1\\}$.\n` +
+            "1) Calculer les 4 limites aux bornes ($\\pm\\infty$, $1^+$, $1^-$) et donner les deux asymptotes.\n" +
+            "2) Calculer $f'(x) = \\frac{-5}{(x-1)^2}$, dresser le tableau de variations, donner la tangente en $x_0 = 2$ et tracer $\\mathcal{C}_f$.",
+          `${red("Application 1 :")} Étudier $g(x) = x^3 - 3x^2 + 4$ sur $\\mathbb{R}$ (limites, $g'(x)$, extrema, point d'inflexion via $g''$, tracé).`,
         ].join("<br><br>"),
         cours: [
-          `${red("I. Limites, dérivées et tangentes :")}`,
-          `${green("1) Asymptotes :")} Si $\\lim_{\\pm\\infty} f(x) = b$, $y=b$ asymptote horizontale ; si $\\lim_{x\\to a^\\pm} f(x) = \\pm\\infty$, $x=a$ asymptote verticale.\n` +
-            `${green("2) Dérivée et tangente :")} Tangente en $a$ : **$y = f'(a)(x-a) + f(a)$**. $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$.`,
-        ].join("<br><br>"),
-        notes: "",
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "3 h 30",
-        planification: makePlanif({
-          warmup: "- Comment trouver les points d'intersection d'une courbe avec les deux axes du repère ?",
-          tissageEnseignant:
-            "- Conduire une étude complète d'une fonction homographique et d'une fonction rationnelle simple $x + a + \\frac{b}{x-c}$\n- Tracer avec soin les asymptotes, les extrema et les axes",
-          tracesEnseignant: `- Présenter le cours :\n${red("II. Plan d'étude et tracé de la courbe représentative :")}`,
-          evalEnseignant: "- Faire tracer une hyperbole avec asymptotes et points particuliers",
-        }),
-        tissageEvaluation: [
-          `${red("Activité :")} Étudier et tracer la courbe de $g(x) = \\frac{2x - 3}{x - 1}$ sur $\\mathbb{R} \\setminus \\{1\\}$ (asymptotes $x=1$ et $y=2$, dérivée $g'(x) = \\frac{1}{(x-1)^2}$, variations et intersections avec les axes).`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Étude complète et tracé :")}`,
-          `${green("Méthode :")} 1) Domaine ; 2) Limites et asymptotes ; 3) Calcul et signe de $f'(x)$ ; 4) Tableau de variations ; 5) Points d'intersection avec $(Ox)$ ($f(x)=0$) et $(Oy)$ ($f(0)$) et tracé.`,
+          `${red("I. Outils d'analyse (Polynômes $\\deg\\le 3$ et homographiques) :")}`,
+          "• **Limites en $\\pm\\infty$ :** terme de plus haut degré (ou rapport des termes de plus haut degré).\n" +
+            "• **Asymptotes :** $\\lim_{x\\to a^\\pm} f(x) = \\pm\\infty \\implies x = a$ (verticale) ; $\\lim_{x\\to\\pm\\infty} f(x) = b \\implies y = b$ (horizontale).\n" +
+            "• **Dérivée :** $\\left(\\frac{ax+b}{cx+d}\\right)' = \\frac{ad-bc}{(cx+d)^2}$ ; tangente en $x_0$ : $y = f'(x_0)(x - x_0) + f(x_0)$.",
         ].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
         [
-          `${blue("Exercice 1 :")} Étudier et tracer $f(x) = -x^3 + 3x + 1$ sur $\\mathbb{R}$.`,
-          `${blue("Exercice 2 :")} Étudier complètement $h(x) = \\frac{-x + 4}{x + 1}$ sur $\\mathbb{R} \\setminus \\{-1\\}$.`,
-          `${blue("Exercice 3 :")} Calculer $f'(x)$ et la tangente en $0$ pour $f(x) = x^2 - 4x + 5$.`,
-          `${red("Points de vigilance :")} En 2BAC LSH, pas de fonctions trigonométriques, Rolle ou TAF.`,
+          `${red("1. Exercices d'application directe :")}\n` +
+            "• **Exercice 1 :** Étudier et tracer $f(x) = -x^3 + 3x + 2$, puis trouver graphiquement le nombre de solutions de $f(x) = 0$.",
         ].join("<br><br>")
       ),
     ],
@@ -186,7 +140,7 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
     capacities:
       "- Connaître la fonction $\\ln$, ses propriétés algébriques, sa dérivée et résoudre des équations simples avec $\\ln$.",
     programContents:
-      "- Définition de $\\ln$ sur $]0; +\\infty[$, valeurs remarquables ($\ln 1 = 0, \\ln e = 1$) et signe.\n- Propriétés algébriques ($\\ln(ab)$, $\\ln(a/b)$, $\\ln(a^n)$) et résolution d'équations/inéquations simples.\n- Dérivée $(\\ln x)' = \\frac{1}{x}$, limites usuelles et étude de fonctions simples avec $\\ln$.",
+      "- Définition de $\\ln$ sur $]0; +\\infty[$, valeurs remarquables ($\\ln 1 = 0, \\ln e = 1$) et signe.\n- Propriétés algébriques ($\\ln(ab)$, $\\ln(a/b)$, $\\ln(a^n)$) et résolution d'équations/inéquations simples.\n- Dérivée $(\\ln x)' = \\frac{1}{x}$, limites usuelles et étude de fonctions simples avec $\\ln$.",
     pedagogicalGuidelines:
       "Selon les Orientations Pédagogiques de 2BAC LSH, limiter les études aux fonctions simples avec $\\ln$ (ex. $a x + b + c\\ln x$ ou $\\ln(ax+b)$) sans croissances comparées complexes ni intégration par parties.",
     prerequisites: "- Les fonctions numériques (2BAC LSH S1).",
@@ -199,63 +153,33 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          warmup: "- Comment résoudre $2^n = 16$ puis comment définir la fonction réciproque des puissances ?",
+          warmup: "- Que vaut $\\ln 1$ et $\\ln e$ ?",
           tissageEnseignant:
-            "- Introduire $\\ln$ sur $]0; +\\infty[$, $\\ln 1 = 0, \\ln e = 1$, le signe de $\\ln x$ et ses propriétés algébriques\n- Résoudre des équations et inéquations simples avec $\\ln$",
-          tracesEnseignant: `- Présenter le cours :\n${red("I. Propriétés algébriques et équations avec $\\ln$ :")}`,
-          evalEnseignant: "- Faire résoudre des équations $\\ln(ax+b) = \\ln(cx+d)$ en vérifiant le domaine",
+            "- Présenter $\\ln$ sur $]0; +\\infty[$, son signe, ses propriétés algébriques et la résolution d'équations $\\ln u = \\ln v$\n- Donner $(\\ln x)' = \\frac{1}{x}$, limites $\\lim_{0^+}\\ln x = -\\infty$, $\\lim_{+\\infty}\\ln x = +\\infty$, et étudier $f(x) = ax + b + c\\ln x$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Fonction $\\ln$ : propriétés algébriques et équations :")}\n${red("II. Dérivation, limites et étude de fonctions simples avec $\\ln$ :")}`,
+          evalEnseignant:
+            "- Faire résoudre des équations avec $\\ln$ (sans oublier le domaine $u(x) > 0$) et étudier $x - 2\\ln x$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Simplifier $A = \\ln(8) + \\ln\\left(\\frac{1}{2}\\right) - 2\\ln(2)$.\n` +
-            "2) Résoudre dans $\\mathbb{R}$ : $\\ln(x - 1) = \\ln(3)$ ; $\\ln(2x + 1) = 0$ ; $\\ln(x) \\ge 1$.",
+          `${red("Activité :")} 1) Résoudre dans $]0; +\\infty[$ : $\\ln(2x - 4) = 0$ et $\\ln x + \\ln(x - 1) = \\ln 2$.\n` +
+            "2) Soit $f(x) = x - 2\\ln x$ sur $]0; +\\infty[$. Calculer $f'(x) = \\frac{x - 2}{x}$ et dresser son tableau de variations.",
+          `${red("Application 1 :")} Étudier et tracer $g(x) = 2x - 1 + \\ln x$ sur $]0; +\\infty[$ (limites, dérivée, tangente au point $x = 1$).`,
         ].join("<br><br>"),
         cours: [
-          `${red("I. Fonction logarithme népérien $\\ln$ :")}`,
-          `${green("1) Définition et signe :")} Définie sur $]0; +\\infty[$, strictement croissante, $\\ln(1) = 0$ et $\\ln(e) = 1$ ($e \\approx 2{,}72$). Ainsi $\\ln x > 0 \\iff x > 1$ et $\\ln x < 0 \\iff 0 < x < 1$.\n` +
-            `${green("2) Formules algébriques ($a, b > 0, n\\in\\mathbb{Z}$) :")} $\\ln(ab) = \\ln a + \\ln b$ ; $\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$ ; $\\ln(a^n) = n\\ln a$.`,
-        ].join("<br><br>"),
-        notes: "",
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "3 h",
-        planification: makePlanif({
-          warmup: "- Quelle est la dérivée de $\\ln x$ sur $]0; +\\infty[$ ?",
-          tissageEnseignant:
-            "- Donner $(\\ln x)' = \\frac{1}{x}$ et $(\\ln(ax+b))' = \\frac{a}{ax+b}$, ainsi que $\\lim_{x\\to 0^+} \\ln x = -\\infty$ et $\\lim_{x\\to +\\infty} \\ln x = +\\infty$\n- Étudier et tracer une fonction simple type Examen National LSH",
-          tracesEnseignant: `- Présenter le cours :\n${red("II. Limites, dérivée et étude d'une fonction avec $\\ln$ :")}`,
-          evalEnseignant: "- Faire dresser le tableau de variations et tracer $f(x) = x - 1 - \\ln x$",
-        }),
-        tissageEvaluation: [
-          `${red("Activité (Type National LSH) :")} Soit $f(x) = x - 1 - \\ln x$ sur $]0; +\\infty[$.\n` +
-            ggbBlock({
-              type: "plot",
-              caption: "Courbe de f(x) = x - 1 - ln(x) : minimum 0 en x = 1 et asymptote verticale x = 0",
-              xMin: 0.05,
-              xMax: 5,
-              yMin: -0.5,
-              yMax: 4,
-              grid: true,
-              functions: [{ expr: "x - 1 - ln(x)", label: "Cf", color: "#2563eb" }],
-            }) +
-            "1) Calculer $\\lim_{x\\to 0^+} f(x)$ et $\\lim_{x\\to +\\infty} f(x)$ (avec $\\lim \\frac{\\ln x}{x} = 0$).\n" +
-            "2) Calculer $f'(x) = \\frac{x - 1}{x}$, dresser le tableau de variations et tracer $\\mathcal{C}_f$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Dérivée, limites et variations :")}`,
-          `${green("1) Limites usuelles :")} $\\lim_{x\\to 0^+} \\ln x = -\\infty$ ($x=0$ asymptote verticale), $\\lim_{x\\to +\\infty} \\ln x = +\\infty$ et $\\lim_{x\\to +\\infty} \\frac{\\ln x}{x} = 0$.\n` +
-            `${green("2) Dérivée :")} $(\\ln x)' = \\frac{1}{x}$ et $(\\ln u(x))' = \\frac{u'(x)}{u(x)}$ ($u(x) > 0$).`,
+          `${red("I. Propriétés de $\\ln$ sur $]0; +\\infty[$ :")}`,
+          "• $\\ln 1 = 0$, $\\ln e = 1$ ($e \\approx 2{,}72$). Signe : $\\ln x > 0 \\iff x > 1$ et $\\ln x < 0 \\iff 0 < x < 1$.\n" +
+            "• $\\ln(ab) = \\ln a + \\ln b$ ; $\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$ ; $\\ln(a^n) = n\\ln a$.\n" +
+            "• $\\ln a = \\ln b \\iff a = b$ et $\\ln a < \\ln b \\iff a < b$ ($a, b > 0$).",
+          `${red("II. Limites et dérivée :")}`,
+          "• $\\lim_{x\\to 0^+} \\ln x = -\\infty$ et $\\lim_{x\\to +\\infty} \\ln x = +\\infty$.\n" +
+            "• **$(\\ln x)' = \\frac{1}{x} > 0$** (donc $\\ln$ est strictement croissante) et $(\\ln(ax+b))' = \\frac{a}{ax+b}$.",
         ].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
         [
-          `${blue("Exercice 1 :")} Résoudre $\\ln(x - 2) + \\ln(x + 1) = \\ln(4)$ et $\\ln(3x - 6) < 0$.`,
-          `${blue("Exercice 2 :")} Dériver $f(x) = x + 2\\ln x$ et $g(x) = \\ln(3x + 1)$ sur leur domaine.`,
-          `${blue("Exercice 3 :")} Étudier les variations de $h(x) = x^2 - 2\\ln x$ sur $]0; +\\infty[$ et trouver son minimum.`,
-          `${red("Points de vigilance :")} Limiter l'étude aux fonctions simples sans IPP ni croissances comparées complexes.`,
+          `${red("1. Exercices d'application directe (Type National Lettres) :")}\n` +
+            "• **Exercice 1 :** Résoudre $\\ln(3x - 5) = \\ln(x + 1)$ et $(\\ln x)^2 - 3\\ln x + 2 = 0$, puis étudier les variations de $f(x) = x - \\ln x$.",
         ].join("<br><br>")
       ),
     ],
@@ -287,54 +211,32 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          warmup: "- Quelle est l'unique solution de $\\ln y = x$ pour un réel $x$ donné ?",
+          warmup: "- Quel est le signe de $e^x$ pour tout $x \\in \\mathbb{R}$ ?",
           tissageEnseignant:
-            "- Définir $e^x$ ($>0$ pour tout $x \\in \\mathbb{R}$), établir les propriétés algébriques et le lien avec $\\ln$\n- Résoudre des équations et inéquations simples avec $e^x$",
-          tracesEnseignant: `- Présenter le cours :\n${red("I. Fonction exponentielle $e^x$ et équations :")}`,
-          evalEnseignant: "- Faire résoudre $e^{2x-1} = 1$, $e^x = 5$ et $e^{2x} - 3e^x + 2 = 0$",
+            "- Définir $e^x$ comme réciproque de $\\ln$, propriétés algébriques ($e^{a+b}=e^a e^b$), positivité ($e^x > 0$) et résolution de $e^{2x} + be^x + c = 0$\n- Donner $(e^x)' = e^x$, $(e^{ax+b})' = a e^{ax+b}$, limites ($\\lim_{-\\infty} e^x = 0$, $\\lim_{+\\infty} e^x = +\\infty$) et étudier $(x+a)e^x$ ou $x - e^x$",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Fonction exponentielle $e^x$, algèbre et équations :")}\n${red("II. Limites, dérivées et étude de fonctions simples :")}`,
+          evalEnseignant:
+            "- Faire résoudre des équations $e^{2x} - 3e^x + 2 = 0$ et étudier $f(x) = (x - 1)e^x$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Résoudre dans $\\mathbb{R}$ : $e^{3x - 6} = 1$ ; $e^x > 4$ ; $e^{2x} - 5e^x + 4 = 0$.\n` +
-            "2) Simplifier $B = \\ln(e^3) + e^{\\ln 5} - \\frac{e^4}{e^2}$.",
+          `${red("Activité :")} 1) Résoudre dans $\\mathbb{R}$ : $e^x = 3$, $e^{2x} - 5e^x + 6 = 0$ (poser $X = e^x$) et $e^x - 1 \\ge 0$.\n` +
+            "2) Soit $f(x) = (x - 1)e^x$ sur $\\mathbb{R}$. Calculer $f'(x) = x e^x$ et dresser le tableau de variations.",
+          `${red("Application 1 :")} Calculer $\\lim_{x\\to -\\infty} (e^x + 2x - 1)$ et étudier les variations de $g(x) = 2x - e^x$ sur $\\mathbb{R}$.`,
         ].join("<br><br>"),
         cours: [
-          `${red("I. Définition, propriétés et équations :")}`,
-          `${green("1) Définition :")} $\\forall x \\in \\mathbb{R},\\; e^x > 0$ et $y = e^x \\iff x = \\ln y$ ($y>0$). $e^0 = 1$, $e^1 = e$.\n` +
-            `${green("2) Règles de calcul :")} $e^{a+b} = e^a e^b$ ; $e^{a-b} = \\frac{e^a}{e^b}$ ; $e^{-a} = \\frac{1}{e^a}$ ; $(e^a)^n = e^{na}$.\n` +
-            `${green("3) Équations :")} $e^a = e^b \\iff a = b$ ; $e^x = k$ ($k>0$) $\\iff x = \\ln k$.`,
-        ].join("<br><br>"),
-        notes: "",
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "3 h",
-        planification: makePlanif({
-          warmup: "- Quelle est la dérivée de $e^x$ ?",
-          tissageEnseignant:
-            "- Donner $(e^x)' = e^x$, $(e^{ax+b})' = a e^{ax+b}$ et les limites $\\lim_{-\\infty} e^x = 0$, $\\lim_{+\\infty} e^x = +\\infty$, $\\lim_{+\\infty} \\frac{e^x}{x} = +\\infty$, $\\lim_{-\\infty} x e^x = 0$\n- Étudier et tracer une fonction simple avec $e^x$",
-          tracesEnseignant: `- Présenter le cours :\n${red("II. Dérivation, limites et étude de fonction avec $e^x$ :")}`,
-          evalEnseignant: "- Faire dresser le tableau de variations et tracer $f(x) = e^x - x$",
-        }),
-        tissageEvaluation: [
-          `${red("Activité (Type National LSH) :")} Soit $f(x) = e^x - x$ définie sur $\\mathbb{R}$.\n` +
-            "1) Calculer $\\lim_{x\\to -\\infty} f(x)$ et $\\lim_{x\\to +\\infty} f(x) = \\lim x\\left(\\frac{e^x}{x} - 1\\right)$.\n" +
-            "2) Calculer $f'(x) = e^x - 1$, dresser le tableau de variations et montrer que $\\forall x \\in \\mathbb{R},\\; e^x \\ge x + 1$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Limites et dérivée de $\\exp$ :")}`,
-          `${green("1) Limites :")} $\\lim_{x\\to -\\infty} e^x = 0$ ($y=0$ asymptote en $-\\infty$), $\\lim_{x\\to+\\infty} e^x = +\\infty$, $\\lim_{x\\to+\\infty} \\frac{e^x}{x} = +\\infty$, $\\lim_{x\\to -\\infty} x e^x = 0$.\n` +
-            `${green("2) Dérivées :")} $(e^x)' = e^x$ ; $(e^{ax+b})' = a e^{ax+b}$ ; $(e^u)' = u' e^u$.`,
+          `${red("I. Propriétés de $e^x$ :")}`,
+          "• $\\forall x \\in \\mathbb{R},\\; e^x > 0$ ; $e^0 = 1$, $e^1 = e$. $\\ln(e^x) = x$ et $e^{\\ln y} = y$ ($y > 0$).\n" +
+            "• **Algèbre :** $e^{a+b} = e^a e^b$, $e^{-a} = \\frac{1}{e^a}$, $(e^a)^n = e^{na}$. $e^a = e^b \\iff a = b$ et $e^a < e^b \\iff a < b$.",
+          `${red("II. Dérivation et limites :")}`,
+          "• $\\lim_{x\\to -\\infty} e^x = 0$ et $\\lim_{x\\to +\\infty} e^x = +\\infty$. *(Et $\\lim_{x\\to -\\infty} x e^x = 0$, $\\lim_{x\\to +\\infty} \\frac{e^x}{x} = +\\infty$.)*\n" +
+            "• **$(e^x)' = e^x$** et **$(e^{ax+b})' = a\\,e^{ax+b}$**.",
         ].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
         [
-          `${blue("Exercice 1 :")} Résoudre $e^{2x} - e^x - 6 = 0$ et $e^{-x+2} \\le e^3$.`,
-          `${blue("Exercice 2 :")} Dériver $f(x) = (x + 2)e^x$ et $g(x) = e^{-2x + 1}$.`,
-          `${blue("Exercice 3 :")} Étudier les variations et tracer $\\mathcal{C}_h$ pour $h(x) = (x - 1)e^x$ sur $\\mathbb{R}$.`,
-          `${red("Points de vigilance :")} En 2BAC LSH, ne pas traiter les équations différentielles ni le calcul intégral.`,
+          `${red("1. Exercices d'application directe (Type National Lettres) :")}\n` +
+            "• **Exercice 1 :** Résoudre $e^{2x} - e^x - 2 = 0$, puis étudier les variations de $f(x) = x - e^x$ (tangente en $x = 0$ et maximum).",
         ].join("<br><br>")
       ),
     ],
@@ -366,55 +268,34 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          warmup: "- En lançant un dé à $6$ faces, quelle chance a-t-on d'obtenir un nombre pair ?",
+          warmup: "- On lance un dé à 6 faces : quelle est la probabilité d'obtenir un nombre pair ?",
           tissageEnseignant:
-            "- Introduire le vocabulaire des événements ($\\Omega$, $A\\cap B$, $A\\cup B$, $\\bar{A}$, incompatibilité)\n- Énoncer la formule d'équiprobabilité et la règle de l'événement contraire $P(\\bar{A}) = 1 - P(A)$",
-          tracesEnseignant: `- Présenter le cours :\n${red("I. Vocabulaire des événements et équiprobabilité :")}`,
-          evalEnseignant: "- Faire calculer des probabilités d'événements contraires et de réunions sur un jeu de cartes ou dé",
+            "- Définir univers $\\Omega$, événements ($\\bar{A}$, $A \\cup B$, $A \\cap B$) et **équiprobabilité** $P(A) = \\frac{\\text{card}(A)}{\\text{card}(\\Omega)}$\n- Réinvestir $C_n^p$, $A_n^p$ et $n^p$ sur des problèmes d'urnes typés Examen National Lettres",
+          tracesEnseignant: `- Présenter le cours :\n${red("I. Vocabulaire probabiliste et propriétés :")}\n${red("II. Équiprobabilité et calcul avec $C_n^p$, $A_n^p$, $n^p$ :")}`,
+          evalEnseignant:
+            "- Faire traiter des exercices de tirage simultané et successif dans une urne",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On lance deux dés équilibrés et on observe la somme des faces (tableau ou arbre à $36$ issues).\n` +
-            "Calculer la probabilité des événements : $A$ : « la somme vaut $7$ » ; $B$ : « la somme est $\\ge 10$ » ; $C$ : « obtenir au moins un $6$ » (via $\\bar{C}$).",
+          `${red("Activité :")} Une urne contient $4$ boules blanches et $3$ boules rouges indiscernables au toucher. On tire **simultanément** $2$ boules.\n` +
+            "1) Calculer $\\text{card}(\\Omega) = C_7^2$.\n" +
+            "2) Calculer la probabilité d'avoir : $A$ « $2$ blanches » ; $B$ « $2$ boules de même couleur » ; $C$ « au moins une rouge » ($C = \\bar{A}$).",
+          `${red("Application 1 :")} Un sac contient $5$ jetons numérotés $1, 2, 3, 4, 5$. On tire **successivement sans remise** $2$ jetons. Quelle est la probabilité d'obtenir deux numéros impairs ?`,
         ].join("<br><br>"),
         cours: [
-          `${red("I. Expérience aléatoire, événements et équiprobabilité :")}`,
-          `${green("1) Vocabulaire et règles :")} $0 \\le P(A) \\le 1$, $P(\\emptyset) = 0$, $P(\\Omega) = 1$.\n` +
-            "• **$P(\\bar{A}) = 1 - P(A)$** (très utile pour « au moins un »).\n" +
-            "• **$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$** (si $A \\cap B = \\emptyset$, $P(A \\cup B) = P(A) + P(B)$).\n" +
-            `${green("2) Équiprobabilité :")} $P(A) = \\frac{\\text{nombre de cas favorables}}{\\text{nombre de cas possibles}} = \\frac{\\text{card}(A)}{\\text{card}(\\Omega)}$.`,
-        ].join("<br><br>"),
-        notes: "",
-      },
-      {
-        id: "session-2",
-        kind: "seance",
-        title: "la séance 2",
-        duration: "3 h",
-        planification: makePlanif({
-          warmup: "- Combien de tirages simultanés de $2$ boules parmi $7$ ?",
-          tissageEnseignant:
-            "- Réinvestir $C_n^p$, $A_n^p$ et $n^p$ dans les problèmes d'urnes de l'Examen National 2BAC Lettres\n- Comparer tirages simultanés et tirages successifs",
-          tracesEnseignant: `- Présenter le cours :\n${red("II. Problèmes de tirages (dénombrement et probabilités) :")}`,
-          evalEnseignant: "- Faire résoudre deux problèmes complets de tirages d'urnes (simultané puis successif)",
-        }),
-        tissageEvaluation: [
-          `${red("Activité (Type National LSH) :")} Une urne contient $4$ boules blanches et $3$ boules noires. On tire simultanément $2$ boules.\n` +
-            "1) Vérifier que $\\text{card}(\\Omega) = C_7^2 = 21$.\n" +
-            "2) Calculer la probabilité de : $A$ : « $2$ blanches » ; $B$ : « $2$ de même couleur » ; $C$ : « au moins une noire ».",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Méthode pour les tirages aléatoires :")}`,
-          `${green("1) Identifier le modèle :")} Simultané $\\to C_n^p$ ; Successif sans remise $\\to A_n^p$ ; Successif avec remise $\\to n^p$.\n` +
-            `${green("2) Traduire l'événement :")} Calculer $\\text{card}(A)$ dans le même modèle puis diviser par $\\text{card}(\\Omega)$.`,
+          `${red("I. Univers et propriétés des probabilités :")}`,
+          "• $0 \\le P(A) \\le 1$ ; $P(\\Omega) = 1$ ; $P(\\emptyset) = 0$.\n" +
+            "• **Événement contraire :** $P(\\bar{A}) = 1 - P(A)$ *(très utile pour « au moins un »)*.\n" +
+            "• **Réunion :** $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ *(et si $A \\cap B = \\emptyset$, $P(A \\cup B) = P(A) + P(B)$)*.",
+          `${red("II. Équiprobabilité :")}`,
+          "• Quand toutes les issues ont la même chance de se réaliser : **$P(A) = \\frac{\\text{card}(A)}{\\text{card}(\\Omega)}$**.\n" +
+            "• Tirage simultané $\\to C_n^p$ ; successif sans remise $\\to A_n^p$ ; successif avec remise $\\to n^p$.",
         ].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
         [
-          `${blue("Exercice 1 :")} Un sac contient $5$ jetons rouges et $4$ verts. On tire $3$ jetons simultanément. Calculer $P(\\text{« 3 rouges »})$, $P(\\text{« 2 rouges et 1 vert »})$ et $P(\\text{« au moins 1 vert »})$.`,
-          `${blue("Exercice 2 :")} Même sac, tirage successif avec remise de $2$ jetons. Calculer la probabilité d'obtenir $2$ couleurs différentes.`,
-          `${blue("Exercice 3 :")} Dans une classe de $30$ élèves, $18$ étudient l'anglais, $12$ l'espagnol et $6$ les deux. On choisit un élève au hasard : calculer $P(A \\cup E)$.`,
-          `${red("Points de vigilance :")} En 2BAC LSH, s'en tenir à l'équiprobabilité et aux arbres simples (pas de lois continues ni conditionnelles complexes).`,
+          `${red("1. Exercices d'application directe (Type National Lettres) :")}\n` +
+            "• **Exercice 1 :** Une boîte contient $5$ boules rouges et $3$ vertes. On tire **simultanément** $3$ boules. Calculer la probabilité d'obtenir : 1) $3$ boules rouges ; 2) $2$ rouges et $1$ verte ; 3) au moins une boule verte.",
         ].join("<br><br>")
       ),
     ],

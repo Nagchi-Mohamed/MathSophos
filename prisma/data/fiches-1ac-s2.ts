@@ -252,6 +252,8 @@ export const FICHES_1AC_S2: FicheSeedRecord[] = [
           `${green("Exemples résolus :")}\n` +
             "• $x + 8 = 3 \\implies x = 3 - 8 = -5$. Donc $S = \\{-5\\}$.\n" +
             "• $-4x = 24 \\implies x = \\frac{24}{-4} = -6$. Donc $S = \\{-6\\}$.",
+          `${green("Justification de la règle d'addition :")} Si $a = b$, alors $a - b = 0$, donc $(a + c) - (b + c) = a - b = 0$, soit $a + c = b + c$.`,
+          `${green("Remarque :")} Diviser ou multiplier par $0$ est **interdit** : on ne divise jamais par une expression qui peut s'annuler.`,
         ].join("<br><br>"),
         notes: "",
       },
@@ -317,6 +319,20 @@ export const FICHES_1AC_S2: FicheSeedRecord[] = [
             "*Vérification :* Dans $14$ ans, Yassine aura $26\\text{ ans}$ et son père $52\\text{ ans} = 2 \\times 26$.",
         ].join("<br><br>"),
         notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application 2 :")} Un père partage $310\\text{ DH}$ entre ses trois enfants de sorte que le 2e ait $20\\text{ DH}$ de plus que le 1er et le 3e ait le double du 1er. Trouver la part de chacun.`,
+            `${red("Application 3 :")} Résoudre $\\frac{x + 1}{2} + \\frac{x - 3}{4} = 3$ et vérifier la solution.`,
+          ].join("<br><br>"),
+          cours: [
+            `${green("Cas particuliers d'équations :")}\n` +
+              "• **Équation sans solution :** $2x + 5 = 2x - 1 \\implies 0 \\cdot x = -6$, impossible ($S = \\emptyset$).\n" +
+              "• **Équation vérifiée pour tout nombre :** $3(x + 2) = 3x + 6 \\implies 0 \\cdot x = 0$, tout nombre relatif est solution.",
+            `${green("Remarques sur les problèmes :")}\n` +
+              "• Toujours vérifier que la solution trouvée est **compatible** avec le contexte (longueur positive, âge positif, nombre entier d'objets).",
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       makeExercicesSession(
         [
@@ -1062,8 +1078,29 @@ export const FICHES_1AC_S2: FicheSeedRecord[] = [
             "• Le symétrique de $M$ par rapport à l'**axe des abscisses** a pour coordonnées **$(x ; -y)$**.\n" +
             "• Le symétrique de $M$ par rapport à l'**axe des ordonnées** a pour coordonnées **$(-x ; y)$**.",
           `${green("Exemple résolu :")} Pour $A(3; 2)$ : $A_O(-3; -2)$, $A_{\\text{abs}}(3; -2)$ et $A_{\\text{ord}}(-3; 2)$.`,
+          '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10.5px;text-align:center;">' +
+            '<tr style="background:#dbeafe;"><th>Quadrant</th><th>Position par rapport aux axes</th><th>Signe de $x$</th><th>Signe de $y$</th></tr>' +
+            "<tr><td><b>Quadrant 1 (I)</b></td><td>À droite et au-dessus de $O$</td><td>$x > 0$</td><td>$y > 0$</td></tr>" +
+            "<tr><td><b>Quadrant 2 (II)</b></td><td>À gauche et au-dessus de $O$</td><td>$x < 0$</td><td>$y > 0$</td></tr>" +
+            "<tr><td><b>Quadrant 3 (III)</b></td><td>À gauche et au-dessous de $O$</td><td>$x < 0$</td><td>$y < 0$</td></tr>" +
+            "<tr><td><b>Quadrant 4 (IV)</b></td><td>À droite et au-dessous de $O$</td><td>$x > 0$</td><td>$y < 0$</td></tr>" +
+            "</table>",
         ].join("<br><br>"),
         notes: "",
+        continuation: {
+          tissageEvaluation: [
+            `${red("Application 2 :")} Sans placer les points, indiquer dans quel quadrant (ou sur quel axe) se trouvent : $P(-4; 7)$, $Q(0; -5)$, $R(-1{,}5; -8)$, $S(6; -2)$ et $T(3{,}5; 0)$.`,
+            `${red("Application 3 :")} Dans un repère orthogonal, placer $A(-3; -1)$, $B(2; -1)$ et $C(2; 3)$. Déterminer les coordonnées de $D$ tel que $ABCD$ soit un rectangle, puis calculer son périmètre et son aire (en unités).`,
+          ].join("<br><br>"),
+          cours: [
+            `${red("III. Alignement horizontal, vertical et figures simples :")}`,
+            `${green("Propriétés :")} • Deux points ayant la **même abscisse** $x$ appartiennent à une même **droite verticale** (parallèle à l'axe des ordonnées).\n` +
+              "• Deux points ayant la **même ordonnée** $y$ appartiennent à une même **droite horizontale** (parallèle à l'axe des abscisses).",
+            `${green("Justification (Symétrie par rapport à $O$) :")} Si $O$ est le milieu de $[MM']$, sur la droite horizontale passant par $0$, l'abscisse $x'$ est l'opposée de $x$ ($x' = -x$), et de même sur l'axe vertical $y' = -y$.`,
+            `${green("Remarque :")} L'ordre des coordonnées est essentiel : $A(2; -3)$ et $B(-3; 2)$ sont deux points distincts.`,
+          ].join("<br><br>"),
+          notes: "",
+        },
       },
       makeExercicesSession(
         [

@@ -37,6 +37,7 @@ export type FicheSession = {
   cours?: string;
   notes?: string;
   continuation?: FicheSessionContinuation;
+  continuations?: FicheSessionContinuation[];
   // Official Moroccan Fiche de gestion des séances d'exercices (4-column structure)
   exercicesRows?: FichePlanificationStep[];
   // Legacy 4-column fields kept optional for backward compatibility
