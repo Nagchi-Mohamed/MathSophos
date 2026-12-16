@@ -27,10 +27,13 @@ const pool = new Pool({
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 async function main() {
+  const syncExistingContent = process.argv.includes("--sync-content");
   let lessonsCreated = 0;
   let lessonsSkipped = 0;
+  let lessonsUpdated = 0;
   let exercisesCreated = 0;
   let exercisesSkipped = 0;
+  let exercisesUpdated = 0;
   const modules = [
     {
       ...MPSI_FOUNDATIONS_MODULE,
@@ -107,14 +110,42 @@ async function main() {
         );
       } else {
         lessonsSkipped++;
+        if (syncExistingContent) {
+          await prisma.lesson.update({
+            where: { id: savedLesson.id },
+            data: {
+              titleFr: lesson.title,
+              contentFr: lesson.content,
+              order: lesson.order,
+              category: lesson.category,
+            },
+          });
+          lessonsUpdated++;
+        }
       }
 
       for (const [exerciseIndex, exercise] of lesson.exercises.entries()) {
         const existingExercise = await prisma.exercise.findUnique({
           where: { slug: exercise.slug },
-          select: { id: true },
+          select: { id: true, lessonId: true },
         });
         if (existingExercise) {
+          if (existingExercise.lessonId !== savedLesson.id) {
+            throw new Error(
+              `Exercise slug "${exercise.slug}" already belongs to a different lesson.`
+            );
+          }
+          if (syncExistingContent) {
+            await prisma.exercise.update({
+              where: { id: existingExercise.id },
+              data: {
+                problemTextFr: `## ${exercise.title}\n\n${exercise.problem}`,
+                solutionFr: exercise.solution,
+                order: exerciseIndex + 1,
+              },
+            });
+            exercisesUpdated++;
+          }
           exercisesSkipped++;
           continue;
         }
@@ -136,7 +167,7 @@ async function main() {
   }
 
   console.log(
-    `CPGE Math Sup seed complete. Added lessons: ${lessonsCreated}; existing lessons kept: ${lessonsSkipped}; added exercises: ${exercisesCreated}; existing exercises kept: ${exercisesSkipped}.`
+    `CPGE Math Sup seed complete. Added lessons: ${lessonsCreated}; existing lessons kept: ${lessonsSkipped}; updated lessons: ${lessonsUpdated}; added exercises: ${exercisesCreated}; existing exercises kept: ${exercisesSkipped}; updated exercises: ${exercisesUpdated}.`
   );
 }
 

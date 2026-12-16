@@ -56,11 +56,19 @@ Toute fonction continue sur un segment $[a,b]$ est bornée et atteint ses bornes
 ## 3. Dérivation et accroissements finis
 
 $f$ est dérivable en $a$ si le taux d'accroissement
-$$\frac{f(a+h)-f(a)}h$$
+
+$$
+\frac{f(a+h)-f(a)}h
+$$
+
 admet une limite finie lorsque $h\to0$. Cette limite $f'(a)$ est le coefficient directeur de la tangente au graphe.
 
 Si $f$ est continue sur $[a,b]$ et dérivable sur $]a,b[$, le théorème des accroissements finis donne un $c\in]a,b[$ tel que
-$$f(b)-f(a)=f'(c)(b-a).$$
+
+$$
+f(b)-f(a)=f'(c)(b-a).
+$$
+
 En particulier, si $|f'|\leq M$ sur l'intervalle, alors $|f(b)-f(a)|\leq M|b-a|$.
 
 ### Rolle
@@ -70,13 +78,21 @@ Si $f$ est continue sur $[a,b]$, dérivable sur $]a,b[$ et $f(a)=f(b)$, il exist
 ## 4. Convexité
 
 Une fonction $f$ est convexe sur un intervalle si, pour tous $x,y$ de cet intervalle et tout $t\in[0,1]$,
-$$f((1-t)x+ty)\leq(1-t)f(x)+tf(y).$$
+
+$$
+f((1-t)x+ty)\leq(1-t)f(x)+tf(y).
+$$
+
 Géométriquement, la corde joignant deux points du graphe est au-dessus du graphe.
 
 Si $f$ est deux fois dérivable, $f$ est convexe si et seulement si $f''\geq0$. Si $f'$ existe, la convexité équivaut aussi à la croissance de $f'$.
 
 Pour une fonction convexe dérivable, le graphe se situe au-dessus de chacune de ses tangentes :
-$$f(x)\geq f(a)+f'(a)(x-a).$$
+
+$$
+f(x)\geq f(a)+f'(a)(x-a).
+$$
+
 
 ## 5. Exemples rédigés
 
@@ -167,17 +183,41 @@ Ces comparaisons permettent de repérer le terme dominant dans une somme ou un q
 ## 3. Développement limité
 
 Un développement limité à l'ordre $n$ en $0$ s'écrit
-$$f(x)=a_0+a_1x+\cdots+a_nx^n+o(x^n).$$
+
+$$
+f(x)=a_0+a_1x+\cdots+a_nx^n+o(x^n).
+$$
+
 Le polynôme est unique. À l'ordre $n$, on peut additionner et multiplier des DL en tronquant tous les termes de degré supérieur à $n$. On peut composer des DL si la limite intérieure est bien le centre du développement et si le reste garde l'ordre attendu.
 
 DL usuels au voisinage de $0$ :
-$$e^x=1+x+\frac{x^2}{2}+\frac{x^3}{6}+o(x^3),$$
-$$\sin x=x-\frac{x^3}{6}+o(x^3),\qquad \cos x=1-\frac{x^2}{2}+o(x^2),$$
-$$\ln(1+x)=x-\frac{x^2}{2}+\frac{x^3}{3}+o(x^3),$$
-$$\frac1{1-x}=1+x+x^2+\cdots+x^n+o(x^n).$$
+
+$$
+e^x=1+x+\frac{x^2}{2}+\frac{x^3}{6}+o(x^3),
+$$
+
+
+$$
+\sin x=x-\frac{x^3}{6}+o(x^3),\qquad \cos x=1-\frac{x^2}{2}+o(x^2),
+$$
+
+
+$$
+\ln(1+x)=x-\frac{x^2}{2}+\frac{x^3}{3}+o(x^3),
+$$
+
+
+$$
+\frac1{1-x}=1+x+x^2+\cdots+x^n+o(x^n).
+$$
+
 
 Pour une fonction suffisamment dérivable, la formule de Taylor-Young donne
-$$f(a+h)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}h^k+o(h^n).$$
+
+$$
+f(a+h)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}h^k+o(h^n).
+$$
+
 
 ## 4. Applications des DL
 
@@ -189,7 +229,11 @@ Un DL peut servir à :
 - obtenir un équivalent, en conservant le premier terme non nul.
 
 **Exemple.** Comme $\cos x=1-x^2/2+o(x^2)$,
-$$\frac{1-\cos x}{x^2}\longrightarrow\frac12.$$
+
+$$
+\frac{1-\cos x}{x^2}\longrightarrow\frac12.
+$$
+
 
 ## 5. Exemple rédigé
 
@@ -274,7 +318,11 @@ Les formules $\sin(\arcsin x)=x$ et $\arctan(\tan x)=x$ ne sont valides que lors
 ## 3. Fonctions hyperboliques
 
 On définit
-$$\cosh x=\frac{e^x+e^{-x}}2,\qquad \sinh x=\frac{e^x-e^{-x}}2,\qquad \tanh x=\frac{\sinh x}{\cosh x}.$$
+
+$$
+\cosh x=\frac{e^x+e^{-x}}2,\qquad \sinh x=\frac{e^x-e^{-x}}2,\qquad \tanh x=\frac{\sinh x}{\cosh x}.
+$$
+
 Alors $\cosh^2x-\sinh^2x=1$, $(\cosh)'=\sinh$ et $(\sinh)'=\cosh$. La fonction $\cosh$ est paire et $\sinh$ est impaire.
 
 ## 4. Méthode d'étude d'une fonction usuelle composée
@@ -310,7 +358,11 @@ Résolvons $\cos x=1/2$ sur $[0,2\pi[$. Le cosinus vaut $1/2$ aux angles de réf
             title: "Équation trigonométrique",
             problem: String.raw`Résoudre dans $[0,2\pi[$ l'équation $\cos(2x)=0$.`,
             solution: String.raw`$\cos(2x)=0$ équivaut à $2x=\pi/2+k\pi$, donc $x=\pi/4+k\pi/2$. En imposant $0\leq x<2\pi$, on obtient
-$$x\in\left\{\frac\pi4,\frac{3\pi}4,\frac{5\pi}4,\frac{7\pi}4\right\}.$$
+
+$$
+x\in\left\{\frac\pi4,\frac{3\pi}4,\frac{5\pi}4,\frac{7\pi}4\right\}.
+$$
+
 `,
           },
           {
@@ -322,7 +374,11 @@ $$x\in\left\{\frac\pi4,\frac{3\pi}4,\frac{5\pi}4,\frac{7\pi}4\right\}.$$
 2. Calculer $\cosh(2x)$ et $\sinh(2x)$.
 3. Déterminer le signe de $\cosh x-1$.`,
             solution: String.raw`1. En posant $a=e^x$ et $a^{-1}=e^{-x}$,
-$$\cosh^2x-\sinh^2x=\frac{(a+a^{-1})^2-(a-a^{-1})^2}{4}=1.$$
+
+$$
+\cosh^2x-\sinh^2x=\frac{(a+a^{-1})^2-(a-a^{-1})^2}{4}=1.
+$$
+
 
 2. Les formules d'addition ou le développement donnent $\cosh(2x)=\cosh^2x+\sinh^2x$ et $\sinh(2x)=2\sinh x\cosh x$.
 
@@ -352,13 +408,21 @@ $$\cosh^2x-\sinh^2x=\frac{(a+a^{-1})^2-(a-a^{-1})^2}{4}=1.$$
 Pour $a,b\in\mathbb Z$, $a$ divise $b$ s'il existe $k\in\mathbb Z$ tel que $b=ak$. Si $a$ et $b$ ne sont pas tous deux nuls, leur PGCD $d$ est le plus grand entier positif qui les divise.
 
 L'algorithme d'Euclide repose sur
-$$\gcd(a,b)=\gcd(b,a-qb),$$
+
+$$
+\gcd(a,b)=\gcd(b,a-qb),
+$$
+
 pour tout entier $q$. En répétant les divisions euclidiennes, on atteint un reste nul ; le dernier reste non nul est le PGCD.
 
 ## 2. Identité de Bézout
 
 Pour $a,b\in\mathbb Z$ non tous deux nuls, il existe $u,v\in\mathbb Z$ tels que
-$$au+bv=\gcd(a,b).$$
+
+$$
+au+bv=\gcd(a,b).
+$$
+
 Les entiers $a$ et $b$ sont premiers entre eux si et seulement s'il existe $u,v$ tels que $au+bv=1$.
 
 L'identité de Bézout permet de résoudre une équation diophantienne $ax+by=c$. Elle admet des solutions entières si et seulement si $\gcd(a,b)$ divise $c$.
@@ -372,7 +436,11 @@ Si $\gcd(a,m)=1$, Bézout donne un inverse $a^{-1}$ modulo $m$. L'équation $ax\
 ## 4. Exemple rédigé
 
 Résolvons $14x+21y=7$. Le PGCD de $14$ et $21$ vaut $7$, qui divise le second membre : il existe des solutions. En divisant par $7$, on obtient $2x+3y=1$. Une solution particulière est $(x,y)=(-1,1)$. Les solutions sont alors
-$$x=-1+3k,\qquad y=1-2k,\qquad k\in\mathbb Z.$$
+
+$$
+x=-1+3k,\qquad y=1-2k,\qquad k\in\mathbb Z.
+$$
+
 
 ## À retenir
 
@@ -411,7 +479,11 @@ $$x=-1+3k,\qquad y=1-2k,\qquad k\in\mathbb Z.$$
             title: "Équation diophantienne linéaire",
             problem: String.raw`Déterminer les couples $(x,y)\in\mathbb Z^2$ tels que $18x+12y=6$.`,
             solution: String.raw`On a $\gcd(18,12)=6$, qui divise le second membre : des solutions existent. En divisant par $6$, l'équation devient $3x+2y=1$. Le couple $(1,-1)$ est une solution particulière. Les solutions de $3x+2y=1$ sont donc
-$$x=1+2k,\qquad y=-1-3k,\qquad k\in\mathbb Z.$$
+
+$$
+x=1+2k,\qquad y=-1-3k,\qquad k\in\mathbb Z.
+$$
+
 La substitution confirme $18(1+2k)+12(-1-3k)=6$.`,
           },
         ],
@@ -428,22 +500,42 @@ La substitution confirme $18(1+2k)+12(-1-3k)=6$.`,
 Un nombre complexe s'écrit $z=x+iy$, avec $x,y\in\mathbb R$ et $i^2=-1$. Sa partie réelle est $x$, sa partie imaginaire est $y$, son conjugué est $\overline z=x-iy$ et son module est $|z|=\sqrt{x^2+y^2}$.
 
 On a $z\overline z=|z|^2$, $|zw|=|z||w|$ et, pour $w\neq0$,
-$$\frac zw=\frac{z\overline w}{|w|^2}.$$
+
+$$
+\frac zw=\frac{z\overline w}{|w|^2}.
+$$
+
 
 ## 2. Forme trigonométrique et exponentielle
 
 Tout complexe non nul admet une écriture
-$$z=r(\cos\theta+i\sin\theta)=re^{i\theta},\qquad r=|z|>0,$$
+
+$$
+z=r(\cos\theta+i\sin\theta)=re^{i\theta},\qquad r=|z|>0,
+$$
+
 où $\theta$ est un argument défini modulo $2\pi$. La formule de Moivre donne
-$$\bigl(re^{i\theta}\bigr)^n=r^ne^{in\theta},\qquad n\in\mathbb Z.$$
+
+$$
+\bigl(re^{i\theta}\bigr)^n=r^ne^{in\theta},\qquad n\in\mathbb Z.
+$$
+
 
 Les racines $n$-ièmes de $re^{i\theta}$, pour $r>0$, sont
-$$r^{1/n}e^{i(\theta+2k\pi)/n},\qquad k=0,\ldots,n-1.$$
+
+$$
+r^{1/n}e^{i(\theta+2k\pi)/n},\qquad k=0,\ldots,n-1.
+$$
+
 
 ## 3. Trigonométrie complexe
 
 Les formules d'Euler sont
-$$\cos x=\frac{e^{ix}+e^{-ix}}2,\qquad \sin x=\frac{e^{ix}-e^{-ix}}{2i}.$$
+
+$$
+\cos x=\frac{e^{ix}+e^{-ix}}2,\qquad \sin x=\frac{e^{ix}-e^{-ix}}{2i}.
+$$
+
 Elles donnent les formules d'addition, les expressions de $\cos(nx)$ et $\sin(nx)$, et facilitent le calcul de sommes trigonométriques.
 
 ## 4. Interprétation géométrique
@@ -455,7 +547,11 @@ Trois points d'affixes $a,b,c$ (avec $a\neq b$) sont alignés si $(c-a)/(b-a)$ e
 ## 5. Exemple rédigé — Racines cubiques de l'unité
 
 Les solutions de $z^3=1$ sont $e^{2ik\pi/3}$ pour $k=0,1,2$ :
-$$1,\qquad -\frac12+i\frac{\sqrt3}{2},\qquad -\frac12-i\frac{\sqrt3}{2}.$$
+
+$$
+1,\qquad -\frac12+i\frac{\sqrt3}{2},\qquad -\frac12-i\frac{\sqrt3}{2}.
+$$
+
 Elles sont les sommets d'un triangle équilatéral inscrit dans le cercle unité.
 
 ## À retenir
@@ -518,12 +614,20 @@ Elles sont les sommets d'un triangle équilatéral inscrit dans le cercle unité
 Un polynôme à coefficients dans un corps $\mathbb K$ s'écrit $P(X)=\sum_{k=0}^{n}a_kX^k$. Si $a_n\neq0$, son degré est $n$. Pour deux polynômes non nuls, $\deg(PQ)=\deg P+\deg Q$.
 
 La division euclidienne assure que pour $A,B\in\mathbb K[X]$, avec $B\neq0$, il existe un unique couple $(Q,R)$ tel que
-$$A=BQ+R,\qquad \deg R<\deg B.$$
+
+$$
+A=BQ+R,\qquad \deg R<\deg B.
+$$
+
 
 ## 2. Racines et factorisation
 
 $a\in\mathbb K$ est une racine de $P$ si $P(a)=0$. Le théorème du facteur donne l'équivalence :
-$$P(a)=0\quad\Longleftrightarrow\quad X-a\text{ divise }P.$$
+
+$$
+P(a)=0\quad\Longleftrightarrow\quad X-a\text{ divise }P.
+$$
+
 Un polynôme non nul de degré $n$ possède au plus $n$ racines distinctes dans $\mathbb K$.
 
 Pour un polynôme de degré $2$, le discriminant donne les racines sur $\mathbb R$ ou $\mathbb C$. Sur un corps quelconque, l'existence d'une racine ne peut pas être supposée : par exemple, $X^2+1$ n'a pas de racine réelle mais se factorise dans $\mathbb C[X]$.
@@ -541,9 +645,17 @@ La décomposition en éléments simples sur $\mathbb R$ fait intervenir des term
 ## 5. Exemple rédigé — Décomposition simple
 
 Pour $x\neq1,-1$,
-$$\frac{1}{x^2-1}=\frac{1}{(x-1)(x+1)}=\frac{A}{x-1}+\frac{B}{x+1}.$$
+
+$$
+\frac{1}{x^2-1}=\frac{1}{(x-1)(x+1)}=\frac{A}{x-1}+\frac{B}{x+1}.
+$$
+
 L'identité $1=A(x+1)+B(x-1)$ donne, avec $x=1$, $A=1/2$, et avec $x=-1$, $B=-1/2$. Donc
-$$\frac1{x^2-1}=\frac12\left(\frac1{x-1}-\frac1{x+1}\right).$$
+
+$$
+\frac1{x^2-1}=\frac12\left(\frac1{x-1}-\frac1{x+1}\right).
+$$
+
 
 ## À retenir
 
@@ -575,7 +687,11 @@ $$\frac1{x^2-1}=\frac12\left(\frac1{x-1}-\frac1{x+1}\right).$$
             slug: "mpsi-rationnelles-exercice-elements-simples",
             title: "Décomposition en éléments simples",
             problem: String.raw`Pour $x\neq-1,2$, écrire
-$$\frac{3x+1}{(x+1)(x-2)}=\frac{A}{x+1}+\frac{B}{x-2}$$
+
+$$
+\frac{3x+1}{(x+1)(x-2)}=\frac{A}{x+1}+\frac{B}{x-2}
+$$
+
 et déterminer $A$ et $B$.`,
             solution: String.raw`On multiplie par $(x+1)(x-2)$ : $3x+1=A(x-2)+B(x+1)$.
 
@@ -694,37 +810,69 @@ Résoudre des systèmes de congruences, reconnaître les conditions de compatibi
 Résoudre $ax\equiv b\pmod m$ revient à chercher un entier $x$ tel que $m$ divise $ax-b$. En posant $d=\gcd(a,m)$, il existe une solution si et seulement si $d$ divise $b$. Lorsqu'une solution existe, il y a exactement $d$ classes de solutions modulo $m$.
 
 En effet, si $d\mid b$, on divise l'équation par $d$ et on obtient
-$$\frac adx\equiv\frac bd\pmod{\frac md},$$
+
+$$
+\frac adx\equiv\frac bd\pmod{\frac md},
+$$
+
 où $a/d$ est inversible modulo $m/d$. Cela détermine une classe modulo $m/d$, donc $d$ classes modulo $m$.
 
 ## 2. Deux congruences
 
 Considérons
-$$x\equiv a\pmod m,\qquad x\equiv b\pmod n.$$
+
+$$
+x\equiv a\pmod m,\qquad x\equiv b\pmod n.
+$$
+
 Une condition nécessaire et suffisante de compatibilité est
-$$a\equiv b\pmod{\gcd(m,n)}.$$
+
+$$
+a\equiv b\pmod{\gcd(m,n)}.
+$$
+
 Lorsqu'une solution existe, toutes les solutions forment une seule classe modulo $\operatorname{ppcm}(m,n)$.
 
 Lorsque $\gcd(m,n)=1$, le théorème chinois des restes affirme qu'il existe une unique solution modulo $mn$. Pour la construire, on écrit $x=a+mk$ et on résout
-$$mk\equiv b-a\pmod n.$$
+
+$$
+mk\equiv b-a\pmod n.
+$$
+
 Comme $m$ est inversible modulo $n$, cette congruence détermine $k$ modulo $n$.
 
 ## 3. Plusieurs modules premiers entre eux
 
 Si les entiers $m_1,\ldots,m_r$ sont deux à deux premiers entre eux, le système
-$$x\equiv a_i\pmod{m_i}\quad(1\leq i\leq r)$$
+
+$$
+x\equiv a_i\pmod{m_i}\quad(1\leq i\leq r)
+$$
+
 admet une unique solution modulo $M=m_1\cdots m_r$.
 
 Pour la construire, on pose $M_i=M/m_i$ et on choisit $u_i$ tel que
-$$u_iM_i\equiv1\pmod{m_i}.$$
+
+$$
+u_iM_i\equiv1\pmod{m_i}.
+$$
+
 Alors
-$$x\equiv\sum_{i=1}^{r}a_i u_iM_i\pmod M.$$
+
+$$
+x\equiv\sum_{i=1}^{r}a_i u_iM_i\pmod M.
+$$
+
 Chaque terme associé à un indice $j\neq i$ est divisible par $m_i$, tandis que $u_iM_i$ vaut $1$ modulo $m_i$ ; la formule vérifie donc toutes les congruences.
 
 ## Exemple rédigé
 
 Résolvons $x\equiv2\pmod3$ et $x\equiv3\pmod5$. Écrivons $x=2+3k$. La seconde congruence impose $3k\equiv1\pmod5$. L'inverse de $3$ modulo $5$ est $2$, donc $k\equiv2\pmod5$. Ainsi
-$$x\equiv2+3\cdot2\equiv8\pmod{15}.$$
+
+$$
+x\equiv2+3\cdot2\equiv8\pmod{15}.
+$$
+
 Les solutions entières sont $x=8+15t$, $t\in\mathbb Z$.
 
 ## À retenir
@@ -738,10 +886,18 @@ Les solutions entières sont $x=8+15t$, $t\in\mathbb Z$.
             slug: "mpsi-chinois-exercice-deux-modules",
             title: "Résoudre un système à deux modules premiers entre eux",
             problem: String.raw`Résoudre dans $\mathbb Z$ le système
-$$x\equiv3\pmod4,\qquad x\equiv2\pmod7.$$
+
+$$
+x\equiv3\pmod4,\qquad x\equiv2\pmod7.
+$$
+
 Donner la solution sous la forme d'une classe modulo $28$.`,
             solution: String.raw`Écrivons $x=3+4k$. La seconde congruence donne $4k\equiv-1\equiv6\pmod7$. L'inverse de $4$ modulo $7$ est $2$, donc $k\equiv12\equiv5\pmod7$. Ainsi
-$$x\equiv3+4\cdot5=23\pmod{28}.$$
+
+$$
+x\equiv3+4\cdot5=23\pmod{28}.
+$$
+
 Vérification : $23\equiv3\pmod4$ et $23\equiv2\pmod7$.`,
           },
           {
@@ -750,7 +906,11 @@ Vérification : $23\equiv3\pmod4$ et $23\equiv2\pmod7$.`,
             problem: String.raw`1. Résoudre le système $x\equiv1\pmod6$, $x\equiv3\pmod8$.
 2. Expliquer pourquoi le système $x\equiv1\pmod6$, $x\equiv4\pmod8$ n'a pas de solution.`,
             solution: String.raw`1. Le PGCD de $6$ et $8$ vaut $2$, et $1\equiv3\pmod2$ : le système est compatible. Écrivons $x=1+6k$. La seconde congruence impose $6k\equiv2\pmod8$, soit $3k\equiv1\pmod4$. L'inverse de $3$ modulo $4$ est $3$, donc $k\equiv3\pmod4$. On obtient
-$$x\equiv1+6\cdot3=19\pmod{24}.$$
+
+$$
+x\equiv1+6\cdot3=19\pmod{24}.
+$$
+
 
 2. Les restes $1$ et $4$ ne sont pas congrus modulo $\gcd(6,8)=2$. La condition nécessaire et suffisante de compatibilité échoue, donc le système n'a pas de solution.`,
           },
@@ -759,19 +919,35 @@ $$x\equiv1+6\cdot3=19\pmod{24}.$$
             title: "Résoudre une congruence non inversible",
             problem: String.raw`Résoudre $6x\equiv8\pmod{14}$ et donner toutes les solutions modulo $14$.`,
             solution: String.raw`On a $\gcd(6,14)=2$, qui divise $8$, donc il existe des solutions. En divisant par $2$, on obtient
-$$3x\equiv4\pmod7.$$
+
+$$
+3x\equiv4\pmod7.
+$$
+
 L'inverse de $3$ modulo $7$ est $5$, donc $x\equiv20\equiv6\pmod7$. Cette classe modulo $7$ correspond à deux classes modulo $14$ :
-$$x\equiv6\text{ ou }13\pmod{14}.$$
+
+$$
+x\equiv6\text{ ou }13\pmod{14}.
+$$
+
 Vérification : $6\cdot6=36\equiv8\pmod{14}$ et $6\cdot13=78\equiv8\pmod{14}$.`,
           },
           {
             slug: "mpsi-chinois-exercice-trois-modules",
             title: "Système à trois modules",
             problem: String.raw`Résoudre le système
-$$x\equiv1\pmod2,\qquad x\equiv2\pmod3,\qquad x\equiv3\pmod5.$$
+
+$$
+x\equiv1\pmod2,\qquad x\equiv2\pmod3,\qquad x\equiv3\pmod5.
+$$
+
 Donner la solution modulo $30$.`,
             solution: String.raw`Les modules $2,3,5$ sont deux à deux premiers entre eux ; il existe une unique classe solution modulo $30$. Les entiers congrus à $3$ modulo $5$ sont $3,8,13,18,23,28$ modulo $30$. Parmi eux, ceux congrus à $2$ modulo $3$ sont $8$ et $23$. Seul $23$ est impair. Ainsi
-$$x\equiv23\pmod{30}.$$
+
+$$
+x\equiv23\pmod{30}.
+$$
+
 La vérification directe donne $23\equiv1\pmod2$, $23\equiv2\pmod3$ et $23\equiv3\pmod5$.`,
           },
         ],
@@ -812,7 +988,11 @@ Dans un espace de dimension finie, toutes les bases ont le même nombre d'élém
 Une application $f:E\to F$ est linéaire si $f(\lambda u+\mu v)=\lambda f(u)+\mu f(v)$. Son noyau $\ker f=\{x:f(x)=0\}$ est un sous-espace de $E$ ; son image $\operatorname{Im}f$ est un sous-espace de $F$.
 
 Le théorème du rang, pour $E$ de dimension finie, affirme :
-$$\dim E=\dim\ker f+\dim\operatorname{Im}f.$$
+
+$$
+\dim E=\dim\ker f+\dim\operatorname{Im}f.
+$$
+
 $f$ est injective si et seulement si $\ker f=\{0\}$. Si $\dim E=\dim F<+\infty$, l'injectivité et la surjectivité sont équivalentes.
 
 ## 4. Matrices et déterminants
@@ -910,18 +1090,30 @@ La règle de Cramer donne, lorsque $\det A\neq0$, la solution $x_i=\det(A_i)/\de
 ## 3. Produit scalaire et projection orthogonale
 
 Dans un espace euclidien, le produit scalaire vérifie la bilinéarité, la symétrie et la positivité définie. La norme associée satisfait l'inégalité de Cauchy-Schwarz :
-$$|\langle x,y\rangle|\leq\|x\|\|y\|.$$
+
+$$
+|\langle x,y\rangle|\leq\|x\|\|y\|.
+$$
+
 L'égalité a lieu si et seulement si $x$ et $y$ sont colinéaires.
 
 Si $u\neq0$, la projection orthogonale de $x$ sur la droite engendrée par $u$ est
-$$\operatorname{proj}_{u}(x)=\frac{\langle x,u\rangle}{\langle u,u\rangle}u.$$
+
+$$
+\operatorname{proj}_{u}(x)=\frac{\langle x,u\rangle}{\langle u,u\rangle}u.
+$$
+
 Le vecteur résiduel $x-\operatorname{proj}_{u}(x)$ est orthogonal à $u$.
 
 ## 4. Orthonormalisation de Gram-Schmidt
 
 À partir d'une famille libre $(v_1,\ldots,v_p)$ dans un espace euclidien, on construit une famille orthogonale par
-$$u_1=v_1,\qquad
-u_k=v_k-\sum_{j=1}^{k-1}\frac{\langle v_k,u_j\rangle}{\langle u_j,u_j\rangle}u_j.$$
+
+$$
+u_1=v_1,\qquad
+u_k=v_k-\sum_{j=1}^{k-1}\frac{\langle v_k,u_j\rangle}{\langle u_j,u_j\rangle}u_j.
+$$
+
 Les vecteurs obtenus sont non nuls et orthogonaux. En les normalisant, on obtient une famille orthonormée qui engendre le même sous-espace.
 
 ## Exemple rédigé — Projection dans $\mathbb R^2$
@@ -939,11 +1131,15 @@ Dans le produit scalaire usuel, projetons $x=(3,1)$ sur la droite engendrée par
             slug: "mpsi-systemes-exercice-gauss",
             title: "Résolution par élimination",
             problem: String.raw`Résoudre le système
-$$\begin{cases}
+
+$$
+\begin{cases}
 x+y+z=6,\\
 2x-y+z=3,\\
 x+2y-z=2.
-\end{cases}$$`,
+\end{cases}
+$$
+`,
             solution: String.raw`On soustrait deux fois la première ligne à la deuxième : $-3y-z=-9$, soit $3y+z=9$. On soustrait la première ligne de la troisième : $y-2z=-4$.
 
 De la seconde équation réduite, $y=2z-4$. En substituant dans $3y+z=9$, $7z-12=9$, donc $z=3$, $y=2$. La première équation donne $x=1$.
@@ -959,7 +1155,11 @@ Vérification : $1+2+3=6$, $2-2+3=3$ et $1+4-3=2$.`,
 2. La matrice est-elle inversible ?
 3. Les colonnes de $A$ sont-elles libres ?`,
             solution: String.raw`1. En développant selon la première ligne,
-$$\det A=1(3\cdot1-1\cdot1)-2(0\cdot1-1\cdot2)=2+4=6.$$
+
+$$
+\det A=1(3\cdot1-1\cdot1)-2(0\cdot1-1\cdot2)=2+4=6.
+$$
+
 
 2. Comme $\det A=6\neq0$, $A$ est inversible.
 
@@ -978,7 +1178,11 @@ $$\det A=1(3\cdot1-1\cdot1)-2(0\cdot1-1\cdot2)=2+4=6.$$
 2. Le résidu est $x-\operatorname{proj}_u(x)=(14/5,-7/5)$. Son produit scalaire avec $u$ vaut $14/5-14/5=0$.
 
 3. La distance est la norme du résidu :
-$$\sqrt{(14/5)^2+(-7/5)^2}=\sqrt{245/25}=7/\sqrt5.$$
+
+$$
+\sqrt{(14/5)^2+(-7/5)^2}=\sqrt{245/25}=7/\sqrt5.
+$$
+
 `,
           },
         ],
@@ -999,9 +1203,17 @@ Calculer des puissances de matrices simples, traduire une récurrence vectoriell
 Pour une matrice carrée $A$, on définit $A^0=I$ et $A^{n+1}=A^nA$. En général, le produit matriciel n'est pas commutatif : $AB$ peut différer de $BA$. Il faut donc conserver l'ordre des facteurs.
 
 Si $A$ est diagonale, $A=\operatorname{diag}(\lambda_1,\ldots,\lambda_d)$, alors
-$$A^n=\operatorname{diag}(\lambda_1^n,\ldots,\lambda_d^n).$$
+
+$$
+A^n=\operatorname{diag}(\lambda_1^n,\ldots,\lambda_d^n).
+$$
+
 Si $A=PDP^{-1}$ avec $D$ diagonale et $P$ inversible, alors
-$$A^n=PD^nP^{-1}.$$
+
+$$
+A^n=PD^nP^{-1}.
+$$
+
 La diagonalisation simplifie ainsi le calcul des puissances, mais elle n'est possible que si l'on dispose d'une base de vecteurs propres.
 
 Une méthode utile dans certains cas est de trouver une relation algébrique vérifiée par $A$, par exemple $A^2=A+I$. On peut alors ramener toute puissance élevée à une combinaison de puissances plus petites par récurrence.
@@ -1009,31 +1221,59 @@ Une méthode utile dans certains cas est de trouver une relation algébrique vé
 ## 2. Récurrences vectorielles
 
 Une suite de vecteurs définie par $X_{n+1}=AX_n$ vérifie
-$$X_n=A^nX_0.$$
+
+$$
+X_n=A^nX_0.
+$$
+
 Si la matrice est diagonalisable, le calcul de $A^n$ donne une expression explicite de la suite. Cette méthode permet de convertir plusieurs récurrences couplées en un seul système matriciel.
 
 Pour une récurrence affine $X_{n+1}=AX_n+b$, on peut augmenter la dimension :
-$$\begin{pmatrix}X_{n+1}\\1\end{pmatrix}
+
+$$
+\begin{pmatrix}X_{n+1}\\1\end{pmatrix}
 =\begin{pmatrix}A&b\\0&1\end{pmatrix}
-\begin{pmatrix}X_n\\1\end{pmatrix}.$$
+\begin{pmatrix}X_n\\1\end{pmatrix}.
+$$
+
 La relation devient alors une récurrence linéaire homogène en dimension supérieure.
 
 ## 3. Récurrences scalaires d'ordre deux
 
 Considérons
-$$u_{n+2}=a u_{n+1}+b u_n.$$
+
+$$
+u_{n+2}=a u_{n+1}+b u_n.
+$$
+
 On pose $X_n=\begin{pmatrix}u_{n+1}\\u_n\end{pmatrix}$. Alors
-$$X_{n+1}=AX_n,\qquad A=\begin{pmatrix}a&b\\1&0\end{pmatrix}.$$
+
+$$
+X_{n+1}=AX_n,\qquad A=\begin{pmatrix}a&b\\1&0\end{pmatrix}.
+$$
+
 Le polynôme caractéristique associé est $r^2-ar-b$. Si ses racines sont deux réels distincts $r_1,r_2$, toute solution s'écrit
-$$u_n=\alpha r_1^n+\beta r_2^n,$$
+
+$$
+u_n=\alpha r_1^n+\beta r_2^n,
+$$
+
 où $\alpha,\beta$ sont déterminés par les conditions initiales. Si la racine $r$ est double, les solutions sont de la forme $(\alpha+\beta n)r^n$.
 
 ## Exemple rédigé — Une suite de Fibonacci décalée
 
 Soit $u_0=0$, $u_1=1$ et $u_{n+2}=u_{n+1}+u_n$. Le polynôme caractéristique est $r^2-r-1$, de racines
-$$\varphi=\frac{1+\sqrt5}{2},\qquad \psi=\frac{1-\sqrt5}{2}.$$
+
+$$
+\varphi=\frac{1+\sqrt5}{2},\qquad \psi=\frac{1-\sqrt5}{2}.
+$$
+
 La forme $u_n=\alpha\varphi^n+\beta\psi^n$, avec $u_0=0$ et $u_1=1$, donne
-$$u_n=\frac{\varphi^n-\psi^n}{\sqrt5}.$$
+
+$$
+u_n=\frac{\varphi^n-\psi^n}{\sqrt5}.
+$$
+
 Cette formule se vérifie aussi directement par la récurrence et les deux valeurs initiales.
 
 ## À retenir
@@ -1048,9 +1288,17 @@ Cette formule se vérifie aussi directement par la récurrence et les deux valeu
             title: "Puissance d'une matrice triangulaire",
             problem: String.raw`Soit $A=\begin{pmatrix}2&1\\0&2\end{pmatrix}$. Calculer $A^n$ pour tout entier $n\geq1$.`,
             solution: String.raw`Écrivons $A=2I+N$ avec $N=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ et $N^2=0$. Comme $2I$ commute avec $N$, le binôme donne
-$$A^n=(2I+N)^n=2^nI+n2^{n-1}N,$$
+
+$$
+A^n=(2I+N)^n=2^nI+n2^{n-1}N,
+$$
+
 puisque tous les termes contenant $N^k$ pour $k\geq2$ sont nuls. Ainsi
-$$A^n=\begin{pmatrix}2^n&n2^{n-1}\\0&2^n\end{pmatrix}.$$`,
+
+$$
+A^n=\begin{pmatrix}2^n&n2^{n-1}\\0&2^n\end{pmatrix}.
+$$
+`,
           },
           {
             slug: "mpsi-recurrence-exercice-ordre-deux",
@@ -1062,21 +1310,33 @@ $$A^n=\begin{pmatrix}2^n&n2^{n-1}\\0&2^n\end{pmatrix}.$$`,
             solution: String.raw`L'équation caractéristique est $r^2-3r+2=(r-1)(r-2)=0$. Les racines étant distinctes, $u_n=\alpha+\beta 2^n$.
 
 Les conditions initiales donnent $\alpha+\beta=2$ et $\alpha+2\beta=5$, donc $\beta=3$ et $\alpha=-1$. Ainsi
-$$u_n=3\cdot2^n-1.$$
+
+$$
+u_n=3\cdot2^n-1.
+$$
+
 Pour $n=0$, on retrouve $2$, et pour $n=1$, on retrouve $5$.`,
           },
           {
             slug: "mpsi-recurrence-exercice-matrice-systeme",
             title: "Écrire un système récurrent sous forme matricielle",
             problem: String.raw`On définit $x_0=1$, $y_0=0$ et
-$$x_{n+1}=2x_n+y_n,\qquad y_{n+1}=x_n+2y_n.$$
+
+$$
+x_{n+1}=2x_n+y_n,\qquad y_{n+1}=x_n+2y_n.
+$$
+
 
 1. Écrire la relation sous la forme $X_{n+1}=AX_n$.
 2. Diagonaliser $A$ ou exploiter des combinaisons simples de $x_n,y_n$ pour obtenir $x_n$ et $y_n$.`,
             solution: String.raw`On pose $X_n=\begin{pmatrix}x_n\\y_n\end{pmatrix}$ et $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, donc $X_{n+1}=AX_n$.
 
 Posons $s_n=x_n+y_n$ et $d_n=x_n-y_n$. Les relations donnent $s_{n+1}=3s_n$ et $d_{n+1}=d_n$. Comme $s_0=d_0=1$, on a $s_n=3^n$ et $d_n=1$. En résolvant,
-$$x_n=\frac{3^n+1}{2},\qquad y_n=\frac{3^n-1}{2}.$$`,
+
+$$
+x_n=\frac{3^n+1}{2},\qquad y_n=\frac{3^n-1}{2}.
+$$
+`,
           },
           {
             slug: "mpsi-matrices-exercice-recurrence-affine",
@@ -1086,9 +1346,17 @@ $$x_n=\frac{3^n+1}{2},\qquad y_n=\frac{3^n-1}{2}.$$`,
 1. Montrer que $v_n=u_n+3$ vérifie une récurrence géométrique.
 2. En déduire une expression de $u_n$.`,
             solution: String.raw`On a
-$$v_{n+1}=u_{n+1}+3=2u_n+6=2(u_n+3)=2v_n.$$
+
+$$
+v_{n+1}=u_{n+1}+3=2u_n+6=2(u_n+3)=2v_n.
+$$
+
 Ainsi $(v_n)$ est géométrique de raison $2$, avec $v_0=3$. Donc $v_n=3\cdot2^n$ et
-$$u_n=3\cdot2^n-3.$$`,
+
+$$
+u_n=3\cdot2^n-3.
+$$
+`,
           },
         ],
       },
@@ -1106,13 +1374,25 @@ Déterminer les valeurs propres d'une matrice, calculer les sous-espaces propres
 ## 1. Valeurs propres et sous-espaces propres
 
 Soit $A$ une matrice carrée de taille $n$. Un scalaire $\lambda$ est une valeur propre de $A$ s'il existe un vecteur non nul $v$ tel que
-$$Av=\lambda v.$$
+
+$$
+Av=\lambda v.
+$$
+
 Les vecteurs vérifiant cette relation, auxquels on ajoute le vecteur nul, forment le sous-espace propre
-$$E_\lambda=\ker(A-\lambda I).$$
+
+$$
+E_\lambda=\ker(A-\lambda I).
+$$
+
 Ainsi, pour tester une valeur propre candidate, on résout un système homogène ; un vecteur propre doit être non nul.
 
 Les valeurs propres sont les racines du polynôme caractéristique
-$$\chi_A(\lambda)=\det(\lambda I-A).$$
+
+$$
+\chi_A(\lambda)=\det(\lambda I-A).
+$$
+
 Une matrice carrée complexe admet au moins une valeur propre ; sur $\mathbb R$, le polynôme caractéristique peut n'avoir aucune racine réelle.
 
 ## 2. Diagonalisabilité
@@ -1122,28 +1402,48 @@ Une matrice $A$ est diagonalisable s'il existe une base formée de vecteurs prop
 Des valeurs propres distinctes ont des vecteurs propres linéairement indépendants. En particulier, une matrice de taille $n$ ayant $n$ valeurs propres distinctes est diagonalisable. Cette condition est suffisante, mais non nécessaire.
 
 Une valeur propre multiple ne garantit pas la diagonalisabilité : il faut comparer la dimension de son sous-espace propre à sa multiplicité dans le polynôme caractéristique. Par exemple,
-$$A=\begin{pmatrix}2&1\\0&2\end{pmatrix}$$
+
+$$
+A=\begin{pmatrix}2&1\\0&2\end{pmatrix}
+$$
+
 a pour seule valeur propre $2$, mais $\ker(A-2I)$ est de dimension $1$ ; la matrice n'est donc pas diagonalisable.
 
 ## 3. Calcul matriciel dans une base propre
 
 Si les colonnes de $P$ forment une base de vecteurs propres et si $D$ contient les valeurs propres correspondantes, alors
-$$A=PDP^{-1}.$$
+
+$$
+A=PDP^{-1}.
+$$
+
 Par conséquent, pour tout entier $k\geq0$,
-$$A^k=PD^kP^{-1}.$$
+
+$$
+A^k=PD^kP^{-1}.
+$$
+
 Cette méthode évite de multiplier $A$ par elle-même de nombreuses fois. Il faut garder le même ordre de vecteurs propres dans les colonnes de $P$ et de valeurs propres dans la diagonale de $D$.
 
 ## 4. Matrices symétriques réelles
 
 Toute matrice réelle symétrique est diagonalisable dans une base orthonormée. Autrement dit, il existe une matrice orthogonale $Q$ telle que
-$$A=QDQ^{\mathsf T},\qquad Q^{-1}=Q^{\mathsf T}.$$
+
+$$
+A=QDQ^{\mathsf T},\qquad Q^{-1}=Q^{\mathsf T}.
+$$
+
 Les valeurs propres d'une matrice symétrique réelle sont réelles, et des vecteurs propres associés à des valeurs propres distinctes sont orthogonaux.
 
 ## Exemple rédigé
 
 Considérons $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$. Son polynôme caractéristique est $(\lambda-3)(\lambda-1)$. Un vecteur propre pour $3$ est $(1,1)$, et un vecteur propre pour $1$ est $(1,-1)$. Ainsi
-$$P=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
-D=\begin{pmatrix}3&0\\0&1\end{pmatrix},\qquad A=PDP^{-1}.$$
+
+$$
+P=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
+D=\begin{pmatrix}3&0\\0&1\end{pmatrix},\qquad A=PDP^{-1}.
+$$
+
 Les deux vecteurs propres sont orthogonaux ; après normalisation, ils forment une base orthonormée.
 
 ## À retenir
@@ -1162,15 +1462,23 @@ Les deux vecteurs propres sont orthogonaux ; après normalisation, ils forment u
 2. Donner un vecteur propre pour chaque valeur propre.
 3. Écrire $A=PDP^{-1}$.`,
             solution: String.raw`1. On calcule
-$$\det(\lambda I-A)=(\lambda-4)(\lambda-3)-2
-=\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2).$$
+
+$$
+\det(\lambda I-A)=(\lambda-4)(\lambda-3)-2
+=\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2).
+$$
+
 Les valeurs propres sont $5$ et $2$.
 
 2. Pour $\lambda=5$, le système $(A-5I)v=0$ donne $y=x$ ; on peut choisir $v_1=(1,1)$. Pour $\lambda=2$, il donne $y=-2x$ ; on peut choisir $v_2=(1,-2)$.
 
 3. En plaçant ces vecteurs en colonnes,
-$$P=\begin{pmatrix}1&1\\1&-2\end{pmatrix},\qquad
-D=\begin{pmatrix}5&0\\0&2\end{pmatrix}.$$
+
+$$
+P=\begin{pmatrix}1&1\\1&-2\end{pmatrix},\qquad
+D=\begin{pmatrix}5&0\\0&2\end{pmatrix}.
+$$
+
 Le déterminant de $P$ vaut $-3$, donc $P$ est inversible et $A=PDP^{-1}$.`,
           },
           {
@@ -1183,7 +1491,11 @@ Le déterminant de $P$ vaut $-3$, donc $P$ est inversible et $A=PDP^{-1}$.`,
             solution: String.raw`On vérifie $A(1,1)=(3,3)$ et $A(1,-1)=(1,-1)$ ; les valeurs propres associées sont $3$ et $1$. Les vecteurs propres sont indépendants, donc forment une base.
 
 Avec $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ et $D=\operatorname{diag}(3,1)$, on a $A^n=PD^nP^{-1}$. Comme $P^{-1}=\frac12P$,
-$$A^n=\frac12\begin{pmatrix}3^n+1&3^n-1\\3^n-1&3^n+1\end{pmatrix}.$$`,
+
+$$
+A^n=\frac12\begin{pmatrix}3^n+1&3^n-1\\3^n-1&3^n+1\end{pmatrix}.
+$$
+`,
           },
           {
             slug: "mpsi-diagonalisation-exercice-non-diagonalisable",
@@ -1194,7 +1506,11 @@ $$A^n=\frac12\begin{pmatrix}3^n+1&3^n-1\\3^n-1&3^n+1\end{pmatrix}.$$`,
 2. Calculer le sous-espace propre associé.
 3. Conclure sur la diagonalisabilité de $B$.`,
             solution: String.raw`Le polynôme caractéristique est $(\lambda-3)^2$, donc l'unique valeur propre est $3$. On a
-$$B-3I=\begin{pmatrix}0&1\\0&0\end{pmatrix}.$$
+
+$$
+B-3I=\begin{pmatrix}0&1\\0&0\end{pmatrix}.
+$$
+
 Le noyau est formé des vecteurs $(x,0)$ ; le sous-espace propre est donc de dimension $1$. Une matrice de taille $2$ est diagonalisable seulement si elle possède une base de deux vecteurs propres. Ici, il n'y en a qu'un de libre, donc $B$ n'est pas diagonalisable.`,
           },
           {
@@ -1206,9 +1522,17 @@ Le noyau est formé des vecteurs $(x,0)$ ; le sous-espace propre est donc de dim
 2. Construire une base orthonormée de vecteurs propres.
 3. Écrire une diagonalisation orthogonale de $C$.`,
             solution: String.raw`Le polynôme caractéristique est
-$$\det(\lambda I-C)=(\lambda-1)^2-4=(\lambda-3)(\lambda+1).$$
+
+$$
+\det(\lambda I-C)=(\lambda-1)^2-4=(\lambda-3)(\lambda+1).
+$$
+
 Pour $\lambda=3$, un vecteur propre est $(1,1)$ ; pour $\lambda=-1$, un vecteur propre est $(1,-1)$. Ils sont orthogonaux et chacun a pour norme $\sqrt2$. Une base orthonormée propre est donc
-$$q_1=\frac1{\sqrt2}(1,1),\qquad q_2=\frac1{\sqrt2}(1,-1).$$
+
+$$
+q_1=\frac1{\sqrt2}(1,1),\qquad q_2=\frac1{\sqrt2}(1,-1).
+$$
+
 En posant $Q=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ et $D=\operatorname{diag}(3,-1)$, on obtient $C=QDQ^{\mathsf T}$.`,
           },
         ],
@@ -1239,7 +1563,11 @@ Les règles de dérivation se renversent pour intégrer : changement de variable
 ## 2. Intégrale sur un segment
 
 Si $f$ est continue sur $[a,b]$, son intégrale existe. Elle représente l'aire algébrique entre la courbe et l'axe des abscisses. On a :
-$$\int_a^b f(x)\,dx=F(b)-F(a)$$
+
+$$
+\int_a^b f(x)\,dx=F(b)-F(a)
+$$
+
 pour toute primitive $F$ de $f$.
 
 La linéarité, l'additivité des intervalles et la relation de Chasles sont fondamentales. Si $f\geq0$, alors $\int_a^b f\geq0$. Si $f\leq g$, alors $\int_a^b f\leq\int_a^b g$.
@@ -1247,22 +1575,38 @@ La linéarité, l'additivité des intervalles et la relation de Chasles sont fon
 ## 3. Intégration par parties et changement de variable
 
 Pour $u,v$ de classe $C^1$ :
-$$\int_a^b u(x)v'(x)\,dx=[u(x)v(x)]_a^b-\int_a^b u'(x)v(x)\,dx.$$
+
+$$
+\int_a^b u(x)v'(x)\,dx=[u(x)v(x)]_a^b-\int_a^b u'(x)v(x)\,dx.
+$$
+
 
 Si $\varphi$ est $C^1$ et monotone, le changement $t=\varphi(x)$ donne
-$$\int_{\varphi(a)}^{\varphi(b)}f(t)\,dt=\int_a^b f(\varphi(x))\varphi'(x)\,dx.$$
+
+$$
+\int_{\varphi(a)}^{\varphi(b)}f(t)\,dt=\int_a^b f(\varphi(x))\varphi'(x)\,dx.
+$$
+
 Il faut transformer simultanément l'intégrande, le différentiel et les bornes.
 
 ## 4. Sommes de Riemann
 
 Pour $f$ continue sur $[a,b]$, les sommes
-$$\frac{b-a}{n}\sum_{k=0}^{n-1}f\left(a+k\frac{b-a}{n}\right)$$
+
+$$
+\frac{b-a}{n}\sum_{k=0}^{n-1}f\left(a+k\frac{b-a}{n}\right)
+$$
+
 convergent vers $\int_a^b f(x)\,dx$. Ce résultat transforme une limite de sommes en intégrale.
 
 ## 5. Exemple rédigé
 
 Calculons $\int_0^1 xe^x\,dx$. Par parties, avec $u=x$ et $v'=e^x$, on obtient
-$$\int_0^1 xe^x\,dx=[xe^x]_0^1-\int_0^1e^x\,dx=e-(e-1)=1.$$
+
+$$
+\int_0^1 xe^x\,dx=[xe^x]_0^1-\int_0^1e^x\,dx=e-(e-1)=1.
+$$
+
 
 ## À retenir
 
@@ -1275,7 +1619,11 @@ $$\int_0^1 xe^x\,dx=[xe^x]_0^1-\int_0^1e^x\,dx=e-(e-1)=1.$$
             title: "Intégration par parties",
             problem: String.raw`Calculer $I=\int_0^1 xe^x\,dx$ par intégration par parties, puis vérifier le résultat en dérivant une primitive.`,
             solution: String.raw`Prenons $u(x)=x$ et $v'(x)=e^x$, donc $u'=1$ et $v=e^x$. Alors
-$$I=[xe^x]_0^1-\int_0^1e^x\,dx=e-(e-1)=1.$$
+
+$$
+I=[xe^x]_0^1-\int_0^1e^x\,dx=e-(e-1)=1.
+$$
+
 Une primitive de $xe^x$ est $(x-1)e^x$, car sa dérivée vaut $e^x+(x-1)e^x=xe^x$. Ainsi $I=[(x-1)e^x]_0^1=0-(-1)=1$.`,
           },
           {
@@ -1283,7 +1631,11 @@ Une primitive de $xe^x$ est $(x-1)e^x$, car sa dérivée vaut $e^x+(x-1)e^x=xe^x
             title: "Changement de variable",
             problem: String.raw`Calculer $J=\int_0^1\frac{2x}{1+x^2}\,dx$ en utilisant le changement de variable $t=1+x^2$.`,
             solution: String.raw`Posons $t=1+x^2$, donc $dt=2x\,dx$. Les bornes deviennent $t=1$ lorsque $x=0$ et $t=2$ lorsque $x=1$. Ainsi
-$$J=\int_1^2\frac{dt}{t}=[\ln t]_1^2=\ln2.$$
+
+$$
+J=\int_1^2\frac{dt}{t}=[\ln t]_1^2=\ln2.
+$$
+
 `,
           },
           {
@@ -1291,7 +1643,11 @@ $$J=\int_1^2\frac{dt}{t}=[\ln t]_1^2=\ln2.$$
             title: "Limite d'une somme par Riemann",
             problem: String.raw`Calculer $\lim_{n\to\infty}\frac1n\sum_{k=1}^n\left(\frac{k}{n}\right)^2$ en reconnaissant une somme de Riemann.`,
             solution: String.raw`La somme est une somme de Riemann associée à $f(x)=x^2$ sur $[0,1]$ :
-$$\frac1n\sum_{k=1}^n f(k/n)\longrightarrow\int_0^1x^2\,dx.$$
+
+$$
+\frac1n\sum_{k=1}^n f(k/n)\longrightarrow\int_0^1x^2\,dx.
+$$
+
 Une primitive est $x^3/3$, donc la limite vaut $1/3$.`,
           },
         ],
@@ -1306,9 +1662,17 @@ Une primitive est $x^3/3$, donc la limite vaut $1/3$.`,
 ## 1. Équation linéaire du premier ordre
 
 Une équation différentielle linéaire du premier ordre s'écrit
-$$y'(x)+a(x)y(x)=b(x).$$
+
+$$
+y'(x)+a(x)y(x)=b(x).
+$$
+
 Sur un intervalle où $a,b$ sont continues, la solution générale s'obtient avec le facteur intégrant $\mu(x)=e^{\int a(x)\,dx}$ :
-$$(\mu y)'=\mu b.$$
+
+$$
+(\mu y)'=\mu b.
+$$
+
 On intègre puis on détermine la constante avec la condition initiale.
 
 Pour l'équation homogène $y'+ay=0$, les solutions sont $y=Ce^{-\int a}$. L'ensemble des solutions de l'équation complète est une solution particulière plus l'ensemble des solutions homogènes.
@@ -1354,7 +1718,11 @@ Résolvons $y'+2y=e^{-x}$. Le facteur intégrant est $e^{2x}$. Alors $(e^{2x}y)'
             title: "Équation avec second membre",
             problem: String.raw`Résoudre $y'-2y=3$ sur $\mathbb R$.`,
             solution: String.raw`L'équation homogène $y'-2y=0$ a pour solutions $Ce^{2x}$. Une solution particulière constante $y_p=A$ vérifie $-2A=3$, donc $A=-3/2$. La solution générale est
-$$y(x)=Ce^{2x}-\frac32,\qquad C\in\mathbb R.$$
+
+$$
+y(x)=Ce^{2x}-\frac32,\qquad C\in\mathbb R.
+$$
+
 `,
           },
         ],
@@ -1369,7 +1737,11 @@ $$y(x)=Ce^{2x}-\frac32,\qquad C\in\mathbb R.$$
 ## 1. Sommes partielles
 
 À une suite $(u_n)$ est associée la série $\sum_{n\geq0}u_n$ et ses sommes partielles
-$$S_N=\sum_{n=0}^N u_n.$$
+
+$$
+S_N=\sum_{n=0}^N u_n.
+$$
+
 La série converge si la suite $(S_N)$ converge. Son terme général doit tendre vers zéro ; cette condition est nécessaire mais non suffisante.
 
 Le reste après le rang $N$ est $R_N=\sum_{n>N}u_n$ lorsque la série converge. Contrôler le reste permet d'estimer l'erreur d'une approximation.
@@ -1424,7 +1796,11 @@ Pour une famille $(u_i)_{i\in I}$ à termes positifs, la somme sur un ensemble d
             title: "Comparaison à une série de Riemann",
             problem: String.raw`Étudier la convergence de $\sum_{n\geq1}\frac{1}{n^2+n}$.`,
             solution: String.raw`On décompose
-$$\frac1{n(n+1)}=\frac1n-\frac1{n+1}.$$
+
+$$
+\frac1{n(n+1)}=\frac1n-\frac1{n+1}.
+$$
+
 La somme partielle vaut $1-\frac1{N+1}$ et tend vers $1$. La série converge et sa somme vaut $1$.`,
           },
           {
@@ -1461,26 +1837,46 @@ Pour des termes de signe variable, on peut d'abord étudier $\sum |u_n|$. Si cet
 Soit $f:[1,+\infty[\to\mathbb R_+$ continue et décroissante, et supposons $u_n=f(n)$. La série $\sum_{n\geq1}u_n$ et l'intégrale impropre $\int_1^{+\infty}f(x)\,dx$ sont de même nature.
 
 Lorsque l'intégrale converge, le reste après le rang $N$,
-$$R_N=\sum_{n=N+1}^{+\infty}f(n),$$
+
+$$
+R_N=\sum_{n=N+1}^{+\infty}f(n),
+$$
+
 vérifie
-$$\int_{N+1}^{+\infty}f(x)\,dx\leq R_N\leq\int_N^{+\infty}f(x)\,dx.$$
+
+$$
+\int_{N+1}^{+\infty}f(x)\,dx\leq R_N\leq\int_N^{+\infty}f(x)\,dx.
+$$
+
 Ces bornes encadrent la somme omise et donnent une estimation quantitative de l'erreur.
 
 Pour $p>1$ et $N\geq1$, on obtient ainsi
-$$\frac{(N+1)^{1-p}}{p-1}
+
+$$
+\frac{(N+1)^{1-p}}{p-1}
 \leq\sum_{n=N+1}^{+\infty}\frac1{n^p}
-\leq\frac{N^{1-p}}{p-1}.$$
+\leq\frac{N^{1-p}}{p-1}.
+$$
+
 
 ## 3. Séries alternées et erreur
 
 Si $a_n\geq0$, si $(a_n)$ décroît à partir d'un certain rang et si $a_n\to0$, la série alternée $\sum(-1)^n a_n$ converge. Le reste après une somme partielle vérifie
-$$|R_N|\leq a_{N+1}.$$
+
+$$
+|R_N|\leq a_{N+1}.
+$$
+
 Le signe de $R_N$ est celui du premier terme omis. On obtient donc à la fois un majorant d'erreur et un encadrement de la somme par deux sommes partielles consécutives.
 
 ## Exemple rédigé — Précision d'une approximation alternée
 
 Posons $S=\sum_{n=0}^{+\infty}(-1)^n/(n+1)^2$ et $S_N=\sum_{n=0}^{N}(-1)^n/(n+1)^2$. Les termes $a_n=1/(n+1)^2$ décroissent vers zéro ; le critère alterné donne
-$$|S-S_N|\leq a_{N+1}=\frac1{(N+2)^2}.$$
+
+$$
+|S-S_N|\leq a_{N+1}=\frac1{(N+2)^2}.
+$$
+
 Pour garantir une erreur au plus $10^{-4}$, il suffit donc de choisir $N$ tel que $(N+2)^2\geq10^4$, par exemple $N=98$.
 
 ## À retenir
@@ -1507,9 +1903,17 @@ Pour $v_n=1/n^2$, le quotient $v_{n+1}/v_n=(n/(n+1))^2$ tend également vers $1$
             title: "Encadrer le reste d'une série de Riemann",
             problem: String.raw`On considère $\sum_{n\geq1}1/n^2$. À l'aide du critère intégral, encadrer le reste $R_N=\sum_{n=N+1}^{+\infty}1/n^2$, puis donner un encadrement numérique pour $R_4$.`,
             solution: String.raw`La fonction $f(x)=1/x^2$ est positive, continue et décroissante sur $[1,+\infty[$. Le contrôle intégral donne
-$$\int_{N+1}^{+\infty}\frac{dx}{x^2}\leq R_N\leq\int_N^{+\infty}\frac{dx}{x^2},$$
+
+$$
+\int_{N+1}^{+\infty}\frac{dx}{x^2}\leq R_N\leq\int_N^{+\infty}\frac{dx}{x^2},
+$$
+
 soit
-$$\frac1{N+1}\leq R_N\leq\frac1N.$$
+
+$$
+\frac1{N+1}\leq R_N\leq\frac1N.
+$$
+
 Pour $N=4$, on obtient $1/5\leq R_4\leq1/4$.`,
           },
           {
@@ -1520,18 +1924,30 @@ Pour $N=4$, on obtient $1/5\leq R_4\leq1/4$.`,
 1. Donner une majoration de $|S-S_N|$.
 2. Déterminer une valeur de $N$ assurant une erreur strictement inférieure à $10^{-5}$.`,
             solution: String.raw`La suite $a_n=1/(n+1)^3$ est positive, décroissante et tend vers zéro. Le critère des séries alternées donne
-$$|S-S_N|\leq a_{N+1}=\frac1{(N+2)^3}.$$
+
+$$
+|S-S_N|\leq a_{N+1}=\frac1{(N+2)^3}.
+$$
+
 Il suffit donc que $(N+2)^3>10^5$. Comme $46^3=97336$ et $47^3=103823$, le choix $N=45$ donne $|S-S_{45}|\leq1/47^3<10^{-5}$.`,
           },
           {
             slug: "mpsi-series-exercice-choix-critere",
             title: "Choisir un critère de convergence",
             problem: String.raw`Étudier la convergence de
-$$\sum_{n\geq1}\frac{n+1}{n^3+1}$$
+
+$$
+\sum_{n\geq1}\frac{n+1}{n^3+1}
+$$
+
 en choisissant un critère adapté. Justifier que le terme général est positif et préciser son équivalent.`,
             solution: String.raw`Les termes sont positifs pour $n\geq1$. On a
-$$\frac{(n+1)/(n^3+1)}{1/n^2}
-=\frac{n^2(n+1)}{n^3+1}\longrightarrow1,$$
+
+$$
+\frac{(n+1)/(n^3+1)}{1/n^2}
+=\frac{n^2(n+1)}{n^3+1}\longrightarrow1,
+$$
+
 donc $(n+1)/(n^3+1)\sim1/n^2$. La série de Riemann $\sum1/n^2$ converge ; par comparaison par équivalent positif, la série proposée converge.`,
           },
         ],
@@ -1550,7 +1966,11 @@ Savoir définir la somme d'une famille indexée par un ensemble dénombrable, re
 ## 1. Familles positives
 
 Soit $(a_i)_{i\in I}$ une famille de réels positifs, où $I$ est un ensemble quelconque. On définit sa somme étendue par
-$$\sum_{i\in I}a_i=\sup\left\{\sum_{i\in F}a_i:\ F\subset I\text{ fini}\right\}.$$
+
+$$
+\sum_{i\in I}a_i=\sup\left\{\sum_{i\in F}a_i:\ F\subset I\text{ fini}\right\}.
+$$
+
 La famille est sommable si ce supremum est fini. Si $I$ est dénombrable, cela équivaut à la convergence d'une série obtenue en énumérant ses indices ; la valeur ne dépend pas de l'énumération.
 
 Pour une famille positive, une somme finie ou dénombrable de sous-familles disjointes peut être calculée en regroupant les indices. Cette propriété permet notamment d'évaluer une somme double par lignes ou par colonnes.
@@ -1558,9 +1978,17 @@ Pour une famille positive, une somme finie ou dénombrable de sous-familles disj
 ## 2. Familles réelles ou complexes
 
 Pour une famille réelle ou complexe $(u_i)_{i\in I}$, la sommabilité signifie que la famille $(|u_i|)_{i\in I}$ est sommable :
-$$\sum_{i\in I}|u_i|<+\infty.$$
+
+$$
+\sum_{i\in I}|u_i|<+\infty.
+$$
+
 La somme de $(u_i)$ est alors bien définie et indépendante de l'ordre d'énumération. Toute partition dénombrable de $I$ en sous-ensembles $(I_k)$ vérifie
-$$\sum_{i\in I}u_i=\sum_k\left(\sum_{i\in I_k}u_i\right).$$
+
+$$
+\sum_{i\in I}u_i=\sum_k\left(\sum_{i\in I_k}u_i\right).
+$$
+
 Cette invariance par regroupement repose sur la convergence absolue ; elle n'est pas garantie pour une série seulement convergente.
 
 ## 3. Comparaison et opérations
@@ -1568,13 +1996,25 @@ Cette invariance par regroupement repose sur la convergence absolue ; elle n'est
 Si $|u_i|\leq v_i$ pour tout $i$, avec $(v_i)$ sommable et positive, alors $(u_i)$ est sommable.
 
 Les familles sommables sont stables par addition et multiplication par un scalaire. De plus,
-$$\left|\sum_{i\in I}u_i\right|\leq\sum_{i\in I}|u_i|.$$
+
+$$
+\left|\sum_{i\in I}u_i\right|\leq\sum_{i\in I}|u_i|.
+$$
+
 Pour un ensemble dénombrable $I$ et deux familles sommables $(u_i)$ et $(v_j)$,
-$$\sum_{(i,j)\in I\times J}|u_i v_j|
-=\left(\sum_{i\in I}|u_i|\right)\left(\sum_{j\in J}|v_j|\right)<+\infty,$$
+
+$$
+\sum_{(i,j)\in I\times J}|u_i v_j|
+=\left(\sum_{i\in I}|u_i|\right)\left(\sum_{j\in J}|v_j|\right)<+\infty,
+$$
+
 et par conséquent
-$$\sum_{(i,j)\in I\times J}u_i v_j
-=\left(\sum_{i\in I}u_i\right)\left(\sum_{j\in J}v_j\right).$$
+
+$$
+\sum_{(i,j)\in I\times J}u_i v_j
+=\left(\sum_{i\in I}u_i\right)\left(\sum_{j\in J}v_j\right).
+$$
+
 
 ## 4. Méthode pour une somme double
 
@@ -1590,13 +2030,21 @@ Si $u_{p,q}\geq0$, la somme totale peut être obtenue par lignes ou colonnes, m�
 ## Exemple rédigé — Produit de deux séries géométriques
 
 Pour $|x|<1$ et $|y|<1$, la famille $(x^p y^q)_{(p,q)\in\mathbb N^2}$ est sommable car
-$$\sum_{p,q\geq0}|x^p y^q|
+
+$$
+\sum_{p,q\geq0}|x^p y^q|
 =\left(\sum_{p\geq0}|x|^p\right)\left(\sum_{q\geq0}|y|^q\right)
-=\frac1{(1-|x|)(1-|y|)}.$$
+=\frac1{(1-|x|)(1-|y|)}.
+$$
+
 On peut donc factoriser la somme :
-$$\sum_{p,q\geq0}x^p y^q
+
+$$
+\sum_{p,q\geq0}x^p y^q
 =\left(\sum_{p\geq0}x^p\right)\left(\sum_{q\geq0}y^q\right)
-=\frac1{(1-x)(1-y)}.$$
+=\frac1{(1-x)(1-y)}.
+$$
+
 
 ## À retenir
 
@@ -1613,8 +2061,12 @@ $$\sum_{p,q\geq0}x^p y^q
 1. Montrer que la famille $(a_n)_{n\in\mathbb Z}$ est sommable.
 2. Calculer sa somme en séparant l'indice $0$ des indices positifs et négatifs.`,
             solution: String.raw`Les termes sont positifs et
-$$\sum_{n\in\mathbb Z}2^{-|n|}
-=1+\sum_{n\geq1}2^{-n}+\sum_{n\geq1}2^{-n}.$$
+
+$$
+\sum_{n\in\mathbb Z}2^{-|n|}
+=1+\sum_{n\geq1}2^{-n}+\sum_{n\geq1}2^{-n}.
+$$
+
 Les deux séries géométriques convergent et valent chacune $1$. La famille est donc sommable et sa somme vaut $1+1+1=3$.`,
           },
           {
@@ -1622,13 +2074,21 @@ Les deux séries géométriques convergent et valent chacune $1$. La famille est
             title: "Somme double géométrique",
             problem: String.raw`Soient $x,y\in\mathbb R$ tels que $|x|<1$ et $|y|<1$. Étudier la sommabilité de la famille $(x^p y^q)_{(p,q)\in\mathbb N^2}$, puis calculer sa somme.`,
             solution: String.raw`La somme des valeurs absolues se factorise, car les termes sont positifs :
-$$\sum_{p,q\geq0}|x|^p|y|^q
+
+$$
+\sum_{p,q\geq0}|x|^p|y|^q
 =\left(\sum_{p\geq0}|x|^p\right)\left(\sum_{q\geq0}|y|^q\right)
-=\frac1{(1-|x|)(1-|y|)}<+\infty.$$
+=\frac1{(1-|x|)(1-|y|)}<+\infty.
+$$
+
 La famille est donc sommable. On peut factoriser sa somme :
-$$\sum_{p,q\geq0}x^p y^q
+
+$$
+\sum_{p,q\geq0}x^p y^q
 =\left(\sum_{p\geq0}x^p\right)\left(\sum_{q\geq0}y^q\right)
-=\frac1{(1-x)(1-y)}.$$`,
+=\frac1{(1-x)(1-y)}.
+$$
+`,
           },
           {
             slug: "mpsi-familles-exercice-regroupement-absolu",
@@ -1638,14 +2098,22 @@ $$\sum_{p,q\geq0}x^p y^q
 1. Montrer qu'elle est sommable.
 2. Calculer sa somme en regroupant les termes de même indice $p+q$.`,
             solution: String.raw`1. La somme des valeurs absolues vaut
-$$\sum_{p,q\geq0}|u_{p,q}|
-=\left(\sum_{p\geq0}2^{-p-1}\right)^2=1.$$
+
+$$
+\sum_{p,q\geq0}|u_{p,q}|
+=\left(\sum_{p\geq0}2^{-p-1}\right)^2=1.
+$$
+
 La famille est donc sommable, ce qui autorise le regroupement.
 
 2. Pour $p+q=k$, il existe $k+1$ couples d'entiers positifs ou nuls. La somme du bloc correspondant est $(k+1)(-1)^k/2^{k+2}$. Ainsi,
-$$\sum_{p,q\geq0}u_{p,q}
+
+$$
+\sum_{p,q\geq0}u_{p,q}
 =\frac14\sum_{k\geq0}(k+1)\left(-\frac12\right)^k
-=\frac14\frac1{(1+1/2)^2}=\frac19,$$
+=\frac14\frac1{(1+1/2)^2}=\frac19,
+$$
+
 où l'on utilise $\sum_{k\geq0}(k+1)r^k=1/(1-r)^2$ pour $|r|<1$.`,
           },
           {
@@ -1656,9 +2124,13 @@ où l'on utilise $\sum_{k\geq0}(k+1)r^k=1/(1-r)^2$ pour $|r|<1$.`,
 1. Justifier que la famille est sommable.
 2. Calculer sa somme en sommant d'abord par rapport à $q$.`,
             solution: String.raw`Les termes sont positifs et
-$$\sum_{p,q\geq0}u_{p,q}
+
+$$
+\sum_{p,q\geq0}u_{p,q}
 =\sum_{p\geq0}\frac1{2^{p+2}}\left(\sum_{q\geq0}\frac1{2^q}\right)
-=\sum_{p\geq0}\frac1{2^{p+1}}=1.$$
+=\sum_{p\geq0}\frac1{2^{p+1}}=1.
+$$
+
 Le calcul donne une somme finie ; la famille positive est donc sommable, et sa somme vaut $1$.`,
           },
         ],
@@ -1677,34 +2149,66 @@ Utiliser la parité et les changements de variable pour simplifier une intégral
 ## 1. Parité et symétrie
 
 Si $f$ est paire et continue sur $[-a,a]$, alors
-$$\int_{-a}^{a}f(x)\,dx=2\int_0^a f(x)\,dx.$$
+
+$$
+\int_{-a}^{a}f(x)\,dx=2\int_0^a f(x)\,dx.
+$$
+
 Si $f$ est impaire, alors
-$$\int_{-a}^{a}f(x)\,dx=0.$$
+
+$$
+\int_{-a}^{a}f(x)\,dx=0.
+$$
+
 Ces formules résultent du changement de variable $x=-t$ sur $[-a,0]$. Avant de les appliquer, vérifier la symétrie de l'intervalle et la parité de l'intégrande.
 
 Plus généralement, un changement de variable peut révéler une symétrie sans que l'intégrande soit explicitement paire. Par exemple, pour une fonction continue sur $[0,1]$,
-$$\int_0^1 f(x)\,dx=\int_0^1 f(1-x)\,dx.$$
+
+$$
+\int_0^1 f(x)\,dx=\int_0^1 f(1-x)\,dx.
+$$
+
 En additionnant ces égalités, on obtient
-$$2\int_0^1f(x)\,dx=\int_0^1\bigl(f(x)+f(1-x)\bigr)\,dx.$$
+
+$$
+2\int_0^1f(x)\,dx=\int_0^1\bigl(f(x)+f(1-x)\bigr)\,dx.
+$$
+
 
 ## 2. Comparaison et encadrement
 
 Si $m\leq f(x)\leq M$ sur $[a,b]$ avec $a\leq b$, alors
-$$m(b-a)\leq\int_a^b f(x)\,dx\leq M(b-a).$$
+
+$$
+m(b-a)\leq\int_a^b f(x)\,dx\leq M(b-a).
+$$
+
 Si $f\leq g$, alors $\int_a^b f\leq\int_a^b g$. Pour majorer une intégrale, on peut donc chercher une fonction simple qui domine l'intégrande ; pour la minorer, on cherche une minoration valable sur tout l'intervalle.
 
 ## 3. Valeur moyenne et théorème de la moyenne
 
 La valeur moyenne de $f$ sur $[a,b]$, avec $a<b$, est
-$$\frac1{b-a}\int_a^b f(x)\,dx.$$
+
+$$
+\frac1{b-a}\int_a^b f(x)\,dx.
+$$
+
 Si $f$ est continue, le théorème de la moyenne pour les intégrales assure qu'il existe $c\in[a,b]$ tel que
-$$\int_a^b f(x)\,dx=f(c)(b-a).$$
+
+$$
+\int_a^b f(x)\,dx=f(c)(b-a).
+$$
+
 La valeur moyenne est donc une valeur effectivement prise par $f$. Ce résultat n'identifie généralement pas $c$ de façon unique.
 
 ## 4. Exemple rédigé — Intégrale d'une fonction impaire
 
 Calculons $\int_{-2}^{2}(x^3+1)\,dx$. La fonction $x^3$ est impaire, donc son intégrale sur l'intervalle symétrique est nulle. La fonction constante $1$ a pour intégrale la longueur de l'intervalle. Ainsi
-$$\int_{-2}^{2}(x^3+1)\,dx=0+4=4.$$
+
+$$
+\int_{-2}^{2}(x^3+1)\,dx=0+4=4.
+$$
+
 
 ## À retenir
 
@@ -1717,43 +2221,79 @@ $$\int_{-2}^{2}(x^3+1)\,dx=0+4=4.$$
             slug: "mpsi-integrales-exercice-parite",
             title: "Exploiter la parité",
             problem: String.raw`Calculer sans primitive compliquée
-$$I=\int_{-2}^{2}(x^5+3x^2-1)\,dx.$$`,
+
+$$
+I=\int_{-2}^{2}(x^5+3x^2-1)\,dx.
+$$
+`,
             solution: String.raw`La fonction $x^5$ est impaire, donc son intégrale sur $[-2,2]$ est nulle. Les deux autres termes sont pairs :
-$$I=2\int_0^2(3x^2-1)\,dx
-=2\left([x^3]_0^2-[x]_0^2\right)=2(8-2)=12.$$`,
+
+$$
+I=2\int_0^2(3x^2-1)\,dx
+=2\left([x^3]_0^2-[x]_0^2\right)=2(8-2)=12.
+$$
+`,
           },
           {
             slug: "mpsi-integrales-exercice-encadrement",
             title: "Encadrer une intégrale par comparaison",
             problem: String.raw`Sans calculer de primitive, montrer que
-$$\frac12\leq\int_0^1\frac{dx}{1+x}\leq1.$$
+
+$$
+\frac12\leq\int_0^1\frac{dx}{1+x}\leq1.
+$$
+
 Préciser si les inégalités sont strictes.`,
             solution: String.raw`Pour $x\in[0,1]$, on a $1\leq1+x\leq2$, donc
-$$\frac12\leq\frac1{1+x}\leq1.$$
+
+$$
+\frac12\leq\frac1{1+x}\leq1.
+$$
+
 En intégrant sur un intervalle de longueur $1$, on obtient l'encadrement demandé. Comme les inégalités sur l'intégrande sont strictes sauf en une extrémité et que la fonction est continue, les deux inégalités intégrales sont strictes :
-$$\frac12<\int_0^1\frac{dx}{1+x}<1.$$`,
+
+$$
+\frac12<\int_0^1\frac{dx}{1+x}<1.
+$$
+`,
           },
           {
             slug: "mpsi-integrales-exercice-valeur-moyenne",
             title: "Valeur moyenne d'une fonction",
             problem: String.raw`Calculer la valeur moyenne de $f(x)=x^2$ sur $[0,2]$. En déduire, à l'aide du théorème de la moyenne pour les intégrales, qu'il existe $c\in[0,2]$ tel que $c^2$ soit égal à cette valeur, puis déterminer $c$.`,
             solution: String.raw`La valeur moyenne vaut
-$$\frac12\int_0^2x^2\,dx=\frac12\left[\frac{x^3}{3}\right]_0^2=\frac43.$$
+
+$$
+\frac12\int_0^2x^2\,dx=\frac12\left[\frac{x^3}{3}\right]_0^2=\frac43.
+$$
+
 Le théorème de la moyenne garantit un $c\in[0,2]$ tel que $c^2=4/3$. Comme $c\geq0$, on obtient $c=2/\sqrt3$.`,
           },
           {
             slug: "mpsi-integrales-exercice-symetrie-unite",
             title: "Symétrie par changement de variable",
             problem: String.raw`Soit $f$ continue sur $[0,1]$. En utilisant le changement de variable $t=1-x$, montrer que
-$$\int_0^1 f(x)\,dx=\int_0^1 f(1-x)\,dx.$$
+
+$$
+\int_0^1 f(x)\,dx=\int_0^1 f(1-x)\,dx.
+$$
+
 Utiliser ensuite le changement de variable $u=1+x^2$ pour calculer $\int_0^1\frac{x}{1+x^2}\,dx$.`,
             solution: String.raw`Avec $t=1-x$, on a $dx=-dt$ ; les bornes $x=0,1$ deviennent $t=1,0$. En inversant les bornes, on obtient
-$$\int_0^1f(x)\,dx=\int_0^1f(1-t)\,dt.$$
+
+$$
+\int_0^1f(x)\,dx=\int_0^1f(1-t)\,dt.
+$$
+
 
 Pour la seconde intégrale, posons $u=1+x^2$, donc $du=2x\,dx$. Les bornes deviennent $1$ et $2$ :
-$$\int_0^1\frac{x}{1+x^2}\,dx
+
+$$
+\int_0^1\frac{x}{1+x^2}\,dx
 =\frac12\int_1^2\frac{du}{u}
-=\frac12[\ln u]_1^2=\frac12\ln2.$$`,
+=\frac12[\ln u]_1^2=\frac12\ln2.
+$$
+`,
           },
         ],
       },
@@ -1783,21 +2323,37 @@ Construire des approximations certifiées de solutions d'équations, contrôler 
 Soit $f$ continue sur $[a_0,b_0]$ et telle que $f(a_0)f(b_0)<0$. Le théorème des valeurs intermédiaires garantit au moins une racine dans l'intervalle. On calcule le milieu $m_0=(a_0+b_0)/2$ et on conserve la moitié dont les valeurs aux extrémités ont des signes opposés. On répète cette opération.
 
 Après $n$ subdivisions, l'intervalle conservé a une longueur $(b_0-a_0)/2^n$. Si la racine est unique, son milieu fournit une approximation d'erreur au plus
-$$\frac{b_0-a_0}{2^{n+1}}.$$
+
+$$
+\frac{b_0-a_0}{2^{n+1}}.
+$$
+
 La dichotomie est robuste : elle conserve un encadrement d'une racine, mais le nombre d'étapes nécessaire pour gagner des décimales croît linéairement avec le nombre de décimales visées.
 
 ## 2. Méthode de Newton
 
 Pour résoudre $f(x)=0$, la méthode de Newton construit
-$$x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)},$$
+
+$$
+x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)},
+$$
+
 lorsque $f'(x_n)\neq0$. Géométriquement, $x_{n+1}$ est l'abscisse du point où la tangente au graphe en $(x_n,f(x_n))$ coupe l'axe des abscisses.
 
 Si $f$ est deux fois continûment dérivable près d'une racine simple $\alpha$ et si l'initialisation est suffisamment proche, les itérés convergent en général rapidement ; l'erreur devient souvent approximativement quadratique. Cette méthode n'est pas automatiquement convergente : un choix initial éloigné, une dérivée petite ou nulle, ou un comportement global défavorable peuvent provoquer une divergence ou des itérations indéfinies.
 
 Pour $f(x)=x^2-a$ avec $a>0$ et $x_n>0$, Newton donne
-$$x_{n+1}=\frac12\left(x_n+\frac a{x_n}\right).$$
+
+$$
+x_{n+1}=\frac12\left(x_n+\frac a{x_n}\right).
+$$
+
 L'identité
-$$x_{n+1}-\sqrt a=\frac{(x_n-\sqrt a)^2}{2x_n}$$
+
+$$
+x_{n+1}-\sqrt a=\frac{(x_n-\sqrt a)^2}{2x_n}
+$$
+
 montre l'amélioration de l'approximation lorsque $x_n>0$.
 
 ## 3. Combiner robustesse et rapidité
@@ -1809,7 +2365,11 @@ Les calculs décimaux ne constituent pas à eux seuls une preuve d'erreur. Un en
 ## Exemple rédigé — Encadrer $\sqrt2$
 
 La fonction $f(x)=x^2-2$ est continue et change de signe entre $1$ et $2$. Quatre étapes de dichotomie donnent successivement les intervalles
-$$[1,2],\quad [1,1.5],\quad[1.25,1.5],\quad[1.375,1.5],\quad[1.375,1.4375].$$
+
+$$
+[1,2],\quad [1,1.5],\quad[1.25,1.5],\quad[1.375,1.5],\quad[1.375,1.4375].
+$$
+
 La racine $\sqrt2$ est donc dans un intervalle de longueur $1/16$. Le milieu $1.40625$ l'approche à moins de $1/32$.
 
 ## À retenir
@@ -1838,7 +2398,11 @@ Après trois étapes, la longueur vaut $1/8$ ; le milieu approche la racine à m
             title: "Nombre d'étapes pour une précision donnée",
             problem: String.raw`Une racine est isolée dans un intervalle de longueur $3$. Combien d'étapes de dichotomie faut-il au minimum pour que le milieu de l'intervalle final ait une erreur au plus $10^{-3}$ ?`,
             solution: String.raw`Après $n$ étapes, la longueur est $3/2^n$, donc l'erreur du milieu est au plus $3/2^{n+1}$. On cherche
-$$\frac3{2^{n+1}}\leq10^{-3},\quad\text{soit}\quad 2^{n+1}\geq3000.$$
+
+$$
+\frac3{2^{n+1}}\leq10^{-3},\quad\text{soit}\quad 2^{n+1}\geq3000.
+$$
+
 Or $2^{11}=2048<3000$ et $2^{12}=4096\geq3000$. Le plus petit entier convenable est donc $n=11$.`,
           },
           {
@@ -1850,14 +2414,26 @@ Or $2^{11}=2048<3000$ et $2^{12}=4096\geq3000$. Le plus petit entier convenable 
 2. Calculer $x_1$ et $x_2$.
 3. Vérifier que $x_1$ et $x_2$ sont des majorants de $\sqrt3$.`,
             solution: String.raw`La formule de Newton donne
-$$x_{n+1}=x_n-\frac{x_n^2-3}{2x_n}
-=\frac12\left(x_n+\frac3{x_n}\right).$$
+
+$$
+x_{n+1}=x_n-\frac{x_n^2-3}{2x_n}
+=\frac12\left(x_n+\frac3{x_n}\right).
+$$
+
 Ainsi $x_1=(2+3/2)/2=7/4$, puis
-$$x_2=\frac12\left(\frac74+\frac{12}7\right)=\frac{97}{56}.$$
+
+$$
+x_2=\frac12\left(\frac74+\frac{12}7\right)=\frac{97}{56}.
+$$
+
 
 On a $x_1>0$ et $x_1^2=49/16>3$, donc $x_1>\sqrt3$. Pour $x>0$, l'identité
-$$\frac12\left(x+\frac3x\right)-\sqrt3
-=\frac{(x-\sqrt3)^2}{2x}\geq0$$
+
+$$
+\frac12\left(x+\frac3x\right)-\sqrt3
+=\frac{(x-\sqrt3)^2}{2x}\geq0
+$$
+
 montre que chaque nouvel itéré est supérieur ou égal à $\sqrt3$ ; en particulier, $x_2\geq\sqrt3$.`,
           },
           {
@@ -1869,8 +2445,12 @@ montre que chaque nouvel itéré est supérieur ou égal à $\sqrt3$ ; en partic
 2. Calculer le premier itéré à partir de $x_0=1$.
 3. Expliquer pourquoi la méthode n'est pas définie si un itéré vaut $0$.`,
             solution: String.raw`Pour $f(x)=x^3-2$, on a $f'(x)=3x^2$. Lorsque $x_n\neq0$,
-$$x_{n+1}=x_n-\frac{x_n^3-2}{3x_n^2}
-=\frac23x_n+\frac{2}{3x_n^2}.$$
+
+$$
+x_{n+1}=x_n-\frac{x_n^3-2}{3x_n^2}
+=\frac23x_n+\frac{2}{3x_n^2}.
+$$
+
 Pour $x_0=1$, on obtient $x_1=2/3+2/3=4/3$.
 
 Si $x_n=0$, alors $f'(x_n)=0$ et le quotient définissant Newton n'existe pas. Il faut donc vérifier que les itérés restent dans le domaine où la dérivée ne s'annule pas.`,
@@ -1891,7 +2471,11 @@ Si $x_n=0$, alors $f'(x_n)=0$ et le quotient définissant Newton n'existe pas. I
 ## 1. Point fixe et stabilité d'un intervalle
 
 Un point fixe de $f$ est un réel $\ell$ tel que $f(\ell)=\ell$. Pour étudier l'itération
-$$x_{n+1}=f(x_n),$$
+
+$$
+x_{n+1}=f(x_n),
+$$
+
 on vérifie d'abord que $f$ envoie un intervalle $I$ dans lui-même et que $x_0\in I$. Cela garantit que tous les itérés restent dans $I$, mais ne suffit pas à prouver leur convergence.
 
 Si $f$ est continue et si $x_n$ converge vers $\ell$, le passage à la limite dans la relation donne $f(\ell)=\ell$. L'équation de point fixe identifie donc une limite éventuelle ; elle n'établit pas à elle seule que la limite existe.
@@ -1899,7 +2483,11 @@ Si $f$ est continue et si $x_n$ converge vers $\ell$, le passage à la limite da
 ## 2. Contraction sur un intervalle
 
 Une application $f:I\to I$ est contractante s'il existe $q\in[0,1[$ tel que
-$$|f(x)-f(y)|\leq q|x-y|\quad\text{pour tous }x,y\in I.$$
+
+$$
+|f(x)-f(y)|\leq q|x-y|\quad\text{pour tous }x,y\in I.
+$$
+
 Si $I$ est un intervalle fermé et si $f$ est contractante, il existe un unique point fixe $\ell\in I$. Pour tout $x_0\in I$, la suite définie par $x_{n+1}=f(x_n)$ converge vers $\ell$.
 
 On peut vérifier la contraction par le théorème des accroissements finis : si $f$ est dérivable sur un intervalle et $|f'(x)|\leq q<1$ partout, alors $f$ est $q$-lipschitzienne.
@@ -1907,18 +2495,34 @@ On peut vérifier la contraction par le théorème des accroissements finis : si
 ## 3. Contrôle de l'erreur
 
 La contraction donne, pour tout $n$,
-$$|x_n-\ell|\leq q^n|x_0-\ell|.$$
+
+$$
+|x_n-\ell|\leq q^n|x_0-\ell|.
+$$
+
 Comme $\ell$ est souvent inconnu, une borne a posteriori utile s'écrit
-$$|x_n-\ell|\leq\frac{|x_{n+1}-x_n|}{1-q}.$$
+
+$$
+|x_n-\ell|\leq\frac{|x_{n+1}-x_n|}{1-q}.
+$$
+
 Cette estimation découle de la majoration de la queue par une série géométrique :
-$$|x_n-\ell|\leq\sum_{k=n}^{+\infty}|x_{k+1}-x_k|.$$
+
+$$
+|x_n-\ell|\leq\sum_{k=n}^{+\infty}|x_{k+1}-x_k|.
+$$
+
 
 ## Exemple rédigé — Une contraction affine
 
 Sur $I=[0,2]$, posons $f(x)=(x+2)/3$. Pour $x\in I$, $f(x)\in[2/3,4/3]\subseteq I$. De plus, $|f(x)-f(y)|=|x-y|/3$, donc $f$ est contractante de constante $q=1/3$.
 
 Son point fixe vérifie $\ell=(\ell+2)/3$, donc $\ell=1$. Pour l'itération issue de $x_0=0$, on a $x_n=1-3^{-n}$ et
-$$|x_n-\ell|=3^{-n}.$$
+
+$$
+|x_n-\ell|=3^{-n}.
+$$
+
 La borne a posteriori donne aussi $|x_n-\ell|\leq |x_{n+1}-x_n|/(1-1/3)$.
 
 ## À retenir
@@ -1937,11 +2541,19 @@ La borne a posteriori donne aussi $|x_n-\ell|\leq |x_{n+1}-x_n|/(1-1/3)$.
 2. Déterminer son point fixe.
 3. Donner $x_n$ et une borne d'erreur.`,
             solution: String.raw`Pour $x\in[0,2]$, $f(x)\in[2/3,4/3]\subseteq[0,2]$. De plus,
-$$|f(x)-f(y)|=\frac13|x-y|,$$
+
+$$
+|f(x)-f(y)|=\frac13|x-y|,
+$$
+
 donc $f$ est contractante de constante $q=1/3$.
 
 Le point fixe vérifie $\ell=(\ell+2)/3$, donc $\ell=1$. En posant $e_n=x_n-1$, on obtient $e_{n+1}=e_n/3$ et $e_0=-1$. Ainsi
-$$x_n=1-3^{-n},\qquad |x_n-\ell|=3^{-n}.$$`,
+
+$$
+x_n=1-3^{-n},\qquad |x_n-\ell|=3^{-n}.
+$$
+`,
           },
           {
             slug: "mpsi-point-fixe-exercice-cosinus",
@@ -1952,7 +2564,11 @@ $$x_n=1-3^{-n},\qquad |x_n-\ell|=3^{-n}.$$`,
 2. Montrer que $f$ est contractante sur $I$.
 3. Que peut-on conclure pour la suite $x_{n+1}=\cos(x_n)$, quel que soit $x_0\in I$ ?`,
             solution: String.raw`Sur $[0,1]$, $\cos x\in[\cos1,1]\subseteq[0,1]$, donc $f(I)\subseteq I$. On a $|f'(x)|=|\sin x|\leq\sin1<1$ sur $I$. Le théorème des accroissements finis donne
-$$|\cos x-\cos y|\leq(\sin1)|x-y|.$$
+
+$$
+|\cos x-\cos y|\leq(\sin1)|x-y|.
+$$
+
 La fonction est contractante. Elle admet un unique point fixe dans $I$, et l'itération converge vers celui-ci pour tout $x_0\in I$.`,
           },
           {
@@ -1960,8 +2576,12 @@ La fonction est contractante. Elle admet un unique point fixe dans $I$, et l'it�
             title: "Borne a posteriori d'une itération",
             problem: String.raw`Une application contractante de constante $q=1/4$ produit deux itérés consécutifs $x_6=0.8$ et $x_7=0.82$. Majorer la distance entre $x_6$ et le point fixe $\ell$.`,
             solution: String.raw`La borne a posteriori donne
-$$|x_6-\ell|\leq\frac{|x_7-x_6|}{1-q}
-=\frac{0.02}{3/4}=\frac{2}{75}\approx0.0267.$$`,
+
+$$
+|x_6-\ell|\leq\frac{|x_7-x_6|}{1-q}
+=\frac{0.02}{3/4}=\frac{2}{75}\approx0.0267.
+$$
+`,
           },
           {
             slug: "mpsi-point-fixe-exercice-intervalle-stable",
@@ -2003,32 +2623,52 @@ Définir une intégrale impropre par limite, distinguer convergence et divergenc
 ## 1. Borne supérieure infinie
 
 Pour $f$ continue sur $[a,+\infty[$, l'intégrale généralisée est définie par
-$$\int_a^{+\infty}f(x)\,dx
-=\lim_{A\to+\infty}\int_a^A f(x)\,dx,$$
+
+$$
+\int_a^{+\infty}f(x)\,dx
+=\lim_{A\to+\infty}\int_a^A f(x)\,dx,
+$$
+
 si cette limite existe et est finie. Pour une intégrale de signe variable, on examine en général la convergence absolue, c'est-à-dire $\int_a^{+\infty}|f(x)|\,dx$.
 
 Le modèle de Riemann à l'infini vérifie
-$$\int_1^{+\infty}\frac{dx}{x^\alpha}
+
+$$
+\int_1^{+\infty}\frac{dx}{x^\alpha}
 \begin{cases}
 \text{converge},&\alpha>1,\\
 \text{diverge},&\alpha\leq1.
-\end{cases}$$
+\end{cases}
+$$
+
 Lorsque $\alpha>1$, le calcul donne
-$$\int_A^{+\infty}\frac{dx}{x^\alpha}
-=\frac{A^{1-\alpha}}{\alpha-1}\quad(A\geq1).$$
+
+$$
+\int_A^{+\infty}\frac{dx}{x^\alpha}
+=\frac{A^{1-\alpha}}{\alpha-1}\quad(A\geq1).
+$$
+
 Cette quantité mesure la queue omise après le point $A$.
 
 ## 2. Singularité à une borne finie
 
 Si $f$ est continue sur $]a,b]$ mais non définie ou non bornée en $a$, on pose
-$$\int_a^b f(x)\,dx
-=\lim_{\varepsilon\to0^+}\int_{a+\varepsilon}^b f(x)\,dx,$$
+
+$$
+\int_a^b f(x)\,dx
+=\lim_{\varepsilon\to0^+}\int_{a+\varepsilon}^b f(x)\,dx,
+$$
+
 lorsque cette limite est finie. Pour le modèle de Riemann,
-$$\int_0^1\frac{dx}{x^\alpha}
+
+$$
+\int_0^1\frac{dx}{x^\alpha}
 \begin{cases}
 \text{converge},&\alpha<1,\\
 \text{diverge},&\alpha\geq1.
-\end{cases}$$
+\end{cases}
+$$
+
 Le seuil diffère de celui à l'infini ; il faut identifier la borne singulière et refaire l'étude dans le bon sens.
 
 ## 3. Comparaison et équivalents
@@ -2048,8 +2688,12 @@ Une intégrale présentant plusieurs singularités ou deux bornes infinies conve
 ## Exemple rédigé — Une intégrale à l'infini
 
 Pour $A\geq1$,
-$$\int_1^A\frac{dx}{x^2}
-=\left[-\frac1x\right]_1^A=1-\frac1A.$$
+
+$$
+\int_1^A\frac{dx}{x^2}
+=\left[-\frac1x\right]_1^A=1-\frac1A.
+$$
+
 La limite vaut $1$, donc l'intégrale converge. Le reste après $A$ est exactement $1/A$.
 
 ## À retenir
@@ -2063,27 +2707,47 @@ La limite vaut $1$, donc l'intégrale converge. Le reste après $A$ est exacteme
             slug: "mpsi-integrales-impropres-exercice-riemann-infinie",
             title: "Modèle de Riemann à l'infini",
             problem: String.raw`Étudier la convergence et calculer, lorsqu'elle existe,
-$$\int_1^{+\infty}\frac{dx}{x^{3/2}}.$$
+
+$$
+\int_1^{+\infty}\frac{dx}{x^{3/2}}.
+$$
+
 Donner aussi le reste après $A\geq1$.`,
             solution: String.raw`L'exposant $3/2$ est supérieur à $1$, donc l'intégrale converge. Pour $B>A\geq1$,
-$$\int_A^B x^{-3/2}\,dx
+
+$$
+\int_A^B x^{-3/2}\,dx
 =\left[-2x^{-1/2}\right]_A^B
-=\frac2{\sqrt A}-\frac2{\sqrt B}.$$
+=\frac2{\sqrt A}-\frac2{\sqrt B}.
+$$
+
 En faisant tendre $B$ vers $+\infty$, on obtient
-$$\int_A^{+\infty}\frac{dx}{x^{3/2}}=\frac2{\sqrt A}.$$
+
+$$
+\int_A^{+\infty}\frac{dx}{x^{3/2}}=\frac2{\sqrt A}.
+$$
+
 En particulier, l'intégrale totale vaut $2$ et son reste après $A$ vaut $2/\sqrt A$.`,
           },
           {
             slug: "mpsi-integrales-impropres-exercice-singularite-zero",
             title: "Modèle de Riemann près de zéro",
             problem: String.raw`Étudier la convergence de
-$$\int_0^1\frac{dx}{\sqrt x}\qquad\text{et}\qquad\int_0^1\frac{dx}{x^{3/2}}.$$
+
+$$
+\int_0^1\frac{dx}{\sqrt x}\qquad\text{et}\qquad\int_0^1\frac{dx}{x^{3/2}}.
+$$
+
 Calculer la première intégrale.`,
             solution: String.raw`Pour $\int_0^1x^{-\alpha}\,dx$, le critère de Riemann près de zéro donne la convergence si et seulement si $\alpha<1$.
 
 Dans la première intégrale, $\alpha=1/2<1$ et
-$$\int_\varepsilon^1x^{-1/2}\,dx=[2\sqrt x]_\varepsilon^1
-=2-2\sqrt\varepsilon\longrightarrow2.$$
+
+$$
+\int_\varepsilon^1x^{-1/2}\,dx=[2\sqrt x]_\varepsilon^1
+=2-2\sqrt\varepsilon\longrightarrow2.
+$$
+
 Elle converge et vaut $2$.
 
 Dans la seconde, $\alpha=3/2>1$. On a $\int_\varepsilon^1x^{-3/2}\,dx=2(\varepsilon^{-1/2}-1)\to+\infty$, donc elle diverge.`,
@@ -2092,21 +2756,37 @@ Dans la seconde, $\alpha=3/2>1$. On a $\int_\varepsilon^1x^{-3/2}\,dx=2(\varepsi
             slug: "mpsi-integrales-impropres-exercice-comparaison",
             title: "Comparer à un modèle intégrable",
             problem: String.raw`Étudier la convergence de
-$$\int_1^{+\infty}\frac{dx}{x^2+\sqrt x}.$$
+
+$$
+\int_1^{+\infty}\frac{dx}{x^2+\sqrt x}.
+$$
+
 Justifier précisément la comparaison utilisée.`,
             solution: String.raw`Pour $x\geq1$, on a $x^2+\sqrt x\geq x^2$, donc
-$$0\leq\frac1{x^2+\sqrt x}\leq\frac1{x^2}.$$
+
+$$
+0\leq\frac1{x^2+\sqrt x}\leq\frac1{x^2}.
+$$
+
 Or $\int_1^{+\infty}x^{-2}\,dx$ converge. Le critère de comparaison assure donc la convergence de l'intégrale proposée.`,
           },
           {
             slug: "mpsi-integrales-impropres-exercice-logarithme",
             title: "Une singularité logarithmique",
             problem: String.raw`Étudier la convergence de
-$$\int_0^1|\ln x|\,dx.$$
+
+$$
+\int_0^1|\ln x|\,dx.
+$$
+
 On pourra utiliser une primitive de $\ln x$ et passer à la limite.`,
             solution: String.raw`Sur $]0,1]$, $|\ln x|=-\ln x$. Une primitive de $-\ln x$ est $-x\ln x+x$. Ainsi, pour $\varepsilon>0$,
-$$\int_\varepsilon^1|\ln x|\,dx
-=1+\varepsilon\ln\varepsilon-\varepsilon.$$
+
+$$
+\int_\varepsilon^1|\ln x|\,dx
+=1+\varepsilon\ln\varepsilon-\varepsilon.
+$$
+
 Comme $\varepsilon\ln\varepsilon\to0$ et $\varepsilon\to0$, la limite vaut $1$. L'intégrale converge et vaut $1$.`,
           },
         ],
@@ -2145,9 +2825,17 @@ La distinction entre arrangement et combinaison dépend de l'importance de l'ord
 ## 3. Coefficients binomiaux
 
 Le nombre $\binom nk$ compte les sous-ensembles à $k$ éléments d'un ensemble à $n$ éléments. Les identités utiles sont
-$$\binom nk=\binom n{n-k},\qquad \binom nk+\binom n{k+1}=\binom{n+1}{k+1}.$$
+
+$$
+\binom nk=\binom n{n-k},\qquad \binom nk+\binom n{k+1}=\binom{n+1}{k+1}.
+$$
+
 Le binôme de Newton affirme
-$$(a+b)^n=\sum_{k=0}^{n}\binom nk a^{n-k}b^k.$$
+
+$$
+(a+b)^n=\sum_{k=0}^{n}\binom nk a^{n-k}b^k.
+$$
+
 
 ## 4. Exemple rédigé
 
@@ -2178,7 +2866,11 @@ Une équipe de 3 personnes est choisie parmi 8. L'ordre des membres de l'équipe
             title: "Coefficient d'un terme dans un binôme",
             problem: String.raw`Développer $(2x-1)^4$ et déterminer le coefficient de $x^2$.`,
             solution: String.raw`Par le binôme de Newton,
-$$ (2x-1)^4=\sum_{k=0}^4\binom4k(2x)^k(-1)^{4-k}.$$
+
+$$
+(2x-1)^4=\sum_{k=0}^4\binom4k(2x)^k(-1)^{4-k}.
+$$
+
 Le terme en $x^2$ correspond à $k=2$ et vaut $\binom42(2x)^2(-1)^2=6\cdot4x^2=24x^2$.
 Le développement complet est $16x^4-32x^3+24x^2-8x+1$.`,
           },
@@ -2214,13 +2906,25 @@ Si toutes les issues sont équiprobables, $P(A)=|A|/|\Omega|$. Ne pas utiliser c
 ## 2. Formule de conditionnement
 
 Si $P(B)>0$, la probabilité conditionnelle de $A$ sachant $B$ est
-$$P(A\mid B)=\frac{P(A\cap B)}{P(B)}.$$
+
+$$
+P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
+$$
+
 La formule des probabilités composées donne $P(A\cap B)=P(B)P(A\mid B)$.
 
 Si $(B_i)$ est une partition de $\Omega$ avec $P(B_i)>0$, la formule des probabilités totales s'écrit
-$$P(A)=\sum_iP(B_i)P(A\mid B_i).$$
+
+$$
+P(A)=\sum_iP(B_i)P(A\mid B_i).
+$$
+
 La formule de Bayes permet d'inverser le conditionnement :
-$$P(B_j\mid A)=\frac{P(B_j)P(A\mid B_j)}{\sum_iP(B_i)P(A\mid B_i)}.$$
+
+$$
+P(B_j\mid A)=\frac{P(B_j)P(A\mid B_j)}{\sum_iP(B_i)P(A\mid B_i)}.
+$$
+
 
 ## 3. Indépendance
 
@@ -2229,22 +2933,38 @@ Deux événements $A,B$ sont indépendants si $P(A\cap B)=P(A)P(B)$. Si $P(B)>0$
 ## 4. Variables aléatoires finies
 
 Une variable aléatoire $X$ associe un réel à chaque issue. Sa loi est donnée par les probabilités $P(X=x)$. L'espérance est
-$$\mathbb E(X)=\sum_x xP(X=x),$$
+
+$$
+\mathbb E(X)=\sum_x xP(X=x),
+$$
+
 et la variance
-$$\operatorname{Var}(X)=\mathbb E[(X-\mathbb E X)^2]=\mathbb E(X^2)-(\mathbb E X)^2.$$
+
+$$
+\operatorname{Var}(X)=\mathbb E[(X-\mathbb E X)^2]=\mathbb E(X^2)-(\mathbb E X)^2.
+$$
+
 Pour $a,b\in\mathbb R$, $\mathbb E(aX+b)=a\mathbb E(X)+b$ et $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$.
 
 ## 5. Loi binomiale
 
 Si $X$ compte le nombre de succès de $n$ épreuves de Bernoulli indépendantes, chacune de probabilité de succès $p$, alors
-$$P(X=k)=\binom nkp^k(1-p)^{n-k},\quad k=0,\ldots,n.$$
+
+$$
+P(X=k)=\binom nkp^k(1-p)^{n-k},\quad k=0,\ldots,n.
+$$
+
 Son espérance est $np$ et sa variance $np(1-p)$.
 
 ## Exemple rédigé — Test imparfait
 
 Une maladie touche $1\%$ d'une population. Un test est positif chez $99\%$ des malades et chez $5\%$ des personnes non malades. Si $M$ désigne « être malade » et $T$ « test positif », alors
-$$P(M\mid T)=\frac{P(M)P(T\mid M)}{P(M)P(T\mid M)+P(\overline M)P(T\mid\overline M)}
-=\frac{0.01\cdot0.99}{0.01\cdot0.99+0.99\cdot0.05}\approx0.167.$$
+
+$$
+P(M\mid T)=\frac{P(M)P(T\mid M)}{P(M)P(T\mid M)+P(\overline M)P(T\mid\overline M)}
+=\frac{0.01\cdot0.99}{0.01\cdot0.99+0.99\cdot0.05}\approx0.167.
+$$
+
 La sensibilité élevée ne signifie donc pas que la probabilité d'être malade après un test positif est élevée ; la prévalence intervient.
 
 ## À retenir
@@ -2262,10 +2982,18 @@ La sensibilité élevée ne signifie donc pas que la probabilité d'être malade
 1. Calculer la probabilité de tirer une boule rouge.
 2. Sachant que la boule est rouge, calculer la probabilité que l'urne A ait été choisie.`,
             solution: String.raw`1. Par la formule des probabilités totales,
-$$P(R)=\frac13\cdot\frac25+\frac23\cdot\frac45=\frac2{15}+\frac8{15}=\frac23.$$
+
+$$
+P(R)=\frac13\cdot\frac25+\frac23\cdot\frac45=\frac2{15}+\frac8{15}=\frac23.
+$$
+
 
 2. Par Bayes,
-$$P(A\mid R)=\frac{P(A)P(R\mid A)}{P(R)}=\frac{(1/3)(2/5)}{2/3}=\frac15.$$
+
+$$
+P(A\mid R)=\frac{P(A)P(R\mid A)}{P(R)}=\frac{(1/3)(2/5)}{2/3}=\frac15.
+$$
+
 `,
           },
           {
@@ -2308,33 +3036,61 @@ $$P(A\mid R)=\frac{P(A)P(R\mid A)}{P(R)}=\frac{(1/3)(2/5)}{2/3}=\frac15.$$
 ## 1. Linéarité de l'espérance
 
 Pour deux variables aléatoires finies $X,Y$ et des réels $a,b$,
-$$\mathbb E(aX+bY)=a\mathbb E(X)+b\mathbb E(Y).$$
+
+$$
+\mathbb E(aX+bY)=a\mathbb E(X)+b\mathbb E(Y).
+$$
+
 Cette identité ne nécessite pas l'indépendance.
 
 L'indicatrice d'un événement $A$ est la variable $\mathbf 1_A$ qui vaut $1$ sur $A$ et $0$ ailleurs. On a
-$$\mathbb E(\mathbf 1_A)=P(A),\qquad \operatorname{Var}(\mathbf 1_A)=P(A)(1-P(A)).$$
+
+$$
+\mathbb E(\mathbf 1_A)=P(A),\qquad \operatorname{Var}(\mathbf 1_A)=P(A)(1-P(A)).
+$$
+
 Si $N$ compte le nombre d'événements $A_1,\ldots,A_n$ réalisés, alors $N=\sum_{i=1}^n\mathbf 1_{A_i}$ et
-$$\mathbb E(N)=\sum_{i=1}^nP(A_i),$$
+
+$$
+\mathbb E(N)=\sum_{i=1}^nP(A_i),
+$$
+
 sans hypothèse d'indépendance.
 
 ## 2. Variance et covariance
 
 La covariance de $X$ et $Y$ est
-$$\operatorname{Cov}(X,Y)=\mathbb E\bigl((X-\mathbb E X)(Y-\mathbb E Y)\bigr)
-=\mathbb E(XY)-\mathbb E(X)\mathbb E(Y).$$
+
+$$
+\operatorname{Cov}(X,Y)=\mathbb E\bigl((X-\mathbb E X)(Y-\mathbb E Y)\bigr)
+=\mathbb E(XY)-\mathbb E(X)\mathbb E(Y).
+$$
+
 Elle mesure une dépendance linéaire et peut être positive, négative ou nulle. Si $X$ et $Y$ sont indépendantes, alors $\mathbb E(XY)=\mathbb E(X)\mathbb E(Y)$, donc leur covariance est nulle. La réciproque n'est pas vraie en général.
 
 Pour tous $a,b\in\mathbb R$,
-$$\operatorname{Var}(aX+bY)
-=a^2\operatorname{Var}(X)+b^2\operatorname{Var}(Y)+2ab\operatorname{Cov}(X,Y).$$
+
+$$
+\operatorname{Var}(aX+bY)
+=a^2\operatorname{Var}(X)+b^2\operatorname{Var}(Y)+2ab\operatorname{Cov}(X,Y).
+$$
+
 En particulier, si $X$ et $Y$ sont indépendantes,
-$$\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y).$$
+
+$$
+\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y).
+$$
+
 L'indépendance est une condition suffisante ; une covariance nulle seule ne permet pas de conclure à l'addition des variances.
 
 ## 3. Exemple rédigé — Compter des succès
 
 On effectue $n$ épreuves, pas nécessairement indépendantes, et $A_i$ désigne le succès à l'épreuve $i$. Le nombre total de succès vaut $N=\sum_i\mathbf 1_{A_i}$. Par linéarité,
-$$\mathbb E(N)=\sum_iP(A_i).$$
+
+$$
+\mathbb E(N)=\sum_iP(A_i).
+$$
+
 Si les probabilités de succès sont toutes égales à $p$, alors $\mathbb E(N)=np$, même si les épreuves sont dépendantes. Pour calculer la variance, il faut en revanche étudier les covariances entre les indicatrices.
 
 ## À retenir
@@ -2352,7 +3108,11 @@ Si les probabilités de succès sont toutes égales à $p$, alors $\mathbb E(N)=
 1. Écrire $N$ à l'aide d'indicatrices.
 2. Calculer $\mathbb E(N)$ sans supposer les événements indépendants.`,
             solution: String.raw`On a $N=\mathbf 1_{A_1}+\mathbf 1_{A_2}+\mathbf 1_{A_3}$. Par linéarité de l'espérance,
-$$\mathbb E(N)=P(A_1)+P(A_2)+P(A_3)=\frac12+\frac13+\frac14=\frac{13}{12}.$$
+
+$$
+\mathbb E(N)=P(A_1)+P(A_2)+P(A_3)=\frac12+\frac13+\frac14=\frac{13}{12}.
+$$
+
 Aucune indépendance n'est requise pour ce calcul.`,
           },
           {
@@ -2362,7 +3122,11 @@ Aucune indépendance n'est requise pour ce calcul.`,
             solution: String.raw`On a $\mathbb E(X)=2\cdot\frac12=1$ et $\operatorname{Var}(X)=2\cdot\frac12\cdot\frac12=\frac12$. De même, $\mathbb E(Y)=\frac13$ et $\operatorname{Var}(Y)=\frac13\cdot\frac23=\frac29$.
 
 Par linéarité, $\mathbb E(X+Y)=1+\frac13=\frac43$. L'indépendance donne une covariance nulle, donc
-$$\operatorname{Var}(X+Y)=\frac12+\frac29=\frac{13}{18}.$$`,
+
+$$
+\operatorname{Var}(X+Y)=\frac12+\frac29=\frac{13}{18}.
+$$
+`,
           },
           {
             slug: "mpsi-probas-exercice-covariance-dependance",
@@ -2373,10 +3137,18 @@ $$\operatorname{Var}(X+Y)=\frac12+\frac29=\frac{13}{18}.$$`,
 2. Calculer $\operatorname{Var}(X+Y)$ et vérifier la formule avec covariance.
 3. Pourquoi ne peut-on pas additionner simplement les variances ici ?`,
             solution: String.raw`Comme $X=Y$ suit une loi de Bernoulli de paramètre $1/2$, $\mathbb E(X)=1/2$ et $\operatorname{Var}(X)=1/4$. De plus,
-$$\operatorname{Cov}(X,Y)=\operatorname{Cov}(X,X)=\operatorname{Var}(X)=\frac14.$$
+
+$$
+\operatorname{Cov}(X,Y)=\operatorname{Cov}(X,X)=\operatorname{Var}(X)=\frac14.
+$$
+
 
 Puis $X+Y=2X$, donc $\operatorname{Var}(X+Y)=4\operatorname{Var}(X)=1$. La formule générale donne bien
-$$\operatorname{Var}(X+Y)=\frac14+\frac14+2\cdot\frac14=1.$$
+
+$$
+\operatorname{Var}(X+Y)=\frac14+\frac14+2\cdot\frac14=1.
+$$
+
 Les variables sont dépendantes ; le terme de covariance ne s'annule pas.`,
           },
           {
@@ -2384,16 +3156,28 @@ Les variables sont dépendantes ; le terme de covariance ne s'annule pas.`,
             title: "Loi de la somme de deux Bernoulli indépendantes",
             problem: String.raw`Soient $X\sim\mathcal B(1,1/3)$ et $Y\sim\mathcal B(1,1/2)$ indépendantes. Déterminer la loi de $S=X+Y$, puis vérifier son espérance et sa variance par les formules de somme.`,
             solution: String.raw`Par indépendance,
-$$P(S=0)=P(X=0)P(Y=0)=\frac23\cdot\frac12=\frac13,$$
-$$P(S=2)=P(X=1)P(Y=1)=\frac13\cdot\frac12=\frac16,$$
+
+$$
+P(S=0)=P(X=0)P(Y=0)=\frac23\cdot\frac12=\frac13,
+$$
+
+
+$$
+P(S=2)=P(X=1)P(Y=1)=\frac13\cdot\frac12=\frac16,
+$$
+
 et $P(S=1)=1-\frac13-\frac16=\frac12$.
 
 Ainsi $\mathbb E(S)=0\cdot\frac13+1\cdot\frac12+2\cdot\frac16=\frac56$. Les formules individuelles donnent également $\mathbb E(X)+\mathbb E(Y)=1/3+1/2=5/6$.
 
 La variance de la loi obtenue vaut
-$$\mathbb E(S^2)-\mathbb E(S)^2
+
+$$
+\mathbb E(S^2)-\mathbb E(S)^2
 =\left(\frac12+4\cdot\frac16\right)-\frac{25}{36}
-=\frac76-\frac{25}{36}=\frac{17}{36}.$$
+=\frac76-\frac{25}{36}=\frac{17}{36}.
+$$
+
 De leur côté, $\operatorname{Var}(X)=2/9$ et $\operatorname{Var}(Y)=1/4$, donc leur somme vaut $2/9+1/4=17/36$, comme attendu.`,
           },
         ],

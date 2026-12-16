@@ -60,8 +60,16 @@ L'implication $P\Rightarrow Q$ n'affirme rien lorsque $P$ est fausse. Sa contrap
 
 Les négations échangent les quantificateurs :
 
-$$\neg(\forall x\in E,\ P(x))\Leftrightarrow \exists x\in E,\ \neg P(x),$$
-$$\neg(\exists x\in E,\ P(x))\Leftrightarrow \forall x\in E,\ \neg P(x).$$
+
+$$
+\neg(\forall x\in E,\ P(x))\Leftrightarrow \exists x\in E,\ \neg P(x),
+$$
+
+
+$$
+\neg(\exists x\in E,\ P(x))\Leftrightarrow \forall x\in E,\ \neg P(x).
+$$
+
 
 Pour nier une inégalité stricte, on utilise l'inégalité large correspondante : $\neg(x>0)$ équivaut à $x\leq 0$.
 
@@ -118,7 +126,11 @@ Une implication dans le sens « solution $\Rightarrow$ condition » ne suffit ja
 Montrons que si $n^2$ est pair, alors $n$ est pair, pour $n\in\mathbb Z$.
 
 On raisonne par contraposée. Supposons $n$ impair. Il existe $k\in\mathbb Z$ tel que $n=2k+1$. Alors
-$$n^2=(2k+1)^2=4k^2+4k+1=2(2k^2+2k)+1,$$
+
+$$
+n^2=(2k+1)^2=4k^2+4k+1=2(2k^2+2k)+1,
+$$
+
 donc $n^2$ est impair. La contraposée est prouvée, donc tout entier dont le carré est pair est pair.
 
 ### Exemple 2 — Récurrence sur une somme
@@ -126,7 +138,11 @@ donc $n^2$ est impair. La contraposée est prouvée, donc tout entier dont le ca
 Pour tout $n\geq 1$, montrons que $\sum_{k=1}^{n}k=\frac{n(n+1)}2$.
 
 Pour $n=1$, les deux membres valent $1$. Supposons la formule vraie au rang $n$. Alors
-$$\sum_{k=1}^{n+1}k=\frac{n(n+1)}2+(n+1)=\frac{(n+1)(n+2)}2.$$
+
+$$
+\sum_{k=1}^{n+1}k=\frac{n(n+1)}2+(n+1)=\frac{(n+1)(n+2)}2.
+$$
+
 La formule est donc vraie au rang $n+1$, et la récurrence conclut.
 
 ## À retenir
@@ -168,11 +184,19 @@ Pour la troisième proposition, dire si elle est vraie.`,
           slug: "mpsi-logique-exercice-somme-recurrence",
           title: "Récurrence et somme des entiers",
           problem: String.raw`Démontrer par récurrence que, pour tout entier $n\geq1$,
-$$1+3+5+\cdots+(2n-1)=n^2.$$`,
+
+$$
+1+3+5+\cdots+(2n-1)=n^2.
+$$
+`,
           solution: String.raw`Pour $n=1$, le membre de gauche vaut $1$ et le membre de droite vaut $1^2=1$.
 
 Supposons la formule vraie à un rang $n\geq1$. Au rang suivant, on ajoute le terme $2(n+1)-1=2n+1$ :
-$$\sum_{k=1}^{n+1}(2k-1)=n^2+(2n+1)=(n+1)^2.$$
+
+$$
+\sum_{k=1}^{n+1}(2k-1)=n^2+(2n+1)=(n+1)^2.
+$$
+
 La propriété est donc héréditaire. Par récurrence, elle est vraie pour tout $n\geq1$.`,
         },
       ],
@@ -215,7 +239,11 @@ De même, $i=\inf A$ si $i$ minore $A$ et si, pour tout $\varepsilon>0$, il exis
 Toute partie non vide de $\mathbb R$ qui est majorée possède un supremum dans $\mathbb R$. C'est la propriété de la borne supérieure, ou complétude de $\mathbb R$.
 
 Cette propriété n'est pas vraie dans $\mathbb Q$. Par exemple,
-$$A=\{q\in\mathbb Q\mid q\geq0\text{ et }q^2<2\}$$
+
+$$
+A=\{q\in\mathbb Q\mid q\geq0\text{ et }q^2<2\}
+$$
+
 est non vide et majorée dans $\mathbb Q$, mais elle n'a pas de supremum rationnel : son supremum dans $\mathbb R$ est $\sqrt2\notin\mathbb Q$.
 
 ### Exemple rédigé
@@ -239,7 +267,11 @@ Pour tout réel $x$, il existe un entier $n\in\mathbb N$ tel que $n>x$. En cons�
 ### Partie entière
 
 Pour tout $x\in\mathbb R$, il existe un unique entier $n$ tel que
-$$n\leq x<n+1.$$
+
+$$
+n\leq x<n+1.
+$$
+
 On le note $\lfloor x\rfloor$. La propriété d'Archimède garantit l'existence d'un entier au-dessous de $x$ et d'un entier au-dessus ; le plus grand entier inférieur ou égal à $x$ est alors bien défini.
 
 **Exemple.** $\lfloor -1.2\rfloor=-2$ puisque $-2\leq-1.2<-1$. La partie entière d'un réel négatif n'est pas toujours obtenue en supprimant sa partie décimale.
@@ -259,7 +291,11 @@ Pour $A=]0,1[$, tout $x\in A$ vérifie $x<1$, donc $1$ est un majorant. Pour tou
 ### Exemple 2 — Encadrement par la partie entière
 
 Si $n=\lfloor x\rfloor$, alors $n\leq x<n+1$. En soustrayant $x$ et en changeant les signes, on obtient
-$$0\leq x-\lfloor x\rfloor<1.$$
+
+$$
+0\leq x-\lfloor x\rfloor<1.
+$$
+
 La quantité $x-\lfloor x\rfloor$ est la partie fractionnaire de $x$.
 
 ## À retenir
@@ -325,9 +361,17 @@ Vous apprendrez à traduire la convergence avec les quantificateurs, à utiliser
 ## 1. Définition et premières propriétés
 
 Une suite réelle $(u_n)$ converge vers $\ell\in\mathbb R$ si
-$$\forall\varepsilon>0,\ \exists N\in\mathbb N,\ \forall n\geq N,\ |u_n-\ell|<\varepsilon.$$
+
+$$
+\forall\varepsilon>0,\ \exists N\in\mathbb N,\ \forall n\geq N,\ |u_n-\ell|<\varepsilon.
+$$
+
 On écrit alors $u_n\to\ell$. La négation est :
-$$\exists\varepsilon_0>0,\ \forall N\in\mathbb N,\ \exists n\geq N,\ |u_n-\ell|\geq\varepsilon_0.$$
+
+$$
+\exists\varepsilon_0>0,\ \forall N\in\mathbb N,\ \exists n\geq N,\ |u_n-\ell|\geq\varepsilon_0.
+$$
+
 
 La limite, si elle existe, est unique. Toute suite convergente est bornée. Les sommes, produits et quotients de suites convergentes se comportent comme les opérations sur leurs limites, sous réserve que le dénominateur limite soit non nul.
 
@@ -381,7 +425,11 @@ De plus, $u_1\geq u_0$. Si $u_n\geq u_{n-1}$, la croissance de $x\mapsto\sqrt{2+
 ## 5. Suites de Cauchy et comparaison
 
 Une suite $(u_n)$ est de Cauchy si
-$$\forall\varepsilon>0,\ \exists N,\ \forall p,q\geq N,\ |u_p-u_q|<\varepsilon.$$
+
+$$
+\forall\varepsilon>0,\ \exists N,\ \forall p,q\geq N,\ |u_p-u_q|<\varepsilon.
+$$
+
 Toute suite convergente est de Cauchy, et toute suite de Cauchy de réels converge. Cette dernière propriété est une autre expression de la complétude de $\mathbb R$.
 
 Pour les suites positives, les comparaisons usuelles incluent :
@@ -395,7 +443,11 @@ Pour les suites positives, les comparaisons usuelles incluent :
 ### Exemple 1 — Limite par encadrement
 
 Pour $u_n=\frac{n}{n^2+1}$, on a, pour $n\geq1$,
-$$0\leq u_n\leq\frac{n}{n^2}=\frac1n.$$
+
+$$
+0\leq u_n\leq\frac{n}{n^2}=\frac1n.
+$$
+
 Comme $1/n\to0$, le théorème des gendarmes donne $u_n\to0$.
 
 ### Exemple 2 — Limite d'une suite géométrique
