@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
-    "seed:superieur:mpsi": "ts-node --compiler-options {\"module\":\"CommonJS\"} scripts/seed-superieur-mpsi.ts"
+    "seed:superieur:mpsi": "ts-node --project tsconfig.seed.json scripts/seed-superieur-mpsi.ts"
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
