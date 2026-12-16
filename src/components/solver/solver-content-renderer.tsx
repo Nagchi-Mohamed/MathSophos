@@ -9,6 +9,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeKatex from "rehype-katex";
 import { latexPreprocessor } from "@/lib/latex-preprocessor";
 import { cn } from "@/lib/utils";
+import { MathFigure } from "@/components/text/math-figure";
 import "katex/dist/katex.min.css";
 
 interface SolverContentRendererProps {
@@ -25,7 +26,10 @@ export function SolverContentRenderer({ content }: SolverContentRendererProps) {
   // Pre-process content to normalize delimiters
   const processedContent = useMemo(() => {
     if (!content) return "";
-    return latexPreprocessor.normalizeDelimiters(content);
+    const visibleContent = content
+      .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:[\s\S]*?\]\](?:\s*-->)?/gi, "")
+      .replace(/\n{3,}/g, "\n\n");
+    return latexPreprocessor.normalizeDelimiters(visibleContent);
   }, [content]);
 
   return (
@@ -105,6 +109,11 @@ export function SolverContentRenderer({ content }: SolverContentRendererProps) {
 
           code: ({ node, className, children, ...props }: any) => {
             const match = /language-(\w+)/.exec(className || "");
+            const lang = match?.[1]?.toLowerCase();
+            const rawCode = (Array.isArray(children) ? children.join("") : String(children ?? "")).replace(/\n$/, "");
+            if (lang === "mathfigure" || lang === "figure") {
+              return <MathFigure spec={rawCode} />;
+            }
             const isInline = !match;
             return isInline ? (
               <code
@@ -128,6 +137,14 @@ export function SolverContentRenderer({ content }: SolverContentRendererProps) {
                 </pre>
               </div>
             );
+          },
+
+          pre: ({ node, children, ...props }: any) => {
+            const childClass = String(node?.children?.[0]?.properties?.className || "");
+            if (childClass.includes("language-mathfigure") || childClass.includes("language-figure")) {
+              return <>{children}</>;
+            }
+            return <pre {...props}>{children}</pre>;
           },
 
           a: ({ node, ...props }) => (

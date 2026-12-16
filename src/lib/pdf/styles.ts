@@ -368,6 +368,25 @@ export const pdfStyles = `
   .text-center { text-align: center; }
   .font-bold { font-weight: 700; }
   .italic { font-style: italic; }
-`;
 
+  .pdf-math-figure {
+    display: block;
+    width: 100%;
+    margin: 1.25rem auto;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    text-align: center;
+  }
+  .pdf-math-figure figcaption {
+    margin-top: 0.4rem;
+    color: #475569;
+    font-size: 9pt;
+    font-style: italic;
+  }
+  .pdf-figure-error {
+    color: #64748b;
+    font-style: italic;
+    text-align: center;
+  }
+`;
 

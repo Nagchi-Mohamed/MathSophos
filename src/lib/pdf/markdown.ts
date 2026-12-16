@@ -2,9 +2,43 @@
 
 import { remarkSectionize } from "@/lib/remark-sectionize";
 import { remarkLatexImages } from "@/lib/remark-latex-images";
+import { renderMathFigureSvg, tryParseMathFigureSpec } from "@/lib/math-figure-svg";
 
 export async function processMarkdownForPdf(content: string): Promise<string> {
   try {
+    const markdownWithFigures = content.replace(
+      /```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi,
+      (_block, rawSpec: string) => {
+        const spec = tryParseMathFigureSpec(rawSpec);
+        const svg = spec && renderMathFigureSvg(spec);
+        if (!spec || !svg) {
+          console.warn("[Markdown Processor] Skipping an invalid math figure in PDF content.");
+          return "<p class=\"pdf-figure-error\">Figure mathématique indisponible.</p>";
+        }
+
+        const label = String(spec.caption || spec.title || "Figure mathématique").replace(
+          /[&<>"']/g,
+          (character) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[character]!
+        );
+        const styledSvg = svg.replace(
+          "<svg ",
+          `<svg role="img" aria-label="${label}" style="display:block;width:100%;max-width:580px;height:auto;margin:0 auto;" `
+        );
+        const caption = spec.caption
+          ? `<figcaption>${label}</figcaption>`
+          : "";
+
+        return `<figure class="pdf-math-figure">${styledSvg}${caption}</figure>`;
+      }
+    );
+
     // robust dynamic imports for ESM packages
     const remarkMod = await import('remark');
     const remark = (remarkMod as any).remark || (remarkMod as any).default || remarkMod;
@@ -47,7 +81,7 @@ export async function processMarkdownForPdf(content: string): Promise<string> {
         }
       })
       .use(rehypeStringify, { allowDangerousHtml: true })
-      .process(content);
+      .process(markdownWithFigures);
 
 
     return file.toString();
@@ -61,4 +95,3 @@ export async function processMarkdownForPdf(content: string): Promise<string> {
             </div>`;
   }
 }
-

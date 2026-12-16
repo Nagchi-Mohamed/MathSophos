@@ -1,6 +1,7 @@
 "use server"
 
 import { GoogleGenerativeAI } from "@google/generative-ai"
+import { resolveFigureTriggersInText } from "@/lib/ai-figure-architect"
 
 // Import pdf2json for Node.js-compatible PDF parsing (CommonJS module)
 const PDFParser = require("pdf2json")
@@ -40,6 +41,15 @@ interface SolveMathProblemResult {
   solution?: string
   error?: string
 }
+
+const FIGURE_SOLVER_INSTRUCTIONS = `
+
+FIGURES MATHÉMATIQUES :
+- Si un graphique ou une construction géométrique est nécessaire pour résoudre ou expliquer le problème, demande sa création avec un marqueur caché de ce format exact :
+  [[FIGURE_TRIGGER:{"type":"plot","title":"...","caption":"...","description":"Description précise de la figure, des fonctions ou des relations géométriques attendues"}]]
+- Choisis "plot" pour une courbe/fonction et "geometry" pour une construction géométrique. Décris les données exactes, les noms des points, les dimensions, les intersections et les légendes utiles en t'appuyant uniquement sur l'énoncé.
+- Place le marqueur après l'étape à laquelle la figure se rapporte. N'écris jamais toi-même un bloc mathfigure ou des commandes GeoGebra.
+- N'ajoute aucun marqueur pour les exercices où une figure n'apporte rien.`;
 
 /**
  * Solve a math problem from text input
@@ -90,6 +100,7 @@ RÈGLES DE FORMATAGE :
 - LaTeX : Entoure TOUTES les formules avec $.
 
 Style : Concis, texte simple avec fractions LaTeX.
+${FIGURE_SOLVER_INSTRUCTIONS}
 
 Exemple exact à suivre :
 
@@ -182,7 +193,8 @@ Format :
 6. Vérification
 7. Solution finale
 
-Utilise "×" pour multiplication.`
+Utilise "×" pour multiplication.
+${FIGURE_SOLVER_INSTRUCTIONS}`
 
   try {
     console.log("🤖 Calling Gemini Vision API...")
@@ -284,7 +296,8 @@ Format :
 6. Vérification
 7. Solution finale
 
-Utilise "×" pour multiplication.`
+Utilise "×" pour multiplication.
+${FIGURE_SOLVER_INSTRUCTIONS}`
 
           if (!genAI) {
             resolve({ error: "La clé API Google Generative AI n'est pas configurée." })
@@ -326,24 +339,41 @@ export async function solveMathProblem(
   }
 ): Promise<SolveMathProblemResult> {
   try {
+    let result: SolveMathProblemResult
+
     switch (input.type) {
       case "text":
-        return await solveMathProblemFromText(input.content, input.context)
+        result = await solveMathProblemFromText(input.content, input.context)
+        break
 
       case "image":
         if (!input.mimeType) {
           return { error: "Type MIME requis pour les images." }
         }
-        return await solveMathProblemFromImage(input.content, input.mimeType)
+        result = await solveMathProblemFromImage(input.content, input.mimeType)
+        break
 
       case "pdf":
         // Convert base64 to buffer
         const pdfBuffer = Buffer.from(input.content, "base64")
-        return await solveMathProblemFromPDF(pdfBuffer)
+        result = await solveMathProblemFromPDF(pdfBuffer)
+        break
 
       default:
         return { error: "Type d'entrée non supporté." }
     }
+
+    if (!result.solution) return result
+
+    const figures = await resolveFigureTriggersInText(
+      result.solution,
+      input.type === "text" ? input.content : input.context?.entityTitle || ""
+    )
+    if (figures.failedCount > 0) {
+      console.warn(`[Math Solver] ${figures.failedCount} figure(s) could not be generated.`)
+    }
+
+    return { ...result, solution: figures.text }
   } catch (error) {
     console.error("Erreur générale lors de la résolution:", error)
     return { error: "Une erreur inattendue s'est produite. Veuillez réessayer." }
