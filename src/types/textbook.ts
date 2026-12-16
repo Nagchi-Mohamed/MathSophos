@@ -4,31 +4,31 @@
  */
 
 export type BlockType =
-  | 'text'
-  | 'paragraph'
-  | 'heading'
-  | 'definition'
-  | 'theorem'
-  | 'proposition'
-  | 'lemma'
-  | 'corollary'
-  | 'proof'
-  | 'remark'
-  | 'example'
-  | 'method'
-  | 'application'
-  | 'important'
-  | 'warning'
-  | 'common_error'
-  | 'formula'
-  | 'key_result'
-  | 'exercise'
-  | 'hint'
-  | 'solution'
-  | 'summary'
-  | 'self_evaluation'
-  | 'image'
-  | 'video';
+  | "text"
+  | "paragraph"
+  | "heading"
+  | "definition"
+  | "theorem"
+  | "proposition"
+  | "lemma"
+  | "corollary"
+  | "proof"
+  | "remark"
+  | "example"
+  | "method"
+  | "application"
+  | "important"
+  | "warning"
+  | "common_error"
+  | "formula"
+  | "key_result"
+  | "exercise"
+  | "hint"
+  | "solution"
+  | "summary"
+  | "self_evaluation"
+  | "image"
+  | "video";
 
 export interface BaseBlock {
   id: string;
@@ -38,48 +38,56 @@ export interface BaseBlock {
 }
 
 export interface TextBlock extends BaseBlock {
-  type: 'text' | 'paragraph' | 'heading';
+  type: "text" | "paragraph" | "heading";
   content: string;
 }
 
 export interface MathematicalEnvironmentBlock extends BaseBlock {
-  type: 'definition' | 'theorem' | 'proposition' | 'lemma' | 'corollary' | 'formula' | 'key_result';
+  type:
+    | "definition"
+    | "theorem"
+    | "proposition"
+    | "lemma"
+    | "corollary"
+    | "formula"
+    | "key_result";
   statement: string;
   proof?: string;
   notes?: string;
 }
 
 export interface ProofBlock extends BaseBlock {
-  type: 'proof';
+  type: "proof";
   content: string;
 }
 
 export interface ExampleBlock extends BaseBlock {
-  type: 'example' | 'application';
+  type: "example" | "application";
   problem: string;
+  hints?: string[];
   solution?: string;
 }
 
 export interface RemarkBlock extends BaseBlock {
-  type: 'remark' | 'important' | 'warning';
+  type: "remark" | "important" | "warning";
   content: string;
 }
 
 export interface MethodBlock extends BaseBlock {
-  type: 'method';
+  type: "method";
   title: string;
   steps: string[];
 }
 
 export interface CommonErrorBlock extends BaseBlock {
-  type: 'common_error';
+  type: "common_error";
   mistake: string;
   explanation: string;
   correction: string;
 }
 
 export interface ExerciseBlock extends BaseBlock {
-  type: 'exercise';
+  type: "exercise";
   statement: string;
   difficulty?: 1 | 2 | 3 | 4; // ★ to ★★★★
   hints?: string[];
@@ -87,7 +95,7 @@ export interface ExerciseBlock extends BaseBlock {
 }
 
 export interface SummaryBlock extends BaseBlock {
-  type: 'summary';
+  type: "summary";
   keyDefinitions?: string[];
   keyResults?: string[];
   formulas?: string[];
@@ -95,12 +103,12 @@ export interface SummaryBlock extends BaseBlock {
 }
 
 export interface SelfAssessmentBlock extends BaseBlock {
-  type: 'self_evaluation';
+  type: "self_evaluation";
   items: { id: string; skill: string; checked?: boolean }[];
 }
 
 export interface MediaBlock extends BaseBlock {
-  type: 'image' | 'video';
+  type: "image" | "video";
   url: string;
   caption?: string;
 }
@@ -129,7 +137,7 @@ export interface TextbookSection {
 export interface TextbookLessonMetadata {
   professorName?: string;
   estimatedDuration?: string;
-  difficulty?: 'Fondamental' | 'Intermédiaire' | 'Avancé' | 'Excellence';
+  difficulty?: "Fondamental" | "Intermédiaire" | "Avancé" | "Excellence";
   prerequisites?: string[];
   objectives?: string[];
   vocabulary?: { term: string; definition: string }[];

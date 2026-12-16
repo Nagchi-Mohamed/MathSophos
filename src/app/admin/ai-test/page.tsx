@@ -99,8 +99,8 @@ export default function AITestPage() {
                 </p>
               </div>
             ) : (
-              <div className="p-4 bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg">
-                <div className="prose prose-sm dark:prose-invert max-w-none">
+              <div className="p-5 bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-100 text-slate-900 [--foreground:#0f172a] [--muted-foreground:#334155] [--primary:#1d4ed8] dark:from-[#0b1f44] dark:via-[#0f2957] dark:to-[#13224a] dark:text-slate-100 dark:[--foreground:#f8fafc] dark:[--muted-foreground:#cbd5e1] dark:[--primary:#60a5fa] border-2 border-blue-300 dark:border-blue-500/50 rounded-xl shadow-md">
+                <div className="max-w-none space-y-2">
                   <SolverContentRenderer content={result.solution} />
                 </div>
               </div>

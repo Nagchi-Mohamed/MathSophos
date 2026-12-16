@@ -490,7 +490,7 @@ export function MathAISolver({ context }: MathAISolverProps = {}) {
         {/* Solution Display */}
         {solution && (
           <div className="mt-6 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-green-600" />
                 <h3 className="font-semibold text-lg">Solution</h3>
@@ -581,8 +581,8 @@ export function MathAISolver({ context }: MathAISolverProps = {}) {
               </div>
             </div>
 
-            <div className="p-6 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-lg border-2 border-blue-100 dark:border-blue-900">
-              <div className="prose prose-sm dark:prose-invert max-w-none">
+            <div className="p-5 sm:p-6 bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-100 text-slate-900 [--foreground:#0f172a] [--muted-foreground:#334155] [--primary:#1d4ed8] dark:from-[#0b1f44] dark:via-[#0f2957] dark:to-[#13224a] dark:text-slate-100 dark:[--foreground:#f8fafc] dark:[--muted-foreground:#cbd5e1] dark:[--primary:#60a5fa] rounded-xl border-2 border-blue-300 dark:border-blue-500/50 shadow-lg shadow-blue-950/20">
+              <div className="max-w-none space-y-2">
                 <SolverContentRenderer content={solution} />
               </div>
             </div>

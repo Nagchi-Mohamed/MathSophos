@@ -359,294 +359,8 @@ export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: T
     />
   ), [isAdmin, handleUpdate, handleDelete, handleMoveUp, handleMoveDown, handleToggleInside]);
 
-  // ── Interactive Segmented Text Component (Enables Insertion Between Lines) ─
-  const SegmentedText = useCallback(({
-    text,
-    blockId
-  }: {
-    text: string;
-    blockId: string;
-  }) => {
-    const segments = useMemo(() => splitTextIntoSegments(text), [text]);
-
-    const handleSlotDrop = (e: React.DragEvent, slotPosition: string) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setDragOverSlot(null);
-
-      const existingAnnotationId = e.dataTransfer.getData("text/annotation-id");
-      if (existingAnnotationId) {
-        handleDropMoveAnnotation(existingAnnotationId, blockId, slotPosition);
-        return;
-      }
-
-      const file = e.dataTransfer.files?.[0];
-      if (file) {
-        createAnnotation(file, blockId, slotPosition);
-      }
-    };
-
-    return (
-      <div className="relative clearfix">
-        {segments.map((segment, idx) => {
-          const slotPos = `line-${idx}`;
-          // Annotations belonging to this slot
-          const slotAnnotations = annotations.filter(
-            a => a.blockId === blockId && (a.position === slotPos || (idx === 0 && a.position === 'inside'))
-          );
-          const isCursorHere = activeCursor?.blockId === blockId && (activeCursor.position === slotPos || (idx === 0 && activeCursor.position === 'inside'));
-          const isDragOver = dragOverSlot === `${blockId}:${slotPos}`;
-
-          return (
-            <React.Fragment key={idx}>
-              {/* Slot between lines / before segment */}
-              {idx > 0 && isAdmin && (
-                <div
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveCursor({ blockId, position: slotPos });
-                  }}
-                  onDoubleClick={(e) => {
-                    e.stopPropagation();
-                    fileInputTargetRef.current = { blockId, position: slotPos };
-                    fileInputRef.current?.click();
-                  }}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragOverSlot(`${blockId}:${slotPos}`);
-                  }}
-                  onDragLeave={() => setDragOverSlot(null)}
-                  onDrop={(e) => handleSlotDrop(e, slotPos)}
-                  className="group my-2.5 py-1.5 cursor-pointer transition-all flex items-center justify-center rounded-md"
-                  style={{
-                    minHeight: isDragOver ? 28 : 10,
-                    border: isDragOver ? '2px dashed #16a34a' : isCursorHere ? '2px solid #16a34a' : '1px dashed transparent',
-                    background: isDragOver ? '#f0fdf4' : isCursorHere ? '#f0fdf4' : 'transparent',
-                  }}
-                  title="Cliquer pour placer le curseur entre ces deux lignes | Ctrl+V pour coller | Glisser une image ici"
-                >
-                  {(isDragOver || isCursorHere) ? (
-                    <span className="text-xs text-green-700 dark:text-green-300 font-semibold px-2.5 py-0.5 bg-green-100 dark:bg-green-950/60 rounded border border-green-300 dark:border-green-800">
-                      📍 {isDragOver ? "Déposer l'image entre ces deux lignes" : "Curseur entre ces deux lignes (Ctrl+V pour insérer)"}
-                    </span>
-                  ) : (
-                    <div className="h-0.5 w-full bg-slate-300 dark:bg-slate-700 opacity-0 group-hover:opacity-80 transition-opacity" />
-                  )}
-                </div>
-              )}
-
-              {/* Annotations targeting this line slot */}
-              {slotAnnotations.map(renderAnnotationItem)}
-
-              {/* Text of this line / sentence / paragraph */}
-              <div
-                onClick={(e) => {
-                  if (isAdmin) {
-                    e.stopPropagation();
-                    setActiveCursor({ blockId, position: slotPos });
-                  }
-                }}
-                onDoubleClick={(e) => {
-                  if (isAdmin) {
-                    e.stopPropagation();
-                    fileInputTargetRef.current = { blockId, position: slotPos };
-                    fileInputRef.current?.click();
-                  }
-                }}
-                className="relative my-2 leading-relaxed text-foreground/90 font-serif"
-              >
-                <MemoizedMarkdownRenderer content={segment} />
-              </div>
-            </React.Fragment>
-          );
-        })}
-      </div>
-    );
-  }, [annotations, isAdmin, activeCursor, dragOverSlot, renderAnnotationItem, handleDropMoveAnnotation, createAnnotation]);
-
-  // ── Block Zone Component ──────────────────────────────────────────────────
-  const BlockZone = useCallback(({ block }: { block: ContentBlock }) => {
-    const zoneRef = useRef<HTMLDivElement>(null);
-    const [dragOverZone, setDragOverZone] = useState<'before' | 'after' | 'inside' | null>(null);
-
-    const getZone = (e: React.MouseEvent | React.DragEvent): 'before' | 'after' | 'inside' => {
-      const el = zoneRef.current;
-      if (!el) return 'inside';
-      const rect = el.getBoundingClientRect();
-      const relativeY = e.clientY - rect.top;
-      const height = rect.height;
-
-      if (relativeY < Math.min(32, height * 0.16)) return 'before';
-      if (relativeY > Math.max(height - 32, height * 0.84)) return 'after';
-      return 'inside';
-    };
-
-    const handleClick = (e: React.MouseEvent) => {
-      if (!isAdmin) return;
-      e.stopPropagation();
-      const zone = getZone(e);
-      setActiveCursor({ blockId: block.id, position: zone === 'inside' ? 'line-0' : zone });
-    };
-
-    const handleDoubleClick = (e: React.MouseEvent) => {
-      if (!isAdmin) return;
-      e.stopPropagation();
-      const zone = getZone(e);
-      fileInputTargetRef.current = { blockId: block.id, position: zone === 'inside' ? 'line-0' : zone };
-      fileInputRef.current?.click();
-    };
-
-    const onMouseMove = (e: React.MouseEvent) => {
-      if (!isAdmin) return;
-      const zone = getZone(e);
-      hoveredTargetRef.current = { blockId: block.id, position: zone === 'inside' ? 'line-0' : zone };
-    };
-
-    const onDragOver = (e: React.DragEvent) => {
-      e.preventDefault();
-      if (!isAdmin) return;
-      setDragOverZone(getZone(e));
-    };
-
-    const onDragLeave = () => {
-      setDragOverZone(null);
-    };
-
-    const onDrop = (e: React.DragEvent) => {
-      e.preventDefault();
-      if (!isAdmin) return;
-      const zone = getZone(e);
-      setDragOverZone(null);
-      const pos = zone === 'inside' ? 'line-0' : zone;
-
-      const existingAnnotationId = e.dataTransfer.getData("text/annotation-id");
-      if (existingAnnotationId) {
-        handleDropMoveAnnotation(existingAnnotationId, block.id, pos);
-        return;
-      }
-
-      const file = e.dataTransfer.files?.[0];
-      if (file) {
-        createAnnotation(file, block.id, pos);
-      }
-    };
-
-    const isCursorHere = activeCursor?.blockId === block.id;
-
-    const beforeAnnotations = annotations.filter(a => a.blockId === block.id && a.position === 'before');
-    const afterAnnotations  = annotations.filter(a => a.blockId === block.id && a.position === 'after');
-
-    // Inside segmented body
-    const renderBlockContent = () => {
-      switch (block.type) {
-        case 'definition':
-          return (
-            <DefinitionBlock block={block}>
-              <SegmentedText text={block.statement} blockId={block.id} />
-            </DefinitionBlock>
-          );
-        case 'theorem': case 'proposition': case 'lemma': case 'corollary':
-          return (
-            <TheoremBlock block={block}>
-              <SegmentedText text={block.statement} blockId={block.id} />
-            </TheoremBlock>
-          );
-        case 'proof':
-          return (
-            <ProofBlock block={block}>
-              <SegmentedText text={block.content} blockId={block.id} />
-            </ProofBlock>
-          );
-        case 'example': case 'application':
-          return (
-            <ExampleBlock block={block}>
-              <SegmentedText text={block.problem} blockId={block.id} />
-            </ExampleBlock>
-          );
-        case 'remark': case 'important': case 'warning':
-          return (
-            <RemarkBlock block={block}>
-              <SegmentedText text={block.content} blockId={block.id} />
-            </RemarkBlock>
-          );
-        case 'exercise':
-          return (
-            <ExerciseBlock block={block}>
-              <SegmentedText text={block.statement} blockId={block.id} />
-            </ExerciseBlock>
-          );
-        default: {
-          const text = ('content' in block ? (block as any).content : null) || ('statement' in block ? (block as any).statement : null) || '';
-          return (
-            <div className="my-4 text-foreground/90 font-serif text-base md:text-lg leading-relaxed relative clearfix">
-              <SegmentedText text={text} blockId={block.id} />
-            </div>
-          );
-        }
-      }
-    };
-
-    return (
-      <div
-        ref={zoneRef}
-        data-block-id={block.id}
-        onClick={handleClick}
-        onDoubleClick={handleDoubleClick}
-        onMouseMove={onMouseMove}
-        onDragOver={onDragOver}
-        onDragLeave={onDragLeave}
-        onDrop={onDrop}
-        style={{
-          position: 'relative',
-          borderRadius: 8,
-          transition: 'all 0.15s ease',
-          outline: isAdmin && isCursorHere ? '2px solid #3b82f6' : 'none',
-          outlineOffset: 3,
-        }}
-      >
-        {/* Drop indicator: Before */}
-        {isAdmin && dragOverZone === 'before' && (
-          <div style={{ height: 4, background: '#2563eb', borderRadius: 2, marginBottom: 6, boxShadow: '0 0 8px #2563eb' }} />
-        )}
-
-        {/* Cursor indicator: Before */}
-        {isAdmin && isCursorHere && activeCursor?.position === 'before' && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '3px 8px', background: '#eff6ff', borderRadius: 4, marginBottom: 4 }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#2563eb', animation: 'pulse 1.5s infinite' }} />
-            <span style={{ fontSize: 11, color: '#1d4ed8', fontWeight: 600 }}>↑ Curseur AU-DESSUS de la boîte (Ctrl+V ou Glisser)</span>
-          </div>
-        )}
-
-        {/* Annotations BEFORE */}
-        {beforeAnnotations.map(renderAnnotationItem)}
-
-        {/* The block content itself */}
-        <div style={{ overflow: 'hidden' }}>{renderBlockContent()}</div>
-
-        {/* Annotations AFTER */}
-        {afterAnnotations.map(renderAnnotationItem)}
-
-        {/* Cursor indicator: After */}
-        {isAdmin && isCursorHere && activeCursor?.position === 'after' && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '3px 8px', background: '#eff6ff', borderRadius: 4, marginTop: 4 }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#2563eb', animation: 'pulse 1.5s infinite' }} />
-            <span style={{ fontSize: 11, color: '#1d4ed8', fontWeight: 600 }}>↓ Curseur EN-DESSOUS de la boîte (Ctrl+V ou Glisser)</span>
-          </div>
-        )}
-
-        {/* Drop indicator: After */}
-        {isAdmin && dragOverZone === 'after' && (
-          <div style={{ height: 4, background: '#2563eb', borderRadius: 2, marginTop: 6, boxShadow: '0 0 8px #2563eb' }} />
-        )}
-
-        {/* Clearfix */}
-        <div style={{ clear: 'both' }} />
-      </div>
-    );
-  }, [annotations, isAdmin, activeCursor, renderAnnotationItem, SegmentedText, handleDropMoveAnnotation, createAnnotation]);
-
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${paperMode ? 'bg-[#FAF8F5] text-[#2C2825]' : 'bg-background text-foreground'}`}>
+    <div className={`min-h-screen transition-colors duration-300 ${paperMode ? 'paper-mode bg-[#FAF8F5] text-[#2C2825]' : 'bg-background text-foreground'}`}>
       <ReadingProgressBar />
 
       {/* Hidden file input for double-click uploads */}
@@ -772,13 +486,42 @@ export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: T
                   {/* Section introduction with segmented text support */}
                   {section.introduction && (
                     <div className="mb-6 italic text-muted-foreground font-serif text-base md:text-lg pl-4 border-l-2 border-primary/40 relative">
-                      <SegmentedText text={section.introduction} blockId={`intro-${section.id}`} />
+                      <LessonSegmentedText
+                        text={section.introduction}
+                        blockId={`intro-${section.id}`}
+                        annotations={annotations}
+                        isAdmin={isAdmin}
+                        activeCursor={activeCursor}
+                        setActiveCursor={setActiveCursor}
+                        dragOverSlot={dragOverSlot}
+                        setDragOverSlot={setDragOverSlot}
+                        fileInputTargetRef={fileInputTargetRef}
+                        fileInputRef={fileInputRef}
+                        renderAnnotationItem={renderAnnotationItem}
+                        handleDropMoveAnnotation={handleDropMoveAnnotation}
+                        createAnnotation={createAnnotation}
+                      />
                     </div>
                   )}
 
                   <div className="space-y-4">
                     {section.blocks.map((block) => (
-                      <BlockZone key={block.id} block={block} />
+                      <LessonBlockZone
+                        key={block.id}
+                        block={block}
+                        annotations={annotations}
+                        isAdmin={isAdmin}
+                        activeCursor={activeCursor}
+                        setActiveCursor={setActiveCursor}
+                        dragOverSlot={dragOverSlot}
+                        setDragOverSlot={setDragOverSlot}
+                        hoveredTargetRef={hoveredTargetRef}
+                        fileInputTargetRef={fileInputTargetRef}
+                        fileInputRef={fileInputRef}
+                        renderAnnotationItem={renderAnnotationItem}
+                        handleDropMoveAnnotation={handleDropMoveAnnotation}
+                        createAnnotation={createAnnotation}
+                      />
                     ))}
                   </div>
                 </section>
@@ -879,3 +622,349 @@ export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: T
     </div>
   );
 }
+
+const isInteractiveLessonTarget = (target: EventTarget | null) =>
+  target instanceof Element &&
+  Boolean(target.closest('button, a, summary, details, input, textarea, select, [role="button"]'));
+
+const StableSegmentMarkdown = React.memo(function StableSegmentMarkdown({ content }: { content: string }) {
+  return <MarkdownRenderer content={content} />;
+});
+
+interface LessonSegmentedTextProps {
+  text: string;
+  blockId: string;
+  annotations: any[];
+  isAdmin: boolean;
+  activeCursor: { blockId: string; position: string } | null;
+  setActiveCursor: React.Dispatch<React.SetStateAction<{ blockId: string; position: string } | null>>;
+  dragOverSlot: string | null;
+  setDragOverSlot: React.Dispatch<React.SetStateAction<string | null>>;
+  fileInputTargetRef: React.MutableRefObject<{ blockId: string; position: string } | null>;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  renderAnnotationItem: (ann: any) => React.ReactNode;
+  handleDropMoveAnnotation: (annotationId: string, newBlockId: string, newPos: string) => void;
+  createAnnotation: (file: File, blockId: string, position: string) => void;
+}
+
+const LessonSegmentedText = React.memo(function LessonSegmentedText({
+  text,
+  blockId,
+  annotations,
+  isAdmin,
+  activeCursor,
+  setActiveCursor,
+  dragOverSlot,
+  setDragOverSlot,
+  fileInputTargetRef,
+  fileInputRef,
+  renderAnnotationItem,
+  handleDropMoveAnnotation,
+  createAnnotation,
+}: LessonSegmentedTextProps) {
+  const segments = useMemo(() => splitTextIntoSegments(text), [text]);
+
+  const handleSlotDrop = (e: React.DragEvent, slotPosition: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOverSlot(null);
+
+    const existingAnnotationId = e.dataTransfer.getData("text/annotation-id");
+    if (existingAnnotationId) {
+      handleDropMoveAnnotation(existingAnnotationId, blockId, slotPosition);
+      return;
+    }
+
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      createAnnotation(file, blockId, slotPosition);
+    }
+  };
+
+  return (
+    <div className="relative clearfix">
+      {segments.map((segment, idx) => {
+        const slotPos = `line-${idx}`;
+        const slotAnnotations = annotations.filter(
+          (a) => a.blockId === blockId && (a.position === slotPos || (idx === 0 && a.position === 'inside'))
+        );
+        const isCursorHere =
+          activeCursor?.blockId === blockId &&
+          (activeCursor.position === slotPos || (idx === 0 && activeCursor.position === 'inside'));
+        const isDragOver = dragOverSlot === `${blockId}:${slotPos}`;
+
+        return (
+          <React.Fragment key={idx}>
+            {idx > 0 && isAdmin && (
+              <div
+                onClick={(e) => {
+                  if (isInteractiveLessonTarget(e.target)) return;
+                  e.stopPropagation();
+                  setActiveCursor({ blockId, position: slotPos });
+                }}
+                onDoubleClick={(e) => {
+                  if (isInteractiveLessonTarget(e.target)) return;
+                  e.stopPropagation();
+                  fileInputTargetRef.current = { blockId, position: slotPos };
+                  fileInputRef.current?.click();
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOverSlot(`${blockId}:${slotPos}`);
+                }}
+                onDragLeave={() => setDragOverSlot(null)}
+                onDrop={(e) => handleSlotDrop(e, slotPos)}
+                className="group my-2.5 py-1.5 cursor-pointer transition-all flex items-center justify-center rounded-md"
+                style={{
+                  minHeight: isDragOver ? 28 : 10,
+                  border: isDragOver ? '2px dashed #16a34a' : isCursorHere ? '2px solid #16a34a' : '1px dashed transparent',
+                  background: isDragOver ? '#f0fdf4' : isCursorHere ? '#f0fdf4' : 'transparent',
+                }}
+                title="Cliquer pour placer le curseur entre ces deux lignes | Ctrl+V pour coller | Glisser une image ici"
+              >
+                {(isDragOver || isCursorHere) ? (
+                  <span className="text-xs text-green-700 dark:text-green-300 font-semibold px-2.5 py-0.5 bg-green-100 dark:bg-green-950/60 rounded border border-green-300 dark:border-green-800">
+                    📍 {isDragOver ? "Déposer l'image entre ces deux lignes" : "Curseur entre ces deux lignes (Ctrl+V pour insérer)"}
+                  </span>
+                ) : (
+                  <div className="h-0.5 w-full bg-slate-300 dark:bg-slate-700 opacity-0 group-hover:opacity-80 transition-opacity" />
+                )}
+              </div>
+            )}
+
+            {slotAnnotations.map(renderAnnotationItem)}
+
+            <div
+              onClick={(e) => {
+                if (!isAdmin || isInteractiveLessonTarget(e.target)) return;
+                e.stopPropagation();
+                setActiveCursor({ blockId, position: slotPos });
+              }}
+              onDoubleClick={(e) => {
+                if (!isAdmin || isInteractiveLessonTarget(e.target)) return;
+                e.stopPropagation();
+                fileInputTargetRef.current = { blockId, position: slotPos };
+                fileInputRef.current?.click();
+              }}
+              className="relative my-2 leading-relaxed text-foreground/90 font-serif"
+            >
+              <StableSegmentMarkdown content={segment} />
+            </div>
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+});
+
+interface LessonBlockZoneProps extends Omit<LessonSegmentedTextProps, 'text' | 'blockId'> {
+  block: ContentBlock;
+  hoveredTargetRef: React.MutableRefObject<{ blockId: string; position: string } | null>;
+}
+
+const LessonBlockZone = React.memo(function LessonBlockZone({
+  block,
+  annotations,
+  isAdmin,
+  activeCursor,
+  setActiveCursor,
+  dragOverSlot,
+  setDragOverSlot,
+  hoveredTargetRef,
+  fileInputTargetRef,
+  fileInputRef,
+  renderAnnotationItem,
+  handleDropMoveAnnotation,
+  createAnnotation,
+}: LessonBlockZoneProps) {
+  const zoneRef = useRef<HTMLDivElement>(null);
+  const [dragOverZone, setDragOverZone] = useState<'before' | 'after' | 'inside' | null>(null);
+
+  const getZone = (e: React.MouseEvent | React.DragEvent): 'before' | 'after' | 'inside' => {
+    const el = zoneRef.current;
+    if (!el) return 'inside';
+    const rect = el.getBoundingClientRect();
+    const relativeY = e.clientY - rect.top;
+    const height = rect.height;
+
+    if (relativeY < Math.min(32, height * 0.16)) return 'before';
+    if (relativeY > Math.max(height - 32, height * 0.84)) return 'after';
+    return 'inside';
+  };
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (!isAdmin || isInteractiveLessonTarget(e.target)) return;
+    e.stopPropagation();
+    const zone = getZone(e);
+    setActiveCursor({ blockId: block.id, position: zone === 'inside' ? 'line-0' : zone });
+  };
+
+  const handleDoubleClick = (e: React.MouseEvent) => {
+    if (!isAdmin || isInteractiveLessonTarget(e.target)) return;
+    e.stopPropagation();
+    const zone = getZone(e);
+    fileInputTargetRef.current = { blockId: block.id, position: zone === 'inside' ? 'line-0' : zone };
+    fileInputRef.current?.click();
+  };
+
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!isAdmin) return;
+    const zone = getZone(e);
+    hoveredTargetRef.current = { blockId: block.id, position: zone === 'inside' ? 'line-0' : zone };
+  };
+
+  const onDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    setDragOverZone(getZone(e));
+  };
+
+  const onDragLeave = () => {
+    setDragOverZone(null);
+  };
+
+  const onDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    const zone = getZone(e);
+    setDragOverZone(null);
+    const pos = zone === 'inside' ? 'line-0' : zone;
+
+    const existingAnnotationId = e.dataTransfer.getData("text/annotation-id");
+    if (existingAnnotationId) {
+      handleDropMoveAnnotation(existingAnnotationId, block.id, pos);
+      return;
+    }
+
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      createAnnotation(file, block.id, pos);
+    }
+  };
+
+  const isCursorHere = activeCursor?.blockId === block.id;
+  const beforeAnnotations = annotations.filter((a) => a.blockId === block.id && a.position === 'before');
+  const afterAnnotations = annotations.filter((a) => a.blockId === block.id && a.position === 'after');
+
+  const segmentedProps = {
+    annotations,
+    isAdmin,
+    activeCursor,
+    setActiveCursor,
+    dragOverSlot,
+    setDragOverSlot,
+    fileInputTargetRef,
+    fileInputRef,
+    renderAnnotationItem,
+    handleDropMoveAnnotation,
+    createAnnotation,
+  };
+
+  const renderBlockContent = () => {
+    switch (block.type) {
+      case 'definition':
+        return (
+          <DefinitionBlock block={block}>
+            <LessonSegmentedText text={block.statement} blockId={block.id} {...segmentedProps} />
+          </DefinitionBlock>
+        );
+      case 'theorem':
+      case 'proposition':
+      case 'lemma':
+      case 'corollary':
+        return (
+          <TheoremBlock block={block}>
+            <LessonSegmentedText text={block.statement} blockId={block.id} {...segmentedProps} />
+          </TheoremBlock>
+        );
+      case 'proof':
+        return (
+          <ProofBlock block={block}>
+            <LessonSegmentedText text={block.content} blockId={block.id} {...segmentedProps} />
+          </ProofBlock>
+        );
+      case 'example':
+      case 'application':
+        return (
+          <ExampleBlock block={block}>
+            <LessonSegmentedText text={block.problem} blockId={block.id} {...segmentedProps} />
+          </ExampleBlock>
+        );
+      case 'remark':
+      case 'important':
+      case 'warning':
+        return (
+          <RemarkBlock block={block}>
+            <LessonSegmentedText text={block.content} blockId={block.id} {...segmentedProps} />
+          </RemarkBlock>
+        );
+      case 'exercise':
+        return (
+          <ExerciseBlock block={block}>
+            <LessonSegmentedText text={block.statement} blockId={block.id} {...segmentedProps} />
+          </ExerciseBlock>
+        );
+      default: {
+        const text =
+          ('content' in block ? (block as any).content : null) ||
+          ('statement' in block ? (block as any).statement : null) ||
+          '';
+        return (
+          <div className="my-4 text-foreground/90 font-serif text-base md:text-lg leading-relaxed relative clearfix">
+            <LessonSegmentedText text={text} blockId={block.id} {...segmentedProps} />
+          </div>
+        );
+      }
+    }
+  };
+
+  return (
+    <div
+      ref={zoneRef}
+      data-block-id={block.id}
+      onClick={handleClick}
+      onDoubleClick={handleDoubleClick}
+      onMouseMove={onMouseMove}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      style={{
+        position: 'relative',
+        borderRadius: 8,
+        transition: 'all 0.15s ease',
+        outline: isAdmin && isCursorHere ? '2px solid #3b82f6' : 'none',
+        outlineOffset: 3,
+      }}
+    >
+      {isAdmin && dragOverZone === 'before' && (
+        <div style={{ height: 4, background: '#2563eb', borderRadius: 2, marginBottom: 6, boxShadow: '0 0 8px #2563eb' }} />
+      )}
+
+      {isAdmin && isCursorHere && activeCursor?.position === 'before' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '3px 8px', background: '#eff6ff', borderRadius: 4, marginBottom: 4 }}>
+          <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#2563eb', animation: 'pulse 1.5s infinite' }} />
+          <span style={{ fontSize: 11, color: '#1d4ed8', fontWeight: 600 }}>↑ Curseur AU-DESSUS de la boîte (Ctrl+V ou Glisser)</span>
+        </div>
+      )}
+
+      {beforeAnnotations.map(renderAnnotationItem)}
+
+      <div style={{ overflow: 'hidden' }}>{renderBlockContent()}</div>
+
+      {afterAnnotations.map(renderAnnotationItem)}
+
+      {isAdmin && isCursorHere && activeCursor?.position === 'after' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '3px 8px', background: '#eff6ff', borderRadius: 4, marginTop: 4 }}>
+          <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#2563eb', animation: 'pulse 1.5s infinite' }} />
+          <span style={{ fontSize: 11, color: '#1d4ed8', fontWeight: 600 }}>↓ Curseur EN-DESSOUS de la boîte (Ctrl+V ou Glisser)</span>
+        </div>
+      )}
+
+      {isAdmin && dragOverZone === 'after' && (
+        <div style={{ height: 4, background: '#2563eb', borderRadius: 2, marginTop: 6, boxShadow: '0 0 8px #2563eb' }} />
+      )}
+
+      <div style={{ clear: 'both' }} />
+    </div>
+  );
+});

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: var(--font-roboto), "Helvetica", "Arial", sans-serif;
   --font-mono:
@@ -118,6 +120,39 @@
   --ring: oklch(0.7 0.15 260);
 }
 
+/* Academic Paper Reading Mode overrides */
+.paper-mode {
+  --background: #FAF8F5;
+  --foreground: #2C2825;
+  --card: #FFFFFF;
+  --card-foreground: #1E293B;
+  --popover: #FFFFFF;
+  --popover-foreground: #1E293B;
+  --primary: oklch(0.45 0.2 260);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: #F1EFEA;
+  --secondary-foreground: #1E293B;
+  --muted: #F3EFEA;
+  --muted-foreground: #57534E;
+  --border: #E5E0D8;
+  --input: #E5E0D8;
+  --color-background: #FAF8F5;
+  --color-foreground: #2C2825;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #1E293B;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #1E293B;
+  --color-primary: oklch(0.45 0.2 260);
+  --color-primary-foreground: oklch(0.98 0 0);
+  --color-secondary: #F1EFEA;
+  --color-secondary-foreground: #1E293B;
+  --color-muted: #F3EFEA;
+  --color-muted-foreground: #57534E;
+  --color-border: #E5E0D8;
+  --color-input: #E5E0D8;
+  color-scheme: light;
+}
+
 /* Utilities */
 @layer utilities {
   .gradient-text {
@@ -181,6 +216,11 @@
   main,
   [role="main"] {
     background: #0f172a;
+  }
+
+  .paper-mode main,
+  .paper-mode [role="main"] {
+    background: transparent;
   }
 }
 
