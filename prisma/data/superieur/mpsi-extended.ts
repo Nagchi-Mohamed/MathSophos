@@ -1761,6 +1761,228 @@ $$\int_0^1\frac{x}{1+x^2}\,dx
   },
   {
     module: {
+      name: "Méthodes d'approximation et points fixes",
+      slug: "mpsi-methodes-approximation",
+      description:
+        "Approximation de racines, méthode de Newton et itérations contractantes avec contrôle des erreurs.",
+    },
+    lessons: [
+      {
+        slug: "mpsi-approximation-racines-dichotomie-newton",
+        title: "Approximation de racines : dichotomie et méthode de Newton",
+        category: "Analyse",
+        order: 1,
+        content: String.raw`# Approximation de racines : dichotomie et méthode de Newton
+
+## Objectifs
+
+Construire des approximations certifiées de solutions d'équations, contrôler l'erreur par dichotomie et comprendre les conditions et limites de la méthode de Newton.
+
+## 1. Dichotomie : existence et encadrement
+
+Soit $f$ continue sur $[a_0,b_0]$ et telle que $f(a_0)f(b_0)<0$. Le théorème des valeurs intermédiaires garantit au moins une racine dans l'intervalle. On calcule le milieu $m_0=(a_0+b_0)/2$ et on conserve la moitié dont les valeurs aux extrémités ont des signes opposés. On répète cette opération.
+
+Après $n$ subdivisions, l'intervalle conservé a une longueur $(b_0-a_0)/2^n$. Si la racine est unique, son milieu fournit une approximation d'erreur au plus
+$$\frac{b_0-a_0}{2^{n+1}}.$$
+La dichotomie est robuste : elle conserve un encadrement d'une racine, mais le nombre d'étapes nécessaire pour gagner des décimales croît linéairement avec le nombre de décimales visées.
+
+## 2. Méthode de Newton
+
+Pour résoudre $f(x)=0$, la méthode de Newton construit
+$$x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)},$$
+lorsque $f'(x_n)\neq0$. Géométriquement, $x_{n+1}$ est l'abscisse du point où la tangente au graphe en $(x_n,f(x_n))$ coupe l'axe des abscisses.
+
+Si $f$ est deux fois continûment dérivable près d'une racine simple $\alpha$ et si l'initialisation est suffisamment proche, les itérés convergent en général rapidement ; l'erreur devient souvent approximativement quadratique. Cette méthode n'est pas automatiquement convergente : un choix initial éloigné, une dérivée petite ou nulle, ou un comportement global défavorable peuvent provoquer une divergence ou des itérations indéfinies.
+
+Pour $f(x)=x^2-a$ avec $a>0$ et $x_n>0$, Newton donne
+$$x_{n+1}=\frac12\left(x_n+\frac a{x_n}\right).$$
+L'identité
+$$x_{n+1}-\sqrt a=\frac{(x_n-\sqrt a)^2}{2x_n}$$
+montre l'amélioration de l'approximation lorsque $x_n>0$.
+
+## 3. Combiner robustesse et rapidité
+
+Une stratégie fiable consiste à commencer par un intervalle où un changement de signe garantit une racine. On peut ensuite employer Newton si les itérés restent dans une région contrôlée ; conserver l'encadrement permet de détecter un pas dangereux et de revenir à une subdivision.
+
+Les calculs décimaux ne constituent pas à eux seuls une preuve d'erreur. Un encadrement issu de la dichotomie ou une estimation théorique du reste est nécessaire pour certifier la précision.
+
+## Exemple rédigé — Encadrer $\sqrt2$
+
+La fonction $f(x)=x^2-2$ est continue et change de signe entre $1$ et $2$. Quatre étapes de dichotomie donnent successivement les intervalles
+$$[1,2],\quad [1,1.5],\quad[1.25,1.5],\quad[1.375,1.5],\quad[1.375,1.4375].$$
+La racine $\sqrt2$ est donc dans un intervalle de longueur $1/16$. Le milieu $1.40625$ l'approche à moins de $1/32$.
+
+## À retenir
+
+- La dichotomie exige continuité et changement de signe ; elle maintient un encadrement certifié.
+- Après $n$ étapes, la longueur de l'intervalle est divisée par $2^n$.
+- Newton est rapide près d'une racine simple, mais sa convergence n'est pas garantie par la seule formule.
+- Distinguer une valeur numérique plausible d'une approximation assortie d'une preuve d'erreur.`,
+        exercises: [
+          {
+            slug: "mpsi-approximation-exercice-dichotomie",
+            title: "Quatre étapes de dichotomie",
+            problem: String.raw`On veut approcher la racine positive de $f(x)=x^2-3$ à partir de l'intervalle $[1,2]$.
+
+1. Vérifier qu'une racine appartient à cet intervalle.
+2. Effectuer trois subdivisions par dichotomie et donner l'intervalle final.
+3. Donner une borne d'erreur pour son milieu.`,
+            solution: String.raw`On a $f(1)=-2<0$ et $f(2)=1>0$, donc le théorème des valeurs intermédiaires garantit une racine dans $]1,2[$.
+
+Le milieu de $[1,2]$ est $3/2$, où $f(3/2)=-3/4<0$ : on conserve $[3/2,2]$. Le milieu vaut $7/4$, où $f(7/4)=1/16>0$ : on conserve $[3/2,7/4]$. Le milieu vaut $13/8$, où $f(13/8)=-23/64<0$ : on conserve $[13/8,7/4]$.
+
+Après trois étapes, la longueur vaut $1/8$ ; le milieu approche la racine à moins de la moitié de cette longueur, soit $1/16$.`,
+          },
+          {
+            slug: "mpsi-approximation-exercice-erreur-dichotomie",
+            title: "Nombre d'étapes pour une précision donnée",
+            problem: String.raw`Une racine est isolée dans un intervalle de longueur $3$. Combien d'étapes de dichotomie faut-il au minimum pour que le milieu de l'intervalle final ait une erreur au plus $10^{-3}$ ?`,
+            solution: String.raw`Après $n$ étapes, la longueur est $3/2^n$, donc l'erreur du milieu est au plus $3/2^{n+1}$. On cherche
+$$\frac3{2^{n+1}}\leq10^{-3},\quad\text{soit}\quad 2^{n+1}\geq3000.$$
+Or $2^{11}=2048<3000$ et $2^{12}=4096\geq3000$. Le plus petit entier convenable est donc $n=11$.`,
+          },
+          {
+            slug: "mpsi-newton-exercice-racine-carree",
+            title: "Itérations de Newton pour une racine carrée",
+            problem: String.raw`Pour approcher $\sqrt3$, on applique Newton à $f(x)=x^2-3$ avec $x_0=2$.
+
+1. Écrire la relation de récurrence.
+2. Calculer $x_1$ et $x_2$.
+3. Vérifier que $x_1$ et $x_2$ sont des majorants de $\sqrt3$.`,
+            solution: String.raw`La formule de Newton donne
+$$x_{n+1}=x_n-\frac{x_n^2-3}{2x_n}
+=\frac12\left(x_n+\frac3{x_n}\right).$$
+Ainsi $x_1=(2+3/2)/2=7/4$, puis
+$$x_2=\frac12\left(\frac74+\frac{12}7\right)=\frac{97}{56}.$$
+
+On a $x_1>0$ et $x_1^2=49/16>3$, donc $x_1>\sqrt3$. Pour $x>0$, l'identité
+$$\frac12\left(x+\frac3x\right)-\sqrt3
+=\frac{(x-\sqrt3)^2}{2x}\geq0$$
+montre que chaque nouvel itéré est supérieur ou égal à $\sqrt3$ ; en particulier, $x_2\geq\sqrt3$.`,
+          },
+          {
+            slug: "mpsi-newton-exercice-premier-pas",
+            title: "Calculer un pas de Newton",
+            problem: String.raw`On souhaite résoudre $x^3-2=0$ par la méthode de Newton.
+
+1. Écrire la formule d'itération.
+2. Calculer le premier itéré à partir de $x_0=1$.
+3. Expliquer pourquoi la méthode n'est pas définie si un itéré vaut $0$.`,
+            solution: String.raw`Pour $f(x)=x^3-2$, on a $f'(x)=3x^2$. Lorsque $x_n\neq0$,
+$$x_{n+1}=x_n-\frac{x_n^3-2}{3x_n^2}
+=\frac23x_n+\frac{2}{3x_n^2}.$$
+Pour $x_0=1$, on obtient $x_1=2/3+2/3=4/3$.
+
+Si $x_n=0$, alors $f'(x_n)=0$ et le quotient définissant Newton n'existe pas. Il faut donc vérifier que les itérés restent dans le domaine où la dérivée ne s'annule pas.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-points-fixes-contractions",
+        title: "Itérations de point fixe et contractions",
+        category: "Analyse",
+        order: 2,
+        content: String.raw`# Itérations de point fixe et contractions
+
+## Objectifs
+
+Établir l'existence et l'unicité d'un point fixe sur un intervalle, prouver la convergence d'une itération et exploiter une constante de contraction pour contrôler l'erreur.
+
+## 1. Point fixe et stabilité d'un intervalle
+
+Un point fixe de $f$ est un réel $\ell$ tel que $f(\ell)=\ell$. Pour étudier l'itération
+$$x_{n+1}=f(x_n),$$
+on vérifie d'abord que $f$ envoie un intervalle $I$ dans lui-même et que $x_0\in I$. Cela garantit que tous les itérés restent dans $I$, mais ne suffit pas à prouver leur convergence.
+
+Si $f$ est continue et si $x_n$ converge vers $\ell$, le passage à la limite dans la relation donne $f(\ell)=\ell$. L'équation de point fixe identifie donc une limite éventuelle ; elle n'établit pas à elle seule que la limite existe.
+
+## 2. Contraction sur un intervalle
+
+Une application $f:I\to I$ est contractante s'il existe $q\in[0,1[$ tel que
+$$|f(x)-f(y)|\leq q|x-y|\quad\text{pour tous }x,y\in I.$$
+Si $I$ est un intervalle fermé et si $f$ est contractante, il existe un unique point fixe $\ell\in I$. Pour tout $x_0\in I$, la suite définie par $x_{n+1}=f(x_n)$ converge vers $\ell$.
+
+On peut vérifier la contraction par le théorème des accroissements finis : si $f$ est dérivable sur un intervalle et $|f'(x)|\leq q<1$ partout, alors $f$ est $q$-lipschitzienne.
+
+## 3. Contrôle de l'erreur
+
+La contraction donne, pour tout $n$,
+$$|x_n-\ell|\leq q^n|x_0-\ell|.$$
+Comme $\ell$ est souvent inconnu, une borne a posteriori utile s'écrit
+$$|x_n-\ell|\leq\frac{|x_{n+1}-x_n|}{1-q}.$$
+Cette estimation découle de la majoration de la queue par une série géométrique :
+$$|x_n-\ell|\leq\sum_{k=n}^{+\infty}|x_{k+1}-x_k|.$$
+
+## Exemple rédigé — Une contraction affine
+
+Sur $I=[0,2]$, posons $f(x)=(x+2)/3$. Pour $x\in I$, $f(x)\in[2/3,4/3]\subseteq I$. De plus, $|f(x)-f(y)|=|x-y|/3$, donc $f$ est contractante de constante $q=1/3$.
+
+Son point fixe vérifie $\ell=(\ell+2)/3$, donc $\ell=1$. Pour l'itération issue de $x_0=0$, on a $x_n=1-3^{-n}$ et
+$$|x_n-\ell|=3^{-n}.$$
+La borne a posteriori donne aussi $|x_n-\ell|\leq |x_{n+1}-x_n|/(1-1/3)$.
+
+## À retenir
+
+- Vérifier séparément la stabilité de l'intervalle et la propriété de contraction.
+- Une contraction fournit existence, unicité et convergence depuis tout point initial de l'intervalle.
+- La seule résolution de $f(x)=x$ ne prouve pas la convergence des itérés.
+- Utiliser la borne a posteriori lorsque le point fixe est inconnu.`,
+        exercises: [
+          {
+            slug: "mpsi-point-fixe-exercice-affine",
+            title: "Étudier une itération affine contractante",
+            problem: String.raw`Sur $I=[0,2]$, on pose $f(x)=(x+2)/3$ et $x_0=0$, $x_{n+1}=f(x_n)$.
+
+1. Vérifier que $f(I)\subseteq I$ et établir que $f$ est contractante.
+2. Déterminer son point fixe.
+3. Donner $x_n$ et une borne d'erreur.`,
+            solution: String.raw`Pour $x\in[0,2]$, $f(x)\in[2/3,4/3]\subseteq[0,2]$. De plus,
+$$|f(x)-f(y)|=\frac13|x-y|,$$
+donc $f$ est contractante de constante $q=1/3$.
+
+Le point fixe vérifie $\ell=(\ell+2)/3$, donc $\ell=1$. En posant $e_n=x_n-1$, on obtient $e_{n+1}=e_n/3$ et $e_0=-1$. Ainsi
+$$x_n=1-3^{-n},\qquad |x_n-\ell|=3^{-n}.$$`,
+          },
+          {
+            slug: "mpsi-point-fixe-exercice-cosinus",
+            title: "Itérer la fonction cosinus",
+            problem: String.raw`On considère $f(x)=\cos x$ sur $I=[0,1]$.
+
+1. Montrer que $f(I)\subseteq I$.
+2. Montrer que $f$ est contractante sur $I$.
+3. Que peut-on conclure pour la suite $x_{n+1}=\cos(x_n)$, quel que soit $x_0\in I$ ?`,
+            solution: String.raw`Sur $[0,1]$, $\cos x\in[\cos1,1]\subseteq[0,1]$, donc $f(I)\subseteq I$. On a $|f'(x)|=|\sin x|\leq\sin1<1$ sur $I$. Le théorème des accroissements finis donne
+$$|\cos x-\cos y|\leq(\sin1)|x-y|.$$
+La fonction est contractante. Elle admet un unique point fixe dans $I$, et l'itération converge vers celui-ci pour tout $x_0\in I$.`,
+          },
+          {
+            slug: "mpsi-point-fixe-exercice-contraction-erreur",
+            title: "Borne a posteriori d'une itération",
+            problem: String.raw`Une application contractante de constante $q=1/4$ produit deux itérés consécutifs $x_6=0.8$ et $x_7=0.82$. Majorer la distance entre $x_6$ et le point fixe $\ell$.`,
+            solution: String.raw`La borne a posteriori donne
+$$|x_6-\ell|\leq\frac{|x_7-x_6|}{1-q}
+=\frac{0.02}{3/4}=\frac{2}{75}\approx0.0267.$$`,
+          },
+          {
+            slug: "mpsi-point-fixe-exercice-intervalle-stable",
+            title: "Séparer stabilité et convergence",
+            problem: String.raw`Soit $f:[-1,1]\to[-1,1]$ définie par $f(x)=-x$. La suite est définie par $x_{n+1}=f(x_n)$.
+
+1. L'intervalle est-il stable par $f$ ?
+2. La fonction est-elle contractante sur $[-1,1]$ ?
+3. Décrire la suite selon $x_0$ et expliquer pourquoi la stabilité seule n'assure pas la convergence.`,
+            solution: String.raw`1. Oui : si $x\in[-1,1]$, alors $-x\in[-1,1]$.
+
+2. On a $|f(x)-f(y)|=|x-y|$ ; le meilleur coefficient de Lipschitz est $1$, donc $f$ n'est pas contractante au sens où le coefficient doit être strictement inférieur à $1$.
+
+3. On a $x_{2n}=x_0$ et $x_{2n+1}=-x_0$. Si $x_0\neq0$, ces deux sous-suites ont des limites distinctes et la suite ne converge pas. Si $x_0=0$, elle est constante. L'exemple montre que la stabilité empêche les itérés de sortir de l'intervalle, mais ne garantit pas la convergence.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    module: {
       name: "Dénombrement et probabilités discrètes",
       slug: "mpsi-denombrement-probabilites",
       description:
