@@ -672,6 +672,114 @@ Dans $(\mathbb Z,+)$, $3\mathbb Z=\{3k:k\in\mathbb Z\}$ est non vide, stable par
   },
   {
     module: {
+      name: "Arithmétique modulaire et systèmes de congruences",
+      slug: "mpsi-arithmetique-modulaire",
+      description:
+        "Résolution de congruences, compatibilité des systèmes et théorème chinois des restes.",
+    },
+    lessons: [
+      {
+        slug: "mpsi-theoreme-chinois-des-restes",
+        title: "Systèmes de congruences et théorème chinois des restes",
+        category: "Algèbre",
+        order: 1,
+        content: String.raw`# Systèmes de congruences et théorème chinois des restes
+
+## Objectifs
+
+Résoudre des systèmes de congruences, reconnaître les conditions de compatibilité lorsque les modules ne sont pas premiers entre eux et construire une solution lorsque les modules sont deux à deux premiers entre eux.
+
+## 1. Rappel : congruences linéaires
+
+Résoudre $ax\equiv b\pmod m$ revient à chercher un entier $x$ tel que $m$ divise $ax-b$. En posant $d=\gcd(a,m)$, il existe une solution si et seulement si $d$ divise $b$. Lorsqu'une solution existe, il y a exactement $d$ classes de solutions modulo $m$.
+
+En effet, si $d\mid b$, on divise l'équation par $d$ et on obtient
+$$\frac adx\equiv\frac bd\pmod{\frac md},$$
+où $a/d$ est inversible modulo $m/d$. Cela détermine une classe modulo $m/d$, donc $d$ classes modulo $m$.
+
+## 2. Deux congruences
+
+Considérons
+$$x\equiv a\pmod m,\qquad x\equiv b\pmod n.$$
+Une condition nécessaire et suffisante de compatibilité est
+$$a\equiv b\pmod{\gcd(m,n)}.$$
+Lorsqu'une solution existe, toutes les solutions forment une seule classe modulo $\operatorname{ppcm}(m,n)$.
+
+Lorsque $\gcd(m,n)=1$, le théorème chinois des restes affirme qu'il existe une unique solution modulo $mn$. Pour la construire, on écrit $x=a+mk$ et on résout
+$$mk\equiv b-a\pmod n.$$
+Comme $m$ est inversible modulo $n$, cette congruence détermine $k$ modulo $n$.
+
+## 3. Plusieurs modules premiers entre eux
+
+Si les entiers $m_1,\ldots,m_r$ sont deux à deux premiers entre eux, le système
+$$x\equiv a_i\pmod{m_i}\quad(1\leq i\leq r)$$
+admet une unique solution modulo $M=m_1\cdots m_r$.
+
+Pour la construire, on pose $M_i=M/m_i$ et on choisit $u_i$ tel que
+$$u_iM_i\equiv1\pmod{m_i}.$$
+Alors
+$$x\equiv\sum_{i=1}^{r}a_i u_iM_i\pmod M.$$
+Chaque terme associé à un indice $j\neq i$ est divisible par $m_i$, tandis que $u_iM_i$ vaut $1$ modulo $m_i$ ; la formule vérifie donc toutes les congruences.
+
+## Exemple rédigé
+
+Résolvons $x\equiv2\pmod3$ et $x\equiv3\pmod5$. Écrivons $x=2+3k$. La seconde congruence impose $3k\equiv1\pmod5$. L'inverse de $3$ modulo $5$ est $2$, donc $k\equiv2\pmod5$. Ainsi
+$$x\equiv2+3\cdot2\equiv8\pmod{15}.$$
+Les solutions entières sont $x=8+15t$, $t\in\mathbb Z$.
+
+## À retenir
+
+- Pour $ax\equiv b\pmod m$, vérifier d'abord que $\gcd(a,m)$ divise $b$.
+- Pour un système à deux modules non nécessairement premiers entre eux, comparer les restes modulo leur PGCD.
+- Avec des modules premiers entre eux, il existe exactement une classe solution modulo leur produit.
+- Toujours préciser le module de la classe finale et vérifier la solution dans chaque congruence.`,
+        exercises: [
+          {
+            slug: "mpsi-chinois-exercice-deux-modules",
+            title: "Résoudre un système à deux modules premiers entre eux",
+            problem: String.raw`Résoudre dans $\mathbb Z$ le système
+$$x\equiv3\pmod4,\qquad x\equiv2\pmod7.$$
+Donner la solution sous la forme d'une classe modulo $28$.`,
+            solution: String.raw`Écrivons $x=3+4k$. La seconde congruence donne $4k\equiv-1\equiv6\pmod7$. L'inverse de $4$ modulo $7$ est $2$, donc $k\equiv12\equiv5\pmod7$. Ainsi
+$$x\equiv3+4\cdot5=23\pmod{28}.$$
+Vérification : $23\equiv3\pmod4$ et $23\equiv2\pmod7$.`,
+          },
+          {
+            slug: "mpsi-chinois-exercice-modules-non-premiers",
+            title: "Compatibilité de congruences non premières entre elles",
+            problem: String.raw`1. Résoudre le système $x\equiv1\pmod6$, $x\equiv3\pmod8$.
+2. Expliquer pourquoi le système $x\equiv1\pmod6$, $x\equiv4\pmod8$ n'a pas de solution.`,
+            solution: String.raw`1. Le PGCD de $6$ et $8$ vaut $2$, et $1\equiv3\pmod2$ : le système est compatible. Écrivons $x=1+6k$. La seconde congruence impose $6k\equiv2\pmod8$, soit $3k\equiv1\pmod4$. L'inverse de $3$ modulo $4$ est $3$, donc $k\equiv3\pmod4$. On obtient
+$$x\equiv1+6\cdot3=19\pmod{24}.$$
+
+2. Les restes $1$ et $4$ ne sont pas congrus modulo $\gcd(6,8)=2$. La condition nécessaire et suffisante de compatibilité échoue, donc le système n'a pas de solution.`,
+          },
+          {
+            slug: "mpsi-chinois-exercice-congruence-non-inversible",
+            title: "Résoudre une congruence non inversible",
+            problem: String.raw`Résoudre $6x\equiv8\pmod{14}$ et donner toutes les solutions modulo $14$.`,
+            solution: String.raw`On a $\gcd(6,14)=2$, qui divise $8$, donc il existe des solutions. En divisant par $2$, on obtient
+$$3x\equiv4\pmod7.$$
+L'inverse de $3$ modulo $7$ est $5$, donc $x\equiv20\equiv6\pmod7$. Cette classe modulo $7$ correspond à deux classes modulo $14$ :
+$$x\equiv6\text{ ou }13\pmod{14}.$$
+Vérification : $6\cdot6=36\equiv8\pmod{14}$ et $6\cdot13=78\equiv8\pmod{14}$.`,
+          },
+          {
+            slug: "mpsi-chinois-exercice-trois-modules",
+            title: "Système à trois modules",
+            problem: String.raw`Résoudre le système
+$$x\equiv1\pmod2,\qquad x\equiv2\pmod3,\qquad x\equiv3\pmod5.$$
+Donner la solution modulo $30$.`,
+            solution: String.raw`Les modules $2,3,5$ sont deux à deux premiers entre eux ; il existe une unique classe solution modulo $30$. Les entiers congrus à $3$ modulo $5$ sont $3,8,13,18,23,28$ modulo $30$. Parmi eux, ceux congrus à $2$ modulo $3$ sont $8$ et $23$. Seul $23$ est impair. Ainsi
+$$x\equiv23\pmod{30}.$$
+La vérification directe donne $23\equiv1\pmod2$, $23\equiv2\pmod3$ et $23\equiv3\pmod5$.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    module: {
       name: "Algèbre linéaire et espaces euclidiens",
       slug: "mpsi-algebre-lineaire-euclidien",
       description:
