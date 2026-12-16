@@ -1983,6 +1983,138 @@ $$|x_6-\ell|\leq\frac{|x_7-x_6|}{1-q}
   },
   {
     module: {
+      name: "Intégrales généralisées et critères de convergence",
+      slug: "mpsi-integrales-generalisees",
+      description:
+        "Convergence des intégrales impropres aux bornes infinies et aux singularités, comparaison et estimation des queues.",
+    },
+    lessons: [
+      {
+        slug: "mpsi-integrales-generalisees-convergence",
+        title: "Intégrales généralisées : convergence et comparaison",
+        category: "Analyse",
+        order: 1,
+        content: String.raw`# Intégrales généralisées : convergence et comparaison
+
+## Objectifs
+
+Définir une intégrale impropre par limite, distinguer convergence et divergence aux bornes, appliquer les modèles de Riemann et comparer des intégrandes positives.
+
+## 1. Borne supérieure infinie
+
+Pour $f$ continue sur $[a,+\infty[$, l'intégrale généralisée est définie par
+$$\int_a^{+\infty}f(x)\,dx
+=\lim_{A\to+\infty}\int_a^A f(x)\,dx,$$
+si cette limite existe et est finie. Pour une intégrale de signe variable, on examine en général la convergence absolue, c'est-à-dire $\int_a^{+\infty}|f(x)|\,dx$.
+
+Le modèle de Riemann à l'infini vérifie
+$$\int_1^{+\infty}\frac{dx}{x^\alpha}
+\begin{cases}
+\text{converge},&\alpha>1,\\
+\text{diverge},&\alpha\leq1.
+\end{cases}$$
+Lorsque $\alpha>1$, le calcul donne
+$$\int_A^{+\infty}\frac{dx}{x^\alpha}
+=\frac{A^{1-\alpha}}{\alpha-1}\quad(A\geq1).$$
+Cette quantité mesure la queue omise après le point $A$.
+
+## 2. Singularité à une borne finie
+
+Si $f$ est continue sur $]a,b]$ mais non définie ou non bornée en $a$, on pose
+$$\int_a^b f(x)\,dx
+=\lim_{\varepsilon\to0^+}\int_{a+\varepsilon}^b f(x)\,dx,$$
+lorsque cette limite est finie. Pour le modèle de Riemann,
+$$\int_0^1\frac{dx}{x^\alpha}
+\begin{cases}
+\text{converge},&\alpha<1,\\
+\text{diverge},&\alpha\geq1.
+\end{cases}$$
+Le seuil diffère de celui à l'infini ; il faut identifier la borne singulière et refaire l'étude dans le bon sens.
+
+## 3. Comparaison et équivalents
+
+Pour $f,g\geq0$ continues à partir d'un certain point :
+
+- si $f\leq g$ et $\int g$ converge, alors $\int f$ converge ;
+- si $f\geq g$ et $\int g$ diverge, alors $\int f$ diverge ;
+- si $f(x)\sim g(x)$ à la borne impropre, les deux intégrales sont de même nature.
+
+Ces conclusions s'appliquent localement près de la borne singulière ou pour $x$ assez grand dans une intégrale à l'infini. Un équivalent de signe quelconque s'utilise en général sur les valeurs absolues pour prouver la convergence absolue.
+
+## 4. Séparer les bornes impropres
+
+Une intégrale présentant plusieurs singularités ou deux bornes infinies converge seulement si chacune des parties correspondantes converge. On découpe l'intervalle en un point régulier, puis on traite chaque limite séparément. Il ne faut pas compenser deux divergences de signes opposés par une valeur principale, sauf si cette notion est explicitement demandée.
+
+## Exemple rédigé — Une intégrale à l'infini
+
+Pour $A\geq1$,
+$$\int_1^A\frac{dx}{x^2}
+=\left[-\frac1x\right]_1^A=1-\frac1A.$$
+La limite vaut $1$, donc l'intégrale converge. Le reste après $A$ est exactement $1/A$.
+
+## À retenir
+
+- Une intégrale impropre est une limite ; calculer une primitive ne suffit pas sans étudier cette limite.
+- À l'infini, $x^{-\alpha}$ est intégrable si et seulement si $\alpha>1$.
+- Près de zéro, $x^{-\alpha}$ est intégrable si et seulement si $\alpha<1$.
+- En présence de plusieurs bornes impropres, vérifier séparément chaque contribution.`,
+        exercises: [
+          {
+            slug: "mpsi-integrales-impropres-exercice-riemann-infinie",
+            title: "Modèle de Riemann à l'infini",
+            problem: String.raw`Étudier la convergence et calculer, lorsqu'elle existe,
+$$\int_1^{+\infty}\frac{dx}{x^{3/2}}.$$
+Donner aussi le reste après $A\geq1$.`,
+            solution: String.raw`L'exposant $3/2$ est supérieur à $1$, donc l'intégrale converge. Pour $B>A\geq1$,
+$$\int_A^B x^{-3/2}\,dx
+=\left[-2x^{-1/2}\right]_A^B
+=\frac2{\sqrt A}-\frac2{\sqrt B}.$$
+En faisant tendre $B$ vers $+\infty$, on obtient
+$$\int_A^{+\infty}\frac{dx}{x^{3/2}}=\frac2{\sqrt A}.$$
+En particulier, l'intégrale totale vaut $2$ et son reste après $A$ vaut $2/\sqrt A$.`,
+          },
+          {
+            slug: "mpsi-integrales-impropres-exercice-singularite-zero",
+            title: "Modèle de Riemann près de zéro",
+            problem: String.raw`Étudier la convergence de
+$$\int_0^1\frac{dx}{\sqrt x}\qquad\text{et}\qquad\int_0^1\frac{dx}{x^{3/2}}.$$
+Calculer la première intégrale.`,
+            solution: String.raw`Pour $\int_0^1x^{-\alpha}\,dx$, le critère de Riemann près de zéro donne la convergence si et seulement si $\alpha<1$.
+
+Dans la première intégrale, $\alpha=1/2<1$ et
+$$\int_\varepsilon^1x^{-1/2}\,dx=[2\sqrt x]_\varepsilon^1
+=2-2\sqrt\varepsilon\longrightarrow2.$$
+Elle converge et vaut $2$.
+
+Dans la seconde, $\alpha=3/2>1$. On a $\int_\varepsilon^1x^{-3/2}\,dx=2(\varepsilon^{-1/2}-1)\to+\infty$, donc elle diverge.`,
+          },
+          {
+            slug: "mpsi-integrales-impropres-exercice-comparaison",
+            title: "Comparer à un modèle intégrable",
+            problem: String.raw`Étudier la convergence de
+$$\int_1^{+\infty}\frac{dx}{x^2+\sqrt x}.$$
+Justifier précisément la comparaison utilisée.`,
+            solution: String.raw`Pour $x\geq1$, on a $x^2+\sqrt x\geq x^2$, donc
+$$0\leq\frac1{x^2+\sqrt x}\leq\frac1{x^2}.$$
+Or $\int_1^{+\infty}x^{-2}\,dx$ converge. Le critère de comparaison assure donc la convergence de l'intégrale proposée.`,
+          },
+          {
+            slug: "mpsi-integrales-impropres-exercice-logarithme",
+            title: "Une singularité logarithmique",
+            problem: String.raw`Étudier la convergence de
+$$\int_0^1|\ln x|\,dx.$$
+On pourra utiliser une primitive de $\ln x$ et passer à la limite.`,
+            solution: String.raw`Sur $]0,1]$, $|\ln x|=-\ln x$. Une primitive de $-\ln x$ est $-x\ln x+x$. Ainsi, pour $\varepsilon>0$,
+$$\int_\varepsilon^1|\ln x|\,dx
+=1+\varepsilon\ln\varepsilon-\varepsilon.$$
+Comme $\varepsilon\ln\varepsilon\to0$ et $\varepsilon\to0$, la limite vaut $1$. L'intégrale converge et vaut $1$.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    module: {
       name: "Dénombrement et probabilités discrètes",
       slug: "mpsi-denombrement-probabilites",
       description:
