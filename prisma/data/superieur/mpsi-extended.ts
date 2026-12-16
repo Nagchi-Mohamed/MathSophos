@@ -1092,6 +1092,127 @@ $$u_n=3\cdot2^n-3.$$`,
           },
         ],
       },
+      {
+        slug: "mpsi-valeurs-propres-diagonalisation",
+        title: "Valeurs propres, vecteurs propres et diagonalisation",
+        category: "Algèbre",
+        order: 4,
+        content: String.raw`# Valeurs propres, vecteurs propres et diagonalisation
+
+## Objectifs
+
+Déterminer les valeurs propres d'une matrice, calculer les sous-espaces propres, décider si une matrice est diagonalisable et utiliser une diagonalisation pour calculer des puissances.
+
+## 1. Valeurs propres et sous-espaces propres
+
+Soit $A$ une matrice carrée de taille $n$. Un scalaire $\lambda$ est une valeur propre de $A$ s'il existe un vecteur non nul $v$ tel que
+$$Av=\lambda v.$$
+Les vecteurs vérifiant cette relation, auxquels on ajoute le vecteur nul, forment le sous-espace propre
+$$E_\lambda=\ker(A-\lambda I).$$
+Ainsi, pour tester une valeur propre candidate, on résout un système homogène ; un vecteur propre doit être non nul.
+
+Les valeurs propres sont les racines du polynôme caractéristique
+$$\chi_A(\lambda)=\det(\lambda I-A).$$
+Une matrice carrée complexe admet au moins une valeur propre ; sur $\mathbb R$, le polynôme caractéristique peut n'avoir aucune racine réelle.
+
+## 2. Diagonalisabilité
+
+Une matrice $A$ est diagonalisable s'il existe une base formée de vecteurs propres. En réunissant des bases de ses sous-espaces propres, on obtient une base propre dès que la somme des dimensions de ces sous-espaces vaut $n$.
+
+Des valeurs propres distinctes ont des vecteurs propres linéairement indépendants. En particulier, une matrice de taille $n$ ayant $n$ valeurs propres distinctes est diagonalisable. Cette condition est suffisante, mais non nécessaire.
+
+Une valeur propre multiple ne garantit pas la diagonalisabilité : il faut comparer la dimension de son sous-espace propre à sa multiplicité dans le polynôme caractéristique. Par exemple,
+$$A=\begin{pmatrix}2&1\\0&2\end{pmatrix}$$
+a pour seule valeur propre $2$, mais $\ker(A-2I)$ est de dimension $1$ ; la matrice n'est donc pas diagonalisable.
+
+## 3. Calcul matriciel dans une base propre
+
+Si les colonnes de $P$ forment une base de vecteurs propres et si $D$ contient les valeurs propres correspondantes, alors
+$$A=PDP^{-1}.$$
+Par conséquent, pour tout entier $k\geq0$,
+$$A^k=PD^kP^{-1}.$$
+Cette méthode évite de multiplier $A$ par elle-même de nombreuses fois. Il faut garder le même ordre de vecteurs propres dans les colonnes de $P$ et de valeurs propres dans la diagonale de $D$.
+
+## 4. Matrices symétriques réelles
+
+Toute matrice réelle symétrique est diagonalisable dans une base orthonormée. Autrement dit, il existe une matrice orthogonale $Q$ telle que
+$$A=QDQ^{\mathsf T},\qquad Q^{-1}=Q^{\mathsf T}.$$
+Les valeurs propres d'une matrice symétrique réelle sont réelles, et des vecteurs propres associés à des valeurs propres distinctes sont orthogonaux.
+
+## Exemple rédigé
+
+Considérons $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$. Son polynôme caractéristique est $(\lambda-3)(\lambda-1)$. Un vecteur propre pour $3$ est $(1,1)$, et un vecteur propre pour $1$ est $(1,-1)$. Ainsi
+$$P=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
+D=\begin{pmatrix}3&0\\0&1\end{pmatrix},\qquad A=PDP^{-1}.$$
+Les deux vecteurs propres sont orthogonaux ; après normalisation, ils forment une base orthonormée.
+
+## À retenir
+
+- Les valeurs propres sont les racines du déterminant caractéristique ; les vecteurs propres se trouvent dans les noyaux associés.
+- Une racine multiple du polynôme caractéristique ne suffit pas à conclure à la diagonalisabilité.
+- Pour diagonaliser, vérifier que les vecteurs propres trouvés forment bien une base.
+- Dans une diagonalisation $A=PDP^{-1}$, les puissances sont $A^k=PD^kP^{-1}$.`,
+        exercises: [
+          {
+            slug: "mpsi-diagonalisation-exercice-matrice-2x2",
+            title: "Diagonaliser une matrice à deux valeurs propres",
+            problem: String.raw`Soit $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$.
+
+1. Déterminer le polynôme caractéristique et les valeurs propres.
+2. Donner un vecteur propre pour chaque valeur propre.
+3. Écrire $A=PDP^{-1}$.`,
+            solution: String.raw`1. On calcule
+$$\det(\lambda I-A)=(\lambda-4)(\lambda-3)-2
+=\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2).$$
+Les valeurs propres sont $5$ et $2$.
+
+2. Pour $\lambda=5$, le système $(A-5I)v=0$ donne $y=x$ ; on peut choisir $v_1=(1,1)$. Pour $\lambda=2$, il donne $y=-2x$ ; on peut choisir $v_2=(1,-2)$.
+
+3. En plaçant ces vecteurs en colonnes,
+$$P=\begin{pmatrix}1&1\\1&-2\end{pmatrix},\qquad
+D=\begin{pmatrix}5&0\\0&2\end{pmatrix}.$$
+Le déterminant de $P$ vaut $-3$, donc $P$ est inversible et $A=PDP^{-1}$.`,
+          },
+          {
+            slug: "mpsi-diagonalisation-exercice-puissance",
+            title: "Calculer une puissance par diagonalisation",
+            problem: String.raw`Soit $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$.
+
+1. Vérifier que $(1,1)$ et $(1,-1)$ sont des vecteurs propres et déterminer leurs valeurs propres.
+2. En déduire une expression de $A^n$ pour tout entier $n\geq0$.`,
+            solution: String.raw`On vérifie $A(1,1)=(3,3)$ et $A(1,-1)=(1,-1)$ ; les valeurs propres associées sont $3$ et $1$. Les vecteurs propres sont indépendants, donc forment une base.
+
+Avec $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ et $D=\operatorname{diag}(3,1)$, on a $A^n=PD^nP^{-1}$. Comme $P^{-1}=\frac12P$,
+$$A^n=\frac12\begin{pmatrix}3^n+1&3^n-1\\3^n-1&3^n+1\end{pmatrix}.$$`,
+          },
+          {
+            slug: "mpsi-diagonalisation-exercice-non-diagonalisable",
+            title: "Reconnaître une matrice non diagonalisable",
+            problem: String.raw`Soit $B=\begin{pmatrix}3&1\\0&3\end{pmatrix}$.
+
+1. Déterminer son unique valeur propre.
+2. Calculer le sous-espace propre associé.
+3. Conclure sur la diagonalisabilité de $B$.`,
+            solution: String.raw`Le polynôme caractéristique est $(\lambda-3)^2$, donc l'unique valeur propre est $3$. On a
+$$B-3I=\begin{pmatrix}0&1\\0&0\end{pmatrix}.$$
+Le noyau est formé des vecteurs $(x,0)$ ; le sous-espace propre est donc de dimension $1$. Une matrice de taille $2$ est diagonalisable seulement si elle possède une base de deux vecteurs propres. Ici, il n'y en a qu'un de libre, donc $B$ n'est pas diagonalisable.`,
+          },
+          {
+            slug: "mpsi-diagonalisation-exercice-symetrique",
+            title: "Diagonaliser une matrice symétrique",
+            problem: String.raw`Soit $C=\begin{pmatrix}1&2\\2&1\end{pmatrix}$.
+
+1. Déterminer ses valeurs propres et des vecteurs propres associés.
+2. Construire une base orthonormée de vecteurs propres.
+3. Écrire une diagonalisation orthogonale de $C$.`,
+            solution: String.raw`Le polynôme caractéristique est
+$$\det(\lambda I-C)=(\lambda-1)^2-4=(\lambda-3)(\lambda+1).$$
+Pour $\lambda=3$, un vecteur propre est $(1,1)$ ; pour $\lambda=-1$, un vecteur propre est $(1,-1)$. Ils sont orthogonaux et chacun a pour norme $\sqrt2$. Une base orthonormée propre est donc
+$$q_1=\frac1{\sqrt2}(1,1),\qquad q_2=\frac1{\sqrt2}(1,-1).$$
+En posant $Q=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ et $D=\operatorname{diag}(3,-1)$, on obtient $C=QDQ^{\mathsf T}$.`,
+          },
+        ],
+      },
     ],
   },
   {
