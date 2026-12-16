@@ -1438,10 +1438,109 @@ La série des valeurs absolues est $\sum 1/n$, la série harmonique, qui diverge
         ],
       },
       {
+        slug: "mpsi-series-methodes-restes",
+        title: "Séries : choix des critères et estimation des restes",
+        category: "Analyse",
+        order: 4,
+        content: String.raw`# Séries : choix des critères et estimation des restes
+
+## Objectifs
+
+Choisir un critère adapté à une série, ne pas tirer de conclusion d'un test non concluant et majorer l'erreur commise lorsqu'on remplace une somme infinie par une somme partielle.
+
+## 1. Une démarche de convergence
+
+Pour étudier $\sum u_n$, on commence par vérifier que $u_n\to0$. Si ce n'est pas le cas, la série diverge. Si $u_n\geq0$ à partir d'un certain rang, on peut chercher une comparaison, un équivalent positif, un critère de quotient ou une comparaison intégrale.
+
+Le critère de d'Alembert est efficace lorsque le quotient $u_{n+1}/u_n$ a une limite différente de $1$. Si cette limite vaut $1$, le critère ne conclut pas : par exemple, pour $u_n=1/n$ comme pour $u_n=1/n^2$, le quotient tend vers $1$, alors que la première série diverge et la seconde converge.
+
+Pour des termes de signe variable, on peut d'abord étudier $\sum |u_n|$. Si cette série converge, la convergence absolue garantit celle de $\sum u_n$. Si elle diverge, cela ne permet pas de conclure sur la série initiale ; on doit alors utiliser une structure supplémentaire, comme l'alternance.
+
+## 2. Critère intégral et contrôle du reste
+
+Soit $f:[1,+\infty[\to\mathbb R_+$ continue et décroissante, et supposons $u_n=f(n)$. La série $\sum_{n\geq1}u_n$ et l'intégrale impropre $\int_1^{+\infty}f(x)\,dx$ sont de même nature.
+
+Lorsque l'intégrale converge, le reste après le rang $N$,
+$$R_N=\sum_{n=N+1}^{+\infty}f(n),$$
+vérifie
+$$\int_{N+1}^{+\infty}f(x)\,dx\leq R_N\leq\int_N^{+\infty}f(x)\,dx.$$
+Ces bornes encadrent la somme omise et donnent une estimation quantitative de l'erreur.
+
+Pour $p>1$ et $N\geq1$, on obtient ainsi
+$$\frac{(N+1)^{1-p}}{p-1}
+\leq\sum_{n=N+1}^{+\infty}\frac1{n^p}
+\leq\frac{N^{1-p}}{p-1}.$$
+
+## 3. Séries alternées et erreur
+
+Si $a_n\geq0$, si $(a_n)$ décroît à partir d'un certain rang et si $a_n\to0$, la série alternée $\sum(-1)^n a_n$ converge. Le reste après une somme partielle vérifie
+$$|R_N|\leq a_{N+1}.$$
+Le signe de $R_N$ est celui du premier terme omis. On obtient donc à la fois un majorant d'erreur et un encadrement de la somme par deux sommes partielles consécutives.
+
+## Exemple rédigé — Précision d'une approximation alternée
+
+Posons $S=\sum_{n=0}^{+\infty}(-1)^n/(n+1)^2$ et $S_N=\sum_{n=0}^{N}(-1)^n/(n+1)^2$. Les termes $a_n=1/(n+1)^2$ décroissent vers zéro ; le critère alterné donne
+$$|S-S_N|\leq a_{N+1}=\frac1{(N+2)^2}.$$
+Pour garantir une erreur au plus $10^{-4}$, il suffit donc de choisir $N$ tel que $(N+2)^2\geq10^4$, par exemple $N=98$.
+
+## À retenir
+
+- Un critère qui ne conclut pas ne prouve ni convergence ni divergence.
+- Le critère intégral demande une fonction positive, continue et décroissante.
+- Pour une série alternée, le premier terme omis majore l'erreur sous les hypothèses du critère.
+- Toujours préciser si l'erreur est bornée pour une somme partielle donnée ou si l'on affirme seulement la convergence.`,
+        exercises: [
+          {
+            slug: "mpsi-series-exercice-quotient-non-concluant",
+            title: "Un quotient limite égal à un",
+            problem: String.raw`Pour chacune des séries $\sum_{n\geq1}1/n$ et $\sum_{n\geq1}1/n^2$ :
+
+1. Calculer la limite du quotient de deux termes consécutifs.
+2. Dire ce que conclut le critère de d'Alembert.
+3. Déterminer la nature de la série par un autre argument.`,
+            solution: String.raw`Pour $u_n=1/n$, le quotient $u_{n+1}/u_n=n/(n+1)$ tend vers $1$. Le critère de d'Alembert ne conclut pas. La série harmonique diverge, par exemple par comparaison intégrale avec $\int_1^{+\infty}dx/x$.
+
+Pour $v_n=1/n^2$, le quotient $v_{n+1}/v_n=(n/(n+1))^2$ tend également vers $1$, et le même critère ne conclut pas. La série converge par comparaison intégrale avec $\int_1^{+\infty}dx/x^2$, qui est finie.`,
+          },
+          {
+            slug: "mpsi-series-exercice-reste-integral",
+            title: "Encadrer le reste d'une série de Riemann",
+            problem: String.raw`On considère $\sum_{n\geq1}1/n^2$. À l'aide du critère intégral, encadrer le reste $R_N=\sum_{n=N+1}^{+\infty}1/n^2$, puis donner un encadrement numérique pour $R_4$.`,
+            solution: String.raw`La fonction $f(x)=1/x^2$ est positive, continue et décroissante sur $[1,+\infty[$. Le contrôle intégral donne
+$$\int_{N+1}^{+\infty}\frac{dx}{x^2}\leq R_N\leq\int_N^{+\infty}\frac{dx}{x^2},$$
+soit
+$$\frac1{N+1}\leq R_N\leq\frac1N.$$
+Pour $N=4$, on obtient $1/5\leq R_4\leq1/4$.`,
+          },
+          {
+            slug: "mpsi-series-exercice-erreur-alternee",
+            title: "Garantir une précision pour une série alternée",
+            problem: String.raw`On approche $S=\sum_{n=0}^{+\infty}(-1)^n/(n+1)^3$ par $S_N=\sum_{n=0}^{N}(-1)^n/(n+1)^3$.
+
+1. Donner une majoration de $|S-S_N|$.
+2. Déterminer une valeur de $N$ assurant une erreur strictement inférieure à $10^{-5}$.`,
+            solution: String.raw`La suite $a_n=1/(n+1)^3$ est positive, décroissante et tend vers zéro. Le critère des séries alternées donne
+$$|S-S_N|\leq a_{N+1}=\frac1{(N+2)^3}.$$
+Il suffit donc que $(N+2)^3>10^5$. Comme $46^3=97336$ et $47^3=103823$, le choix $N=45$ donne $|S-S_{45}|\leq1/47^3<10^{-5}$.`,
+          },
+          {
+            slug: "mpsi-series-exercice-choix-critere",
+            title: "Choisir un critère de convergence",
+            problem: String.raw`Étudier la convergence de
+$$\sum_{n\geq1}\frac{n+1}{n^3+1}$$
+en choisissant un critère adapté. Justifier que le terme général est positif et préciser son équivalent.`,
+            solution: String.raw`Les termes sont positifs pour $n\geq1$. On a
+$$\frac{(n+1)/(n^3+1)}{1/n^2}
+=\frac{n^2(n+1)}{n^3+1}\longrightarrow1,$$
+donc $(n+1)/(n^3+1)\sim1/n^2$. La série de Riemann $\sum1/n^2$ converge ; par comparaison par équivalent positif, la série proposée converge.`,
+          },
+        ],
+      },
+      {
         slug: "mpsi-familles-sommables-regroupements",
         title: "Familles sommables, regroupements et sommes doubles",
         category: "Analyse",
-        order: 4,
+        order: 5,
         content: String.raw`# Familles sommables, regroupements et sommes doubles
 
 ## Objectifs
