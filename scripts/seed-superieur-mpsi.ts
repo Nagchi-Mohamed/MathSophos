@@ -1,0 +1,133 @@
+import { loadEnvConfig } from "@next/env";
+import {
+  EducationalLevel,
+  LessonStatus,
+  PrismaClient,
+  Stream,
+} from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
+import { MPSI_FOUNDATIONS_MODULE } from "../prisma/data/superieur/mpsi-foundations";
+
+loadEnvConfig(process.cwd());
+
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error("DATABASE_URL is required to seed CPGE Math Sup resources.");
+}
+
+const needsSsl =
+  /sslmode=require|ssl=true|sslmode=verify-full/i.test(connectionString);
+const pool = new Pool({
+  connectionString,
+  ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+});
+const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
+
+async function main() {
+  let lessonsCreated = 0;
+  let exercisesCreated = 0;
+
+  await prisma.$transaction(async (tx) => {
+    let stream = await tx.educationalStream.findUnique({
+      where: { slug: MPSI_FOUNDATIONS_MODULE.stream.slug },
+    });
+
+    if (!stream) {
+      stream = await tx.educationalStream.create({
+        data: {
+          ...MPSI_FOUNDATIONS_MODULE.stream,
+          level: EducationalLevel.UNIVERSITY,
+          semesterCount: 0,
+        },
+      });
+    }
+
+    let module = await tx.module.findUnique({
+      where: { slug: MPSI_FOUNDATIONS_MODULE.module.slug },
+    });
+
+    if (!module) {
+      module = await tx.module.create({
+        data: {
+          ...MPSI_FOUNDATIONS_MODULE.module,
+          educationalStreamId: stream.id,
+          order: 1,
+        },
+      });
+    } else if (module.educationalStreamId !== stream.id) {
+      throw new Error(
+        `Module slug "${module.slug}" already belongs to a different stream.`
+      );
+    }
+
+    for (const [lessonIndex, lesson] of MPSI_FOUNDATIONS_MODULE.lessons.entries()) {
+      let savedLesson = await tx.lesson.findUnique({
+        where: { slug: lesson.slug },
+      });
+
+      if (!savedLesson) {
+        savedLesson = await tx.lesson.create({
+          data: {
+            titleFr: lesson.title,
+            slug: lesson.slug,
+            contentFr: lesson.content,
+            level: EducationalLevel.UNIVERSITY,
+            stream: Stream.NONE,
+            semester: 1,
+            order: lesson.order,
+            category: lesson.category,
+            status: LessonStatus.DRAFT,
+            educationalStreamId: stream.id,
+            moduleId: module.id,
+          },
+        });
+        lessonsCreated++;
+      } else if (
+        savedLesson.level !== EducationalLevel.UNIVERSITY ||
+        savedLesson.educationalStreamId !== stream.id ||
+        savedLesson.moduleId !== module.id
+      ) {
+        throw new Error(
+          `Lesson slug "${lesson.slug}" already exists outside the target CPGE module.`
+        );
+      }
+
+      for (const [exerciseIndex, exercise] of lesson.exercises.entries()) {
+        const existingExercise = await tx.exercise.findUnique({
+          where: { slug: exercise.slug },
+          select: { id: true },
+        });
+        if (existingExercise) continue;
+
+        await tx.exercise.create({
+          data: {
+            slug: exercise.slug,
+            problemTextFr: `## ${exercise.title}\n\n${exercise.problem}`,
+            solutionFr: exercise.solution,
+            hints: [],
+            order: exerciseIndex + 1,
+            lessonId: savedLesson.id,
+            exerciseType: "FREE_RESPONSE",
+          },
+        });
+        exercisesCreated++;
+      }
+    }
+  });
+
+  console.log(
+    `CPGE Math Sup draft resources added. Lessons: ${lessonsCreated}; exercises: ${exercisesCreated}.`
+  );
+}
+
+main()
+  .catch((error) => {
+    console.error("Could not seed CPGE Math Sup resources:", error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+    await pool.end();
+  });
