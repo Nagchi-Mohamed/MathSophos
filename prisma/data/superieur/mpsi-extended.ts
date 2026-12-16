@@ -1,0 +1,1721 @@
+import type {
+  SuperieurLessonResource,
+} from "./mpsi-foundations";
+
+export interface SuperieurModuleResource {
+  module: {
+    name: string;
+    slug: string;
+    description: string;
+  };
+  lessons: SuperieurLessonResource[];
+}
+
+export const MPSI_EXTENDED_MODULES: SuperieurModuleResource[] = [
+  {
+    module: {
+      name: "Analyse 2 : Limites, continuité et étude des fonctions",
+      slug: "mpsi-analyse-limites-continuite",
+      description:
+        "Limites, continuité, dérivation, convexité, comparaisons et développements limités.",
+    },
+    lessons: [
+      {
+        slug: "mpsi-limites-continuite-derivee-convexite",
+        title: "Limites, continuité, dérivation et convexité",
+        category: "Analyse",
+        order: 1,
+        content: String.raw`# Limites, continuité, dérivation et convexité
+
+## 1. Limites de fonctions
+
+La limite de $f(x)$ lorsque $x$ tend vers $a$ décrit le comportement de $f$ pour des $x$ proches de $a$, sans imposer que $f(a)$ soit défini. Par exemple, $\lim_{x\to0}\frac{\sin x}{x}=1$, bien que le quotient ne soit pas défini en $0$.
+
+Les limites se calculent par opérations algébriques lorsque les formes obtenues sont déterminées. Face à une forme indéterminée ($0/0$, $\infty/\infty$, $\infty-\infty$), il faut transformer l'expression, factoriser le terme dominant, utiliser un équivalent ou appliquer un théorème adapté.
+
+### Comparaison et gendarmes
+
+Si $f(x)\leq g(x)\leq h(x)$ au voisinage de $a$ et si $f$ et $h$ tendent vers la même limite $\ell$, alors $g$ tend vers $\ell$. Si $f(x)\leq g(x)$ et $f(x)\to+\infty$, alors $g(x)\to+\infty$.
+
+Un équivalent $f(x)\sim g(x)$ signifie $f(x)/g(x)\to1$. Il est particulièrement utile dans les produits et quotients ; dans une différence, remplacer séparément des termes par des équivalents peut faire perdre les termes dominants et doit être justifié.
+
+## 2. Continuité et théorèmes globaux
+
+$f$ est continue en $a$ si $\lim_{x\to a}f(x)=f(a)$. Les sommes, produits et compositions de fonctions continues sont continues sur leurs domaines.
+
+### Théorème des valeurs intermédiaires
+
+Si $f$ est continue sur $[a,b]$, toute valeur comprise entre $f(a)$ et $f(b)$ est atteinte. En particulier, si $f(a)f(b)<0$, l'équation $f(x)=0$ possède une solution dans $]a,b[$.
+
+Si, de plus, $f$ est strictement monotone sur $[a,b]$, cette solution est unique. Une preuve d'existence par changement de signe ne donne pas l'unicité sans hypothèse supplémentaire.
+
+### Théorème des bornes atteintes
+
+Toute fonction continue sur un segment $[a,b]$ est bornée et atteint ses bornes. Le domaine compact est essentiel : une fonction continue sur un intervalle ouvert n'atteint pas nécessairement son supremum.
+
+## 3. Dérivation et accroissements finis
+
+$f$ est dérivable en $a$ si le taux d'accroissement
+$$\frac{f(a+h)-f(a)}h$$
+admet une limite finie lorsque $h\to0$. Cette limite $f'(a)$ est le coefficient directeur de la tangente au graphe.
+
+Si $f$ est continue sur $[a,b]$ et dérivable sur $]a,b[$, le théorème des accroissements finis donne un $c\in]a,b[$ tel que
+$$f(b)-f(a)=f'(c)(b-a).$$
+En particulier, si $|f'|\leq M$ sur l'intervalle, alors $|f(b)-f(a)|\leq M|b-a|$.
+
+### Rolle
+
+Si $f$ est continue sur $[a,b]$, dérivable sur $]a,b[$ et $f(a)=f(b)$, il existe $c\in]a,b[$ tel que $f'(c)=0$. Le théorème de Rolle est un cas particulier du théorème des accroissements finis.
+
+## 4. Convexité
+
+Une fonction $f$ est convexe sur un intervalle si, pour tous $x,y$ de cet intervalle et tout $t\in[0,1]$,
+$$f((1-t)x+ty)\leq(1-t)f(x)+tf(y).$$
+Géométriquement, la corde joignant deux points du graphe est au-dessus du graphe.
+
+Si $f$ est deux fois dérivable, $f$ est convexe si et seulement si $f''\geq0$. Si $f'$ existe, la convexité équivaut aussi à la croissance de $f'$.
+
+Pour une fonction convexe dérivable, le graphe se situe au-dessus de chacune de ses tangentes :
+$$f(x)\geq f(a)+f'(a)(x-a).$$
+
+## 5. Exemples rédigés
+
+### Existence et unicité d'une racine
+
+La fonction $f(x)=x^3+x-1$ est continue sur $[0,1]$, et $f(0)=-1$, $f(1)=1$. Le TVI assure l'existence d'une racine dans $]0,1[$. Comme $f'(x)=3x^2+1>0$, $f$ est strictement croissante ; cette racine est unique.
+
+### Inégalité par convexité
+
+Pour tout $x\in\mathbb R$, la fonction exponentielle vérifie $f''(x)=e^x>0$, donc elle est convexe. Sa tangente en $0$ est $y=1+x$. Ainsi $e^x\geq1+x$ pour tout réel $x$.
+
+## À retenir
+
+- Séparer les hypothèses d'existence (continuité, TVI) de celles d'unicité (monotonie).
+- Vérifier les hypothèses de bord du théorème des accroissements finis.
+- Pour la convexité d'une fonction $C^2$, étudier le signe de $f''$.
+- Un équivalent s'emploie sans précaution dans les produits et quotients, mais pas automatiquement dans les différences.`,
+        exercises: [
+          {
+            slug: "mpsi-limites-exercice-racine-unicite",
+            title: "Existence et unicité par le TVI",
+            problem: String.raw`Soit $f:[0,1]\to\mathbb R$ définie par $f(x)=x^3+x-1$.
+
+1. Montrer que l'équation $f(x)=0$ a au moins une solution dans $]0,1[$.
+2. Montrer qu'elle n'a qu'une seule solution.
+3. Donner un encadrement de largeur $1/10$ de cette solution.`,
+            solution: String.raw`1. $f$ est un polynôme, donc continue. On a $f(0)=-1<0$ et $f(1)=1>0$. Le théorème des valeurs intermédiaires assure l'existence d'un $c\in]0,1[$ tel que $f(c)=0$.
+
+2. $f'(x)=3x^2+1>0$ sur $[0,1]$. Ainsi $f$ est strictement croissante, donc ne peut s'annuler qu'une seule fois.
+
+3. $f(0.6)=0.216+0.6-1=-0.184<0$ et $f(0.7)=0.343+0.7-1=0.043>0$. Par croissance et le TVI, l'unique racine appartient à $]0.6,0.7[$.`,
+          },
+          {
+            slug: "mpsi-derivee-exercice-inegalite-exponentielle",
+            title: "Tangente et inégalité exponentielle",
+            problem: String.raw`On pose $g(x)=e^x-1-x$.
+
+1. Étudier les variations de $g$.
+2. En déduire que $e^x\geq1+x$ pour tout $x\in\mathbb R$.
+3. Déterminer le cas d'égalité.`,
+            solution: String.raw`1. $g'(x)=e^x-1$. Cette dérivée est négative si $x<0$, nulle en $0$, positive si $x>0$. Ainsi $g$ décroît jusqu'à $0$, puis croît à partir de $0$.
+
+2. Le minimum global est $g(0)=0$. Donc $g(x)\geq0$, ce qui équivaut à $e^x\geq1+x$.
+
+3. Le minimum est atteint uniquement en $x=0$. L'égalité a donc lieu exactement pour $x=0$.`,
+          },
+          {
+            slug: "mpsi-convexite-exercice-inégalité-logarithme",
+            title: "Convexité du logarithme et inégalité",
+            problem: String.raw`1. Étudier la convexité de $f(x)=-\ln x$ sur $]0,+\infty[$.
+2. Utiliser une tangente bien choisie pour démontrer $\ln x\leq x-1$ pour tout $x>0$.
+3. Préciser le cas d'égalité.`,
+            solution: String.raw`1. $f'(x)=-1/x$ et $f''(x)=1/x^2>0$. La fonction $f$ est strictement convexe.
+
+2. La tangente à $f$ en $1$ a pour équation $y=f(1)+f'(1)(x-1)=1-x$. La convexité donne $-\ln x\geq1-x$. En multipliant par $-1$, on obtient $\ln x\leq x-1$.
+
+3. La stricte convexité implique que la tangente touche le graphe uniquement en son point de tangence. L'égalité a donc lieu si et seulement si $x=1$.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-comparaison-developpements-limites",
+        title: "Comparaison asymptotique et développements limités",
+        category: "Analyse",
+        order: 2,
+        content: String.raw`# Comparaison asymptotique et développements limités
+
+## 1. Notations de comparaison
+
+Dans un voisinage de $a$ (ou lorsque $n\to+\infty$), avec $g$ non nulle à partir d'un certain rang :
+
+- $f=o(g)$ signifie $f/g\to0$ ;
+- $f=O(g)$ signifie que $|f/g|$ reste borné ;
+- $f\sim g$ signifie $f/g\to1$.
+
+On peut aussi écrire $f=o(1)$ pour exprimer que $f\to0$. Une relation de comparaison doit toujours préciser le point ou le régime considéré.
+
+Les équivalents sont compatibles avec les produits et quotients. Si $f\sim g$, alors $f-g=o(g)$. En revanche, additionner deux équivalents n'est pas sûr lorsque leurs termes principaux s'annulent.
+
+## 2. Échelles usuelles
+
+Quand $x\to0$, pour $\alpha>0$, $x^\alpha\to0$ et $x^\alpha|\ln x|\to0$. Quand $x\to+\infty$, $\ln x=o(x^\alpha)$ pour $\alpha>0$, et $x^\alpha=o(e^x)$.
+
+Pour les suites, à base $q>1$ et exposant $\alpha>0$, $n^\alpha=o(q^n)$ ; et $q^n=o(n!)$.
+
+Ces comparaisons permettent de repérer le terme dominant dans une somme ou un quotient.
+
+## 3. Développement limité
+
+Un développement limité à l'ordre $n$ en $0$ s'écrit
+$$f(x)=a_0+a_1x+\cdots+a_nx^n+o(x^n).$$
+Le polynôme est unique. À l'ordre $n$, on peut additionner et multiplier des DL en tronquant tous les termes de degré supérieur à $n$. On peut composer des DL si la limite intérieure est bien le centre du développement et si le reste garde l'ordre attendu.
+
+DL usuels au voisinage de $0$ :
+$$e^x=1+x+\frac{x^2}{2}+\frac{x^3}{6}+o(x^3),$$
+$$\sin x=x-\frac{x^3}{6}+o(x^3),\qquad \cos x=1-\frac{x^2}{2}+o(x^2),$$
+$$\ln(1+x)=x-\frac{x^2}{2}+\frac{x^3}{3}+o(x^3),$$
+$$\frac1{1-x}=1+x+x^2+\cdots+x^n+o(x^n).$$
+
+Pour une fonction suffisamment dérivable, la formule de Taylor-Young donne
+$$f(a+h)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}h^k+o(h^n).$$
+
+## 4. Applications des DL
+
+Un DL peut servir à :
+
+- calculer une limite après factorisation du premier terme non nul ;
+- déterminer une tangente et la position locale de la courbe ;
+- repérer un extremum : si $f(a+h)-f(a)$ a un premier terme non nul de degré pair, son signe donne la nature locale de l'extremum ;
+- obtenir un équivalent, en conservant le premier terme non nul.
+
+**Exemple.** Comme $\cos x=1-x^2/2+o(x^2)$,
+$$\frac{1-\cos x}{x^2}\longrightarrow\frac12.$$
+
+## 5. Exemple rédigé
+
+Calculons $\lim_{x\to0}\frac{\ln(1+x)-x}{x^2}$. Le DL donne $\ln(1+x)-x=-x^2/2+o(x^2)$. En divisant par $x^2$, on obtient une limite égale à $-1/2$.
+
+## À retenir
+
+- Garder assez de termes pour ne pas diviser un reste trop grossier.
+- Après annulation des premiers termes, recalculer l'ordre du reste.
+- Pour un équivalent dans une différence, examiner la différence elle-même plutôt que soustraire des équivalents sans justification.
+- Les DL sont locaux ; un DL en $0$ ne décrit pas le comportement à l'infini.`,
+        exercises: [
+          {
+            slug: "mpsi-dl-exercice-limite-logarithme",
+            title: "Limite par développement limité",
+            problem: String.raw`Calculer les limites suivantes :
+
+1. $\lim_{x\to0}\frac{\ln(1+x)-x}{x^2}$ ;
+2. $\lim_{x\to0}\frac{e^x-1-x}{x^2}$ ;
+3. $\lim_{x\to0}\frac{\sin x-x}{x^3}$.`,
+            solution: String.raw`1. $\ln(1+x)=x-\frac{x^2}{2}+o(x^2)$, donc le quotient tend vers $-\frac12$.
+
+2. $e^x=1+x+\frac{x^2}{2}+o(x^2)$, donc le quotient tend vers $\frac12$.
+
+3. $\sin x=x-\frac{x^3}{6}+o(x^3)$, donc le quotient tend vers $-\frac16$.`,
+          },
+          {
+            slug: "mpsi-comparaison-exercice-terme-dominant",
+            title: "Terme dominant à l'infini",
+            problem: String.raw`Soit $f(x)=3x^2-5x+7$.
+
+1. Déterminer un équivalent simple de $f(x)$ lorsque $x\to+\infty$.
+2. Calculer $\lim_{x\to+\infty}f(x)/x^2$.
+3. Calculer $\lim_{x\to+\infty}\frac{f(x)}{e^x}$.`,
+            solution: String.raw`1. En factorisant par $x^2$, $f(x)=x^2(3-5/x+7/x^2)$. Le facteur entre parenthèses tend vers $3$, donc $f(x)\sim3x^2$.
+
+2. $\frac{f(x)}{x^2}=3-\frac5x+\frac7{x^2}\to3$.
+
+3. Un polynôme est négligeable devant l'exponentielle : $x^2/e^x\to0$, et les termes de degré inférieur le sont également. Donc $f(x)/e^x\to0$.`,
+          },
+          {
+            slug: "mpsi-dl-exercice-position-courbe-tangente",
+            title: "Position locale par rapport à la tangente",
+            problem: String.raw`Soit $f(x)=\cos x$. Au voisinage de $0$ :
+
+1. Donner le DL de $f$ à l'ordre $4$.
+2. Déterminer l'équation de la tangente en $0$.
+3. Comparer localement le graphe et sa tangente pour $x\neq0$ proche de $0$.`,
+            solution: String.raw`1. Le développement est $\cos x=1-\frac{x^2}{2}+\frac{x^4}{24}+o(x^4)$.
+
+2. $f(0)=1$ et $f'(0)=0$, donc la tangente est la droite $y=1$.
+
+3. $\cos x-1=-x^2/2+o(x^2)$. Pour $x\neq0$ assez proche de $0$, le terme dominant est négatif, donc $\cos x<1$ : la courbe est sous sa tangente.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-fonctions-usuelles-trigonometrie",
+        title: "Fonctions usuelles, trigonométrie et fonctions hyperboliques",
+        category: "Analyse",
+        order: 3,
+        content: String.raw`# Fonctions usuelles, trigonométrie et fonctions hyperboliques
+
+## 1. Exponentielle et logarithme
+
+L'exponentielle est l'unique fonction dérivable vérifiant $f'=f$ et $f(0)=1$. Elle est strictement croissante, positive, et vérifie $e^{x+y}=e^xe^y$. Elle est bijective de $\mathbb R$ sur $]0,+\infty[$.
+
+Le logarithme népérien est sa réciproque, définie sur $]0,+\infty[$. Il vérifie $\ln(ab)=\ln a+\ln b$, $\ln(a/b)=\ln a-\ln b$, $(\ln x)'=1/x$, et $\ln(e^x)=x$.
+
+## 2. Fonctions trigonométriques et réciproques
+
+Les fonctions $\sin$ et $\cos$ sont $2\pi$-périodiques et vérifient $\sin^2x+\cos^2x=1$. La tangente $\tan x=\sin x/\cos x$ est définie lorsque $\cos x\neq0$, de période $\pi$.
+
+Les fonctions réciproques $\arcsin$, $\arccos$ et $\arctan$ sont définies en restreignant d'abord les fonctions trigonométriques à des intervalles où elles sont bijectives :
+
+- $\arcsin:[-1,1]\to[-\pi/2,\pi/2]$ ;
+- $\arccos:[-1,1]\to[0,\pi]$ ;
+- $\arctan:\mathbb R\to]-\pi/2,\pi/2[$.
+
+Les formules $\sin(\arcsin x)=x$ et $\arctan(\tan x)=x$ ne sont valides que lorsque les domaines et intervalles de branche sont respectés.
+
+## 3. Fonctions hyperboliques
+
+On définit
+$$\cosh x=\frac{e^x+e^{-x}}2,\qquad \sinh x=\frac{e^x-e^{-x}}2,\qquad \tanh x=\frac{\sinh x}{\cosh x}.$$
+Alors $\cosh^2x-\sinh^2x=1$, $(\cosh)'=\sinh$ et $(\sinh)'=\cosh$. La fonction $\cosh$ est paire et $\sinh$ est impaire.
+
+## 4. Méthode d'étude d'une fonction usuelle composée
+
+Pour $f(x)=\ln(1+\sin x)$, commencer par imposer $1+\sin x>0$, puis étudier les points où l'argument s'annule, la périodicité, et enfin la dérivée $f'(x)=\cos x/(1+\sin x)$ sur le domaine. Une formule de dérivée ne remplace jamais l'étude préalable du domaine.
+
+## Exemple rédigé
+
+Résolvons $\cos x=1/2$ sur $[0,2\pi[$. Le cosinus vaut $1/2$ aux angles de référence $\pi/3$ et $2\pi-\pi/3=5\pi/3$. Les solutions sont donc $\pi/3$ et $5\pi/3$.
+
+## À retenir
+
+- Toujours donner le domaine d'une composée avant ses variations.
+- Les fonctions trigonométriques inverses sont définies sur des branches précises.
+- Les fonctions hyperboliques s'expriment à l'aide de l'exponentielle et ne sont pas circulaires.`,
+        exercises: [
+          {
+            slug: "mpsi-fonctions-exercice-logarithme-domaine",
+            title: "Domaine et dérivée d'une composée",
+            problem: String.raw`Soit $f(x)=\ln(1+\sin x)$.
+
+1. Déterminer le domaine de définition.
+2. Calculer $f'(x)$ sur ce domaine.
+3. Étudier le comportement de $f$ lorsque $x\to-\pi/2$ à l'intérieur du domaine.`,
+            solution: String.raw`1. Il faut $1+\sin x>0$, soit $\sin x>-1$. Les seuls points exclus sont $x=-\pi/2+2k\pi$, $k\in\mathbb Z$. Le domaine est $\mathbb R\setminus\{-\pi/2+2k\pi:k\in\mathbb Z\}$.
+
+2. Sur le domaine, $f'(x)=\cos x/(1+\sin x)$.
+
+3. Posons $x=-\pi/2+h$ avec $h\to0$. Alors $1+\sin x=1-\cos h\sim h^2/2$, donc $\ln(1+\sin x)\sim \ln(h^2/2)\to-\infty$.`,
+          },
+          {
+            slug: "mpsi-trig-exercice-equation-cosinus",
+            title: "Équation trigonométrique",
+            problem: String.raw`Résoudre dans $[0,2\pi[$ l'équation $\cos(2x)=0$.`,
+            solution: String.raw`$\cos(2x)=0$ équivaut à $2x=\pi/2+k\pi$, donc $x=\pi/4+k\pi/2$. En imposant $0\leq x<2\pi$, on obtient
+$$x\in\left\{\frac\pi4,\frac{3\pi}4,\frac{5\pi}4,\frac{7\pi}4\right\}.$$
+`,
+          },
+          {
+            slug: "mpsi-hyperboliques-exercice-identite",
+            title: "Identité hyperbolique",
+            problem: String.raw`À partir des définitions par exponentielles :
+
+1. Vérifier que $\cosh^2x-\sinh^2x=1$.
+2. Calculer $\cosh(2x)$ et $\sinh(2x)$.
+3. Déterminer le signe de $\cosh x-1$.`,
+            solution: String.raw`1. En posant $a=e^x$ et $a^{-1}=e^{-x}$,
+$$\cosh^2x-\sinh^2x=\frac{(a+a^{-1})^2-(a-a^{-1})^2}{4}=1.$$
+
+2. Les formules d'addition ou le développement donnent $\cosh(2x)=\cosh^2x+\sinh^2x$ et $\sinh(2x)=2\sinh x\cosh x$.
+
+3. $\cosh x-1=(e^{x/2}-e^{-x/2})^2/2\geq0$. L'égalité a lieu si et seulement si $x=0$.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    module: {
+      name: "Algèbre générale : Arithmétique, complexes et polynômes",
+      slug: "mpsi-algebre-arithmetique-complexes",
+      description:
+        "Divisibilité, congruences, nombres complexes, structures algébriques et polynômes.",
+    },
+    lessons: [
+      {
+        slug: "mpsi-arithmetique-bezout-congruences",
+        title: "Arithmétique dans les entiers : Bézout et congruences",
+        category: "Algèbre",
+        order: 1,
+        content: String.raw`# Arithmétique dans les entiers : Bézout et congruences
+
+## 1. Divisibilité et PGCD
+
+Pour $a,b\in\mathbb Z$, $a$ divise $b$ s'il existe $k\in\mathbb Z$ tel que $b=ak$. Si $a$ et $b$ ne sont pas tous deux nuls, leur PGCD $d$ est le plus grand entier positif qui les divise.
+
+L'algorithme d'Euclide repose sur
+$$\gcd(a,b)=\gcd(b,a-qb),$$
+pour tout entier $q$. En répétant les divisions euclidiennes, on atteint un reste nul ; le dernier reste non nul est le PGCD.
+
+## 2. Identité de Bézout
+
+Pour $a,b\in\mathbb Z$ non tous deux nuls, il existe $u,v\in\mathbb Z$ tels que
+$$au+bv=\gcd(a,b).$$
+Les entiers $a$ et $b$ sont premiers entre eux si et seulement s'il existe $u,v$ tels que $au+bv=1$.
+
+L'identité de Bézout permet de résoudre une équation diophantienne $ax+by=c$. Elle admet des solutions entières si et seulement si $\gcd(a,b)$ divise $c$.
+
+## 3. Congruences
+
+Pour $m\geq1$, $a\equiv b\pmod m$ signifie que $m$ divise $a-b$. Les congruences sont compatibles avec l'addition et la multiplication. On peut simplifier par $c$ dans $ac\equiv bc\pmod m$ si et seulement si $c$ est inversible modulo $m$, c'est-à-dire $\gcd(c,m)=1$.
+
+Si $\gcd(a,m)=1$, Bézout donne un inverse $a^{-1}$ modulo $m$. L'équation $ax\equiv b\pmod m$ possède alors une unique solution modulo $m$.
+
+## 4. Exemple rédigé
+
+Résolvons $14x+21y=7$. Le PGCD de $14$ et $21$ vaut $7$, qui divise le second membre : il existe des solutions. En divisant par $7$, on obtient $2x+3y=1$. Une solution particulière est $(x,y)=(-1,1)$. Les solutions sont alors
+$$x=-1+3k,\qquad y=1-2k,\qquad k\in\mathbb Z.$$
+
+## À retenir
+
+- Vérifier la condition de divisibilité par le PGCD avant de résoudre une équation diophantienne.
+- Une congruence se simplifie par un facteur uniquement s'il est premier avec le module.
+- L'algorithme d'Euclide étendu fournit explicitement les coefficients de Bézout.`,
+        exercises: [
+          {
+            slug: "mpsi-arithmetique-exercice-bezout",
+            title: "Calcul du PGCD et coefficients de Bézout",
+            problem: String.raw`1. Calculer $\gcd(84,30)$ par l'algorithme d'Euclide.
+2. Écrire $6$ comme combinaison linéaire de $84$ et $30$.
+3. Résoudre $84x+30y=6$ dans $\mathbb Z^2$.`,
+            solution: String.raw`1. $84=2\cdot30+24$, $30=1\cdot24+6$, $24=4\cdot6$. Donc $\gcd(84,30)=6$.
+
+2. En remontant, $6=30-24=30-(84-2\cdot30)=3\cdot30-84$.
+
+3. Une solution particulière est $(x_0,y_0)=(-1,3)$. En divisant l'équation par $6$, on a $14x+5y=1$. Les solutions sont $x=-1+5k$, $y=3-14k$, pour $k\in\mathbb Z$.`,
+          },
+          {
+            slug: "mpsi-arithmetique-exercice-congruence",
+            title: "Équation de congruence",
+            problem: String.raw`Résoudre $7x\equiv 5\pmod{12}$.
+
+1. Vérifier que $7$ est inversible modulo $12$.
+2. Déterminer une solution modulo $12$.
+3. Donner toutes les solutions entières.`,
+            solution: String.raw`1. $\gcd(7,12)=1$, donc $7$ est inversible modulo $12$.
+
+2. Comme $7\cdot7=49\equiv1\pmod{12}$, l'inverse de $7$ modulo $12$ est $7$. En multipliant l'équation par $7$, $x\equiv35\equiv11\pmod{12}$.
+
+3. Toutes les solutions sont $x=11+12k$, où $k\in\mathbb Z$.`,
+          },
+          {
+            slug: "mpsi-arithmetique-exercice-equation-diophantienne",
+            title: "Équation diophantienne linéaire",
+            problem: String.raw`Déterminer les couples $(x,y)\in\mathbb Z^2$ tels que $18x+12y=6$.`,
+            solution: String.raw`On a $\gcd(18,12)=6$, qui divise le second membre : des solutions existent. En divisant par $6$, l'équation devient $3x+2y=1$. Le couple $(1,-1)$ est une solution particulière. Les solutions de $3x+2y=1$ sont donc
+$$x=1+2k,\qquad y=-1-3k,\qquad k\in\mathbb Z.$$
+La substitution confirme $18(1+2k)+12(-1-3k)=6$.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-nombres-complexes-trigonometrie",
+        title: "Nombres complexes, trigonométrie et géométrie",
+        category: "Algèbre",
+        order: 2,
+        content: String.raw`# Nombres complexes, trigonométrie et géométrie
+
+## 1. Formes algébrique et conjuguée
+
+Un nombre complexe s'écrit $z=x+iy$, avec $x,y\in\mathbb R$ et $i^2=-1$. Sa partie réelle est $x$, sa partie imaginaire est $y$, son conjugué est $\overline z=x-iy$ et son module est $|z|=\sqrt{x^2+y^2}$.
+
+On a $z\overline z=|z|^2$, $|zw|=|z||w|$ et, pour $w\neq0$,
+$$\frac zw=\frac{z\overline w}{|w|^2}.$$
+
+## 2. Forme trigonométrique et exponentielle
+
+Tout complexe non nul admet une écriture
+$$z=r(\cos\theta+i\sin\theta)=re^{i\theta},\qquad r=|z|>0,$$
+où $\theta$ est un argument défini modulo $2\pi$. La formule de Moivre donne
+$$\bigl(re^{i\theta}\bigr)^n=r^ne^{in\theta},\qquad n\in\mathbb Z.$$
+
+Les racines $n$-ièmes de $re^{i\theta}$, pour $r>0$, sont
+$$r^{1/n}e^{i(\theta+2k\pi)/n},\qquad k=0,\ldots,n-1.$$
+
+## 3. Trigonométrie complexe
+
+Les formules d'Euler sont
+$$\cos x=\frac{e^{ix}+e^{-ix}}2,\qquad \sin x=\frac{e^{ix}-e^{-ix}}{2i}.$$
+Elles donnent les formules d'addition, les expressions de $\cos(nx)$ et $\sin(nx)$, et facilitent le calcul de sommes trigonométriques.
+
+## 4. Interprétation géométrique
+
+Le plan complexe associe à $z=x+iy$ le point de coordonnées $(x,y)$. L'affixe du vecteur reliant les points d'affixes $a$ et $b$ est $b-a$. La multiplication par $e^{i\theta}$ réalise une rotation d'angle $\theta$ autour de l'origine ; la multiplication par un réel positif $r$ ajoute une homothétie de rapport $r$.
+
+Trois points d'affixes $a,b,c$ (avec $a\neq b$) sont alignés si $(c-a)/(b-a)$ est réel. Ils forment un triangle rectangle en $A$ si $(b-a)/(c-a)$ est un imaginaire pur non nul.
+
+## 5. Exemple rédigé — Racines cubiques de l'unité
+
+Les solutions de $z^3=1$ sont $e^{2ik\pi/3}$ pour $k=0,1,2$ :
+$$1,\qquad -\frac12+i\frac{\sqrt3}{2},\qquad -\frac12-i\frac{\sqrt3}{2}.$$
+Elles sont les sommets d'un triangle équilatéral inscrit dans le cercle unité.
+
+## À retenir
+
+- Un argument est défini modulo $2\pi$ ; prendre un argument principal ne supprime pas cette périodicité.
+- Le module d'un produit est le produit des modules, et les arguments s'ajoutent modulo $2\pi$.
+- Les racines $n$-ièmes sont $n$ points régulièrement répartis sur un cercle.`,
+        exercises: [
+          {
+            slug: "mpsi-complexes-exercice-forme-trigonometrique",
+            title: "Forme trigonométrique et puissance",
+            problem: String.raw`Soit $z=1+i\sqrt3$.
+
+1. Déterminer sa forme trigonométrique.
+2. Calculer $z^6$.
+3. Résoudre $w^3=z$ sous forme trigonométrique.`,
+            solution: String.raw`1. $|z|=\sqrt{1+3}=2$ et un argument est $\pi/3$. Donc $z=2e^{i\pi/3}$.
+
+2. $z^6=2^6e^{i2\pi}=64$.
+
+3. Les racines cubiques sont $w_k=2^{1/3}e^{i(\pi/9+2k\pi/3)}$ pour $k=0,1,2$. Elles sont distinctes et ce sont toutes les solutions.`,
+          },
+          {
+            slug: "mpsi-complexes-exercice-alignement",
+            title: "Alignement de points du plan complexe",
+            problem: String.raw`Les points $A,B,C$ ont pour affixes $a=1+i$, $b=3+2i$, $c=5+3i$.
+
+1. Calculer $(c-a)/(b-a)$.
+2. En déduire que $A,B,C$ sont alignés.
+3. Déterminer si $B$ est le milieu de $[AC]$.`,
+            solution: String.raw`1. $b-a=2+i$ et $c-a=4+2i=2(2+i)$, donc $(c-a)/(b-a)=2$.
+
+2. Ce quotient est réel, donc les vecteurs d'affixes $b-a$ et $c-a$ sont colinéaires ; les points sont alignés.
+
+3. L'affixe du milieu de $[AC]$ est $(a+c)/2=(6+4i)/2=3+2i=b$. Donc $B$ est le milieu.`,
+          },
+          {
+            slug: "mpsi-complexes-exercice-racines-unite",
+            title: "Racines quatrièmes de l'unité",
+            problem: String.raw`1. Résoudre $z^4=1$ dans $\mathbb C$.
+2. Écrire les quatre racines sous forme algébrique.
+3. Décrire leur disposition dans le plan complexe.`,
+            solution: String.raw`1. $1=e^{i2k\pi}$, donc $z_k=e^{ik\pi/2}$ pour $k=0,1,2,3$.
+
+2. Les racines sont $1$, $i$, $-1$ et $-i$.
+
+3. Elles sont les sommets d'un carré centré à l'origine et inscrit dans le cercle unité.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-polynomes-fractions-rationnelles",
+        title: "Polynômes et fractions rationnelles",
+        category: "Algèbre",
+        order: 3,
+        content: String.raw`# Polynômes et fractions rationnelles
+
+## 1. Polynômes sur un corps
+
+Un polynôme à coefficients dans un corps $\mathbb K$ s'écrit $P(X)=\sum_{k=0}^{n}a_kX^k$. Si $a_n\neq0$, son degré est $n$. Pour deux polynômes non nuls, $\deg(PQ)=\deg P+\deg Q$.
+
+La division euclidienne assure que pour $A,B\in\mathbb K[X]$, avec $B\neq0$, il existe un unique couple $(Q,R)$ tel que
+$$A=BQ+R,\qquad \deg R<\deg B.$$
+
+## 2. Racines et factorisation
+
+$a\in\mathbb K$ est une racine de $P$ si $P(a)=0$. Le théorème du facteur donne l'équivalence :
+$$P(a)=0\quad\Longleftrightarrow\quad X-a\text{ divise }P.$$
+Un polynôme non nul de degré $n$ possède au plus $n$ racines distinctes dans $\mathbb K$.
+
+Pour un polynôme de degré $2$, le discriminant donne les racines sur $\mathbb R$ ou $\mathbb C$. Sur un corps quelconque, l'existence d'une racine ne peut pas être supposée : par exemple, $X^2+1$ n'a pas de racine réelle mais se factorise dans $\mathbb C[X]$.
+
+## 3. PGCD et Bézout dans $\mathbb K[X]$
+
+L'algorithme d'Euclide s'applique aux polynômes. Il produit un PGCD unitaire $D$ et une identité $UP+VQ=D$. Les polynômes $P$ et $Q$ sont premiers entre eux si et seulement s'il existe $U,V$ tels que $UP+VQ=1$.
+
+## 4. Fractions rationnelles
+
+Une fraction rationnelle est un quotient $P/Q$ avec $P,Q\in\mathbb K[X]$ et $Q\neq0$. On la réduit en simplifiant le PGCD. Sur $\mathbb R$, son domaine de définition exclut les racines du dénominateur initial.
+
+La décomposition en éléments simples sur $\mathbb R$ fait intervenir des termes associés aux facteurs irréductibles linéaires et quadratiques. Elle permet notamment le calcul de primitives et l'étude de limites.
+
+## 5. Exemple rédigé — Décomposition simple
+
+Pour $x\neq1,-1$,
+$$\frac{1}{x^2-1}=\frac{1}{(x-1)(x+1)}=\frac{A}{x-1}+\frac{B}{x+1}.$$
+L'identité $1=A(x+1)+B(x-1)$ donne, avec $x=1$, $A=1/2$, et avec $x=-1$, $B=-1/2$. Donc
+$$\frac1{x^2-1}=\frac12\left(\frac1{x-1}-\frac1{x+1}\right).$$
+
+## À retenir
+
+- Toujours préciser le corps des coefficients : la factorisation dépend de $\mathbb K$.
+- La division euclidienne et l'identité de Bézout sont les outils fondamentaux.
+- Après simplification d'une fraction rationnelle, tenir compte du domaine initial si l'expression représente une fonction.`,
+        exercises: [
+          {
+            slug: "mpsi-polynomes-exercice-factorisation",
+            title: "Racines et factorisation",
+            problem: String.raw`Soit $P(X)=X^3-3X+2$.
+
+1. Vérifier que $1$ est une racine.
+2. Factoriser $P$ dans $\mathbb R[X]$.
+3. Déterminer les racines réelles et leur multiplicité.`,
+            solution: String.raw`1. $P(1)=1-3+2=0$.
+
+2. La division par $X-1$ donne $X^2+X-2=(X-1)(X+2)$. Donc $P(X)=(X-1)^2(X+2)$.
+
+3. Les racines sont $1$, de multiplicité $2$, et $-2$, de multiplicité $1$.`,
+          },
+          {
+            slug: "mpsi-polynomes-exercice-division-euclidienne",
+            title: "Division euclidienne de polynômes",
+            problem: String.raw`Effectuer la division euclidienne de $A(X)=X^3+1$ par $B(X)=X+1$, puis en déduire une factorisation de $A$.`,
+            solution: String.raw`On utilise l'identité remarquable $X^3+1=(X+1)(X^2-X+1)$. Le quotient est $Q(X)=X^2-X+1$ et le reste est $R(X)=0$. Ainsi $A=(X+1)(X^2-X+1)$.`,
+          },
+          {
+            slug: "mpsi-rationnelles-exercice-elements-simples",
+            title: "Décomposition en éléments simples",
+            problem: String.raw`Pour $x\neq-1,2$, écrire
+$$\frac{3x+1}{(x+1)(x-2)}=\frac{A}{x+1}+\frac{B}{x-2}$$
+et déterminer $A$ et $B$.`,
+            solution: String.raw`On multiplie par $(x+1)(x-2)$ : $3x+1=A(x-2)+B(x+1)$.
+
+En prenant $x=-1$, on obtient $-2=-3A$, donc $A=2/3$. En prenant $x=2$, on obtient $7=3B$, donc $B=7/3$.
+
+Vérification : $\frac23(x-2)+\frac73(x+1)=\frac{2x-4+7x+7}{3}=3x+1$.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-structures-algebriques-groupes-anneaux-corps",
+        title: "Structures algébriques : groupes, anneaux et corps",
+        category: "Algèbre",
+        order: 4,
+        content: String.raw`# Structures algébriques : groupes, anneaux et corps
+
+## 1. Groupes
+
+Un groupe $(G,\star)$ est un ensemble muni d'une loi associative, possédant un élément neutre $e$, et dans lequel chaque élément $x$ possède un inverse $x^{-1}$. Le groupe est abélien si la loi est commutative.
+
+Dans un groupe, l'équation $a\star x=b$ admet l'unique solution $x=a^{-1}\star b$. Les simplifications sont licites en multipliant par l'inverse, et non par un élément arbitraire.
+
+Un sous-groupe $H$ de $G$ est une partie non vide stable par la loi et par passage à l'inverse. Un sous-groupe contient nécessairement l'élément neutre.
+
+## 2. Groupes cycliques et permutations
+
+Le groupe engendré par $a$ est l'ensemble des puissances de $a$ (ou des multiples dans la notation additive). Un groupe est cyclique s'il est engendré par un élément.
+
+$S_n$ est le groupe des permutations de $\{1,\ldots,n\}$ muni de la composition. Il possède $n!$ éléments. La composition n'est généralement pas commutative. Le support d'une permutation est l'ensemble des points qu'elle ne fixe pas.
+
+## 3. Anneaux et corps
+
+Un anneau commutatif unitaire est muni de deux lois : une addition qui en fait un groupe abélien, et une multiplication associative et commutative avec unité, distributive sur l'addition.
+
+Un corps est un anneau commutatif unitaire non réduit à $\{0\}$ dans lequel tout élément non nul est inversible pour la multiplication. $\mathbb Q$, $\mathbb R$ et $\mathbb C$ sont des corps ; $\mathbb Z$ n'en est pas un, car $2$ n'y possède pas d'inverse multiplicatif.
+
+Dans $\mathbb Z/n\mathbb Z$, la classe de $a$ est inversible si et seulement si $\gcd(a,n)=1$. Cette caractérisation relie structures algébriques et arithmétique.
+
+## 4. Exemple rédigé — Sous-groupe additif
+
+Dans $(\mathbb Z,+)$, $3\mathbb Z=\{3k:k\in\mathbb Z\}$ est non vide, stable par addition et par opposé ; c'est un sous-groupe. En revanche, $\mathbb N$ n'est pas un sous-groupe de $(\mathbb Z,+)$, car l'opposé de $1$ n'appartient pas à $\mathbb N$.
+
+## À retenir
+
+- Identifier l'ensemble, la loi, l'élément neutre et les inverses avant de parler de groupe.
+- La composition des permutations se lit de droite à gauche : $\sigma\circ\tau$ applique d'abord $\tau$.
+- Dans un anneau, un élément non nul n'est pas forcément inversible ; c'est précisément une exigence d'un corps.`,
+        exercises: [
+          {
+            slug: "mpsi-groupes-exercice-sous-groupe",
+            title: "Critère de sous-groupe",
+            problem: String.raw`Dans $(\mathbb Z,+)$, étudier si les parties suivantes sont des sous-groupes :
+
+1. $3\mathbb Z$ ;
+2. $\mathbb N$ ;
+3. $H=\{n\in\mathbb Z:n\equiv0\pmod4\}$.`,
+            solution: String.raw`1. $3\mathbb Z$ contient $0$ et est stable par différence : $3a-3b=3(a-b)\in3\mathbb Z$. C'est un sous-groupe.
+
+2. $\mathbb N$ contient $0$ et est stable par addition, mais pas par opposé : $1\in\mathbb N$ et $-1\notin\mathbb N$. Ce n'est pas un sous-groupe.
+
+3. $H=4\mathbb Z$. Il contient $0$ et est stable par différence, donc c'est un sous-groupe.`,
+          },
+          {
+            slug: "mpsi-permutations-exercice-composition",
+            title: "Composition de permutations",
+            problem: String.raw`Dans $S_3$, soient $\sigma=(1\,2\,3)$ et $\tau=(1\,2)$.
+
+1. Calculer $\sigma\circ\tau$ et $\tau\circ\sigma$ en évaluant les images de $1,2,3$.
+2. Ces deux permutations sont-elles égales ?
+3. En déduire une propriété de $S_3$.`,
+            solution: String.raw`1. Pour $\sigma\circ\tau$, on applique d'abord $\tau$ : $1\mapsto2\mapsto3$, $2\mapsto1\mapsto2$, $3\mapsto3\mapsto1$. Donc $\sigma\circ\tau=(1\,3)$. Pour $\tau\circ\sigma$, $1\mapsto2\mapsto1$, $2\mapsto3\mapsto3$, $3\mapsto1\mapsto2$, donc $\tau\circ\sigma=(2\,3)$.
+
+2. Non, elles sont distinctes.
+
+3. La composition n'est pas commutative dans $S_3$ ; le groupe symétrique est non abélien dès que $n\geq3$.`,
+          },
+          {
+            slug: "mpsi-anneaux-exercice-inversibles-modulo",
+            title: "Éléments inversibles modulo un entier",
+            problem: String.raw`Dans $\mathbb Z/10\mathbb Z$ :
+
+1. Déterminer les classes inversibles.
+2. Donner l'inverse de chaque classe inversible.
+3. Expliquer pourquoi la classe de $4$ n'est pas inversible.`,
+            solution: String.raw`1. Une classe $\bar a$ est inversible si et seulement si $\gcd(a,10)=1$. Les classes inversibles sont $\bar1,\bar3,\bar7,\bar9$.
+
+2. $\bar1^{-1}=\bar1$, $\bar3^{-1}=\bar7$ car $3\cdot7=21\equiv1\pmod{10}$, $\bar7^{-1}=\bar3$, et $\bar9^{-1}=\bar9$ car $9^2=81\equiv1\pmod{10}$.
+
+3. $\gcd(4,10)=2\neq1$. Si $4x\equiv1\pmod{10}$, le membre de gauche est pair modulo $2$, tandis que $1$ ne l'est pas ; aucune solution n'existe.`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    module: {
+      name: "Algèbre linéaire et espaces euclidiens",
+      slug: "mpsi-algebre-lineaire-euclidien",
+      description:
+        "Espaces vectoriels, applications linéaires, matrices, déterminants et géométrie euclidienne.",
+    },
+    lessons: [
+      {
+        slug: "mpsi-espaces-vectoriels-applications-lineaires",
+        title: "Espaces vectoriels, bases et applications linéaires",
+        category: "Algèbre",
+        order: 1,
+        content: String.raw`# Espaces vectoriels, bases et applications linéaires
+
+## 1. Espaces vectoriels et sous-espaces
+
+Un espace vectoriel $E$ sur un corps $\mathbb K$ est muni d'une addition de vecteurs et d'une multiplication par les scalaires de $\mathbb K$, compatibles avec les axiomes usuels.
+
+Une partie $F\subseteq E$ est un sous-espace vectoriel si elle contient le vecteur nul, est stable par addition et par multiplication scalaire. De manière équivalente, $F$ est non vide et, pour tous $u,v\in F$ et $\lambda,\mu\in\mathbb K$, $\lambda u+\mu v\in F$.
+
+L'intersection de sous-espaces est un sous-espace. La réunion ne l'est généralement pas : dans $\mathbb R^2$, les deux axes sont des sous-espaces, mais leur réunion ne contient pas la somme $(1,0)+(0,1)=(1,1)$.
+
+## 2. Familles libres, génératrices et bases
+
+Une famille $(e_1,\ldots,e_p)$ est libre si $\sum_i\lambda_i e_i=0$ entraîne tous les $\lambda_i=0$. Elle est génératrice de $E$ si tout vecteur de $E$ est une combinaison linéaire des $e_i$. Une base est une famille à la fois libre et génératrice.
+
+Dans un espace de dimension finie, toutes les bases ont le même nombre d'éléments, appelé dimension. Une famille libre peut être complétée en une base ; une famille génératrice peut être réduite en une base.
+
+## 3. Applications linéaires
+
+Une application $f:E\to F$ est linéaire si $f(\lambda u+\mu v)=\lambda f(u)+\mu f(v)$. Son noyau $\ker f=\{x:f(x)=0\}$ est un sous-espace de $E$ ; son image $\operatorname{Im}f$ est un sous-espace de $F$.
+
+Le théorème du rang, pour $E$ de dimension finie, affirme :
+$$\dim E=\dim\ker f+\dim\operatorname{Im}f.$$
+$f$ est injective si et seulement si $\ker f=\{0\}$. Si $\dim E=\dim F<+\infty$, l'injectivité et la surjectivité sont équivalentes.
+
+## 4. Matrices et déterminants
+
+Dans des bases choisies, une application linéaire est représentée par une matrice. La composition correspond au produit matriciel, et l'identité par la matrice identité. Changer de base modifie la matrice par similitude : $A'=P^{-1}AP$.
+
+Une matrice carrée $A$ est inversible si et seulement si son déterminant est non nul. Équivalemment, l'endomorphisme associé est injectif, surjectif, de rang maximal, et son noyau est nul.
+
+Pour un système $Ax=b$, si $\det A\neq0$, il existe une solution unique $x=A^{-1}b$. Si le déterminant s'annule, il faut étudier le rang et la compatibilité ; on ne peut pas conclure automatiquement à l'absence de solution.
+
+## 5. Espaces euclidiens
+
+Un produit scalaire réel $\langle\cdot,\cdot\rangle$ est une forme bilinéaire symétrique définie positive. Il définit la norme $\|x\|=\sqrt{\langle x,x\rangle}$.
+
+L'inégalité de Cauchy-Schwarz donne $|\langle x,y\rangle|\leq\|x\|\|y\|$. Deux vecteurs sont orthogonaux si leur produit scalaire est nul. Dans une base orthonormée, les coordonnées préservent les produits scalaires et les normes.
+
+## 6. Exemple rédigé — Noyau et image
+
+Considérons $f:\mathbb R^3\to\mathbb R^2$, $f(x,y,z)=(x+y,y+z)$. Le noyau vérifie $x+y=0$ et $y+z=0$, donc $(x,y,z)=t(1,-1,1)$. Ainsi $\dim\ker f=1$. Le théorème du rang donne $\dim\operatorname{Im}f=3-1=2$ ; donc $f$ est surjective, mais non injective.
+
+## À retenir
+
+- Pour prouver qu'une application est injective, calculer son noyau lorsqu'elle est linéaire.
+- Le théorème du rang relie dimension du domaine, noyau et image.
+- Un déterminant nul indique la non-inversibilité, pas nécessairement l'absence de solutions pour un système donné.
+- Les matrices représentent les applications relativement à des bases précises.`,
+        exercises: [
+          {
+            slug: "mpsi-lineaire-exercice-sous-espace",
+            title: "Vérifier un sous-espace vectoriel",
+            problem: String.raw`Dans $\mathbb R^3$, soit $F=\{(x,y,z)\in\mathbb R^3\mid x+2y-z=0\}$.
+
+1. Montrer que $F$ est un sous-espace vectoriel.
+2. Donner une base et sa dimension.
+3. Déterminer si $(1,0,1)$ appartient à $F$.`,
+            solution: String.raw`1. $F$ est le noyau de l'application linéaire $\varphi(x,y,z)=x+2y-z$, donc c'est un sous-espace vectoriel.
+
+2. L'équation donne $x=-2y+z$, donc $(x,y,z)=y(-2,1,0)+z(1,0,1)$. Les deux vecteurs sont libres car leurs deuxième et troisième coordonnées permettent d'annuler séparément les coefficients. Ils forment une base de $F$, donc $\dim F=2$.
+
+3. $1+2\cdot0-1=0$, donc $(1,0,1)\in F$.`,
+          },
+          {
+            slug: "mpsi-lineaire-exercice-rang-noyau",
+            title: "Noyau, rang et injectivité",
+            problem: String.raw`Soit $f:\mathbb R^3\to\mathbb R^2$ définie par $f(x,y,z)=(x+y,y+z)$.
+
+1. Déterminer $\ker f$.
+2. En déduire le rang de $f$.
+3. L'application est-elle injective ? surjective ?`,
+            solution: String.raw`1. $f(x,y,z)=(0,0)$ équivaut à $x=-y$ et $z=-y$. Donc $\ker f=\{t(1,-1,1):t\in\mathbb R\}$, de dimension $1$.
+
+2. Par le théorème du rang, $\operatorname{rg}f=3-\dim\ker f=2$.
+
+3. $f$ n'est pas injective, car son noyau n'est pas réduit à $\{0\}$. Son image est un sous-espace de dimension $2$ de $\mathbb R^2$, donc $\operatorname{Im}f=\mathbb R^2$ et $f$ est surjective.`,
+          },
+          {
+            slug: "mpsi-lineaire-exercice-matrice-inversible",
+            title: "Déterminant et système linéaire",
+            problem: String.raw`Pour $A=\begin{pmatrix}2&1\\1&1\end{pmatrix}$ :
+
+1. Calculer $\det A$.
+2. Déterminer $A^{-1}$.
+3. Résoudre $A\binom{x}{y}=\binom{5}{3}$.`,
+            solution: String.raw`1. $\det A=2\cdot1-1\cdot1=1$, donc $A$ est inversible.
+
+2. Pour une matrice $\begin{pmatrix}a&b\\c&d\end{pmatrix}$, l'inverse vaut $\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$. Ainsi $A^{-1}=\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$.
+
+3. $\binom{x}{y}=A^{-1}\binom53=\binom{5-3}{-5+6}=\binom21$. La solution unique est $(x,y)=(2,1)$, vérifiée par substitution.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-systemes-lineaires-determinants-euclidien",
+        title: "Systèmes linéaires, déterminants et géométrie euclidienne",
+        category: "Algèbre",
+        order: 2,
+        content: String.raw`# Systèmes linéaires, déterminants et géométrie euclidienne
+
+## 1. Systèmes linéaires et méthode du pivot
+
+Un système de $m$ équations linéaires à $n$ inconnues s'écrit $Ax=b$. Les opérations élémentaires sur les lignes — échanger deux lignes, multiplier une ligne par un scalaire non nul, ajouter à une ligne un multiple d'une autre — préservent l'ensemble des solutions.
+
+La méthode du pivot de Gauss transforme la matrice augmentée $[A\mid b]$ en forme échelonnée. Une ligne $[0\ \cdots\ 0\mid c]$ avec $c\neq0$ signale l'incompatibilité. Sinon, les variables pivots s'expriment en fonction des variables libres.
+
+Un système carré possède une solution unique si et seulement si sa matrice est inversible, c'est-à-dire si son déterminant est non nul.
+
+## 2. Déterminants
+
+Le déterminant est une forme multilinéaire alternée des colonnes. Il change de signe lorsqu'on échange deux colonnes, est nul si les colonnes sont liées, et vérifie $\det(AB)=\det(A)\det(B)$.
+
+Un endomorphisme est inversible si et seulement si son déterminant est non nul. Pour une matrice triangulaire, le déterminant est le produit des éléments diagonaux.
+
+La règle de Cramer donne, lorsque $\det A\neq0$, la solution $x_i=\det(A_i)/\det(A)$, où $A_i$ remplace la colonne $i$ par $b$. En pratique, l'élimination de Gauss est souvent plus efficace pour les calculs.
+
+## 3. Produit scalaire et projection orthogonale
+
+Dans un espace euclidien, le produit scalaire vérifie la bilinéarité, la symétrie et la positivité définie. La norme associée satisfait l'inégalité de Cauchy-Schwarz :
+$$|\langle x,y\rangle|\leq\|x\|\|y\|.$$
+L'égalité a lieu si et seulement si $x$ et $y$ sont colinéaires.
+
+Si $u\neq0$, la projection orthogonale de $x$ sur la droite engendrée par $u$ est
+$$\operatorname{proj}_{u}(x)=\frac{\langle x,u\rangle}{\langle u,u\rangle}u.$$
+Le vecteur résiduel $x-\operatorname{proj}_{u}(x)$ est orthogonal à $u$.
+
+## 4. Orthonormalisation de Gram-Schmidt
+
+À partir d'une famille libre $(v_1,\ldots,v_p)$ dans un espace euclidien, on construit une famille orthogonale par
+$$u_1=v_1,\qquad
+u_k=v_k-\sum_{j=1}^{k-1}\frac{\langle v_k,u_j\rangle}{\langle u_j,u_j\rangle}u_j.$$
+Les vecteurs obtenus sont non nuls et orthogonaux. En les normalisant, on obtient une famille orthonormée qui engendre le même sous-espace.
+
+## Exemple rédigé — Projection dans $\mathbb R^2$
+
+Dans le produit scalaire usuel, projetons $x=(3,1)$ sur la droite engendrée par $u=(1,1)$. On a $\langle x,u\rangle=4$ et $\langle u,u\rangle=2$, donc la projection vaut $2(1,1)=(2,2)$. Le résidu $(1,-1)$ est orthogonal à $(1,1)$.
+
+## À retenir
+
+- Le pivot de Gauss permet de distinguer incompatibilité, solution unique et variables libres.
+- Le déterminant détecte l'inversibilité, mais ne remplace pas l'étude complète d'un système singulier.
+- Une projection orthogonale se vérifie en contrôlant que le résidu est orthogonal au sous-espace visé.
+- Gram-Schmidt conserve l'espace engendré et transforme une base en base orthonormée.`,
+        exercises: [
+          {
+            slug: "mpsi-systemes-exercice-gauss",
+            title: "Résolution par élimination",
+            problem: String.raw`Résoudre le système
+$$\begin{cases}
+x+y+z=6,\\
+2x-y+z=3,\\
+x+2y-z=2.
+\end{cases}$$`,
+            solution: String.raw`On soustrait deux fois la première ligne à la deuxième : $-3y-z=-9$, soit $3y+z=9$. On soustrait la première ligne de la troisième : $y-2z=-4$.
+
+De la seconde équation réduite, $y=2z-4$. En substituant dans $3y+z=9$, $7z-12=9$, donc $z=3$, $y=2$. La première équation donne $x=1$.
+
+Vérification : $1+2+3=6$, $2-2+3=3$ et $1+4-3=2$.`,
+          },
+          {
+            slug: "mpsi-determinants-exercice-calcul",
+            title: "Déterminant et inversibilité",
+            problem: String.raw`Soit $A=\begin{pmatrix}1&2&0\\0&3&1\\2&1&1\end{pmatrix}$.
+
+1. Calculer $\det A$.
+2. La matrice est-elle inversible ?
+3. Les colonnes de $A$ sont-elles libres ?`,
+            solution: String.raw`1. En développant selon la première ligne,
+$$\det A=1(3\cdot1-1\cdot1)-2(0\cdot1-1\cdot2)=2+4=6.$$
+
+2. Comme $\det A=6\neq0$, $A$ est inversible.
+
+3. Les colonnes d'une matrice carrée sont libres si et seulement si son déterminant est non nul ; elles sont donc libres.`,
+          },
+          {
+            slug: "mpsi-euclidien-exercice-projection",
+            title: "Projection orthogonale sur une droite",
+            problem: String.raw`Dans $\mathbb R^2$ muni du produit scalaire usuel, on considère $x=(4,1)$ et $u=(1,2)$.
+
+1. Calculer la projection de $x$ sur $\mathbb Ru$.
+2. Vérifier que le résidu est orthogonal à $u$.
+3. Calculer la distance de $x$ à la droite $\mathbb Ru$.`,
+            solution: String.raw`1. $\langle x,u\rangle=4+2=6$ et $\langle u,u\rangle=5$. La projection vaut $\frac65(1,2)=(6/5,12/5)$.
+
+2. Le résidu est $x-\operatorname{proj}_u(x)=(14/5,-7/5)$. Son produit scalaire avec $u$ vaut $14/5-14/5=0$.
+
+3. La distance est la norme du résidu :
+$$\sqrt{(14/5)^2+(-7/5)^2}=\sqrt{245/25}=7/\sqrt5.$$
+`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-matrices-puissances-recurrences-lineaires",
+        title: "Puissances de matrices et récurrences linéaires",
+        category: "Algèbre",
+        order: 3,
+        content: String.raw`# Puissances de matrices et récurrences linéaires
+
+## Objectifs
+
+Calculer des puissances de matrices simples, traduire une récurrence vectorielle en produit matriciel et résoudre une récurrence linéaire d'ordre deux à coefficients constants.
+
+## 1. Puissances et calcul matriciel
+
+Pour une matrice carrée $A$, on définit $A^0=I$ et $A^{n+1}=A^nA$. En général, le produit matriciel n'est pas commutatif : $AB$ peut différer de $BA$. Il faut donc conserver l'ordre des facteurs.
+
+Si $A$ est diagonale, $A=\operatorname{diag}(\lambda_1,\ldots,\lambda_d)$, alors
+$$A^n=\operatorname{diag}(\lambda_1^n,\ldots,\lambda_d^n).$$
+Si $A=PDP^{-1}$ avec $D$ diagonale et $P$ inversible, alors
+$$A^n=PD^nP^{-1}.$$
+La diagonalisation simplifie ainsi le calcul des puissances, mais elle n'est possible que si l'on dispose d'une base de vecteurs propres.
+
+Une méthode utile dans certains cas est de trouver une relation algébrique vérifiée par $A$, par exemple $A^2=A+I$. On peut alors ramener toute puissance élevée à une combinaison de puissances plus petites par récurrence.
+
+## 2. Récurrences vectorielles
+
+Une suite de vecteurs définie par $X_{n+1}=AX_n$ vérifie
+$$X_n=A^nX_0.$$
+Si la matrice est diagonalisable, le calcul de $A^n$ donne une expression explicite de la suite. Cette méthode permet de convertir plusieurs récurrences couplées en un seul système matriciel.
+
+Pour une récurrence affine $X_{n+1}=AX_n+b$, on peut augmenter la dimension :
+$$\begin{pmatrix}X_{n+1}\\1\end{pmatrix}
+=\begin{pmatrix}A&b\\0&1\end{pmatrix}
+\begin{pmatrix}X_n\\1\end{pmatrix}.$$
+La relation devient alors une récurrence linéaire homogène en dimension supérieure.
+
+## 3. Récurrences scalaires d'ordre deux
+
+Considérons
+$$u_{n+2}=a u_{n+1}+b u_n.$$
+On pose $X_n=\begin{pmatrix}u_{n+1}\\u_n\end{pmatrix}$. Alors
+$$X_{n+1}=AX_n,\qquad A=\begin{pmatrix}a&b\\1&0\end{pmatrix}.$$
+Le polynôme caractéristique associé est $r^2-ar-b$. Si ses racines sont deux réels distincts $r_1,r_2$, toute solution s'écrit
+$$u_n=\alpha r_1^n+\beta r_2^n,$$
+où $\alpha,\beta$ sont déterminés par les conditions initiales. Si la racine $r$ est double, les solutions sont de la forme $(\alpha+\beta n)r^n$.
+
+## Exemple rédigé — Une suite de Fibonacci décalée
+
+Soit $u_0=0$, $u_1=1$ et $u_{n+2}=u_{n+1}+u_n$. Le polynôme caractéristique est $r^2-r-1$, de racines
+$$\varphi=\frac{1+\sqrt5}{2},\qquad \psi=\frac{1-\sqrt5}{2}.$$
+La forme $u_n=\alpha\varphi^n+\beta\psi^n$, avec $u_0=0$ et $u_1=1$, donne
+$$u_n=\frac{\varphi^n-\psi^n}{\sqrt5}.$$
+Cette formule se vérifie aussi directement par la récurrence et les deux valeurs initiales.
+
+## À retenir
+
+- Une récurrence matricielle donne $X_n=A^nX_0$ ; la difficulté se ramène au calcul de $A^n$.
+- Respecter l'ordre des produits : les matrices ne commutent pas en général.
+- Pour une récurrence d'ordre deux, résoudre le polynôme caractéristique puis utiliser toutes les conditions initiales.
+- Une récurrence affine peut être rendue homogène en ajoutant une coordonnée constante.`,
+        exercises: [
+          {
+            slug: "mpsi-matrices-exercice-puissance-triangulaire",
+            title: "Puissance d'une matrice triangulaire",
+            problem: String.raw`Soit $A=\begin{pmatrix}2&1\\0&2\end{pmatrix}$. Calculer $A^n$ pour tout entier $n\geq1$.`,
+            solution: String.raw`Écrivons $A=2I+N$ avec $N=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ et $N^2=0$. Comme $2I$ commute avec $N$, le binôme donne
+$$A^n=(2I+N)^n=2^nI+n2^{n-1}N,$$
+puisque tous les termes contenant $N^k$ pour $k\geq2$ sont nuls. Ainsi
+$$A^n=\begin{pmatrix}2^n&n2^{n-1}\\0&2^n\end{pmatrix}.$$`,
+          },
+          {
+            slug: "mpsi-recurrence-exercice-ordre-deux",
+            title: "Résoudre une récurrence d'ordre deux",
+            problem: String.raw`Soit $(u_n)$ définie par $u_0=2$, $u_1=5$ et $u_{n+2}=3u_{n+1}-2u_n$.
+
+1. Résoudre l'équation caractéristique.
+2. Déterminer $u_n$ en fonction de $n$.`,
+            solution: String.raw`L'équation caractéristique est $r^2-3r+2=(r-1)(r-2)=0$. Les racines étant distinctes, $u_n=\alpha+\beta 2^n$.
+
+Les conditions initiales donnent $\alpha+\beta=2$ et $\alpha+2\beta=5$, donc $\beta=3$ et $\alpha=-1$. Ainsi
+$$u_n=3\cdot2^n-1.$$
+Pour $n=0$, on retrouve $2$, et pour $n=1$, on retrouve $5$.`,
+          },
+          {
+            slug: "mpsi-recurrence-exercice-matrice-systeme",
+            title: "Écrire un système récurrent sous forme matricielle",
+            problem: String.raw`On définit $x_0=1$, $y_0=0$ et
+$$x_{n+1}=2x_n+y_n,\qquad y_{n+1}=x_n+2y_n.$$
+
+1. Écrire la relation sous la forme $X_{n+1}=AX_n$.
+2. Diagonaliser $A$ ou exploiter des combinaisons simples de $x_n,y_n$ pour obtenir $x_n$ et $y_n$.`,
+            solution: String.raw`On pose $X_n=\begin{pmatrix}x_n\\y_n\end{pmatrix}$ et $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, donc $X_{n+1}=AX_n$.
+
+Posons $s_n=x_n+y_n$ et $d_n=x_n-y_n$. Les relations donnent $s_{n+1}=3s_n$ et $d_{n+1}=d_n$. Comme $s_0=d_0=1$, on a $s_n=3^n$ et $d_n=1$. En résolvant,
+$$x_n=\frac{3^n+1}{2},\qquad y_n=\frac{3^n-1}{2}.$$`,
+          },
+          {
+            slug: "mpsi-matrices-exercice-recurrence-affine",
+            title: "Transformer une récurrence affine",
+            problem: String.raw`Soit $u_0=0$ et $u_{n+1}=2u_n+3$.
+
+1. Montrer que $v_n=u_n+3$ vérifie une récurrence géométrique.
+2. En déduire une expression de $u_n$.`,
+            solution: String.raw`On a
+$$v_{n+1}=u_{n+1}+3=2u_n+6=2(u_n+3)=2v_n.$$
+Ainsi $(v_n)$ est géométrique de raison $2$, avec $v_0=3$. Donc $v_n=3\cdot2^n$ et
+$$u_n=3\cdot2^n-3.$$`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    module: {
+      name: "Intégration, équations différentielles et séries",
+      slug: "mpsi-integration-ode-series",
+      description:
+        "Primitives, intégrales sur un segment, équations différentielles et convergence des séries numériques.",
+    },
+    lessons: [
+      {
+        slug: "mpsi-integrales-primitives-sommes-riemann",
+        title: "Primitives, intégrales et sommes de Riemann",
+        category: "Analyse",
+        order: 1,
+        content: String.raw`# Primitives, intégrales et sommes de Riemann
+
+## 1. Primitives
+
+Une primitive de $f$ sur un intervalle $I$ est une fonction $F$ dérivable telle que $F'=f$. Deux primitives d'une même fonction sur un intervalle diffèrent d'une constante.
+
+Les règles de dérivation se renversent pour intégrer : changement de variable, intégration par parties et décomposition en éléments simples. Toute primitive doit être vérifiée par dérivation.
+
+## 2. Intégrale sur un segment
+
+Si $f$ est continue sur $[a,b]$, son intégrale existe. Elle représente l'aire algébrique entre la courbe et l'axe des abscisses. On a :
+$$\int_a^b f(x)\,dx=F(b)-F(a)$$
+pour toute primitive $F$ de $f$.
+
+La linéarité, l'additivité des intervalles et la relation de Chasles sont fondamentales. Si $f\geq0$, alors $\int_a^b f\geq0$. Si $f\leq g$, alors $\int_a^b f\leq\int_a^b g$.
+
+## 3. Intégration par parties et changement de variable
+
+Pour $u,v$ de classe $C^1$ :
+$$\int_a^b u(x)v'(x)\,dx=[u(x)v(x)]_a^b-\int_a^b u'(x)v(x)\,dx.$$
+
+Si $\varphi$ est $C^1$ et monotone, le changement $t=\varphi(x)$ donne
+$$\int_{\varphi(a)}^{\varphi(b)}f(t)\,dt=\int_a^b f(\varphi(x))\varphi'(x)\,dx.$$
+Il faut transformer simultanément l'intégrande, le différentiel et les bornes.
+
+## 4. Sommes de Riemann
+
+Pour $f$ continue sur $[a,b]$, les sommes
+$$\frac{b-a}{n}\sum_{k=0}^{n-1}f\left(a+k\frac{b-a}{n}\right)$$
+convergent vers $\int_a^b f(x)\,dx$. Ce résultat transforme une limite de sommes en intégrale.
+
+## 5. Exemple rédigé
+
+Calculons $\int_0^1 xe^x\,dx$. Par parties, avec $u=x$ et $v'=e^x$, on obtient
+$$\int_0^1 xe^x\,dx=[xe^x]_0^1-\int_0^1e^x\,dx=e-(e-1)=1.$$
+
+## À retenir
+
+- Choisir une primitive et vérifier la dérivée ; ne pas oublier la constante pour une primitive générale.
+- Pour un changement de variable, convertir les bornes en même temps que $dx$.
+- La somme de Riemann est une méthode de limite, pas une formule algébrique exacte pour un $n$ fini.`,
+        exercises: [
+          {
+            slug: "mpsi-integrales-exercice-parties",
+            title: "Intégration par parties",
+            problem: String.raw`Calculer $I=\int_0^1 xe^x\,dx$ par intégration par parties, puis vérifier le résultat en dérivant une primitive.`,
+            solution: String.raw`Prenons $u(x)=x$ et $v'(x)=e^x$, donc $u'=1$ et $v=e^x$. Alors
+$$I=[xe^x]_0^1-\int_0^1e^x\,dx=e-(e-1)=1.$$
+Une primitive de $xe^x$ est $(x-1)e^x$, car sa dérivée vaut $e^x+(x-1)e^x=xe^x$. Ainsi $I=[(x-1)e^x]_0^1=0-(-1)=1$.`,
+          },
+          {
+            slug: "mpsi-integrales-exercice-changement-variable",
+            title: "Changement de variable",
+            problem: String.raw`Calculer $J=\int_0^1\frac{2x}{1+x^2}\,dx$ en utilisant le changement de variable $t=1+x^2$.`,
+            solution: String.raw`Posons $t=1+x^2$, donc $dt=2x\,dx$. Les bornes deviennent $t=1$ lorsque $x=0$ et $t=2$ lorsque $x=1$. Ainsi
+$$J=\int_1^2\frac{dt}{t}=[\ln t]_1^2=\ln2.$$
+`,
+          },
+          {
+            slug: "mpsi-riemann-exercice-limite-somme",
+            title: "Limite d'une somme par Riemann",
+            problem: String.raw`Calculer $\lim_{n\to\infty}\frac1n\sum_{k=1}^n\left(\frac{k}{n}\right)^2$ en reconnaissant une somme de Riemann.`,
+            solution: String.raw`La somme est une somme de Riemann associée à $f(x)=x^2$ sur $[0,1]$ :
+$$\frac1n\sum_{k=1}^n f(k/n)\longrightarrow\int_0^1x^2\,dx.$$
+Une primitive est $x^3/3$, donc la limite vaut $1/3$.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-equations-differentielles-lineaires",
+        title: "Équations différentielles linéaires du premier et du second ordre",
+        category: "Analyse",
+        order: 2,
+        content: String.raw`# Équations différentielles linéaires
+
+## 1. Équation linéaire du premier ordre
+
+Une équation différentielle linéaire du premier ordre s'écrit
+$$y'(x)+a(x)y(x)=b(x).$$
+Sur un intervalle où $a,b$ sont continues, la solution générale s'obtient avec le facteur intégrant $\mu(x)=e^{\int a(x)\,dx}$ :
+$$(\mu y)'=\mu b.$$
+On intègre puis on détermine la constante avec la condition initiale.
+
+Pour l'équation homogène $y'+ay=0$, les solutions sont $y=Ce^{-\int a}$. L'ensemble des solutions de l'équation complète est une solution particulière plus l'ensemble des solutions homogènes.
+
+## 2. Équations à coefficients constants
+
+Pour $y''+py'+qy=0$, l'équation caractéristique est $r^2+pr+q=0$.
+
+- Deux racines réelles distinctes $r_1,r_2$ donnent $y=C_1e^{r_1x}+C_2e^{r_2x}$.
+- Une racine réelle double $r$ donne $y=(C_1+C_2x)e^{rx}$.
+- Des racines complexes $\alpha\pm i\beta$ donnent $y=e^{\alpha x}(C_1\cos\beta x+C_2\sin\beta x)$.
+
+Pour un second membre, on recherche d'abord une solution particulière, puis on ajoute la solution générale de l'homogène.
+
+## 3. Problème de Cauchy
+
+Les conditions initiales fixent les constantes. Pour une équation linéaire à coefficients continus sur un intervalle, une donnée initiale appropriée détermine une unique solution sur cet intervalle.
+
+## 4. Exemple rédigé
+
+Résolvons $y'+2y=e^{-x}$. Le facteur intégrant est $e^{2x}$. Alors $(e^{2x}y)'=e^x$, d'où $e^{2x}y=e^x+C$, donc $y=e^{-x}+Ce^{-2x}$. Si $y(0)=0$, alors $C=-1$.
+
+## À retenir
+
+- Pour l'ordre un, multiplier par le facteur intégrant avant d'intégrer.
+- Pour l'ordre deux à coefficients constants, résoudre l'équation caractéristique.
+- Une solution générale doit satisfaire l'équation et les données initiales.`,
+        exercises: [
+          {
+            slug: "mpsi-ode-exercice-premier-ordre",
+            title: "Équation linéaire avec condition initiale",
+            problem: String.raw`Résoudre $y'+y=e^{-x}$ sur $\mathbb R$, avec $y(0)=1$.`,
+            solution: String.raw`Le facteur intégrant est $e^x$. On a $(e^xy)'=1$, donc $e^xy=x+C$ et $y=e^{-x}(x+C)$. La condition $y(0)=1$ donne $C=1$. Ainsi $y(x)=(x+1)e^{-x}$.`,
+          },
+          {
+            slug: "mpsi-ode-exercice-second-ordre",
+            title: "Équation homogène du second ordre",
+            problem: String.raw`Résoudre $y''-3y'+2y=0$ avec $y(0)=0$ et $y'(0)=1$.`,
+            solution: String.raw`L'équation caractéristique est $r^2-3r+2=(r-1)(r-2)=0$. La solution générale est $y=C_1e^x+C_2e^{2x}$. La condition $y(0)=0$ donne $C_1+C_2=0$. Puis $y'=C_1e^x+2C_2e^{2x}$, et $y'(0)=1$ donne $C_1+2C_2=1$. On obtient $C_2=1$, $C_1=-1$, donc $y=e^{2x}-e^x$.`,
+          },
+          {
+            slug: "mpsi-ode-exercice-second-membre",
+            title: "Équation avec second membre",
+            problem: String.raw`Résoudre $y'-2y=3$ sur $\mathbb R$.`,
+            solution: String.raw`L'équation homogène $y'-2y=0$ a pour solutions $Ce^{2x}$. Une solution particulière constante $y_p=A$ vérifie $-2A=3$, donc $A=-3/2$. La solution générale est
+$$y(x)=Ce^{2x}-\frac32,\qquad C\in\mathbb R.$$
+`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-series-numeriques-convergence",
+        title: "Séries numériques : convergence et critères",
+        category: "Analyse",
+        order: 3,
+        content: String.raw`# Séries numériques : convergence et critères
+
+## 1. Sommes partielles
+
+À une suite $(u_n)$ est associée la série $\sum_{n\geq0}u_n$ et ses sommes partielles
+$$S_N=\sum_{n=0}^N u_n.$$
+La série converge si la suite $(S_N)$ converge. Son terme général doit tendre vers zéro ; cette condition est nécessaire mais non suffisante.
+
+Le reste après le rang $N$ est $R_N=\sum_{n>N}u_n$ lorsque la série converge. Contrôler le reste permet d'estimer l'erreur d'une approximation.
+
+## 2. Séries géométriques et télescopiques
+
+Pour $q\neq1$, $\sum_{k=0}^{N}q^k=(1-q^{N+1})/(1-q)$. La série géométrique converge si et seulement si $|q|<1$, et sa somme vaut $1/(1-q)$.
+
+Une série télescopique exploite une écriture $u_n=v_n-v_{n+1}$ afin que la somme partielle se réduise à quelques termes.
+
+## 3. Critères pour les séries positives
+
+Pour des termes positifs :
+
+- critère de comparaison : si $0\leq u_n\leq v_n$ et $\sum v_n$ converge, alors $\sum u_n$ converge ;
+- comparaison par équivalent : si $u_n\sim v_n$ et $u_n,v_n\geq0$, les deux séries ont même nature ;
+- critère de d'Alembert : si $u_n>0$ et $u_{n+1}/u_n\to\ell<1$, la série converge ; si $\ell>1$, elle diverge ;
+- série de Riemann : $\sum 1/n^\alpha$ converge exactement lorsque $\alpha>1$.
+
+Le critère de d'Alembert ne conclut pas lorsque $\ell=1$.
+
+## 4. Convergence absolue
+
+La série $\sum u_n$ converge absolument si $\sum|u_n|$ converge. Toute série absolument convergente converge. La réciproque est fausse : la série harmonique alternée $\sum(-1)^{n+1}/n$ converge, mais pas absolument.
+
+## 5. Familles sommables
+
+Pour une famille $(u_i)_{i\in I}$ à termes positifs, la somme sur un ensemble d'indices quelconque est définie comme le supremum des sommes sur les parties finies. Pour des termes réels ou complexes, on demande la sommabilité absolue $\sum_{i\in I}|u_i|<+\infty$ ; alors les sommes ne dépendent pas de l'ordre d'énumération.
+
+## À retenir
+
+- Toujours vérifier que le terme général tend vers zéro avant d'appliquer un critère.
+- Identifier le critère et ses hypothèses ; un rapport limite égal à $1$ n'apporte aucune conclusion.
+- Distinguer convergence simple et convergence absolue.`,
+        exercises: [
+          {
+            slug: "mpsi-series-exercice-geometrique",
+            title: "Série géométrique et reste",
+            problem: String.raw`Soit $q\in\mathbb R$ avec $|q|<1$.
+
+1. Calculer $\sum_{n=0}^{N}q^n$.
+2. En déduire la somme de $\sum_{n\geq0}q^n$.
+3. Donner le reste après le rang $N$.`,
+            solution: String.raw`1. La somme télescope après multiplication par $1-q$ : $(1-q)\sum_{n=0}^{N}q^n=1-q^{N+1}$. Donc $S_N=(1-q^{N+1})/(1-q)$.
+
+2. Comme $q^{N+1}\to0$, $S_N\to1/(1-q)$.
+
+3. $R_N=\sum_{n=N+1}^{\infty}q^n=q^{N+1}/(1-q)$. Sa valeur absolue est $|q|^{N+1}/|1-q|$.`,
+          },
+          {
+            slug: "mpsi-series-exercice-comparaison-riemann",
+            title: "Comparaison à une série de Riemann",
+            problem: String.raw`Étudier la convergence de $\sum_{n\geq1}\frac{1}{n^2+n}$.`,
+            solution: String.raw`On décompose
+$$\frac1{n(n+1)}=\frac1n-\frac1{n+1}.$$
+La somme partielle vaut $1-\frac1{N+1}$ et tend vers $1$. La série converge et sa somme vaut $1$.`,
+          },
+          {
+            slug: "mpsi-series-exercice-alternée",
+            title: "Série harmonique alternée",
+            problem: String.raw`Étudier la convergence simple et absolue de $\sum_{n=1}^{\infty}(-1)^{n+1}/n$.`,
+            solution: String.raw`La suite $1/n$ est positive, décroissante et tend vers $0$. Le critère des séries alternées montre que la série converge.
+
+La série des valeurs absolues est $\sum 1/n$, la série harmonique, qui diverge. La convergence n'est donc pas absolue.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-familles-sommables-regroupements",
+        title: "Familles sommables, regroupements et sommes doubles",
+        category: "Analyse",
+        order: 4,
+        content: String.raw`# Familles sommables, regroupements et sommes doubles
+
+## Objectifs
+
+Savoir définir la somme d'une famille indexée par un ensemble dénombrable, reconnaître la sommabilité absolue, regrouper les termes sans changer la somme et calculer des sommes doubles lorsque les hypothèses le permettent.
+
+## 1. Familles positives
+
+Soit $(a_i)_{i\in I}$ une famille de réels positifs, où $I$ est un ensemble quelconque. On définit sa somme étendue par
+$$\sum_{i\in I}a_i=\sup\left\{\sum_{i\in F}a_i:\ F\subset I\text{ fini}\right\}.$$
+La famille est sommable si ce supremum est fini. Si $I$ est dénombrable, cela équivaut à la convergence d'une série obtenue en énumérant ses indices ; la valeur ne dépend pas de l'énumération.
+
+Pour une famille positive, une somme finie ou dénombrable de sous-familles disjointes peut être calculée en regroupant les indices. Cette propriété permet notamment d'évaluer une somme double par lignes ou par colonnes.
+
+## 2. Familles réelles ou complexes
+
+Pour une famille réelle ou complexe $(u_i)_{i\in I}$, la sommabilité signifie que la famille $(|u_i|)_{i\in I}$ est sommable :
+$$\sum_{i\in I}|u_i|<+\infty.$$
+La somme de $(u_i)$ est alors bien définie et indépendante de l'ordre d'énumération. Toute partition dénombrable de $I$ en sous-ensembles $(I_k)$ vérifie
+$$\sum_{i\in I}u_i=\sum_k\left(\sum_{i\in I_k}u_i\right).$$
+Cette invariance par regroupement repose sur la convergence absolue ; elle n'est pas garantie pour une série seulement convergente.
+
+## 3. Comparaison et opérations
+
+Si $|u_i|\leq v_i$ pour tout $i$, avec $(v_i)$ sommable et positive, alors $(u_i)$ est sommable.
+
+Les familles sommables sont stables par addition et multiplication par un scalaire. De plus,
+$$\left|\sum_{i\in I}u_i\right|\leq\sum_{i\in I}|u_i|.$$
+Pour un ensemble dénombrable $I$ et deux familles sommables $(u_i)$ et $(v_j)$,
+$$\sum_{(i,j)\in I\times J}|u_i v_j|
+=\left(\sum_{i\in I}|u_i|\right)\left(\sum_{j\in J}|v_j|\right)<+\infty,$$
+et par conséquent
+$$\sum_{(i,j)\in I\times J}u_i v_j
+=\left(\sum_{i\in I}u_i\right)\left(\sum_{j\in J}v_j\right).$$
+
+## 4. Méthode pour une somme double
+
+Pour calculer $\sum_{(p,q)\in\mathbb N^2}u_{p,q}$ :
+
+1. établir d'abord la sommabilité, souvent en majorant $\sum|u_{p,q}|$ ;
+2. choisir un ordre de calcul, par lignes ou par colonnes ;
+3. calculer la somme intérieure ;
+4. justifier le passage à la somme extérieure et, si nécessaire, l'échange de l'ordre.
+
+Si $u_{p,q}\geq0$, la somme totale peut être obtenue par lignes ou colonnes, même si elle vaut $+\infty$. Pour des termes de signes quelconques, on justifie l'échange par la sommabilité absolue.
+
+## Exemple rédigé — Produit de deux séries géométriques
+
+Pour $|x|<1$ et $|y|<1$, la famille $(x^p y^q)_{(p,q)\in\mathbb N^2}$ est sommable car
+$$\sum_{p,q\geq0}|x^p y^q|
+=\left(\sum_{p\geq0}|x|^p\right)\left(\sum_{q\geq0}|y|^q\right)
+=\frac1{(1-|x|)(1-|y|)}.$$
+On peut donc factoriser la somme :
+$$\sum_{p,q\geq0}x^p y^q
+=\left(\sum_{p\geq0}x^p\right)\left(\sum_{q\geq0}y^q\right)
+=\frac1{(1-x)(1-y)}.$$
+
+## À retenir
+
+- Pour une famille de signes quelconques, établir la sommabilité absolue avant de réordonner ou regrouper.
+- Une famille positive se somme par supremum des sous-sommes finies ; l'ordre ne joue aucun rôle.
+- Pour factoriser une somme double, vérifier la sommabilité des facteurs et travailler avec des indices distincts.
+- Une série convergente mais non absolument convergente ne peut pas être réordonnée sans précaution.`,
+        exercises: [
+          {
+            slug: "mpsi-familles-exercice-somme-sur-z",
+            title: "Sommer une famille indexée par les entiers",
+            problem: String.raw`Pour $n\in\mathbb Z$, on pose $a_n=2^{-|n|}$.
+
+1. Montrer que la famille $(a_n)_{n\in\mathbb Z}$ est sommable.
+2. Calculer sa somme en séparant l'indice $0$ des indices positifs et négatifs.`,
+            solution: String.raw`Les termes sont positifs et
+$$\sum_{n\in\mathbb Z}2^{-|n|}
+=1+\sum_{n\geq1}2^{-n}+\sum_{n\geq1}2^{-n}.$$
+Les deux séries géométriques convergent et valent chacune $1$. La famille est donc sommable et sa somme vaut $1+1+1=3$.`,
+          },
+          {
+            slug: "mpsi-familles-exercice-somme-double-geometrique",
+            title: "Somme double géométrique",
+            problem: String.raw`Soient $x,y\in\mathbb R$ tels que $|x|<1$ et $|y|<1$. Étudier la sommabilité de la famille $(x^p y^q)_{(p,q)\in\mathbb N^2}$, puis calculer sa somme.`,
+            solution: String.raw`La somme des valeurs absolues se factorise, car les termes sont positifs :
+$$\sum_{p,q\geq0}|x|^p|y|^q
+=\left(\sum_{p\geq0}|x|^p\right)\left(\sum_{q\geq0}|y|^q\right)
+=\frac1{(1-|x|)(1-|y|)}<+\infty.$$
+La famille est donc sommable. On peut factoriser sa somme :
+$$\sum_{p,q\geq0}x^p y^q
+=\left(\sum_{p\geq0}x^p\right)\left(\sum_{q\geq0}y^q\right)
+=\frac1{(1-x)(1-y)}.$$`,
+          },
+          {
+            slug: "mpsi-familles-exercice-regroupement-absolu",
+            title: "Justifier un regroupement",
+            problem: String.raw`On considère la famille $u_{p,q}=(-1)^{p+q}/(2^{p+q+2})$ pour $(p,q)\in\mathbb N^2$.
+
+1. Montrer qu'elle est sommable.
+2. Calculer sa somme en regroupant les termes de même indice $p+q$.`,
+            solution: String.raw`1. La somme des valeurs absolues vaut
+$$\sum_{p,q\geq0}|u_{p,q}|
+=\left(\sum_{p\geq0}2^{-p-1}\right)^2=1.$$
+La famille est donc sommable, ce qui autorise le regroupement.
+
+2. Pour $p+q=k$, il existe $k+1$ couples d'entiers positifs ou nuls. La somme du bloc correspondant est $(k+1)(-1)^k/2^{k+2}$. Ainsi,
+$$\sum_{p,q\geq0}u_{p,q}
+=\frac14\sum_{k\geq0}(k+1)\left(-\frac12\right)^k
+=\frac14\frac1{(1+1/2)^2}=\frac19,$$
+où l'on utilise $\sum_{k\geq0}(k+1)r^k=1/(1-r)^2$ pour $|r|<1$.`,
+          },
+          {
+            slug: "mpsi-familles-exercice-comparaison-double",
+            title: "Tester la sommabilité d'une famille double",
+            problem: String.raw`Pour $(p,q)\in\mathbb N^2$, on pose $u_{p,q}=1/(2^{p+q+2})$.
+
+1. Justifier que la famille est sommable.
+2. Calculer sa somme en sommant d'abord par rapport à $q$.`,
+            solution: String.raw`Les termes sont positifs et
+$$\sum_{p,q\geq0}u_{p,q}
+=\sum_{p\geq0}\frac1{2^{p+2}}\left(\sum_{q\geq0}\frac1{2^q}\right)
+=\sum_{p\geq0}\frac1{2^{p+1}}=1.$$
+Le calcul donne une somme finie ; la famille positive est donc sommable, et sa somme vaut $1$.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-integrales-symetries-moyennes-inegalites",
+        title: "Intégrales : symétries, valeurs moyennes et encadrements",
+        category: "Analyse",
+        order: 5,
+        content: String.raw`# Intégrales : symétries, valeurs moyennes et encadrements
+
+## Objectifs
+
+Utiliser la parité et les changements de variable pour simplifier une intégrale, établir des encadrements par comparaison et interpréter la valeur moyenne d'une fonction continue.
+
+## 1. Parité et symétrie
+
+Si $f$ est paire et continue sur $[-a,a]$, alors
+$$\int_{-a}^{a}f(x)\,dx=2\int_0^a f(x)\,dx.$$
+Si $f$ est impaire, alors
+$$\int_{-a}^{a}f(x)\,dx=0.$$
+Ces formules résultent du changement de variable $x=-t$ sur $[-a,0]$. Avant de les appliquer, vérifier la symétrie de l'intervalle et la parité de l'intégrande.
+
+Plus généralement, un changement de variable peut révéler une symétrie sans que l'intégrande soit explicitement paire. Par exemple, pour une fonction continue sur $[0,1]$,
+$$\int_0^1 f(x)\,dx=\int_0^1 f(1-x)\,dx.$$
+En additionnant ces égalités, on obtient
+$$2\int_0^1f(x)\,dx=\int_0^1\bigl(f(x)+f(1-x)\bigr)\,dx.$$
+
+## 2. Comparaison et encadrement
+
+Si $m\leq f(x)\leq M$ sur $[a,b]$ avec $a\leq b$, alors
+$$m(b-a)\leq\int_a^b f(x)\,dx\leq M(b-a).$$
+Si $f\leq g$, alors $\int_a^b f\leq\int_a^b g$. Pour majorer une intégrale, on peut donc chercher une fonction simple qui domine l'intégrande ; pour la minorer, on cherche une minoration valable sur tout l'intervalle.
+
+## 3. Valeur moyenne et théorème de la moyenne
+
+La valeur moyenne de $f$ sur $[a,b]$, avec $a<b$, est
+$$\frac1{b-a}\int_a^b f(x)\,dx.$$
+Si $f$ est continue, le théorème de la moyenne pour les intégrales assure qu'il existe $c\in[a,b]$ tel que
+$$\int_a^b f(x)\,dx=f(c)(b-a).$$
+La valeur moyenne est donc une valeur effectivement prise par $f$. Ce résultat n'identifie généralement pas $c$ de façon unique.
+
+## 4. Exemple rédigé — Intégrale d'une fonction impaire
+
+Calculons $\int_{-2}^{2}(x^3+1)\,dx$. La fonction $x^3$ est impaire, donc son intégrale sur l'intervalle symétrique est nulle. La fonction constante $1$ a pour intégrale la longueur de l'intervalle. Ainsi
+$$\int_{-2}^{2}(x^3+1)\,dx=0+4=4.$$
+
+## À retenir
+
+- La parité simplifie une intégrale seulement sur un intervalle symétrique.
+- Une inégalité ponctuelle s'intègre en conservant le sens sur un intervalle orienté de gauche à droite.
+- La valeur moyenne est l'intégrale divisée par la longueur de l'intervalle.
+- Un changement de variable doit transformer à la fois l'intégrande, le différentiel et les bornes.`,
+        exercises: [
+          {
+            slug: "mpsi-integrales-exercice-parite",
+            title: "Exploiter la parité",
+            problem: String.raw`Calculer sans primitive compliquée
+$$I=\int_{-2}^{2}(x^5+3x^2-1)\,dx.$$`,
+            solution: String.raw`La fonction $x^5$ est impaire, donc son intégrale sur $[-2,2]$ est nulle. Les deux autres termes sont pairs :
+$$I=2\int_0^2(3x^2-1)\,dx
+=2\left([x^3]_0^2-[x]_0^2\right)=2(8-2)=12.$$`,
+          },
+          {
+            slug: "mpsi-integrales-exercice-encadrement",
+            title: "Encadrer une intégrale par comparaison",
+            problem: String.raw`Sans calculer de primitive, montrer que
+$$\frac12\leq\int_0^1\frac{dx}{1+x}\leq1.$$
+Préciser si les inégalités sont strictes.`,
+            solution: String.raw`Pour $x\in[0,1]$, on a $1\leq1+x\leq2$, donc
+$$\frac12\leq\frac1{1+x}\leq1.$$
+En intégrant sur un intervalle de longueur $1$, on obtient l'encadrement demandé. Comme les inégalités sur l'intégrande sont strictes sauf en une extrémité et que la fonction est continue, les deux inégalités intégrales sont strictes :
+$$\frac12<\int_0^1\frac{dx}{1+x}<1.$$`,
+          },
+          {
+            slug: "mpsi-integrales-exercice-valeur-moyenne",
+            title: "Valeur moyenne d'une fonction",
+            problem: String.raw`Calculer la valeur moyenne de $f(x)=x^2$ sur $[0,2]$. En déduire, à l'aide du théorème de la moyenne pour les intégrales, qu'il existe $c\in[0,2]$ tel que $c^2$ soit égal à cette valeur, puis déterminer $c$.`,
+            solution: String.raw`La valeur moyenne vaut
+$$\frac12\int_0^2x^2\,dx=\frac12\left[\frac{x^3}{3}\right]_0^2=\frac43.$$
+Le théorème de la moyenne garantit un $c\in[0,2]$ tel que $c^2=4/3$. Comme $c\geq0$, on obtient $c=2/\sqrt3$.`,
+          },
+          {
+            slug: "mpsi-integrales-exercice-symetrie-unite",
+            title: "Symétrie par changement de variable",
+            problem: String.raw`Soit $f$ continue sur $[0,1]$. En utilisant le changement de variable $t=1-x$, montrer que
+$$\int_0^1 f(x)\,dx=\int_0^1 f(1-x)\,dx.$$
+Utiliser ensuite le changement de variable $u=1+x^2$ pour calculer $\int_0^1\frac{x}{1+x^2}\,dx$.`,
+            solution: String.raw`Avec $t=1-x$, on a $dx=-dt$ ; les bornes $x=0,1$ deviennent $t=1,0$. En inversant les bornes, on obtient
+$$\int_0^1f(x)\,dx=\int_0^1f(1-t)\,dt.$$
+
+Pour la seconde intégrale, posons $u=1+x^2$, donc $du=2x\,dx$. Les bornes deviennent $1$ et $2$ :
+$$\int_0^1\frac{x}{1+x^2}\,dx
+=\frac12\int_1^2\frac{du}{u}
+=\frac12[\ln u]_1^2=\frac12\ln2.$$`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    module: {
+      name: "Dénombrement et probabilités discrètes",
+      slug: "mpsi-denombrement-probabilites",
+      description:
+        "Combinatoire élémentaire, probabilités sur un univers fini et variables aléatoires finies.",
+    },
+    lessons: [
+      {
+        slug: "mpsi-denombrement-combinatoire",
+        title: "Dénombrement : arrangements, combinaisons et binôme",
+        category: "Probabilités",
+        order: 1,
+        content: String.raw`# Dénombrement : arrangements, combinaisons et binôme
+
+## 1. Principes de dénombrement
+
+Si une expérience se déroule en deux étapes avec $p$ choix à la première et $q$ choix à la seconde, elle admet $pq$ issues. Pour des choix successifs indépendants en nombre, on multiplie les cardinalités.
+
+Si un ensemble est réunion disjointe de parties de cardinalités $p$ et $q$, son cardinal est $p+q$.
+
+## 2. Permutations, arrangements et combinaisons
+
+- Permutations de $n$ objets distincts : $n!$.
+- Listes ordonnées de $k$ objets distincts choisis parmi $n$ : $A_n^k=n!/(n-k)!$.
+- Sous-ensembles de $k$ éléments parmi $n$ : $\binom nk=n!/(k!(n-k)!)$.
+
+La distinction entre arrangement et combinaison dépend de l'importance de l'ordre. Tirer trois cartes successivement sans remise et tirer une main de trois cartes ne décrivent pas les mêmes issues si l'ordre est conservé.
+
+## 3. Coefficients binomiaux
+
+Le nombre $\binom nk$ compte les sous-ensembles à $k$ éléments d'un ensemble à $n$ éléments. Les identités utiles sont
+$$\binom nk=\binom n{n-k},\qquad \binom nk+\binom n{k+1}=\binom{n+1}{k+1}.$$
+Le binôme de Newton affirme
+$$(a+b)^n=\sum_{k=0}^{n}\binom nk a^{n-k}b^k.$$
+
+## 4. Exemple rédigé
+
+Une équipe de 3 personnes est choisie parmi 8. L'ordre des membres de l'équipe ne compte ; il y a donc $\binom83=56$ équipes possibles. Si un président, un secrétaire et un trésorier doivent être désignés parmi 8 personnes distinctes, les rôles sont ordonnés et il y a $8\cdot7\cdot6=336$ choix.
+
+## À retenir
+
+- Additionner les cas disjoints et multiplier les choix successifs.
+- Demander si l'ordre compte et s'il y a remise avant de choisir la formule.
+- Vérifier que les objets sont distincts et les rôles éventuels différenciés.`,
+        exercises: [
+          {
+            slug: "mpsi-denombrement-exercice-equipe",
+            title: "Choisir une équipe et attribuer des rôles",
+            problem: String.raw`Parmi 10 étudiants :
+
+1. Combien d'équipes de 4 peut-on former ?
+2. Combien de façons de choisir un président et un vice-président distincts ?
+3. Interpréter la différence entre les deux calculs.`,
+            solution: String.raw`1. L'ordre ne compte pas : $\binom{10}{4}=10!/(4!6!)=210$.
+
+2. Les postes sont distincts : il y a $10$ choix de président puis $9$ choix de vice-président, soit $90$ possibilités.
+
+3. Une équipe est un sous-ensemble ; l'échange de deux membres ne crée pas une nouvelle équipe. Les fonctions sont des rôles ordonnés, donc permuter les personnes change l'attribution.`,
+          },
+          {
+            slug: "mpsi-denombrement-exercice-binome",
+            title: "Coefficient d'un terme dans un binôme",
+            problem: String.raw`Développer $(2x-1)^4$ et déterminer le coefficient de $x^2$.`,
+            solution: String.raw`Par le binôme de Newton,
+$$ (2x-1)^4=\sum_{k=0}^4\binom4k(2x)^k(-1)^{4-k}.$$
+Le terme en $x^2$ correspond à $k=2$ et vaut $\binom42(2x)^2(-1)^2=6\cdot4x^2=24x^2$.
+Le développement complet est $16x^4-32x^3+24x^2-8x+1$.`,
+          },
+          {
+            slug: "mpsi-denombrement-exercice-mots",
+            title: "Dénombrement de codes",
+            problem: String.raw`Un code est une suite de 4 chiffres (de 0 à 9).
+
+1. Combien de codes sont possibles si les répétitions sont autorisées ?
+2. Combien si les chiffres doivent être distincts ?
+3. Dans les deux cas, le code peut-il commencer par zéro ?`,
+            solution: String.raw`1. Chaque position a 10 choix, donc $10^4=10000$ codes.
+
+2. Sans répétition, les choix sont successivement $10,9,8,7$, soit $10\cdot9\cdot8\cdot7=5040$.
+
+3. Un code est une suite de chiffres, et non un entier à quatre chiffres : un zéro initial est autorisé dans les deux cas. Si l'énoncé demandait un entier à quatre chiffres, le premier chiffre ne pourrait pas être nul.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-probabilites-univers-fini",
+        title: "Probabilités sur un univers fini et conditionnement",
+        category: "Probabilités",
+        order: 2,
+        content: String.raw`# Probabilités sur un univers fini et conditionnement
+
+## 1. Univers fini et probabilité
+
+Un univers fini $\Omega$ est l'ensemble des issues possibles. Une probabilité $P$ associe à chaque événement $A\subseteq\Omega$ un nombre de $[0,1]$, avec $P(\Omega)=1$ et additivité sur les événements incompatibles.
+
+Si toutes les issues sont équiprobables, $P(A)=|A|/|\Omega|$. Ne pas utiliser cette formule sans avoir justifié l'équiprobabilité.
+
+## 2. Formule de conditionnement
+
+Si $P(B)>0$, la probabilité conditionnelle de $A$ sachant $B$ est
+$$P(A\mid B)=\frac{P(A\cap B)}{P(B)}.$$
+La formule des probabilités composées donne $P(A\cap B)=P(B)P(A\mid B)$.
+
+Si $(B_i)$ est une partition de $\Omega$ avec $P(B_i)>0$, la formule des probabilités totales s'écrit
+$$P(A)=\sum_iP(B_i)P(A\mid B_i).$$
+La formule de Bayes permet d'inverser le conditionnement :
+$$P(B_j\mid A)=\frac{P(B_j)P(A\mid B_j)}{\sum_iP(B_i)P(A\mid B_i)}.$$
+
+## 3. Indépendance
+
+Deux événements $A,B$ sont indépendants si $P(A\cap B)=P(A)P(B)$. Si $P(B)>0$, cela équivaut à $P(A\mid B)=P(A)$. L'indépendance n'est pas synonyme d'incompatibilité.
+
+## 4. Variables aléatoires finies
+
+Une variable aléatoire $X$ associe un réel à chaque issue. Sa loi est donnée par les probabilités $P(X=x)$. L'espérance est
+$$\mathbb E(X)=\sum_x xP(X=x),$$
+et la variance
+$$\operatorname{Var}(X)=\mathbb E[(X-\mathbb E X)^2]=\mathbb E(X^2)-(\mathbb E X)^2.$$
+Pour $a,b\in\mathbb R$, $\mathbb E(aX+b)=a\mathbb E(X)+b$ et $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$.
+
+## 5. Loi binomiale
+
+Si $X$ compte le nombre de succès de $n$ épreuves de Bernoulli indépendantes, chacune de probabilité de succès $p$, alors
+$$P(X=k)=\binom nkp^k(1-p)^{n-k},\quad k=0,\ldots,n.$$
+Son espérance est $np$ et sa variance $np(1-p)$.
+
+## Exemple rédigé — Test imparfait
+
+Une maladie touche $1\%$ d'une population. Un test est positif chez $99\%$ des malades et chez $5\%$ des personnes non malades. Si $M$ désigne « être malade » et $T$ « test positif », alors
+$$P(M\mid T)=\frac{P(M)P(T\mid M)}{P(M)P(T\mid M)+P(\overline M)P(T\mid\overline M)}
+=\frac{0.01\cdot0.99}{0.01\cdot0.99+0.99\cdot0.05}\approx0.167.$$
+La sensibilité élevée ne signifie donc pas que la probabilité d'être malade après un test positif est élevée ; la prévalence intervient.
+
+## À retenir
+
+- Distinguer probabilité conditionnelle, intersection et indépendance.
+- Organiser une partition avant d'appliquer la formule des probabilités totales.
+- Pour une loi, vérifier que les probabilités somment à $1$.
+- La variance se calcule sans dimension et est toujours positive ou nulle.`,
+        exercises: [
+          {
+            slug: "mpsi-probabilites-exercice-conditionnement",
+            title: "Conditionnement et Bayes",
+            problem: String.raw`Une urne A est choisie avec probabilité $1/3$ et contient 2 boules rouges sur 5. Une urne B est choisie avec probabilité $2/3$ et contient 4 boules rouges sur 5. On tire une boule après le choix de l'urne.
+
+1. Calculer la probabilité de tirer une boule rouge.
+2. Sachant que la boule est rouge, calculer la probabilité que l'urne A ait été choisie.`,
+            solution: String.raw`1. Par la formule des probabilités totales,
+$$P(R)=\frac13\cdot\frac25+\frac23\cdot\frac45=\frac2{15}+\frac8{15}=\frac23.$$
+
+2. Par Bayes,
+$$P(A\mid R)=\frac{P(A)P(R\mid A)}{P(R)}=\frac{(1/3)(2/5)}{2/3}=\frac15.$$
+`,
+          },
+          {
+            slug: "mpsi-probabilites-exercice-variable-finie",
+            title: "Espérance et variance d'une loi finie",
+            problem: String.raw`Une variable $X$ prend les valeurs $0,1,2$ avec probabilités respectives $1/4,1/2,1/4$.
+
+1. Vérifier qu'il s'agit d'une loi.
+2. Calculer $\mathbb E(X)$ et $\mathbb E(X^2)$.
+3. Calculer $\operatorname{Var}(X)$.`,
+            solution: String.raw`1. $1/4+1/2+1/4=1$ et chaque probabilité est positive : c'est une loi.
+
+2. $\mathbb E(X)=0\cdot1/4+1\cdot1/2+2\cdot1/4=1$. De même, $\mathbb E(X^2)=0+1/2+4/4=3/2$.
+
+3. $\operatorname{Var}(X)=\mathbb E(X^2)-(\mathbb E X)^2=3/2-1=1/2$.`,
+          },
+          {
+            slug: "mpsi-probabilites-exercice-binomial",
+            title: "Loi binomiale",
+            problem: String.raw`On effectue 5 lancers indépendants d'une pièce équilibrée et $X$ désigne le nombre de faces.
+
+1. Donner la loi de $X$.
+2. Calculer $P(X=2)$.
+3. Donner l'espérance et la variance de $X$.`,
+            solution: String.raw`1. Les cinq lancers sont indépendants et la probabilité d'une face vaut $1/2$, donc $X\sim\mathcal B(5,1/2)$.
+
+2. $P(X=2)=\binom52(1/2)^2(1/2)^3=10/32=5/16$.
+
+3. $\mathbb E(X)=np=5/2$ et $\operatorname{Var}(X)=np(1-p)=5/4$.`,
+          },
+        ],
+      },
+      {
+        slug: "mpsi-variables-aleatoires-indicatrices-covariance",
+        title: "Sommes de variables aléatoires, indicatrices et covariance",
+        category: "Probabilités",
+        order: 3,
+        content: String.raw`# Sommes de variables aléatoires, indicatrices et covariance
+
+## 1. Linéarité de l'espérance
+
+Pour deux variables aléatoires finies $X,Y$ et des réels $a,b$,
+$$\mathbb E(aX+bY)=a\mathbb E(X)+b\mathbb E(Y).$$
+Cette identité ne nécessite pas l'indépendance.
+
+L'indicatrice d'un événement $A$ est la variable $\mathbf 1_A$ qui vaut $1$ sur $A$ et $0$ ailleurs. On a
+$$\mathbb E(\mathbf 1_A)=P(A),\qquad \operatorname{Var}(\mathbf 1_A)=P(A)(1-P(A)).$$
+Si $N$ compte le nombre d'événements $A_1,\ldots,A_n$ réalisés, alors $N=\sum_{i=1}^n\mathbf 1_{A_i}$ et
+$$\mathbb E(N)=\sum_{i=1}^nP(A_i),$$
+sans hypothèse d'indépendance.
+
+## 2. Variance et covariance
+
+La covariance de $X$ et $Y$ est
+$$\operatorname{Cov}(X,Y)=\mathbb E\bigl((X-\mathbb E X)(Y-\mathbb E Y)\bigr)
+=\mathbb E(XY)-\mathbb E(X)\mathbb E(Y).$$
+Elle mesure une dépendance linéaire et peut être positive, négative ou nulle. Si $X$ et $Y$ sont indépendantes, alors $\mathbb E(XY)=\mathbb E(X)\mathbb E(Y)$, donc leur covariance est nulle. La réciproque n'est pas vraie en général.
+
+Pour tous $a,b\in\mathbb R$,
+$$\operatorname{Var}(aX+bY)
+=a^2\operatorname{Var}(X)+b^2\operatorname{Var}(Y)+2ab\operatorname{Cov}(X,Y).$$
+En particulier, si $X$ et $Y$ sont indépendantes,
+$$\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y).$$
+L'indépendance est une condition suffisante ; une covariance nulle seule ne permet pas de conclure à l'addition des variances.
+
+## 3. Exemple rédigé — Compter des succès
+
+On effectue $n$ épreuves, pas nécessairement indépendantes, et $A_i$ désigne le succès à l'épreuve $i$. Le nombre total de succès vaut $N=\sum_i\mathbf 1_{A_i}$. Par linéarité,
+$$\mathbb E(N)=\sum_iP(A_i).$$
+Si les probabilités de succès sont toutes égales à $p$, alors $\mathbb E(N)=np$, même si les épreuves sont dépendantes. Pour calculer la variance, il faut en revanche étudier les covariances entre les indicatrices.
+
+## À retenir
+
+- L'espérance est linéaire sans condition d'indépendance.
+- L'indicatrice traduit un dénombrement en somme de variables simples.
+- La variance d'une somme contient un terme de covariance.
+- L'indépendance entraîne une covariance nulle, mais la réciproque est fausse en général.`,
+        exercises: [
+          {
+            slug: "mpsi-probas-exercice-esperance-indicatrices",
+            title: "Espérance d'un nombre de succès",
+            problem: String.raw`Trois événements $A_1,A_2,A_3$ ont pour probabilités respectives $1/2$, $1/3$ et $1/4$. On note $N$ le nombre de ces événements qui sont réalisés.
+
+1. Écrire $N$ à l'aide d'indicatrices.
+2. Calculer $\mathbb E(N)$ sans supposer les événements indépendants.`,
+            solution: String.raw`On a $N=\mathbf 1_{A_1}+\mathbf 1_{A_2}+\mathbf 1_{A_3}$. Par linéarité de l'espérance,
+$$\mathbb E(N)=P(A_1)+P(A_2)+P(A_3)=\frac12+\frac13+\frac14=\frac{13}{12}.$$
+Aucune indépendance n'est requise pour ce calcul.`,
+          },
+          {
+            slug: "mpsi-probas-exercice-variance-somme-independante",
+            title: "Variance d'une somme indépendante",
+            problem: String.raw`Soient $X$ et $Y$ indépendantes, avec $X\sim\mathcal B(2,1/2)$ et $Y\sim\mathcal B(1,1/3)$. Calculer $\mathbb E(X+Y)$ et $\operatorname{Var}(X+Y)$.`,
+            solution: String.raw`On a $\mathbb E(X)=2\cdot\frac12=1$ et $\operatorname{Var}(X)=2\cdot\frac12\cdot\frac12=\frac12$. De même, $\mathbb E(Y)=\frac13$ et $\operatorname{Var}(Y)=\frac13\cdot\frac23=\frac29$.
+
+Par linéarité, $\mathbb E(X+Y)=1+\frac13=\frac43$. L'indépendance donne une covariance nulle, donc
+$$\operatorname{Var}(X+Y)=\frac12+\frac29=\frac{13}{18}.$$`,
+          },
+          {
+            slug: "mpsi-probas-exercice-covariance-dependance",
+            title: "La covariance dans un cas dépendant",
+            problem: String.raw`On lance une pièce équilibrée une fois. Soit $X$ l'indicatrice de l'événement « obtenir pile » et posons $Y=X$.
+
+1. Calculer $\mathbb E(X)$, $\operatorname{Var}(X)$ et $\operatorname{Cov}(X,Y)$.
+2. Calculer $\operatorname{Var}(X+Y)$ et vérifier la formule avec covariance.
+3. Pourquoi ne peut-on pas additionner simplement les variances ici ?`,
+            solution: String.raw`Comme $X=Y$ suit une loi de Bernoulli de paramètre $1/2$, $\mathbb E(X)=1/2$ et $\operatorname{Var}(X)=1/4$. De plus,
+$$\operatorname{Cov}(X,Y)=\operatorname{Cov}(X,X)=\operatorname{Var}(X)=\frac14.$$
+
+Puis $X+Y=2X$, donc $\operatorname{Var}(X+Y)=4\operatorname{Var}(X)=1$. La formule générale donne bien
+$$\operatorname{Var}(X+Y)=\frac14+\frac14+2\cdot\frac14=1.$$
+Les variables sont dépendantes ; le terme de covariance ne s'annule pas.`,
+          },
+          {
+            slug: "mpsi-probas-exercice-loi-somme-bernoulli",
+            title: "Loi de la somme de deux Bernoulli indépendantes",
+            problem: String.raw`Soient $X\sim\mathcal B(1,1/3)$ et $Y\sim\mathcal B(1,1/2)$ indépendantes. Déterminer la loi de $S=X+Y$, puis vérifier son espérance et sa variance par les formules de somme.`,
+            solution: String.raw`Par indépendance,
+$$P(S=0)=P(X=0)P(Y=0)=\frac23\cdot\frac12=\frac13,$$
+$$P(S=2)=P(X=1)P(Y=1)=\frac13\cdot\frac12=\frac16,$$
+et $P(S=1)=1-\frac13-\frac16=\frac12$.
+
+Ainsi $\mathbb E(S)=0\cdot\frac13+1\cdot\frac12+2\cdot\frac16=\frac56$. Les formules individuelles donnent également $\mathbb E(X)+\mathbb E(Y)=1/3+1/2=5/6$.
+
+La variance de la loi obtenue vaut
+$$\mathbb E(S^2)-\mathbb E(S)^2
+=\left(\frac12+4\cdot\frac16\right)-\frac{25}{36}
+=\frac76-\frac{25}{36}=\frac{17}{36}.$$
+De leur côté, $\operatorname{Var}(X)=2/9$ et $\operatorname{Var}(Y)=1/4$, donc leur somme vaut $2/9+1/4=17/36$, comme attendu.`,
+          },
+        ],
+      },
+    ],
+  },
+];

@@ -8,6 +8,7 @@ import {
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { MPSI_FOUNDATIONS_MODULE } from "../prisma/data/superieur/mpsi-foundations";
+import { MPSI_EXTENDED_MODULES } from "../prisma/data/superieur/mpsi-extended";
 
 loadEnvConfig(process.cwd());
 
@@ -27,33 +28,45 @@ const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 async function main() {
   let lessonsCreated = 0;
+  let lessonsSkipped = 0;
   let exercisesCreated = 0;
+  let exercisesSkipped = 0;
+  const modules = [
+    {
+      ...MPSI_FOUNDATIONS_MODULE,
+      order: 1,
+    },
+    ...MPSI_EXTENDED_MODULES.map((resource, index) => ({
+      ...resource,
+      order: index + 2,
+    })),
+  ];
 
-  await prisma.$transaction(async (tx) => {
-    let stream = await tx.educationalStream.findUnique({
-      where: { slug: MPSI_FOUNDATIONS_MODULE.stream.slug },
+  let stream = await prisma.educationalStream.findUnique({
+    where: { slug: MPSI_FOUNDATIONS_MODULE.stream.slug },
+  });
+
+  if (!stream) {
+    stream = await prisma.educationalStream.create({
+      data: {
+        ...MPSI_FOUNDATIONS_MODULE.stream,
+        level: EducationalLevel.UNIVERSITY,
+        semesterCount: 0,
+      },
     });
+  }
 
-    if (!stream) {
-      stream = await tx.educationalStream.create({
-        data: {
-          ...MPSI_FOUNDATIONS_MODULE.stream,
-          level: EducationalLevel.UNIVERSITY,
-          semesterCount: 0,
-        },
-      });
-    }
-
-    let module = await tx.module.findUnique({
-      where: { slug: MPSI_FOUNDATIONS_MODULE.module.slug },
+  for (const curriculumModule of modules) {
+    let module = await prisma.module.findUnique({
+      where: { slug: curriculumModule.module.slug },
     });
 
     if (!module) {
-      module = await tx.module.create({
+      module = await prisma.module.create({
         data: {
-          ...MPSI_FOUNDATIONS_MODULE.module,
+          ...curriculumModule.module,
           educationalStreamId: stream.id,
-          order: 1,
+          order: curriculumModule.order,
         },
       });
     } else if (module.educationalStreamId !== stream.id) {
@@ -62,13 +75,13 @@ async function main() {
       );
     }
 
-    for (const [lessonIndex, lesson] of MPSI_FOUNDATIONS_MODULE.lessons.entries()) {
-      let savedLesson = await tx.lesson.findUnique({
+    for (const lesson of curriculumModule.lessons) {
+      let savedLesson = await prisma.lesson.findUnique({
         where: { slug: lesson.slug },
       });
 
       if (!savedLesson) {
-        savedLesson = await tx.lesson.create({
+        savedLesson = await prisma.lesson.create({
           data: {
             titleFr: lesson.title,
             slug: lesson.slug,
@@ -90,18 +103,23 @@ async function main() {
         savedLesson.moduleId !== module.id
       ) {
         throw new Error(
-          `Lesson slug "${lesson.slug}" already exists outside the target CPGE module.`
+          `Lesson slug "${lesson.slug}" already exists outside its target CPGE module.`
         );
+      } else {
+        lessonsSkipped++;
       }
 
       for (const [exerciseIndex, exercise] of lesson.exercises.entries()) {
-        const existingExercise = await tx.exercise.findUnique({
+        const existingExercise = await prisma.exercise.findUnique({
           where: { slug: exercise.slug },
           select: { id: true },
         });
-        if (existingExercise) continue;
+        if (existingExercise) {
+          exercisesSkipped++;
+          continue;
+        }
 
-        await tx.exercise.create({
+        await prisma.exercise.create({
           data: {
             slug: exercise.slug,
             problemTextFr: `## ${exercise.title}\n\n${exercise.problem}`,
@@ -115,10 +133,10 @@ async function main() {
         exercisesCreated++;
       }
     }
-  });
+  }
 
   console.log(
-    `CPGE Math Sup draft resources added. Lessons: ${lessonsCreated}; exercises: ${exercisesCreated}.`
+    `CPGE Math Sup seed complete. Added lessons: ${lessonsCreated}; existing lessons kept: ${lessonsSkipped}; added exercises: ${exercisesCreated}; existing exercises kept: ${exercisesSkipped}.`
   );
 }
 
