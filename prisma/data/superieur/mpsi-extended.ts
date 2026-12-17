@@ -3184,4 +3184,236 @@ De leur côté, $\operatorname{Var}(X)=2/9$ et $\operatorname{Var}(Y)=1/4$, donc
       },
     ],
   },
+  {
+    module: {
+      name: "Algèbre linéaire : orthogonalité et projections",
+      slug: "mpsi-algebre-lineaire-orthogonalite",
+      description:
+        "Produits scalaires, orthogonalité, orthonormalisation de Gram-Schmidt et projections dans les espaces euclidiens.",
+    },
+    lessons: [
+      {
+        slug: "mpsi-orthogonalite-gram-schmidt-projections",
+        title: "Orthogonalité, procédé de Gram-Schmidt et projections",
+        category: "Algèbre",
+        order: 1,
+        content: String.raw`# Orthogonalité, procédé de Gram-Schmidt et projections
+
+## Objectifs
+
+Savoir exploiter un produit scalaire, construire une base orthonormée, déterminer une projection orthogonale et justifier qu'elle fournit le meilleur approximant dans un sous-espace.
+
+## 1. Orthogonalité et inégalité de Cauchy-Schwarz
+
+Dans un espace euclidien $E$, la norme associée au produit scalaire est $\|x\|=\sqrt{\langle x,x\rangle}$. Deux vecteurs $x,y$ sont orthogonaux lorsque $\langle x,y\rangle=0$. L'identité de Pythagore s'écrit alors
+
+$$
+\|x+y\|^2=\|x\|^2+\|y\|^2.
+$$
+
+Pour tous $x,y\in E$, l'inégalité de Cauchy-Schwarz donne
+
+$$
+|\langle x,y\rangle|\leq \|x\|\,\|y\|.
+$$
+
+Si $y\neq0$, elle se démontre en utilisant la positivité de $\|x-ty\|^2$ pour tout réel $t$. Le cas d'égalité a lieu exactement lorsque $x$ et $y$ sont colinéaires. En particulier, $|\langle x,y\rangle|/(\|x\|\|y\|)$ appartient à $[0,1]$ lorsque les deux vecteurs sont non nuls.
+
+Pour une partie $F\subseteq E$, son orthogonal est
+
+$$
+F^\perp=\{x\in E:\ \forall y\in F,\ \langle x,y\rangle=0\}.
+$$
+
+Lorsque $F$ est un sous-espace, $F^\perp$ est un sous-espace et $E=F\oplus F^\perp$. En dimension finie, $\dim F^\perp=\dim E-\dim F$.
+
+## 2. Bases orthonormées et procédé de Gram-Schmidt
+
+Une famille $(e_1,\ldots,e_p)$ est orthonormée si $\langle e_i,e_j\rangle=0$ pour $i\neq j$ et $\|e_i\|=1$ pour tout $i$. Si elle est une base, les coordonnées de $x$ sont simplement $\langle x,e_i\rangle$ :
+
+$$
+x=\sum_{i=1}^{p}\langle x,e_i\rangle e_i.
+$$
+
+À partir d'une famille libre $(v_1,\ldots,v_p)$, le procédé de Gram-Schmidt construit une famille orthonormée ayant les mêmes sous-espaces engendrés aux étapes successives :
+
+$$
+u_1=v_1,\qquad e_1=\frac{u_1}{\|u_1\|},
+$$
+
+$$
+u_k=v_k-\sum_{j=1}^{k-1}\langle v_k,e_j\rangle e_j,\qquad e_k=\frac{u_k}{\|u_k\|}.
+$$
+
+La liberté de la famille initiale garantit que chaque $u_k$ est non nul. À chaque étape, on retire de $v_k$ ses composantes selon les vecteurs orthonormés déjà construits. Vérifier les produits scalaires $\langle u_k,e_j\rangle=0$ permet de contrôler le calcul.
+
+## 3. Projection orthogonale
+
+Soit $F$ un sous-espace de dimension finie, muni d'une base orthonormée $(e_1,\ldots,e_p)$. La projection orthogonale de $x$ sur $F$ est
+
+$$
+p_F(x)=\sum_{i=1}^{p}\langle x,e_i\rangle e_i.
+$$
+
+Le résidu $x-p_F(x)$ appartient à $F^\perp$. Cette caractérisation détermine la projection de façon unique et permet de vérifier un résultat sans refaire tout le calcul.
+
+La projection est linéaire, vérifie $p_F^2=p_F$, et sa matrice dans une base orthonormée est symétrique. De plus, pour tout $y\in F$,
+
+$$
+\|x-y\|^2=\|x-p_F(x)\|^2+\|p_F(x)-y\|^2.
+$$
+
+Ainsi $p_F(x)$ est l'unique vecteur de $F$ le plus proche de $x$. La distance de $x$ à $F$ vaut $\|x-p_F(x)\|$.
+
+### Projection sur une droite
+
+Si $F=\operatorname{Vect}(v)$ avec $v\neq0$, alors $(v/\|v\|)$ est une base orthonormée de $F$ et
+
+$$
+p_F(x)=\frac{\langle x,v\rangle}{\langle v,v\rangle}v.
+$$
+
+## 4. Exemple rédigé — Orthonormaliser deux vecteurs
+
+Dans $\mathbb R^3$ muni du produit scalaire usuel, partons de $v_1=(1,1,0)$ et $v_2=(1,0,1)$. On a $\|v_1\|=\sqrt2$, donc
+
+$$
+e_1=\frac1{\sqrt2}(1,1,0).
+$$
+
+La composante de $v_2$ selon $e_1$ vaut $\langle v_2,e_1\rangle=1/\sqrt2$. On retire cette composante :
+
+$$
+u_2=v_2-\frac1{\sqrt2}e_1=(1/2,-1/2,1).
+$$
+
+Sa norme vaut $\sqrt{3/2}$, d'où
+
+$$
+e_2=\frac1{\sqrt6}(1,-1,2).
+$$
+
+On vérifie que $\langle e_1,e_2\rangle=0$ et que les deux normes valent $1$. Ainsi $(e_1,e_2)$ est une base orthonormée du plan engendré par $v_1,v_2$.
+
+## 5. Méthode de résolution
+
+Pour projeter un vecteur sur un sous-espace :
+
+1. déterminer une base du sous-espace ;
+2. si elle n'est pas orthonormée, appliquer Gram-Schmidt ou résoudre les équations d'orthogonalité du résidu ;
+3. calculer les coordonnées $\langle x,e_i\rangle$ et former la projection ;
+4. contrôler que la projection appartient au sous-espace et que le résidu lui est orthogonal ;
+5. calculer la distance avec la norme du résidu.
+
+Ne pas confondre projection orthogonale et projection sur une base quelconque : la formule des coordonnées par produits scalaires n'est directe que pour une base orthonormée.
+
+## À retenir
+
+- Gram-Schmidt conserve les sous-espaces engendrés à chaque étape.
+- La projection sur un sous-espace se caractérise par un résidu orthogonal à ce sous-espace.
+- La projection orthogonale est l'unique meilleur approximant pour la distance euclidienne.
+- Une base orthonormée simplifie à la fois les coordonnées, les normes et les calculs de projection.`,
+        exercises: [
+          {
+            slug: "mpsi-orthogonalite-exercice-cauchy-schwarz",
+            title: "Cauchy-Schwarz et cas d'égalité",
+            problem: String.raw`Soient $x,y$ deux vecteurs d'un espace euclidien.
+
+1. Lorsque $y\neq0$, considérer $\|x-ty\|^2$ comme un polynôme en $t$ et démontrer l'inégalité de Cauchy-Schwarz.
+2. Déterminer la condition d'égalité.
+3. Appliquer le résultat à $x=(1,2)$ et $y=(2,-1)$ dans $\mathbb R^2$.`,
+            solution: String.raw`1. Pour tout $t\in\mathbb R$,
+
+$$
+\|x-ty\|^2=\|x\|^2-2t\langle x,y\rangle+t^2\|y\|^2\geq0.
+$$
+
+Comme $\|y\|^2>0$, le minimum de ce trinôme est atteint en $t=\langle x,y\rangle/\|y\|^2$. Sa valeur est $\|x\|^2-\langle x,y\rangle^2/\|y\|^2$, qui doit être positive ou nulle. Donc $|\langle x,y\rangle|\leq\|x\|\|y\|$. Si $y=0$, l'inégalité est immédiate.
+
+2. Pour $y\neq0$, l'égalité équivaut à l'annulation du minimum, donc à $x=(\langle x,y\rangle/\|y\|^2)y$. Elle a lieu exactement lorsque $x$ et $y$ sont colinéaires. Cela couvre aussi le cas où l'un des deux vecteurs est nul.
+
+3. $\langle x,y\rangle=2-2=0$, tandis que $\|x\|=\|y\|=\sqrt5$. On a bien $|\langle x,y\rangle|=0\leq5$, avec inégalité stricte car les vecteurs ne sont pas colinéaires.`,
+          },
+          {
+            slug: "mpsi-orthogonalite-exercice-gram-schmidt",
+            title: "Orthonormaliser une famille de deux vecteurs",
+            problem: String.raw`Dans $\mathbb R^3$ muni du produit scalaire usuel, on considère $v_1=(1,1,0)$ et $v_2=(1,0,1)$.
+
+1. Vérifier que la famille $(v_1,v_2)$ est libre.
+2. Appliquer Gram-Schmidt pour obtenir une base orthonormée du plan qu'ils engendrent.
+3. Vérifier l'orthogonalité et les normes obtenues.`,
+            solution: String.raw`1. Si $\alpha v_1+\beta v_2=0$, la troisième coordonnée donne $\beta=0$, puis la première donne $\alpha=0$. La famille est libre.
+
+2. On pose
+
+$$
+e_1=\frac{v_1}{\|v_1\|}=\frac1{\sqrt2}(1,1,0).
+$$
+
+Puis $\langle v_2,e_1\rangle=1/\sqrt2$, donc
+
+$$
+u_2=v_2-\langle v_2,e_1\rangle e_1=(1/2,-1/2,1).
+$$
+
+Sa norme vaut $\sqrt{3/2}$, ainsi $e_2=u_2/\|u_2\|=(1,-1,2)/\sqrt6$.
+
+3. On a $\|e_1\|=\|e_2\|=1$ et
+
+$$
+\langle e_1,e_2\rangle=\frac{1-1+0}{\sqrt{12}}=0.
+$$
+
+Les vecteurs obtenus sont orthonormés et engendrent le même plan que $(v_1,v_2)$.`,
+          },
+          {
+            slug: "mpsi-orthogonalite-exercice-projection-plan",
+            title: "Projection sur un plan et distance",
+            problem: String.raw`Dans $\mathbb R^3$, soit $F=\{(x,y,z):x+y+z=0\}$ et $a=(1,2,0)$.
+
+1. Vérifier que $f_1=(1,-1,0)/\sqrt2$ et $f_2=(1,1,-2)/\sqrt6$ forment une base orthonormée de $F$.
+2. Calculer la projection orthogonale de $a$ sur $F$.
+3. En déduire la distance de $a$ à $F$ et vérifier l'orthogonalité du résidu.`,
+            solution: String.raw`1. Les deux vecteurs appartiennent à $F$. Ils sont unitaires et leur produit scalaire est nul. Comme ils sont deux vecteurs libres du plan $F$, ils en forment une base orthonormée.
+
+2. On calcule $\langle a,f_1\rangle=-1/\sqrt2$ et $\langle a,f_2\rangle=3/\sqrt6$. Alors
+
+$$
+p_F(a)=-\frac12(1,-1,0)+\frac12(1,1,-2)=(0,1,-1).
+$$
+
+3. Le résidu vaut $a-p_F(a)=(1,1,1)$, qui est orthogonal à tout vecteur de $F$ puisque les coordonnées d'un vecteur de $F$ ont une somme nulle. La distance vaut $\|(1,1,1)\|=\sqrt3$.`,
+          },
+          {
+            slug: "mpsi-orthogonalite-exercice-projection-droite",
+            title: "Meilleur approximant sur une droite",
+            problem: String.raw`Dans $\mathbb R^2$, on considère $F=\operatorname{Vect}(v)$ avec $v=(1,2)$, et $a=(3,0)$.
+
+1. Calculer la projection orthogonale de $a$ sur $F$.
+2. Déterminer la distance de $a$ à $F$.
+3. Écrire la matrice de la projection dans la base canonique et vérifier qu'elle est symétrique et idempotente.`,
+            solution: String.raw`1. La formule de projection sur une droite donne
+
+$$
+p_F(a)=\frac{\langle a,v\rangle}{\langle v,v\rangle}v=\frac35(1,2)=(3/5,6/5).
+$$
+
+2. Le résidu est $a-p_F(a)=(12/5,-6/5)$, donc
+
+$$
+d(a,F)=\|a-p_F(a)\|=\frac{\sqrt{180}}5=\frac{6\sqrt5}{5}.
+$$
+
+3. Pour tout $x\in\mathbb R^2$, $p_F(x)=\langle x,v\rangle v/5$, ainsi
+
+$$
+P=\frac15\begin{pmatrix}1&2\\2&4\end{pmatrix}.
+$$
+
+Cette matrice est symétrique. Le calcul donne $P^2=P$, ce qui traduit le fait qu'une projection appliquée deux fois ne change plus le résultat.`,
+          },
+        ],
+      },
+    ],
+  },
 ];
