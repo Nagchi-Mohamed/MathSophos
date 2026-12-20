@@ -2,6 +2,7 @@ import { getAllFiches } from "@/actions/fiches"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { FichesList } from "@/components/fiches/fiches-list"
+import { FicheSearchFilters } from "@/components/fiches/fiche-search-filters"
 import { FicheHelpButton } from "@/components/admin/fiche-help-button"
 
 export default async function AdminFichesPage() {
@@ -19,7 +20,14 @@ export default async function AdminFichesPage() {
         </div>
       </div>
 
-      <FichesList initialFiches={fiches} isAdmin={true} />
+      <FicheSearchFilters basePath="/admin/fiches" />
+
+      <FichesList
+        initialFiches={fiches}
+        isAdmin={true}
+        basePath="/admin/fiches"
+        showCreateButton={true}
+      />
     </div>
   )
 }

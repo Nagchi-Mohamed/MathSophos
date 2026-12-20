@@ -1,10 +1,8 @@
 import { getUserFiches } from "@/actions/fiches";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
 import { FichesList } from "@/components/fiches/fiches-list";
+import { FicheSearchFilters } from "@/components/fiches/fiche-search-filters";
 
 export default async function TeacherFichesPage() {
   const session = await auth();
@@ -20,26 +18,17 @@ export default async function TeacherFichesPage() {
   const fiches = await getUserFiches();
 
   return (
-    <div className="container mx-auto py-8 space-y-8">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Mes Fiches Pédagogiques</h1>
-          <p className="text-muted-foreground">Gérez vos plans de cours.</p>
-        </div>
-        {session.user.role === "ADMIN" && (
-          <Link href="/teacher/fiches/create">
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Nouvelle Fiche
-            </Button>
-          </Link>
-        )}
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <FicheSearchFilters basePath="/teacher/fiches" />
 
-      <FichesList
-        initialFiches={fiches}
-        isAdmin={session.user.role === "ADMIN"}
-      />
+      <div className="container pb-20">
+        <FichesList
+          initialFiches={fiches}
+          isAdmin={session.user.role === "ADMIN"}
+          basePath="/teacher/fiches"
+          showCreateButton={session.user.role === "ADMIN"}
+        />
+      </div>
     </div>
   );
 }
