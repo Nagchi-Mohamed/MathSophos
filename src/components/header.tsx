@@ -186,13 +186,16 @@ export function Header() {
       >
         <div className="container flex h-16 items-center justify-between gap-4">
           {/* ── Logo ─────────────────────────────────────────── */}
-          <Link href="/" className="flex items-center gap-3 shrink-0 group">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
             <div className="transition-transform duration-200 group-hover:scale-105">
-              <MathSophosIcon size={40} />
+              <MathSophosIcon size={40} variant="emblem" />
             </div>
-            <div className="flex flex-col">
-              <span className="notranslate font-black text-xl tracking-tight text-blue-500 dark:text-blue-400 group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors leading-none">
-                Math<span className="text-foreground">Sophos</span>
+            <div className="notranslate flex flex-col leading-none">
+              <span className="font-black text-lg tracking-wider text-[#0f213e] dark:text-white group-hover:text-[#1e62b5] dark:group-hover:text-sky-300 transition-colors">
+                NAGCHI
+              </span>
+              <span className="text-[9.5px] font-bold tracking-[0.2em] text-[#d4a032] dark:text-[#e5b64d] uppercase mt-0.5">
+                Math Academy
               </span>
             </div>
           </Link>

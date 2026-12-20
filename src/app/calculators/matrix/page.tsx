@@ -2,7 +2,7 @@ import { MatrixCalculator } from '@/components/calculators/matrix-calculator';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Calculateur de Matrices | MathSophos',
+  title: 'Calculateur de Matrices | NAGCHI MATH ACADEMY',
   description: 'Effectuez des opérations matricielles complexes : déterminant, inverse, multiplication, etc.',
 };
 

@@ -38,10 +38,11 @@ export function ChapterHeader({
       <div className="flex items-center justify-between mb-6 pb-6 border-b-2 border-primary/20">
         <div className="flex items-center gap-4">
           <div className="shrink-0">
-            <MathSophosIcon size={36} />
+            <MathSophosIcon size={42} variant="emblem" />
           </div>
-          <div>
-            <h3 className="text-2xl font-bold text-primary">MathSophos</h3>
+          <div className="leading-none">
+            <h3 className="text-xl font-black tracking-wider text-[#0f213e] dark:text-white">NAGCHI</h3>
+            <p className="text-[10px] font-bold tracking-[0.18em] text-[#c89328] uppercase mt-0.5">MATH ACADEMY</p>
             <p className="text-sm text-muted-foreground">Plateforme d'apprentissage des mathématiques</p>
           </div>
         </div>

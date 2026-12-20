@@ -17,6 +17,7 @@ import {
   Video
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { MathSophosIcon } from "@/components/ui/math-sophos-logo"
 import { ReportsBadge } from "./reports-badge"
 
 const navigation = [
@@ -43,13 +44,16 @@ export function AdminSidebar() {
     <div className="group/sidebar w-16 hover:w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 h-screen flex flex-col fixed left-0 top-0 transition-all duration-300 ease-in-out z-50">
       {/* Header */}
       <div className="p-4 border-b border-gray-200 dark:border-gray-800 overflow-hidden">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
-            M
+        <Link href="/" className="flex items-center gap-2.5">
+          <MathSophosIcon size={32} variant="emblem" />
+          <div className="flex flex-col leading-none whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-300">
+            <span className="font-black text-sm tracking-wider text-[#0f213e] dark:text-white">
+              NAGCHI
+            </span>
+            <span className="text-[8px] font-bold tracking-[0.16em] text-[#c89328] uppercase mt-0.5">
+              Math Academy
+            </span>
           </div>
-          <span className="font-bold text-xl text-gray-900 dark:text-white whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-300">
-            MathSophos
-          </span>
         </Link>
         <div className="mt-2 text-xs font-medium text-gray-500 uppercase tracking-wider opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-300">
           Administration

@@ -285,7 +285,7 @@ export function SeriesExercisesView({ series, isAdmin }: SeriesViewProps) {
                   <div>
                     <p className="text-xs uppercase tracking-widest font-semibold text-blue-600 dark:text-blue-400 mb-1.5 flex items-center gap-1.5">
                       <GraduationCap className="w-4 h-4" />
-                      Série d'Exercices Corrigés — MathSophos
+                      Série d'Exercices Corrigés — NAGCHI MATH ACADEMY
                     </p>
                     <h1 className="text-2xl md:text-4xl font-extrabold font-serif tracking-tight text-foreground">
                       {cleanTitle}

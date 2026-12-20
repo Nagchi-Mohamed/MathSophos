@@ -6,7 +6,7 @@ import { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Tutoriels | MathSophos",
+  title: "Tutoriels | NAGCHI MATH ACADEMY",
   description: "Découvrez nos tutoriels vidéos courts et interactifs pour maîtriser les mathématiques.",
 };
 

@@ -6,7 +6,7 @@ import { Metadata } from "next";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "MathSophos Print View",
+  title: "NAGCHI MATH ACADEMY Print View",
   robots: "noindex, nofollow",
 };
 

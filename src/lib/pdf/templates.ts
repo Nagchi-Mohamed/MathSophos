@@ -116,7 +116,7 @@ export function generatePdfHtml({ title, subtitle, content, meta, headerType, is
                 <div class="pdf-footer-qr" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; page-break-inside: avoid;">
                   <div style="display: flex; align-items: center; justify-content: space-between; background: #f8fafc; padding: 15px; border-radius: 8px;">
                     <div>
-                      <div style="font-weight: bold; color: #1e293b; margin-bottom: 5px;">MathSophos</div>
+                      <div style="font-weight: bold; color: #0f213e; margin-bottom: 5px;">NAGCHI MATH ACADEMY</div>
                       <div style="font-size: 0.9em; color: #64748b; margin-bottom: 5px;">Plateforme d'apprentissage des mathématiques</div>
                       <a href="${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}" style="color: #2563eb; text-decoration: none; font-size: 0.9em;">
                         ${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}
@@ -205,17 +205,29 @@ function generateHeader(type: string, title: string, subtitle?: string, meta?: R
       textbook ? `<span>📘 Manuel : ${textbook}</span>` : "",
     ].filter(Boolean);
 
+    // Embed the official NAGCHI MATH ACADEMY icon cleanly in PDFs (no broken relative URL in Puppeteer)
+    let logoHtml = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: white;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+    try {
+      const iconPath = path.join(process.cwd(), 'public', 'images', 'nagchi-emblem.png');
+      if (fs.existsSync(iconPath)) {
+        const b64 = fs.readFileSync(iconPath).toString('base64');
+        logoHtml = `<img src="data:image/png;base64,${b64}" width="42" height="42" alt="NAGCHI MATH ACADEMY" style="display:block;width:42px;height:42px;object-fit:contain;" />`;
+      }
+    } catch {
+      // Fallback to inline icon
+    }
+
     return `
       <div class="header-simple">
         <!-- Top Row: Brand + Prof -->
         <div class="hs-top">
           <div class="hs-brand">
-             <div class="hs-logo">
-               <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: white;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+             <div style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;">
+               ${logoHtml}
              </div>
              <div>
-               <div class="hs-brand-name">MathSophos</div>
-               <div class="hs-brand-sub">${subject}</div>
+               <div class="hs-brand-name" style="color:#0f213e;letter-spacing:0.06em;font-weight:900;">NAGCHI</div>
+               <div class="hs-brand-sub" style="color:#c89328;font-weight:700;letter-spacing:0.14em;font-size:9px;text-transform:uppercase;">MATH ACADEMY</div>
              </div>
           </div>
           

@@ -101,11 +101,11 @@ export async function requestPasswordReset(email: string) {
     try {
       if (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY.startsWith("re_")) {
         const { error } = await resend.emails.send({
-          from: 'MathSophos <onboarding@resend.dev>',
+          from: 'NAGCHI MATH ACADEMY <onboarding@resend.dev>',
           to: email,
-          subject: 'Votre nouveau mot de passe temporaire MathSophos',
+          subject: 'Votre nouveau mot de passe temporaire NAGCHI MATH ACADEMY',
           html: `
-            <h1>Mot de passe temporaire MathSophos</h1>
+            <h1>Mot de passe temporaire NAGCHI MATH ACADEMY</h1>
             <p>Vous avez demandé la réinitialisation de votre mot de passe.</p>
             <p>Voici votre nouveau mot de passe temporaire :</p>
             <h2 style="color: #2563eb; font-size: 24px; letter-spacing: 2px;">${resetCode}</h2>

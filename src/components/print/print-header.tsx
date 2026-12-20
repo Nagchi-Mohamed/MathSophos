@@ -41,13 +41,18 @@ export function PrintHeader({
       {/* Top Row: Logo & Professor */}
       <div className="flex justify-between items-start gap-4 mb-5">
         {/* Left: Branding */}
-        <div className="flex gap-4 items-center">
+        <div className="flex gap-3 items-center">
           <div className="shrink-0">
-            <MathSophosIcon size={48} />
+            <MathSophosIcon size={48} variant="emblem" />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-primary print:text-blue-600 leading-none mb-1">MathSophos</h1>
-            <p className="text-sm text-muted-foreground print:text-gray-600">
+          <div className="leading-none">
+            <h1 className="text-xl font-black tracking-wider text-[#0f213e] print:text-[#0f213e] leading-none">
+              NAGCHI
+            </h1>
+            <p className="text-[10px] font-bold tracking-[0.18em] text-[#c89328] uppercase mt-0.5">
+              MATH ACADEMY
+            </p>
+            <p className="text-[11px] text-muted-foreground print:text-gray-600 mt-0.5">
               {subject || "Plateforme d'apprentissage des mathématiques"}
             </p>
           </div>

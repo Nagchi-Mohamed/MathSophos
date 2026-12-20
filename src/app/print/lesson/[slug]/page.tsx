@@ -45,7 +45,7 @@ export default async function PrintLessonPage({
 
         {/* Footer */}
         <div className="mt-12 pt-4 border-t border-gray-300 text-center text-sm text-gray-500 flex justify-between">
-          <span>MathSophos - Plateforme Éducative</span>
+          <span>NAGCHI MATH ACADEMY - Plateforme Éducative</span>
           <span>Page <span className="pageNumber"></span></span>
         </div>
       </div>

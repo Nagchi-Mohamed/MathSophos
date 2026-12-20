@@ -11,6 +11,7 @@ import { formatLevel, formatStream } from "@/utils/formatters"
 import { SeriesPdfDownloadButton } from "@/components/exercises/series-pdf-download-button"
 import { LessonContentRenderer } from "@/components/lessons/lesson-content-renderer"
 import { SeriesHeaderVideoButton } from "@/components/exercises/series-header-video-button"
+import { MathSophosIcon } from "@/components/ui/math-sophos-logo"
 
 interface PageProps {
   params: Promise<{
@@ -55,13 +56,9 @@ export default async function SeriesDetailsPage({ params }: PageProps) {
               <div className="flex-1">
                 {/* Logo et nom de l'app */}
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm">
-                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                    </svg>
-                  </div>
+                  <MathSophosIcon size={48} variant="app" className="rounded-xl shadow-md" />
                   <div>
-                    <div className="text-xl font-bold">MathSophos</div>
+                    <div className="text-xl font-black tracking-wide">NAGCHI MATH ACADEMY</div>
                     <div className="text-sm text-blue-100">Par {process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof:Mohamed Nagchi"}</div>
                   </div>
                 </div>

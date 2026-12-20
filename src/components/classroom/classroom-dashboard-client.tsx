@@ -98,7 +98,7 @@ export function ClassroomDashboardClient({ classrooms }: ClassroomDashboardClien
           <div className="space-y-3 sm:space-y-4 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[11px] sm:text-xs font-semibold tracking-wide uppercase">
               <MathSophosIcon size={16} />
-              <span>Plateforme Interactive MathSophos</span>
+              <span>Plateforme Interactive NAGCHI MATH ACADEMY</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">

@@ -1120,7 +1120,7 @@ function ZoomLikeConference({ isTeacher }: { isTeacher: boolean }) {
             <div className="flex items-center gap-3 text-xs text-zinc-300">
               <div className="flex items-center gap-2.5">
                 <MathSophosIcon size={26} />
-                <span className="font-extrabold text-sm text-white tracking-tight hidden sm:inline">MathSophos Direct</span>
+                <span className="font-extrabold text-sm text-white tracking-tight hidden sm:inline">NAGCHI MATH ACADEMY Direct</span>
                 <Badge className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold px-2 py-0.5 shadow-xs uppercase tracking-wider">
                   ● DIRECT HD
                 </Badge>

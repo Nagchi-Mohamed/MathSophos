@@ -28,13 +28,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!chapter) {
     return {
-      title: "Chapitre non trouvé | MathSophos",
+      title: "Chapitre non trouvé | NAGCHI MATH ACADEMY",
     }
   }
 
   const lessonName = chapter.lesson?.titleFr || "Leçon"
   return {
-    title: `${chapter.titleFr} | ${lessonName} | MathSophos`,
+    title: `${chapter.titleFr} | ${lessonName} | NAGCHI MATH ACADEMY`,
     description: `Chapitre ${chapter.chapterNumber}: ${chapter.titleFr} - ${chapter.lesson?.category || "Mathématiques"}`,
   }
 }

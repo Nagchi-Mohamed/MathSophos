@@ -35,11 +35,11 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "MathSophos - Plateforme Éducative Marocaine | Mathématiques",
-    template: "%s | MathSophos",
+    default: "NAGCHI MATH ACADEMY - Plateforme Éducative Marocaine | Mathématiques",
+    template: "%s | NAGCHI MATH ACADEMY",
   },
   description:
-    "La première plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université. Cours, exercices corrigés et assistance IA.",
+    "La plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université. Cours, exercices corrigés, fiches pédagogiques et assistance IA.",
   keywords: [
     "Mathématiques",
     "Maroc",
@@ -48,9 +48,10 @@ export const metadata: Metadata = {
     "Soutien scolaire",
     "IA",
     "Éducation",
-    "MathSophos",
+    "NAGCHI MATH ACADEMY",
+    "Nagchi Math",
   ],
-  authors: [{ name: "MathSophos Team" }],
+  authors: [{ name: "NAGCHI MATH ACADEMY" }],
   robots: {
     index: true,
     follow: true,
@@ -62,15 +63,24 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_MA",
     url: siteUrl,
-    title: "MathSophos - Plateforme Éducative Marocaine",
+    title: "NAGCHI MATH ACADEMY - Plateforme Éducative Marocaine",
     description:
       "Apprenez les mathématiques avec une approche moderne et interactive.",
-    siteName: "MathSophos",
+    siteName: "NAGCHI MATH ACADEMY",
+    images: [
+      {
+        url: "/images/nagchi-og.png",
+        width: 1200,
+        height: 630,
+        alt: "NAGCHI MATH ACADEMY",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "MathSophos - Plateforme Éducative Marocaine",
+    title: "NAGCHI MATH ACADEMY - Plateforme Éducative Marocaine",
     description: "Révolutionnez votre apprentissage des maths.",
+    images: ["/images/nagchi-og.png"],
   },
   verification: {
     google: "7XFOa_oGsf3lPZA1xbqFA6T3uDheLigUfEaQomxsvIo",
@@ -85,11 +95,11 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "MathSophos",
-    alternateName: ["Math Sophos", "MathSophos Platform"],
+    name: "NAGCHI MATH ACADEMY",
+    alternateName: ["Nagchi Math Academy", "Nagchi Math", "NMA"],
     url: siteUrl,
     description:
-      "La première plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université.",
+      "La plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université.",
     inLanguage: "fr-MA",
   };
 

@@ -143,7 +143,7 @@ ${summary.questions.map((q) => `- ${q}`).join("\n")}
 ${summary.highlights.map((h) => `- ${h}`).join("\n")}
 
 ---
-Généré automatiquement par l'Assistant IA MathSphere
+Généré automatiquement par l'Assistant IA NAGCHI MATH ACADEMY
     `.trim();
 
     const blob = new Blob([text], { type: "text/markdown" });

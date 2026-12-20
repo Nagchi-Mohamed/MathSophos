@@ -127,7 +127,7 @@ export default async function PrintExamPage({ params, searchParams }: PageProps)
       </div>
 
       <div className="mt-12 pt-6 border-t border-gray-300 text-center text-gray-500 text-sm flex justify-between items-center">
-        <span>MathSophos - Plateforme Éducative</span>
+        <span>NAGCHI MATH ACADEMY - Plateforme Éducative</span>
         <span>Bonne Chance !</span>
         <span>Page <span className="pageNumber"></span></span>
       </div>

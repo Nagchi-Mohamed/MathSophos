@@ -179,7 +179,7 @@ export function AiGeneratorModal({ open, onOpenChange, onGenerated, metadata }: 
         <DialogHeader className="p-5 pb-3 border-b bg-muted/20">
           <DialogTitle className="flex items-center gap-2 text-xl font-bold text-primary">
             <MathSophosAiBadge size="sm" animate={false} />
-            Assistant Fiche Pédagogique MathSophos
+            Assistant Fiche Pédagogique NAGCHI MATH ACADEMY
           </DialogTitle>
           <DialogDescription id="ai-generator-modal-description" className="text-xs text-muted-foreground mt-1">
             Uploadez un document source (PDF, Word, Image) ou saisissez vos instructions/code LaTeX. L'assistant transformera le tout au format officiel.

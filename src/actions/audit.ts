@@ -84,7 +84,7 @@ INSTRUCTIONS GÉNÉRALES:
 - Gardez une structure pédagogique claire.
 
 FORMAT DE SORTIE:
-Retournez UNIQUEMENT le contenu complet de la leçon mise à jour au format JSON strict (structure compatible avec MathSphere).
+Retournez UNIQUEMENT le contenu complet de la leçon mise à jour au format JSON strict (structure compatible avec NAGCHI MATH ACADEMY).
 Structure JSON attendue:
 {
   "title": "${lesson.titleFr}",

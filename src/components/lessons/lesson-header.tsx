@@ -102,11 +102,12 @@ export function LessonHeader({
         <div className={`flex items-center justify-between mb-6 pb-6 border-b-2 border-primary/20 ${isPrintView ? '' : 'print:mb-4 print:pb-4'}`}>
           <div className="flex items-center gap-4">
             <div className="shrink-0">
-              <MathSophosIcon size={36} />
+              <MathSophosIcon size={44} variant="emblem" />
             </div>
-            <div>
-              <h3 className={`text-2xl font-bold text-primary ${isPrintView ? '' : 'print:text-black'}`}>MathSophos</h3>
-              <p className={`text-sm text-muted-foreground ${isPrintView ? '' : 'print:text-gray-600'}`}>Plateforme d'apprentissage des mathématiques</p>
+            <div className="leading-none">
+              <h3 className={`text-xl font-black tracking-wider text-[#0f213e] dark:text-white ${isPrintView ? '' : 'print:text-[#0f213e]'}`}>NAGCHI</h3>
+              <p className="text-[10px] font-bold tracking-[0.18em] text-[#c89328] uppercase mt-0.5">MATH ACADEMY</p>
+              <p className={`text-xs text-muted-foreground mt-0.5 ${isPrintView ? '' : 'print:text-gray-600'}`}>Plateforme d&apos;apprentissage des mathématiques</p>
             </div>
           </div>
 

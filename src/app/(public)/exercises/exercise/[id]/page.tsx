@@ -17,13 +17,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   if (!exercise) {
     return {
-      title: "Exercice non trouvé | MathSophos",
+      title: "Exercice non trouvé | NAGCHI MATH ACADEMY",
     };
   }
 
   const preview = exercise.problemTextFr.substring(0, 100);
   return {
-    title: `Exercice | MathSophos`,
+    title: `Exercice | NAGCHI MATH ACADEMY`,
     description: preview,
   };
 }

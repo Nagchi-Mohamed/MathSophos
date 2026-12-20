@@ -77,7 +77,7 @@ export function NewTopicDialog() {
         <DialogHeader>
           <DialogTitle>Créer un nouveau sujet</DialogTitle>
           <DialogDescription>
-            Posez votre question à la communauté MathSophos
+            Posez votre question à la communauté NAGCHI MATH ACADEMY
           </DialogDescription>
         </DialogHeader>
 

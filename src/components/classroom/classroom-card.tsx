@@ -232,7 +232,7 @@ export function ClassroomCard({
                 Enseignant
               </p>
               <p className="text-sm font-bold text-foreground truncate">
-                {owner.name || "Professeur MathSophos"}
+                {owner.name || "Professeur NAGCHI MATH ACADEMY"}
               </p>
             </div>
           </div>

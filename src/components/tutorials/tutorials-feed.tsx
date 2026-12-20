@@ -276,7 +276,7 @@ function TutorialItem({ video, isActive }: { video: PlatformVideo; isActive: boo
       <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
         <div className="max-w-lg mx-auto w-full pr-16 space-y-2">
           <div className="flex items-center gap-2 mb-2">
-            <h3 className="font-bold text-lg drop-shadow-md">{video.title || "Tutoriel MathSophos"}</h3>
+            <h3 className="font-bold text-lg drop-shadow-md">{video.title || "Tutoriel NAGCHI MATH ACADEMY"}</h3>
           </div>
           {video.description && (
             <p className="text-sm text-white/90 line-clamp-2 drop-shadow-sm">
@@ -284,7 +284,7 @@ function TutorialItem({ video, isActive }: { video: PlatformVideo; isActive: boo
             </p>
           )}
           <div className="flex items-center gap-2 pt-2">
-            <p className="text-xs text-white/70 animate-pulse">♫ Son original - MathSophos</p>
+            <p className="text-xs text-white/70 animate-pulse">♫ Son original - NAGCHI MATH ACADEMY</p>
           </div>
         </div>
       </div>

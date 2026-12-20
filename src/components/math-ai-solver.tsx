@@ -242,7 +242,7 @@ export function MathAISolver({ context }: MathAISolverProps = {}) {
           <div className="shrink-0">
             <MathSophosIcon size={28} />
           </div>
-          MathSophos AI
+          NAGCHI MATH ACADEMY AI
         </CardTitle>
         <p className="text-muted-foreground mt-2">
           Résolvez vos problèmes mathématiques instantanément avec l'intelligence artificielle

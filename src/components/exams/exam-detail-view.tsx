@@ -278,7 +278,7 @@ export function ExamDetailView({ exam, relatedExams }: ExamDetailViewProps) {
                 <div>
                   <p className="text-xs uppercase tracking-widest font-semibold text-primary mb-1.5 flex items-center gap-1.5">
                     <FileText className="w-4 h-4" />
-                    Épreuve Officielle — MathSophos (Royaume du Maroc)
+                    Épreuve Officielle — NAGCHI MATH ACADEMY (Royaume du Maroc)
                   </p>
                   <h1 className="text-2xl md:text-4xl font-extrabold font-serif tracking-tight">
                     {metadata.streamName && metadata.lessonName

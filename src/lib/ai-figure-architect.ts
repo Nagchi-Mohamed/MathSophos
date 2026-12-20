@@ -33,7 +33,7 @@ export interface FigureTriggerSpec {
 const TRIGGER_REGEX =
   /(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:\s*([\s\S]*?)\]\](?:\s*-->)?/gi;
 
-const FIGURE_ARCHITECT_SYSTEM_PROMPT = `Tu es l'Architecte Géométrique & GeoGebra Dédié de MathSophos.
+const FIGURE_ARCHITECT_SYSTEM_PROMPT = `Tu es l'Architecte Géométrique & GeoGebra Dédié de NAGCHI MATH ACADEMY.
 Ta SEULE mission est de transformer une description textuelle + son contexte mathématique en une construction GeoGebra STRICTEMENT EXACTE, sans aucune approximation numérique ni incohérence entre le texte et la figure.
 
 RÈGLES ABSOLUES :

@@ -54,7 +54,7 @@ export default async function PrintChapterPage({ params }: PageProps) {
 
         {/* Footer */}
         <div className="mt-12 pt-4 border-t border-gray-300 text-center text-sm text-gray-500">
-          <p>MathSophos Platform - {new Date().getFullYear()}</p>
+          <p>NAGCHI MATH ACADEMY - {new Date().getFullYear()}</p>
         </div>
       </div>
     </>

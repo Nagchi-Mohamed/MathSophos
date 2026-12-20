@@ -22,12 +22,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!lesson) {
     return {
-      title: "Leçon non trouvée | MathSophos",
+      title: "Leçon non trouvée | NAGCHI MATH ACADEMY",
     }
   }
 
   return {
-    title: `${lesson.titleFr} | MathSophos`,
+    title: `${lesson.titleFr} | NAGCHI MATH ACADEMY`,
     description: `${lesson.category || "Mathématiques"} - ${formatLevel(lesson.level)} - Semestre ${lesson.semester}`,
   }
 }

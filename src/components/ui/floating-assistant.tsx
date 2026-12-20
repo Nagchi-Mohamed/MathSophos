@@ -335,7 +335,7 @@ export function FloatingAssistant({ pageType, entityId, entityTitle }: FloatingA
                 <Button
                   size="lg"
                   className="rounded-full shadow-lg bg-primary hover:bg-primary/90 h-14 w-14"
-                  title="Assistant MathSophos AI"
+                  title="Assistant NAGCHI MATH ACADEMY AI"
                 >
                   <MessageCircle className="w-6 h-6" />
                 </Button>
@@ -344,7 +344,7 @@ export function FloatingAssistant({ pageType, entityId, entityTitle }: FloatingA
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
                     <MessageCircle className="w-5 h-5" />
-                    Assistant MathSophos AI
+                    Assistant NAGCHI MATH ACADEMY AI
                   </DialogTitle>
                 </DialogHeader>
                 <div className="mt-4">

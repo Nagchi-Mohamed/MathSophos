@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { NextRequest, NextResponse } from "next/server"
 import puppeteer from "puppeteer-core"
 
@@ -17,7 +19,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { content, title = "MathSophos Solution" } = await req.json()
+    const { content, title = "NAGCHI MATH ACADEMY Solution" } = await req.json()
     console.log("Content length:", content?.length)
 
     if (!content) {
@@ -264,13 +266,19 @@ export async function POST(req: NextRequest) {
         <div class="header-container">
           <div class="header-top">
             <div class="header-left">
-              <div class="logo-box">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
+              <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                ${(() => {
+                  try {
+                    const iconPath = path.join(process.cwd(), "public", "images", "nagchi-emblem.png");
+                    if (fs.existsSync(iconPath)) {
+                      return `<img src="data:image/png;base64,${fs.readFileSync(iconPath).toString("base64")}" width="42" height="42" alt="NAGCHI MATH ACADEMY" style="display:block;width:42px;height:42px;object-fit:contain;" />`;
+                    }
+                  } catch {}
+                  return `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>`;
+                })()}
               </div>
               <div class="branding">
-                <h3>MathSophos</h3>
+                <h3 style="color:#0f213e;font-weight:900;letter-spacing:0.06em;">NAGCHI MATH ACADEMY</h3>
                 <p>Plateforme d'apprentissage des mathématiques</p>
               </div>
             </div>

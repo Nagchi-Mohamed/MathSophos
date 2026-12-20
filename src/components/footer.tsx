@@ -36,11 +36,16 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="transition-transform duration-200 hover:scale-105">
-                <MathSophosIcon size={40} />
+                <MathSophosIcon size={44} variant="emblem" />
               </div>
-              <span className="notranslate font-black text-xl tracking-tight text-blue-500 dark:text-blue-400">
-                Math<span className="text-foreground">Sophos</span>
-              </span>
+              <div className="notranslate flex flex-col leading-none">
+                <span className="font-black text-xl tracking-wider text-[#0f213e] dark:text-white">
+                  NAGCHI
+                </span>
+                <span className="text-[10px] font-bold tracking-[0.2em] text-[#d4a032] dark:text-[#e5b64d] uppercase mt-0.5">
+                  Math Academy
+                </span>
+              </div>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
               Plateforme éducative gratuite en mathématiques, conçue pour les élèves
@@ -114,7 +119,7 @@ export function Footer() {
       <div className="border-t border-border/50">
         <div className="container py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} MathSophos. Tous droits réservés.
+            © {new Date().getFullYear()} NAGCHI MATH ACADEMY. Tous droits réservés.
           </p>
           <p className="text-xs text-muted-foreground flex items-center gap-1">
             Fait avec <Heart className="h-3 w-3 text-rose-500 fill-rose-500" /> pour les élèves du Maroc et du monde entier

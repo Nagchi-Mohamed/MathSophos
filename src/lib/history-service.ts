@@ -120,7 +120,7 @@ export class HistoryService {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `mathsophos_historique_${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `nagchi_math_academy_historique_${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     URL.revokeObjectURL(url);

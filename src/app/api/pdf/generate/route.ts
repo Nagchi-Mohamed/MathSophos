@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
 
     if (type === 'custom' || type === 'solver') {
       // Playground Mode & AI Solver
-      title = paramTitle || (type === 'solver' ? "Solution MathSophos" : "Custom Document");
+      title = paramTitle || (type === 'solver' ? "Solution NAGCHI MATH ACADEMY" : "Custom Document");
       const processedContent = await processMarkdownForPdf(rawContent || "");
 
       // Default meta for solver if not provided

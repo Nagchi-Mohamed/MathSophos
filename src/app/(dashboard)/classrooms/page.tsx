@@ -3,8 +3,8 @@ import { ClassroomDashboardClient } from "@/components/classroom/classroom-dashb
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Espace Classes & Direct | MathSophos",
-  description: "Gérez vos classes, participez aux visioconférences en direct et échangez des cours et devoirs sur MathSophos.",
+  title: "Espace Classes & Direct | NAGCHI MATH ACADEMY",
+  description: "Gérez vos classes, participez aux visioconférences en direct et échangez des cours et devoirs sur NAGCHI MATH ACADEMY.",
 };
 
 export default async function ClassroomPage() {

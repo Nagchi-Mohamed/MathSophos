@@ -142,7 +142,7 @@ export function BatchReviewLessonsDialog({
   // Helper to generate full report text for copying
   const handleCopyReport = useCallback(() => {
     const lines: string[] = [];
-    lines.push(`=== RAPPORT DE RÉVISION IA (MATHSPHERE) ===`);
+    lines.push(`=== RAPPORT DE RÉVISION IA (NAGCHI MATH ACADEMY) ===`);
     lines.push(`Date : ${new Date().toLocaleString("fr-FR")}`);
     lines.push(`Portée : ${getScopeSummaryLabel()}`);
     lines.push(`-------------------------------------------`);

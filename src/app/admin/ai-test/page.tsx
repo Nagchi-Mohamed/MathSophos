@@ -36,7 +36,7 @@ export default function AITestPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-purple-600" />
-            Test de l'IA MathSophos
+            Test de l'IA NAGCHI MATH ACADEMY
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

@@ -46,7 +46,7 @@ export default function Home() {
               <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white drop-shadow-lg" style={{
                 textShadow: '0 2px 10px rgba(0,0,0,0.2)'
               }}>
-                Maîtrisez les Maths avec MathSophos
+                Maîtrisez les Maths avec NAGCHI MATH ACADEMY
               </h1>
             </motion.div>
 
@@ -104,7 +104,7 @@ export default function Home() {
         </div>
       </section >
 
-      {/* MathSophos AI Section */}
+      {/* NAGCHI MATH ACADEMY AI Section */}
       <section className="py-20 relative overflow-hidden" style={{
         background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%)'
       }}>
@@ -125,7 +125,7 @@ export default function Home() {
                 <span className="text-sm font-medium text-blue-600 dark:text-blue-400">Nouveau</span>
               </div>
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-                Essayez MathSophos AI
+                Essayez NAGCHI MATH ACADEMY AI
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
                 Résolvez vos problèmes mathématiques instantanément. Tapez, téléchargez ou photographiez votre problème.
@@ -167,7 +167,7 @@ export default function Home() {
       < section className="py-20 bg-muted/30" >
         <div className="container px-4 md:px-6">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold tracking-tight mb-4">Pourquoi choisir MathSophos ?</h2>
+            <h2 className="text-3xl font-bold tracking-tight mb-4">Pourquoi choisir NAGCHI MATH ACADEMY ?</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Une approche pédagogique moderne combinant excellence académique et puissance de l'intelligence artificielle.
             </p>
@@ -324,7 +324,7 @@ export default function Home() {
         <div className="container px-4 md:px-6 text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">Prêt à exceller en maths ?</h2>
           <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto font-light">
-            Rejoignez des milliers d'élèves marocains qui utilisent MathSophos pour réussir leurs examens.
+            Rejoignez des milliers d'élèves marocains qui utilisent NAGCHI MATH ACADEMY pour réussir leurs examens.
           </p>
           <Link href="/register">
             <Button size="lg" variant="secondary" className="text-lg px-8 py-6 h-auto shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all bg-white text-primary hover:bg-gray-50 border-none">

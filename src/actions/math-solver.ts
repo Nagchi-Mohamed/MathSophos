@@ -76,7 +76,7 @@ export async function solveMathProblemFromText(
     ? `CONTEXTE ACTUEL KNOWLEDGE: L'élève consulte la page "${context.pageType}" intitulée "${context.entityTitle || 'Inconnu'}". Utilise ce contexte pour adapter ta réponse si pertinent (ex: utiliser des notions liées au chapitre).`
     : "";
 
-  const prompt = `Tu es MathSophos AI, un assistant mathématique pour les élèves marocains.
+  const prompt = `Tu es NAGCHI MATH ACADEMY AI, un assistant mathématique pour les élèves marocains.
 ${contextPrompt}
 
 Problème à résoudre :
@@ -180,7 +180,7 @@ export async function solveMathProblemFromImage(
     return { error: aiCheck.error }
   }
 
-  const textPrompt = `Tu es MathSophos AI, un assistant mathématique pour les élèves marocains.
+  const textPrompt = `Tu es NAGCHI MATH ACADEMY AI, un assistant mathématique pour les élèves marocains.
 
 Analyse l'image et résous le problème.
 
@@ -282,7 +282,7 @@ export async function solveMathProblemFromPDF(
           }
 
           // Use the text solver with extracted content
-          const prompt = `Tu es MathSophos AI, un assistant mathématique pour les élèves marocains.
+          const prompt = `Tu es NAGCHI MATH ACADEMY AI, un assistant mathématique pour les élèves marocains.
 
 Texte du PDF :
 ${extractedText}

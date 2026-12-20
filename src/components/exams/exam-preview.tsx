@@ -12,6 +12,7 @@ import { ArrowLeft, Download, Printer, RefreshCw, Save, Loader2, Edit2, Check } 
 import { LatexRenderer } from "@/components/latex-renderer"
 import { toast } from "sonner"
 import MarkdownRenderer from "@/components/markdown-renderer"
+import { MathSophosIcon } from "@/components/ui/math-sophos-logo"
 
 interface ExamPreviewProps {
   exam: GeneratedExam
@@ -124,13 +125,9 @@ export function ExamPreview({ exam: initialExam, onBack, onSave, isSaving = fals
               {/* Platform and Professor Info */}
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10">
-                    <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                    </svg>
-                  </div>
+                  <MathSophosIcon size={48} variant="emblem" />
                   <div>
-                    <div className="text-xl font-bold text-foreground">MathSophos</div>
+                    <div className="text-xl font-black tracking-wide text-foreground">NAGCHI MATH ACADEMY</div>
                     <div className="text-sm text-muted-foreground">
                       {process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof:Mohamed Nagchi"}
                     </div>
@@ -316,7 +313,7 @@ export function ExamPreview({ exam: initialExam, onBack, onSave, isSaving = fals
             {/* Footer */}
             <div className="mt-12 pt-6 border-t-2 border-border text-center text-sm text-muted-foreground space-y-1">
               <p className="font-semibold text-foreground">🍀 Bonne chance! — تمنياتنا بالتوفيق</p>
-              <p className="text-xs opacity-70">MathSophos — Plateforme d'éducation mathématique gratuite pour tous les étudiants</p>
+              <p className="text-xs opacity-70">NAGCHI MATH ACADEMY — Plateforme d'éducation mathématique gratuite pour tous les étudiants</p>
             </div>
           </div>
         </div>

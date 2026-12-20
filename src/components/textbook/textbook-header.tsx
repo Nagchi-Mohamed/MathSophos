@@ -48,8 +48,8 @@ export function TextbookHeader({ lesson }: TextbookHeaderProps) {
         : "mb-10 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-8 md:p-10 shadow-xl relative overflow-hidden break-inside-avoid"
       }>
         {/* Subtle Watermark Logo */}
-        <div className="absolute -right-8 -bottom-8 opacity-10 pointer-events-none">
-          <MathSophosIcon size={240} className="text-white" />
+        <div className="absolute -right-8 -bottom-8 opacity-15 pointer-events-none">
+          <MathSophosIcon size={240} variant="emblem" />
         </div>
 
         {/* Academic Meta Top Bar & Action Button */}

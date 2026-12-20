@@ -1,5 +1,5 @@
 /**
- * MathSophos Structured Textbook Schema (v2)
+ * NAGCHI MATH ACADEMY Structured Textbook Schema (v2)
  * Pure TypeScript definitions for textbook rendering and AI structured output.
  */
 

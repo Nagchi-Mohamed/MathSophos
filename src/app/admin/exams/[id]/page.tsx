@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import Link from "next/link"
 import { ArrowLeft, Download, FileText, GraduationCap, Edit } from "lucide-react"
 import { ExerciseContentRenderer } from "@/components/exercises/exercise-content-renderer"
+import { MathSophosIcon } from "@/components/ui/math-sophos-logo"
 import { formatLevel, formatStream } from "@/utils/formatters"
 import { ExamPdfDownloadButton } from "@/components/exams/exam-pdf-download-button"
 import { ExamHeaderVideoButton } from "@/components/exams/exam-header-video-button"
@@ -80,11 +81,9 @@ export default async function AdminExamDetailPage({ params }: PageProps) {
         {/* Top Section - Branding & Professor */}
         <div className="flex items-center justify-between mb-6 pb-6 border-b-2 border-primary/20">
           <div className="flex items-center gap-4">
-            <div className="bg-primary text-primary-foreground p-3 rounded-lg shadow-md">
-              <FileText className="w-8 h-8" />
-            </div>
+            <MathSophosIcon size={48} variant="emblem" />
             <div>
-              <h3 className="text-2xl font-bold text-primary">MathSophos</h3>
+              <h3 className="text-2xl font-black tracking-wide text-[#0f213e] dark:text-white">NAGCHI MATH ACADEMY</h3>
               <p className="text-sm text-muted-foreground">Plateforme d'apprentissage des mathématiques</p>
             </div>
           </div>

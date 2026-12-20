@@ -15,7 +15,7 @@ export default async function ForumPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Forum d'Entraide</h1>
           <p className="text-muted-foreground">
-            Posez vos questions et échangez avec la communauté MathSophos.
+            Posez vos questions et échangez avec la communauté NAGCHI MATH ACADEMY.
           </p>
         </div>
         <div className="w-full sm:w-auto">
