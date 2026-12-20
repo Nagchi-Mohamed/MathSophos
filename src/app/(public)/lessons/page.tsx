@@ -263,6 +263,18 @@ export default async function LessonsPage({ searchParams }: PageProps) {
             {cycle === "SUPERIEUR" && !streamId && (
               <div className="animate-in fade-in slide-in-from-right-4 duration-300">
                 <Breadcrumbs items={[{ label: <T k="nav.home" fallback="Accueil" />, href: "/lessons" }, { label: <T k="cycles.SUPERIEUR" fallback="Supérieur" /> }]} />
+                <div className="mb-8 p-5 rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/60 via-slate-900 to-purple-950/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1">Nouveau Portail Universitaire</p>
+                    <h2 className="text-lg font-serif font-bold text-white">Explorez la Bibliothèque Supérieur (Dictionnaire FR/EN, Formulaires, TD Builder)</h2>
+                    <p className="text-xs text-slate-300 mt-0.5">Accès direct aux cours complets, ~300 exercices corrigés, mode Juste un exo et contre-exemples célèbres.</p>
+                  </div>
+                  <Link href="/superieur" className="shrink-0">
+                    <Button className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold gap-1.5">
+                      Ouvrir le Portail <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </div>
                 <h1 className="text-3xl font-bold mb-8"><T k="pages.common.chooseStream" fallback="Choisissez votre filière" /></h1>
 
                 {dynamicStreams.length > 0 ? (

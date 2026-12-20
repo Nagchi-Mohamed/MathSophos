@@ -242,6 +242,18 @@ export default async function ExercisesPage({ searchParams }: PageProps) {
             {cycle === "SUPERIEUR" && !streamId && (
               <div className="animate-in fade-in slide-in-from-right-4 duration-300">
                 <Breadcrumbs items={[{ label: <T k="nav.home" fallback="Accueil" />, href: "/exercises" }, { label: <T k="cycles.SUPERIEUR" fallback="Supérieur" /> }]} />
+                <div className="mb-8 p-5 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/50 via-slate-900 to-indigo-950/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1">Nouveau — Style BibMath+</p>
+                    <h2 className="text-lg font-serif font-bold text-white">Mode « Juste un exo » &amp; Générateur de Feuille de TD (LaTeX / PDF)</h2>
+                    <p className="text-xs text-slate-300 mt-0.5">Accédez directement aux ~300 exercices corrigés du Supérieur sans détours.</p>
+                  </div>
+                  <Link href="/superieur?tab=exercices" className="shrink-0">
+                    <Button className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold gap-1.5">
+                      Ouvrir TD &amp; Exos <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </div>
                 <h1 className="text-3xl font-bold mb-8"><T k="pages.common.chooseStream" fallback="Choisissez votre filière" /></h1>
                 {dynamicStreams.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

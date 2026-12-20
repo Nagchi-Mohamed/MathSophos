@@ -69,6 +69,12 @@ const NAV_ITEMS: NavItem[] = [
     description: "Contrôles & épreuves",
   },
   {
+    href: "/superieur",
+    label: "Supérieur",
+    icon: <ExamIcon className="h-4 w-4 text-amber-400" />,
+    description: "CPGE, Licence & Dico",
+  },
+  {
     href: "/classrooms",
     label: "Classroom",
     icon: <Monitor className="h-4 w-4" />,
@@ -109,7 +115,7 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
     <Link
       href={item.href}
       className={cn(
-        "relative text-sm font-medium transition-all duration-200 px-1 py-1 group",
+        "relative text-[13px] xl:text-sm font-medium transition-all duration-200 px-1 py-1 group whitespace-nowrap",
         isActive ? "text-primary" : "text-foreground/65 hover:text-foreground",
       )}
     >

@@ -294,7 +294,7 @@ export default function Home() {
                 hover: "group-hover:bg-indigo-600"
               }
             ].map((item, index) => (
-              <Link key={index} href={`/lessons?cycle=${item.level}`}>
+              <Link key={index} href={item.level === "SUPERIEUR" ? "/superieur" : `/lessons?cycle=${item.level}`}>
                 <Card className="group hover:border-primary transition-all cursor-pointer h-full hover:shadow-lg hover:-translate-y-1 duration-300">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-3">

@@ -240,6 +240,18 @@ export default async function ExamsControlsPage({ searchParams }: PageProps) {
             {cycle === "SUPERIEUR" && !streamId && (
               <div className="animate-in fade-in slide-in-from-right-4 duration-300">
                 <Breadcrumbs items={[{ label: "Accueil", href: "/exams-controls" }, { label: "Supérieur" }]} />
+                <div className="mb-8 p-5 rounded-2xl border border-rose-500/30 bg-gradient-to-r from-rose-950/50 via-slate-900 to-indigo-950/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1">Annales CNC • Partiels • DS</p>
+                    <h2 className="text-lg font-serif font-bold text-white">Accès direct à toutes les annales &amp; corrigés du Supérieur</h2>
+                    <p className="text-xs text-slate-300 mt-0.5">MPSI, MP (CNC), MIP et Licence SMA — plus les contre-exemples et fiches méthode.</p>
+                  </div>
+                  <Link href="/superieur?tab=annales" className="shrink-0">
+                    <Button className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold gap-1.5">
+                      Voir les annales <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </div>
                 <h1 className="text-3xl font-bold mb-8">Choisissez votre filière</h1>
                 {dynamicStreams.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
