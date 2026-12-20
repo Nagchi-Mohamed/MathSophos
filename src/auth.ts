@@ -9,12 +9,29 @@ import bcrypt from "bcryptjs"
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "mathsophos_secret_key_2026_super_secure",
   adapter: PrismaAdapter(prisma) as any,
-  session: { strategy: "jwt" },
+  session: {
+    strategy: "jwt",
+    maxAge: 60 * 60 * 24 * 30, // Keep users signed in for 30 days
+    updateAge: 60 * 60 * 24,   // Refresh session token daily
+  },
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    async signIn({ account, profile }) {
+      if (account?.provider === "google") {
+        // Only permit auto-linking when Google has verified email ownership
+        return (profile as { email_verified?: boolean } | undefined)?.email_verified !== false
+      }
+      return true
+    },
+  },
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID || process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.AUTH_GOOGLE_SECRET || process.env.GOOGLE_CLIENT_SECRET,
+      // Automatically link returning Gmail logins to existing email/password accounts
+      // (guarded by the email_verified check above)
+      allowDangerousEmailAccountLinking: true,
     }),
     Credentials({
       credentials: {
@@ -28,7 +45,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new Error("MISSING_CREDENTIALS")
         }
 
-        const email = credentials.email as string
+        const rawEmail = (credentials.email as string).trim()
+        const email = rawEmail.toLowerCase()
         const password = credentials.password as string
 
         // Check if this is the default admin account
@@ -37,9 +55,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         try {
           let user = await prisma.user.findUnique({
             where: {
-              email: email,
+              email: rawEmail,
             },
           })
+
+          // Phones often auto-capitalize the first letter of an email address
+          if (!user && rawEmail !== email) {
+            user = await prisma.user.findUnique({
+              where: { email },
+            })
+          }
+          if (!user) {
+            user = await prisma.user.findFirst({
+              where: {
+                email: {
+                  equals: rawEmail,
+                  mode: "insensitive",
+                },
+              },
+            })
+          }
 
           // If user doesn't exist and this is the default admin, create them
           if (!user && isDefaultAdmin) {
