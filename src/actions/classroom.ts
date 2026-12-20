@@ -202,7 +202,12 @@ export async function joinClassroom(code: string) {
   }
 
   const classroom = await db.classroom.findFirst({
-    where: { code: { equals: cleanCode, mode: "insensitive" } },
+    where: {
+      OR: [
+        { code: { equals: cleanCode, mode: "insensitive" } },
+        { id: cleanCode },
+      ],
+    },
   });
 
   if (!classroom) {
@@ -316,6 +321,79 @@ export async function getClassroom(id: string) {
   }
 
   return { ...classroom, currentUserRole: membership.role };
+}
+
+export async function getClassroomPublicPreview(idOrCode: string) {
+  const clean = idOrCode.trim();
+  if (!clean) return null;
+
+  const classroom = await db.classroom.findFirst({
+    where: {
+      OR: [
+        { id: clean },
+        { code: { equals: clean, mode: "insensitive" } },
+      ],
+    },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      section: true,
+      subject: true,
+      code: true,
+      isActive: true,
+      ownerId: true,
+      owner: {
+        select: { name: true, image: true },
+      },
+      _count: {
+        select: { members: true },
+      },
+    },
+  });
+
+  if (!classroom) return null;
+
+  const session = await auth();
+  let isMember = false;
+  let currentUserRole: string | null = null;
+
+  if (session?.user?.id) {
+    const membership = await db.classroomMember.findUnique({
+      where: {
+        userId_classroomId: {
+          userId: session.user.id,
+          classroomId: classroom.id,
+        },
+      },
+      select: { role: true },
+    });
+    if (membership) {
+      isMember = true;
+      currentUserRole =
+        membership.role === "TEACHER" || classroom.ownerId === session.user.id
+          ? "TEACHER"
+          : membership.role;
+    } else if (classroom.ownerId === session.user.id) {
+      isMember = true;
+      currentUserRole = "TEACHER";
+    }
+  }
+
+  return {
+    id: classroom.id,
+    name: classroom.name,
+    description: classroom.description,
+    section: classroom.section,
+    subject: classroom.subject,
+    code: classroom.code,
+    isActive: classroom.isActive,
+    owner: classroom.owner,
+    memberCount: classroom._count.members,
+    isMember,
+    currentUserRole,
+    isAuthenticated: !!session?.user?.id,
+  };
 }
 
 export async function createAnnouncement(classroomId: string, content: string) {

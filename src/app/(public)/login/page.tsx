@@ -1,5 +1,6 @@
 "use client"
 
+import { Suspense } from "react"
 import { LoginForm } from "@/components/auth/login-form"
 import { useTheme } from "@/components/theme-provider"
 
@@ -12,7 +13,6 @@ export default function LoginPage() {
         ? 'linear-gradient(135deg, rgba(26, 32, 39, 0.95) 0%, rgba(18, 18, 18, 0.98) 100%)'
         : 'linear-gradient(135deg, rgba(245, 247, 250, 0.95) 0%, rgba(255, 255, 255, 0.95) 100%)'
     }}>
-      {/* Decorative Elements */}
       <div
         className="absolute -top-[100px] -right-[100px] w-[300px] h-[300px] rounded-full opacity-10 pointer-events-none"
         style={{ background: 'rgb(var(--primary))' }}
@@ -23,9 +23,10 @@ export default function LoginPage() {
       />
 
       <div className="relative z-10 w-full max-w-[400px]">
-        <LoginForm />
+        <Suspense fallback={<div className="text-center text-sm text-muted-foreground">Chargement...</div>}>
+          <LoginForm />
+        </Suspense>
       </div>
     </div>
   )
 }
-

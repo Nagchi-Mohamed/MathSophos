@@ -163,7 +163,7 @@ export function NewTopicDialog() {
                 Annuler
               </Button>
               <Button asChild>
-                <Link href="/auth/login">Se connecter</Link>
+                <Link href="/login?callbackUrl=/forum">Se connecter</Link>
               </Button>
             </div>
           </div>

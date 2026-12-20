@@ -1,6 +1,8 @@
 "use client";
 
 import { useTransition, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,10 +13,18 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 export function CreateClassroomDialog() {
+  const router = useRouter();
+  const { data: session } = useSession();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   async function onSubmit(formData: FormData) {
+    if (!session?.user?.id) {
+      toast.info("Connectez-vous pour créer et gérer votre propre classe.");
+      router.push("/login?callbackUrl=/classrooms");
+      return;
+    }
+
     const name = formData.get("name") as string;
     const section = formData.get("section") as string;
     const subject = formData.get("subject") as string;
@@ -22,7 +32,7 @@ export function CreateClassroomDialog() {
 
     startTransition(async () => {
       try {
-        await createClassroom({
+        const created = await createClassroom({
           name,
           section,
           subject,
@@ -30,8 +40,10 @@ export function CreateClassroomDialog() {
         });
         toast.success("Classe créée avec succès !");
         setOpen(false);
+        router.push(`/classrooms/${created.id}`);
+        router.refresh();
       } catch (error) {
-        toast.error("Une erreur est survenue");
+        toast.error(error instanceof Error ? error.message : "Une erreur est survenue");
         console.error(error);
       }
     });
@@ -49,9 +61,26 @@ export function CreateClassroomDialog() {
         <DialogHeader>
           <DialogTitle>Créer une classe</DialogTitle>
           <DialogDescription>
-            Créez une nouvelle classe pour interagir avec vos élèves.
+            {session?.user?.id
+              ? "Créez une nouvelle classe pour interagir avec vos élèves."
+              : "La création d'une classe nécessite un compte gratuit. Rejoindre un cours par lien ou code reste possible sans inscription."}
           </DialogDescription>
         </DialogHeader>
+        {!session?.user?.id ? (
+          <DialogFooter className="gap-2 sm:justify-end pt-2">
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Annuler
+            </Button>
+            <Button
+              onClick={() => {
+                setOpen(false);
+                router.push("/login?callbackUrl=/classrooms");
+              }}
+            >
+              Se connecter
+            </Button>
+          </DialogFooter>
+        ) : (
         <form action={onSubmit}>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
@@ -106,6 +135,7 @@ export function CreateClassroomDialog() {
             </Button>
           </DialogFooter>
         </form>
+        )}
       </DialogContent>
     </Dialog>
   );

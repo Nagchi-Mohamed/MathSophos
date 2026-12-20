@@ -89,8 +89,7 @@ function getDifficultyTier(index: number, total: number): { label: string; color
 }
 
 export function SeriesExercisesView({ series, isAdmin }: SeriesViewProps) {
-  const { data: session } = useSession();
-  const canDownloadPdf = isAdmin || Boolean(session?.user?.role && canDownloadTeacherPdf(session.user.role));
+  const canDownloadPdf = true;
   const [paperMode, setPaperMode] = useState(false);
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});

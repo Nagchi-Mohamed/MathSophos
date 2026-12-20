@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { signIn } from "next-auth/react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -11,8 +11,17 @@ import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react"
 import { MathSophosCircleLogo } from "@/components/ui/math-sophos-logo"
 import { useTheme } from "@/components/theme-provider"
 
+function getSafeCallbackUrl(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return "/lessons"
+  }
+  return raw
+}
+
 export function LoginForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"))
   const { isDark } = useTheme()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -26,25 +35,20 @@ export function LoginForm() {
 
     try {
       setIsLoading(true)
-      console.log("Attempting sign in...")
       const result = await signIn("credentials", {
         email,
         password,
         redirect: false,
       })
-      console.log("Sign in result:", result)
 
       if (result?.error) {
-        console.error("Sign in error:", result.error)
-        setError("Invalid email or password")
+        setError("Email ou mot de passe incorrect.")
       } else {
-        console.log("Sign in success, redirecting...")
-        router.push("/lessons")
+        router.push(callbackUrl)
         router.refresh()
       }
-    } catch (err) {
-      console.error("Sign in exception:", err)
-      setError("An error occurred")
+    } catch {
+      setError("Une erreur est survenue. Veuillez réessayer.")
     } finally {
       setIsLoading(false)
     }
@@ -153,7 +157,7 @@ export function LoginForm() {
               </span>
             </div>
           </div>
-          <Button variant="outline" className="w-full rounded-xl hover:bg-background/50" onClick={() => signIn("google")}>
+          <Button variant="outline" className="w-full rounded-xl hover:bg-background/50" onClick={() => signIn("google", { callbackUrl })}>
             <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
               <path
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"

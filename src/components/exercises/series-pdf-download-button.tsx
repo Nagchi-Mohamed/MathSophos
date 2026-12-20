@@ -31,17 +31,12 @@ export function SeriesPdfDownloadButton({
   variant = "secondary",
   size = "default",
 }: SeriesPdfDownloadButtonProps) {
-  const { data: session } = useSession()
   const [open, setOpen] = useState(false)
   const [options, setOptions] = useState({
     exercises: true,
     hints: true,
     solutions: true,
   })
-
-  if (!session?.user || !canDownloadTeacherPdf(session.user.role)) {
-    return null
-  }
 
   const formattedLevel = level ? formatLevel(level) : ""
   const formattedStream = stream && stream !== "NONE" ? (formatStream(stream) || "") : ""

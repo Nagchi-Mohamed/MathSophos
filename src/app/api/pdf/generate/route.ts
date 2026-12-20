@@ -27,10 +27,15 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     console.log("[PDF API] Request payload:", { type: body.type, id: body.id, title: body.title });
 
-    // Authorization check
-    // 1. Solver/Custom types are allowed for all authenticated users (or even public if needed)
-    // 2. Database resources (Exam/Lesson/Series/Chapter) are allowed for Teacher+ (Teacher/Moderator/Editor/Admin)
-    const isPublicType = body.type === 'solver' || body.type === 'custom';
+    // All published educational resources (lessons, chapters, series, exams) and solver/custom PDFs
+    // are openly downloadable by visitors, students, and teachers alike.
+    const isPublicType =
+      body.type === 'solver' ||
+      body.type === 'custom' ||
+      body.type === 'lesson' ||
+      body.type === 'chapter' ||
+      body.type === 'series' ||
+      body.type === 'exam';
 
     if (!isPublicType && (!session?.user || !canDownloadTeacherPdf(session.user.role))) {
       console.warn("[PDF API] Unauthorized access attempt to restricted resource", session?.user?.email);

@@ -1,21 +1,14 @@
-import { getUserFiches } from "@/actions/fiches";
+import { getPublicFiches, getUserFiches } from "@/actions/fiches";
 import { auth } from "@/auth";
-import { redirect } from "next/navigation";
 import { FichesList } from "@/components/fiches/fiches-list";
 import { FicheSearchFilters } from "@/components/fiches/fiche-search-filters";
 
+export const dynamic = "force-dynamic";
+
 export default async function TeacherFichesPage() {
   const session = await auth();
-
-  // Require authentication
-  if (!session) redirect("/auth/login");
-
-  // Only TEACHER, EDITOR, and ADMIN can access
-  if (!["TEACHER", "EDITOR", "ADMIN"].includes(session.user.role)) {
-    redirect("/");
-  }
-
-  const fiches = await getUserFiches();
+  const isAdmin = session?.user?.role === "ADMIN";
+  const fiches = session?.user?.id ? await getUserFiches() : await getPublicFiches();
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -24,9 +17,10 @@ export default async function TeacherFichesPage() {
       <div className="container pb-20">
         <FichesList
           initialFiches={fiches}
-          isAdmin={session.user.role === "ADMIN"}
+          isAdmin={isAdmin}
+          isPublicView={!isAdmin}
           basePath="/teacher/fiches"
-          showCreateButton={session.user.role === "ADMIN"}
+          showCreateButton={isAdmin}
         />
       </div>
     </div>

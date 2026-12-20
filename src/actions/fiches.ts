@@ -311,18 +311,16 @@ export async function getUserFiches() {
       return JSON.parse(JSON.stringify(list));
     }
 
-    if (user.role === "TEACHER") {
-      const list = await prisma.pedagogicalSheet.findMany({
-        where: {
-          OR: [{ userId: session.user.id }, { isPublic: true }],
-        },
-        orderBy: { createdAt: "desc" },
-        include: { user: { select: { name: true, email: true, role: true } } },
-      });
-      return JSON.parse(JSON.stringify(list));
-    }
-
-    return [];
+    // Both students and teachers see all public fiches (+ any sheet they own)
+    const list = await prisma.pedagogicalSheet.findMany({
+      where: {
+        OR: [{ userId: session.user.id }, { isPublic: true }],
+        gradeLevel: { not: EducationalLevel.UNIVERSITY },
+      },
+      orderBy: [{ gradeLevel: "asc" }, { semester: "asc" }, { createdAt: "asc" }],
+      include: { user: { select: { name: true, email: true, role: true } } },
+    });
+    return JSON.parse(JSON.stringify(list));
   } catch (error) {
     console.error("[getUserFiches Error]:", error);
     return [];

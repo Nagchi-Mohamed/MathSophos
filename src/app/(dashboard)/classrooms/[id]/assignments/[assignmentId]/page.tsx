@@ -23,7 +23,9 @@ interface PageProps {
 export default async function AssignmentPage(props: PageProps) {
   const params = await props.params;
   const session = await auth();
-  if (!session?.user) redirect("/auth/login");
+  if (!session?.user) {
+    redirect(`/login?callbackUrl=${encodeURIComponent(`/classrooms/${params.id}/assignments/${params.assignmentId}`)}`);
+  }
 
   const assignment = await getAssignment(params.assignmentId);
   if (!assignment) notFound();

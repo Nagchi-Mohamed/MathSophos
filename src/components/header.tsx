@@ -90,8 +90,7 @@ const NAV_ITEMS: NavItem[] = [
     href: "/fiches",
     label: "Fiches Péd.",
     icon: <FileText className="h-4 w-4" />,
-    description: "Ressources enseignants",
-    adminOnly: true,
+    description: "Fiches pédagogiques",
   },
   {
     href: "/tutorials",
@@ -135,13 +134,7 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const mobileRef = useRef<HTMLDivElement>(null);
 
-  const canAccessFiches =
-    session?.user?.role &&
-    ["TEACHER", "EDITOR", "ADMIN"].includes(session.user.role);
-
-  const visibleItems = NAV_ITEMS.filter(
-    (item) => !item.adminOnly || canAccessFiches,
-  );
+  const visibleItems = NAV_ITEMS;
 
   /* Scroll shadow */
   useEffect(() => {

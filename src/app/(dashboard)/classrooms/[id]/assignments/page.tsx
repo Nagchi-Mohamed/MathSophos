@@ -1,6 +1,8 @@
 import { auth } from "@/auth";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { getClassroomPublicPreview } from "@/actions/classroom";
+import { JoinClassroomCard } from "@/components/classroom/join-classroom-card";
 import { AssignmentList } from "@/components/classroom/assignments/assignment-list";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -16,21 +18,32 @@ interface PageProps {
 export default async function AssignmentsIndexPage(props: PageProps) {
   const params = await props.params;
   const session = await auth();
-  if (!session?.user) redirect("/auth/login");
 
-  const classroom = await db.classroom.findUnique({
-    where: { id: params.id },
-    include: {
-      members: {
-        where: { userId: session.user.id },
-      },
-      assignments: {
-        orderBy: { createdAt: "desc" },
-      },
-    },
-  });
+  const classroom = session?.user?.id
+    ? await db.classroom.findUnique({
+        where: { id: params.id },
+        include: {
+          members: {
+            where: { userId: session.user.id },
+          },
+          assignments: {
+            orderBy: { createdAt: "desc" },
+          },
+        },
+      })
+    : null;
 
-  if (!classroom || !classroom.members.length) notFound();
+  if (!classroom || !classroom.members.length) {
+    const preview = await getClassroomPublicPreview(params.id);
+    if (!preview) notFound();
+    return (
+      <JoinClassroomCard
+        classroom={preview}
+        isAuthenticated={preview.isAuthenticated}
+        target="stream"
+      />
+    );
+  }
 
   const isTeacher = classroom.members[0].role === "TEACHER";
 
@@ -42,7 +55,7 @@ export default async function AssignmentsIndexPage(props: PageProps) {
           <p className="text-muted-foreground">Devoirs et évaluations pour {classroom.name}</p>
         </div>
         {isTeacher && (
-          <Link href={`/classrooms/${params.id}/assignments/create`}>
+          <Link href={`/classrooms/${classroom.id}/assignments/create`}>
             <Button>
               <Plus className="w-4 h-4 mr-2" />
               Nouveau devoir
@@ -51,9 +64,9 @@ export default async function AssignmentsIndexPage(props: PageProps) {
         )}
       </div>
 
-      <ClassroomNav classroomId={params.id} />
+      <ClassroomNav classroomId={classroom.id} />
 
-      <AssignmentList assignments={classroom.assignments} classroomId={params.id} />
+      <AssignmentList assignments={classroom.assignments} classroomId={classroom.id} />
     </div>
   );
 }

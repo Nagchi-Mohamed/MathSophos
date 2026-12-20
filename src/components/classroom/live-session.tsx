@@ -123,6 +123,7 @@ import { MathText } from "@/components/classroom/math-text";
 
 interface LiveSessionProps {
   roomName: string;
+  joinCode?: string;
   userName: string;
   userEmail?: string | null;
   isTeacher: boolean;
@@ -194,6 +195,7 @@ function parseMeta(metadata?: string): { role?: string; image?: string | null } 
 
 export function LiveSession({
   roomName,
+  joinCode,
   userName,
   isTeacher,
   classroomTitle,
@@ -359,6 +361,7 @@ export function LiveSession({
           ) : (
             <LiveConferenceStage
               roomName={roomName}
+              joinCode={joinCode}
               isTeacher={isTeacher}
               userName={userName}
               mirrorLocal={preJoinChoices.mirrorLocal}
@@ -729,12 +732,14 @@ function CustomLobby({
 
 function LiveConferenceStage({
   roomName,
+  joinCode,
   isTeacher,
   userName,
   mirrorLocal,
   classroomTitle,
 }: {
   roomName: string;
+  joinCode?: string;
   isTeacher: boolean;
   userName: string;
   mirrorLocal: boolean;
@@ -892,16 +897,16 @@ function LiveConferenceStage({
     [sendData]
   );
 
-  // Copy invite link
+  // Copy invite link (works for both guests and signed-in users)
   const copyInviteLink = useCallback(async () => {
-    const url = `${window.location.origin}/classrooms/${roomName}/live`;
+    const url = `${window.location.origin}/classrooms/join/${encodeURIComponent(joinCode || roomName)}?next=live`;
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Lien du cours en direct copié !");
+      toast.success("Lien d'invitation au Direct HD copié !");
     } catch {
       toast.error("Impossible de copier le lien.");
     }
-  }, [roomName]);
+  }, [joinCode, roomName]);
 
   // Toggle Microphone with security check
   const handleToggleMic = useCallback(async () => {

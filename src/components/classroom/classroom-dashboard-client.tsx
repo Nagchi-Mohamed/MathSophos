@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { ClassroomCard } from "@/components/classroom/classroom-card";
 import { CreateClassroomDialog } from "@/components/classroom/create-dialog";
 import { JoinClassroomDialog } from "@/components/classroom/join-dialog";
+import { extractClassroomToken } from "@/lib/classroom-link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,12 +51,27 @@ interface ClassroomItem {
 
 interface ClassroomDashboardClientProps {
   classrooms: ClassroomItem[];
+  isAuthenticated?: boolean;
 }
 
-export function ClassroomDashboardClient({ classrooms }: ClassroomDashboardClientProps) {
+export function ClassroomDashboardClient({
+  classrooms,
+  isAuthenticated = false,
+}: ClassroomDashboardClientProps) {
+  const router = useRouter();
+  const [quickCode, setQuickCode] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"all" | "teacher" | "student">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  const handleQuickJoin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const { token, wantsLive } = extractClassroomToken(quickCode);
+    if (!token) return;
+    router.push(
+      `/classrooms/join/${encodeURIComponent(token)}${wantsLive ? "?next=live" : ""}`
+    );
+  };
 
   // Metrics
   const teacherCount = useMemo(
@@ -151,6 +168,36 @@ export function ClassroomDashboardClient({ classrooms }: ClassroomDashboardClien
           </div>
         </div>
       </div>
+
+      {/* 🔗 Quick Join by Code or Invite Link (Works without registration!) */}
+      <form
+        onSubmit={handleQuickJoin}
+        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-white dark:bg-zinc-900 p-3 sm:p-4 rounded-2xl border border-indigo-500/25 shadow-sm"
+      >
+        <div className="flex-1 space-y-1">
+          <Input
+            placeholder="Collez un code (ex: K7P4M9X) ou un lien d'invitation pour rejoindre sans compte..."
+            value={quickCode}
+            onChange={(e) => setQuickCode(e.target.value)}
+            className="h-10 bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 rounded-xl font-mono text-sm"
+          />
+        </div>
+        <Button
+          type="submit"
+          disabled={!quickCode.trim()}
+          className="h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold px-5 gap-2 shrink-0"
+        >
+          <span>Rejoindre</span>
+          <ArrowRight className="w-4 h-4" />
+        </Button>
+        {!isAuthenticated && (
+          <Link href="/login?callbackUrl=/classrooms" className="shrink-0">
+            <Button type="button" variant="outline" className="h-10 w-full sm:w-auto rounded-xl text-xs">
+              Connexion (optionnel)
+            </Button>
+          </Link>
+        )}
+      </form>
 
       {/* 🔍 Search & Controls Bar */}
       <div className="flex flex-col gap-3 bg-white dark:bg-zinc-900 p-3 sm:p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">

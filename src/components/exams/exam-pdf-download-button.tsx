@@ -32,16 +32,11 @@ export function ExamPdfDownloadButton({
   variant = "secondary",
   size = "default",
 }: ExamPdfDownloadButtonProps) {
-  const { data: session } = useSession()
   const [open, setOpen] = useState(false)
   const [options, setOptions] = useState({
     exercises: true,
     solutions: false,
   })
-
-  if (!session?.user || !canDownloadTeacherPdf(session.user.role)) {
-    return null
-  }
 
   const formattedLevel = level ? formatLevel(level) : ""
   const formattedStream = stream && stream !== "NONE" ? (formatStream(stream) || "") : ""

@@ -17,7 +17,7 @@ export default async function ClassroomSettingsPage(props: SettingsPageProps) {
   const session = await auth();
 
   if (!session?.user) {
-    redirect("/auth/login");
+    redirect(`/login?callbackUrl=${encodeURIComponent(`/classrooms/${params.id}/settings`)}`);
   }
 
   const classroom = await getClassroom(params.id);

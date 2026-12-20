@@ -33,12 +33,7 @@ export function LessonPdfDownloadButton({
   variant = "outline",
   size = "sm",
 }: LessonPdfDownloadButtonProps) {
-  const { data: session } = useSession()
   const [open, setOpen] = useState(false)
-
-  if (!session?.user || !canDownloadTeacherPdf(session.user.role)) {
-    return null
-  }
 
   const formattedLevel = level ? formatLevel(level) : ""
   const formattedStream = stream && stream !== "NONE" ? (formatStream(stream) || "") : ""

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 export default async function CreateFichePage() {
   const session = await auth();
   if (!session) {
-    redirect("/auth/login");
+    redirect("/login?callbackUrl=/teacher/fiches/create");
   }
 
   if (session.user.role !== "ADMIN") {

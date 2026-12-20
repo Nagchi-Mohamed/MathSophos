@@ -52,7 +52,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const textbookLesson = toTextbookLesson(lesson)
 
   const isAdmin = !!(session?.user?.role && canAccessAdmin(session.user.role))
-  const canPdf = !!(session?.user?.role && canDownloadTeacherPdf(session.user.role))
+  const canPdf = true
 
   return (
     <div className="relative">

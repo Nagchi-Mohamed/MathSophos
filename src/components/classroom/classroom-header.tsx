@@ -37,9 +37,9 @@ export function ClassroomHeader({ classroom }: ClassroomHeaderProps) {
   };
 
   const copyShareLink = () => {
-    const url = `${window.location.origin}/classrooms/${classroom.id}`;
+    const url = `${window.location.origin}/classrooms/join/${encodeURIComponent(classroom.code)}`;
     navigator.clipboard.writeText(url);
-    toast.success("Lien de la classe copié !");
+    toast.success("Lien d'invitation copié !");
   };
 
   return (
@@ -49,17 +49,15 @@ export function ClassroomHeader({ classroom }: ClassroomHeaderProps) {
 
       {/* Top Action Bar */}
       <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-        {/* Quick Code Badge for Teachers */}
-        {classroom.currentUserRole === "TEACHER" && (
-          <button
-            onClick={copyCode}
-            className="hidden sm:flex items-center gap-2 bg-black/40 hover:bg-black/60 text-white px-3 py-1.5 rounded-full border border-white/20 backdrop-blur-md text-xs font-mono font-bold transition-all"
-            title="Cliquer pour copier le code"
-          >
-            <span>Code: {classroom.code}</span>
-            {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5 text-white/70" />}
-          </button>
-        )}
+        {/* Quick Code Badge visible to everyone */}
+        <button
+          onClick={copyCode}
+          className="hidden sm:flex items-center gap-2 bg-black/40 hover:bg-black/60 text-white px-3 py-1.5 rounded-full border border-white/20 backdrop-blur-md text-xs font-mono font-bold transition-all"
+          title="Cliquer pour copier le code"
+        >
+          <span>Code: {classroom.code}</span>
+          {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5 text-white/70" />}
+        </button>
 
         <Button
           variant="ghost"

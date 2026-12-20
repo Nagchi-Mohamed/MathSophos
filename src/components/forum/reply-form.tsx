@@ -62,7 +62,7 @@ export function ReplyForm({ postId }: ReplyFormProps) {
           Vous devez être connecté pour répondre à ce sujet.
         </p>
         <Button asChild variant="outline">
-          <Link href="/auth/login">Se connecter</Link>
+          <Link href="/login?callbackUrl=/forum">Se connecter</Link>
         </Button>
       </div>
     )

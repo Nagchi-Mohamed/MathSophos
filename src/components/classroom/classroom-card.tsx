@@ -108,8 +108,8 @@ export function ClassroomCard({
 
   const copyLiveLink = async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/classrooms/${id}/live`);
-      toast.success("Lien du direct copié !");
+      await navigator.clipboard.writeText(`${window.location.origin}/classrooms/join/${encodeURIComponent(code)}?next=live`);
+      toast.success("Lien d'invitation au Direct HD copié !");
     } catch {
       toast.error("Impossible de copier le lien");
     }

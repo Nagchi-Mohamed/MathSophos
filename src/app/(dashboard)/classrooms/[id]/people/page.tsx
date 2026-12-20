@@ -1,6 +1,7 @@
-import { getClassroom } from "@/actions/classroom";
+import { getClassroom, getClassroomPublicPreview } from "@/actions/classroom";
 import { ClassroomNav } from "@/components/classroom/classroom-nav";
 import { PeopleList } from "@/components/classroom/people-list";
+import { JoinClassroomCard } from "@/components/classroom/join-classroom-card";
 import { Separator } from "@/components/ui/separator";
 import { notFound } from "next/navigation";
 
@@ -15,7 +16,15 @@ export default async function PeoplePage(props: PeoplePageProps) {
   const classroom = await getClassroom(params.id);
 
   if (!classroom) {
-    notFound();
+    const preview = await getClassroomPublicPreview(params.id);
+    if (!preview) notFound();
+    return (
+      <JoinClassroomCard
+        classroom={preview}
+        isAuthenticated={preview.isAuthenticated}
+        target="stream"
+      />
+    );
   }
 
   const isTeacher = classroom.currentUserRole === "TEACHER";
@@ -24,7 +33,7 @@ export default async function PeoplePage(props: PeoplePageProps) {
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 pt-6">
-      <ClassroomNav classroomId={params.id} />
+      <ClassroomNav classroomId={classroom.id} />
 
       <div className="space-y-10 max-w-3xl mx-auto pb-12">
         <section>

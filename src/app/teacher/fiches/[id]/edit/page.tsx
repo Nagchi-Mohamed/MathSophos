@@ -12,7 +12,7 @@ interface PageProps {
 
 export default async function EditFichePage({ params }: PageProps) {
   const session = await auth()
-  if (!session) redirect("/auth/login")
+  if (!session) redirect(`/login?callbackUrl=${encodeURIComponent(`/teacher/fiches/${(await params).id}/edit`)}`)
 
   const { id } = await params
   const fiche = await getFiche(id)

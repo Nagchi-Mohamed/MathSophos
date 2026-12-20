@@ -19,12 +19,7 @@ export function ChapterPdfDownloadButton({
   chapterTitle,
   className
 }: ChapterPdfDownloadButtonProps) {
-  const { data: session } = useSession()
   const [isLoading, setIsLoading] = useState(false)
-
-  if (!session?.user || (session.user.role !== "ADMIN" && session.user.role !== "EDITOR")) {
-    return null
-  }
 
   const handleDownload = async () => {
     try {
