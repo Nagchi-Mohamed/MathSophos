@@ -119,7 +119,11 @@ export async function GET(req: NextRequest) {
     await page
       .waitForFunction(
         () => {
-          if (!document.querySelector(".fiche-document-root .a4-page-sheet")) {
+          const root = document.querySelector(".fiche-document-root");
+          if (!root || !root.querySelector(".a4-page-sheet")) {
+            return false;
+          }
+          if (root.getAttribute("data-pagination-done") === "false") {
             return false;
           }
           if (

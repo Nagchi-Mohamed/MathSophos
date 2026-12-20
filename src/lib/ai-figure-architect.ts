@@ -59,7 +59,17 @@ RÈGLES ABSOLUES :
    - Syntaxe mathjs pure dans "functions": [{"expr":"...","label":"...","color":"#2563eb"}]. JAMAIS de variable y ni de LaTeX dans "expr".
    - Fournis aussi "ggbCommands": ["f_1(x) = ..."] correspondant aux fonctions.
 
-3. Retourne UNIQUEMENT un objet JSON strictement valide conforme à l'un des 5 types ("geometry" | "plot" | "numberline" | "tree" | "chart") contenant "title" et "caption".`;
+3. VÉRIFICATION LATEX & ÉTIQUETTES DANS LES FIGURES :
+   - Dans "title" et tous les "label" / "prob" / "xLabel" / "yLabel", évite le LaTeX brut complexe : préfère une écriture mathématique lisible (ex: "y = x^2", "π/2", "5/8", "u⃗", "AB").
+   - Dans "caption", tu peux utiliser du LaTeX valide encadré par $...$ (ex: "Courbe de $f(x) = x^2$ et tangente en $x_0 = 1$"), avec des accolades et délimiteurs parfaitement équilibrés.
+   - Vérifie que chaque commande GeoGebra est syntaxiquement valide (parenthèses et guillemets équilibrés, noms de points cohérents).
+
+4. ANIMATIONS GEOGEBRA CRÉATIVES (lorsque le contexte est dynamique) :
+   - Si la notion bénéficie d'un paramètre variable (Thalès avec point mobile, cercle trigonométrique, nombre dérivé/sécante → tangente, parabole y = ax^2 + bx + c, homothétie de rapport k, rotation d'angle θ, symétrie, droite affine y = ax + b), ajoute :
+     "animation": { "slider": "k", "min": 0.2, "max": 2, "step": 0.05, "defaultValue": 1, "autoPlay": true, "speed": 1, "description": "Faire varier k pour observer ..." }
+     et référence ce curseur dans "ggbCommands" !
+
+5. Retourne UNIQUEMENT un objet JSON strictement valide conforme à l'un des 5 types ("geometry" | "plot" | "numberline" | "tree" | "chart") contenant "title" et "caption".`;
 
 let architectKeyCursor = 0;
 

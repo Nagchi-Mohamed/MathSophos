@@ -133,11 +133,16 @@ function isModernSession(item: any): boolean {
 
 export function FichePrintContent({ fiche }: FichePrintContentProps) {
   const [sessions, setSessions] = useState<NormalizedSession[]>([]);
+  const [packedLandscapePages, setPackedLandscapePages] = useState<
+    LandscapePageItem[][]
+  >([]);
   const [legacyChunks, setLegacyChunks] = useState<NormalizedSession[][]>([]);
   const [mounted, setMounted] = useState(false);
+  const [paginationReady, setPaginationReady] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    setPaginationReady(false);
     try {
       let parsed: any[] = [];
       if (typeof fiche.content === "string") {
@@ -175,120 +180,225 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
     }
   }, [fiche.content]);
 
-  const legacySessions = sessions.filter((s) => s.mode === "legacy");
-  const hasModernSessions = sessions.some((s) => s.mode === "modern");
+  const legacySessions = useMemo(
+    () => sessions.filter((s) => s.mode === "legacy"),
+    [sessions]
+  );
+  const hasModernSessions = useMemo(
+    () => sessions.some((s) => s.mode === "modern"),
+    [sessions]
+  );
 
+  // Build ordered modern landscape blocks (each block will be packed continuously
+  // onto landscape pages, starting a new page only when the current page fills up).
+  const modernBlocks = useMemo<LandscapePageItem[]>(() => {
+    const blocks: LandscapePageItem[] = [];
+    if (!hasModernSessions) return blocks;
+    sessions.forEach((session) => {
+      if (session.mode !== "modern") return;
+      if (session.kind === "exercices") {
+        blocks.push({ type: "exercices", session });
+        return;
+      }
+      blocks.push({
+        type: "seance",
+        session,
+        isContinuation: false,
+      });
+      if (
+        session.continuation &&
+        (session.continuation.tissageEvaluation ||
+          session.continuation.cours ||
+          session.continuation.notes)
+      ) {
+        blocks.push({
+          type: "seance",
+          session,
+          isContinuation: true,
+          continuationData: session.continuation,
+        });
+      }
+      if (Array.isArray(session.continuations)) {
+        session.continuations.forEach((cont) => {
+          if (cont && (cont.tissageEvaluation || cont.cours || cont.notes)) {
+            blocks.push({
+              type: "seance",
+              session,
+              isContinuation: true,
+              continuationData: cont,
+            });
+          }
+        });
+      }
+    });
+    return blocks;
+  }, [sessions, hasModernSessions]);
+
+  // Measure actual rendered heights and pack consecutive blocks onto A4 landscape pages.
   useEffect(() => {
-    if (legacySessions.length === 0) {
+    if (!mounted) return;
+    if (modernBlocks.length === 0 && legacySessions.length === 0) {
+      setPackedLandscapePages([]);
       setLegacyChunks([]);
+      setPaginationReady(true);
       return;
     }
 
-    const timer = window.setTimeout(() => {
-      const measureRows = Array.from(
-        document.querySelectorAll<HTMLElement>(
-          "[data-fiche-session-measure] tr"
-        )
+    let cancelled = false;
+
+    const measureAndPack = () => {
+      if (cancelled) return;
+
+      // Measure usable height inside a landscape A4 sheet (exact height minus padding, header, footer).
+      const probeSheet = document.querySelector<HTMLElement>(
+        "[data-fiche-landscape-probe]"
+      );
+      const probeHeader = document.querySelector<HTMLElement>(
+        "[data-fiche-probe-header]"
+      );
+      const probeFooter = document.querySelector<HTMLElement>(
+        "[data-fiche-probe-footer]"
       );
 
-      if (measureRows.length !== legacySessions.length) {
-        setLegacyChunks([legacySessions]);
-        return;
+      let availableHeight = 670;
+      if (probeSheet) {
+        const sheetStyle = getComputedStyle(probeSheet);
+        const padTop = parseFloat(sheetStyle.paddingTop) || 0;
+        const padBottom = parseFloat(sheetStyle.paddingBottom) || 0;
+        const innerHeight =
+          probeSheet.getBoundingClientRect().height - padTop - padBottom;
+        const headerH = probeHeader?.getBoundingClientRect().height || 30;
+        const footerH = probeFooter?.getBoundingClientRect().height || 26;
+        // 10px safety buffer so content never touches or clips behind the footer
+        const computed = innerHeight - headerH - footerH - 10;
+        if (computed > 200) {
+          availableHeight = computed;
+        }
       }
 
-      const rowHeights = measureRows.map(
-        (row) => row.getBoundingClientRect().height
-      );
-      const regularPageHeight = 620;
-      const finalPageHeight = 500;
-      const chunks: NormalizedSession[][] = [];
-      let chunk: NormalizedSession[] = [];
-      let height = 0;
+      // Pack modern blocks continuously
+      if (modernBlocks.length > 0) {
+        const blockNodes = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-fiche-modern-measure]")
+        );
+        if (blockNodes.length === modernBlocks.length) {
+          const pages: LandscapePageItem[][] = [];
+          let currentPage: LandscapePageItem[] = [];
+          let currentHeight = 0;
 
-      legacySessions.forEach((session, index) => {
-        const rowHeight = rowHeights[index] || 90;
-        const isPotentialFinal = index === legacySessions.length - 1;
-        const availableHeight = isPotentialFinal
-          ? finalPageHeight
-          : regularPageHeight;
+          modernBlocks.forEach((block, idx) => {
+            const h = blockNodes[idx].getBoundingClientRect().height || 0;
+            const prev =
+              currentPage.length > 0 ? currentPage[currentPage.length - 1] : null;
+            const isSameSessionCont =
+              prev !== null &&
+              block.type === "seance" &&
+              block.isContinuation &&
+              prev.type === "seance" &&
+              prev.session.id === block.session.id;
+            const gap = currentPage.length === 0 ? 0 : isSameSessionCont ? 0 : 10;
 
-        if (chunk.length > 0 && height + rowHeight > availableHeight) {
-          chunks.push(chunk);
-          chunk = [];
-          height = 0;
+            if (
+              currentPage.length > 0 &&
+              currentHeight + gap + h > availableHeight
+            ) {
+              pages.push(currentPage);
+              currentPage = [block];
+              currentHeight = h;
+            } else {
+              currentPage.push(block);
+              currentHeight += gap + h;
+            }
+          });
+
+          if (currentPage.length > 0) {
+            pages.push(currentPage);
+          }
+          setPackedLandscapePages(pages);
+        } else {
+          setPackedLandscapePages(modernBlocks.map((b) => [b]));
         }
+      } else {
+        setPackedLandscapePages([]);
+      }
 
-        chunk.push(session);
-        height += rowHeight;
+      // Pack legacy sessions continuously
+      if (legacySessions.length > 0) {
+        const measureRows = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            "[data-fiche-session-measure] tr"
+          )
+        );
+        if (measureRows.length !== legacySessions.length) {
+          setLegacyChunks([legacySessions]);
+        } else {
+          const rowHeights = measureRows.map(
+            (row) => row.getBoundingClientRect().height || 90
+          );
+          // Account for legacy table banner + thead (~62px)
+          const legacyAvail = Math.max(250, availableHeight - 62);
+          const chunks: NormalizedSession[][] = [];
+          let chunk: NormalizedSession[] = [];
+          let height = 0;
+
+          legacySessions.forEach((session, index) => {
+            const rowHeight = rowHeights[index] || 90;
+            if (chunk.length > 0 && height + rowHeight > legacyAvail) {
+              chunks.push(chunk);
+              chunk = [];
+              height = 0;
+            }
+            chunk.push(session);
+            height += rowHeight;
+          });
+
+          if (chunk.length > 0) chunks.push(chunk);
+          setLegacyChunks(chunks);
+        }
+      } else {
+        setLegacyChunks([]);
+      }
+
+      setPaginationReady(true);
+    };
+
+    const schedule = () => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          measureAndPack();
+        });
       });
+    };
 
-      if (chunk.length > 0) chunks.push(chunk);
-      setLegacyChunks(chunks);
-    }, 180);
+    let timer: number | undefined;
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) {
+          timer = window.setTimeout(schedule, 60);
+        }
+      });
+    } else {
+      timer = window.setTimeout(schedule, 150);
+    }
 
-    return () => window.clearTimeout(timer);
-  }, [mounted, sessions, legacySessions.length]);
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [mounted, modernBlocks, legacySessions]);
 
   if (!mounted) return null;
 
   const teacherNameClean = fiche.teacherName || "";
 
-  // Build ordered landscape pages
-  const landscapePages: LandscapePageItem[] = [];
-  if (hasModernSessions) {
-    sessions.forEach((session) => {
-      if (session.mode === "modern") {
-        if (session.kind === "exercices") {
-          landscapePages.push({ type: "exercices", session });
-        } else {
-          landscapePages.push({
-            type: "seance",
-            session,
-            isContinuation: false,
-          });
-          if (
-            session.continuation &&
-            (session.continuation.tissageEvaluation ||
-              session.continuation.cours ||
-              session.continuation.notes)
-          ) {
-            landscapePages.push({
-              type: "seance",
-              session,
-              isContinuation: true,
-              continuationData: session.continuation,
-            });
-          }
-          if (Array.isArray(session.continuations)) {
-            session.continuations.forEach((cont) => {
-              if (cont && (cont.tissageEvaluation || cont.cours || cont.notes)) {
-                landscapePages.push({
-                  type: "seance",
-                  session,
-                  isContinuation: true,
-                  continuationData: cont,
-                });
-              }
-            });
-          }
-        }
-      }
-    });
-  }
+  // Build ordered landscape pages: each entry is either an array of packed modern blocks
+  // or a legacy chunk. Before measurement completes, render 1 modern block per page.
+  const effectiveModernPages: LandscapePageItem[][] =
+    packedLandscapePages.length > 0
+      ? packedLandscapePages
+      : modernBlocks.map((b) => [b]);
 
-  if (legacyChunks.length > 0) {
-    legacyChunks.forEach((chunk, chunkIdx) => {
-      landscapePages.push({
-        type: "legacy",
-        sessions: chunk,
-        chunkIdx,
-        totalLegacyChunks: legacyChunks.length,
-        isLastLegacy: chunkIdx === legacyChunks.length - 1,
-      });
-    });
-  }
-
-  const totalPages = 1 + landscapePages.length;
+  const totalPages = 1 + effectiveModernPages.length + legacyChunks.length;
 
   const renderHeader = () => (
     <div className="flex justify-between items-center text-[10px] font-sans text-[#1B3A5C] pb-1.5 mb-3 border-b-2 border-[#1B3A5C]">
@@ -319,8 +429,256 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
     </div>
   );
 
+  const renderModernBlock = (
+    item: LandscapePageItem,
+    keyPrefix: string,
+    mergeWithPrev = false
+  ) => {
+    if (item.type === "seance") {
+      const { session, isContinuation, continuationData } = item;
+      const activeCont = continuationData || session.continuation;
+      const rows: PlanificationRow[] =
+        session.planification && session.planification.length > 0
+          ? session.planification
+          : [
+              {
+                etape: "Tissage",
+                apprenant:
+                  "- Répondre aux questions\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Élaborer la propriété (règle) obtenue",
+                methodologie: "Collectif",
+                enseignant:
+                  "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
+              },
+              {
+                etape: "Traces écrites",
+                apprenant:
+                  "- Relecture de la règle ou propriété (les propriétés)\n- Participation oralement ou par écrit à l'élaboration d'exemples",
+                methodologie: "Individuelle",
+                enseignant: "- Présenter la partie concernée du cours",
+              },
+              {
+                etape: "évaluation",
+                apprenant:
+                  "- Répondre aux questions de l'exercice\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Corriger sur tableau l'exercice",
+                methodologie: "Collectif",
+                enseignant:
+                  "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants",
+              },
+            ];
+
+      const tissageContent = isContinuation
+        ? activeCont?.tissageEvaluation || ""
+        : session.tissageEvaluation || "";
+      const coursContent = isContinuation
+        ? activeCont?.cours || ""
+        : session.cours || "";
+      const notesContent = isContinuation
+        ? activeCont?.notes || ""
+        : session.notes || "";
+
+      return (
+        <table
+          key={keyPrefix}
+          className="moroccan-fiche-table"
+          style={mergeWithPrev ? { marginTop: "-1px" } : undefined}
+        >
+          <colgroup>
+            <col style={{ width: "3.0%" }} />
+            <col style={{ width: "13.5%" }} />
+            <col style={{ width: "3.0%" }} />
+            <col style={{ width: "16.0%" }} />
+            <col style={{ width: "27.5%" }} />
+            <col style={{ width: "29.0%" }} />
+            <col style={{ width: "8.0%" }} />
+          </colgroup>
+
+          {!isContinuation && (
+            <thead>
+              <tr>
+                <th colSpan={7} className="moroccan-fiche-banner">
+                  <span>{session.title}</span>
+                  {session.duration ? (
+                    <span className="ml-2 font-normal opacity-90">
+                      ({session.duration})
+                    </span>
+                  ) : null}
+                </th>
+              </tr>
+              <tr>
+                <th colSpan={4} className="moroccan-fiche-superhead">
+                  Fiche de planification
+                </th>
+                <th colSpan={3} className="moroccan-fiche-superhead">
+                  Fiche de gestion
+                </th>
+              </tr>
+              <tr>
+                <th className="moroccan-fiche-colhead">
+                  <span className="fiche-vertical-text">étapes</span>
+                </th>
+                <th className="moroccan-fiche-colhead">
+                  Ce que fait l&apos;apprenant
+                </th>
+                <th className="moroccan-fiche-colhead">
+                  <span className="fiche-vertical-text">Méthodologie</span>
+                </th>
+                <th className="moroccan-fiche-colhead">
+                  Ce que fait l&apos;enseignant
+                </th>
+                <th className="moroccan-fiche-colhead">
+                  Tissage et évaluation
+                </th>
+                <th className="moroccan-fiche-colhead">Cours</th>
+                <th className="moroccan-fiche-colhead">Notes</th>
+              </tr>
+            </thead>
+          )}
+
+          <tbody>
+            {isContinuation ? (
+              <tr>
+                <td className="moroccan-fiche-body-cell" />
+                <td className="moroccan-fiche-body-cell" />
+                <td className="moroccan-fiche-body-cell" />
+                <td className="moroccan-fiche-body-cell" />
+                <td className="moroccan-fiche-body-cell">
+                  <FicheContentRenderer content={tissageContent} />
+                </td>
+                <td className="moroccan-fiche-body-cell">
+                  <FicheContentRenderer content={coursContent} />
+                </td>
+                <td className="moroccan-fiche-body-cell">
+                  <FicheContentRenderer content={notesContent} />
+                </td>
+              </tr>
+            ) : (
+              rows.map((row, rIdx) => (
+                <tr key={`${keyPrefix}-row-${rIdx}`}>
+                  <td className="moroccan-fiche-body-cell fiche-vertical-cell">
+                    <span className="fiche-vertical-text">{row.etape}</span>
+                  </td>
+                  <td className="moroccan-fiche-body-cell">
+                    <FicheContentRenderer content={row.apprenant} />
+                  </td>
+                  <td className="moroccan-fiche-body-cell fiche-vertical-cell">
+                    <span className="fiche-vertical-text">
+                      {row.methodologie}
+                    </span>
+                  </td>
+                  <td className="moroccan-fiche-body-cell">
+                    <FicheContentRenderer content={row.enseignant} />
+                  </td>
+                  {rIdx === 0 && (
+                    <>
+                      <td
+                        rowSpan={rows.length}
+                        className="moroccan-fiche-body-cell"
+                      >
+                        <FicheContentRenderer content={tissageContent} />
+                      </td>
+                      <td
+                        rowSpan={rows.length}
+                        className="moroccan-fiche-body-cell"
+                      >
+                        <FicheContentRenderer content={coursContent} />
+                      </td>
+                      <td
+                        rowSpan={rows.length}
+                        className="moroccan-fiche-body-cell"
+                      >
+                        <FicheContentRenderer content={notesContent} />
+                      </td>
+                    </>
+                  )}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      );
+    }
+
+    if (item.type === "exercices") {
+      const { session } = item;
+      const rows: PlanificationRow[] =
+        session.exercicesRows && session.exercicesRows.length > 0
+          ? session.exercicesRows
+          : [
+              {
+                etape: "évaluation",
+                apprenant:
+                  "- Échange et comparaison des réponses avec les apprenants\n- Présenter les difficultés\n- Corriger sur tableau les exercices",
+                methodologie: "Collectif",
+                enseignant:
+                  session.tissageEvaluation ||
+                  session.evaluation ||
+                  "- Proposer une série d'exercices ou des exercices du manuel scolaire",
+              },
+            ];
+
+      return (
+        <table key={keyPrefix} className="moroccan-fiche-table">
+          <colgroup>
+            <col style={{ width: "11%" }} />
+            <col style={{ width: "24%" }} />
+            <col style={{ width: "11%" }} />
+            <col style={{ width: "54%" }} />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colSpan={4} className="moroccan-fiche-banner">
+                <span>{session.title || "Séance d'exercices"}</span>
+                {session.duration ? (
+                  <span className="ml-2 font-normal opacity-90">
+                    ({session.duration})
+                  </span>
+                ) : null}
+              </th>
+            </tr>
+            <tr>
+              <th colSpan={4} className="moroccan-fiche-superhead">
+                Fiche de gestion des séances d&apos;exercices
+              </th>
+            </tr>
+            <tr>
+              <th className="moroccan-fiche-colhead">Les étapes</th>
+              <th className="moroccan-fiche-colhead">
+                Ce que fait l&apos;apprenant
+              </th>
+              <th className="moroccan-fiche-colhead">Méthodologie</th>
+              <th className="moroccan-fiche-colhead">
+                Ce que fait l&apos;enseignant
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, rIdx) => (
+              <tr key={`${keyPrefix}-ex-${rIdx}`}>
+                <td className="moroccan-fiche-body-cell text-center align-middle font-sans font-semibold">
+                  {row.etape}
+                </td>
+                <td className="moroccan-fiche-body-cell">
+                  <FicheContentRenderer content={row.apprenant} />
+                </td>
+                <td className="moroccan-fiche-body-cell text-center align-middle font-sans font-semibold">
+                  {row.methodologie}
+                </td>
+                <td className="moroccan-fiche-body-cell">
+                  <FicheContentRenderer content={row.enseignant} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    }
+
+    return null;
+  };
+
   return (
     <div
+      data-pagination-done={paginationReady ? "true" : "false"}
       className="fiche-document-root font-serif text-xs leading-relaxed"
       style={{ color: "#111111", backgroundColor: "#ffffff" }}
     >
@@ -684,39 +1042,93 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
             max-height: 209mm !important;
             padding: 7mm 8mm 6mm 8mm !important;
           }
+
+          .fiche-document-root[data-pagination-done="true"] .fiche-measure-layer {
+            display: none !important;
+          }
         }
       `}</style>
 
-      {legacySessions.length > 0 && (
+      {/* Offscreen measurement layer (only mounted while measuring; removed before print) */}
+      {!paginationReady && (
+      <div
+        className="fiche-measure-layer"
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          left: "-12000px",
+          top: 0,
+          visibility: "hidden",
+          pointerEvents: "none",
+          zIndex: -1,
+        }}
+      >
         <div
-          data-fiche-session-measure
+          data-fiche-landscape-probe
+          className="a4-page-sheet page-landscape"
           style={{
-            position: "fixed",
-            left: "-10000px",
-            top: 0,
-            width: "277mm",
-            visibility: "hidden",
+            margin: 0,
+            boxShadow: "none",
+            border: "none",
+            overflow: "visible",
           }}
         >
-          <table style={{ width: "100%", tableLayout: "fixed" }}>
-            <tbody>
-              {legacySessions.map((session) => (
-                <tr key={`measure-${session.id}`}>
-                  <td style={{ width: "12%" }}>{session.title}</td>
-                  <td style={{ width: "28%" }}>
-                    <FicheContentRenderer content={session.demarche} />
-                  </td>
-                  <td style={{ width: "38%" }}>
-                    <FicheContentRenderer content={session.traceEcrite} />
-                  </td>
-                  <td style={{ width: "22%" }}>
-                    <FicheContentRenderer content={session.evaluation} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div>
+            <div data-fiche-probe-header>{renderHeader()}</div>
+          </div>
+          <div data-fiche-probe-footer>{renderFooter(2)}</div>
         </div>
+
+        {modernBlocks.length > 0 && (
+          <div
+            className="a4-page-sheet page-landscape"
+            style={{
+              margin: 0,
+              height: "auto",
+              minHeight: 0,
+              maxHeight: "none",
+              boxShadow: "none",
+              border: "none",
+              overflow: "visible",
+            }}
+          >
+            {modernBlocks.map((block, bIdx) => (
+              <div
+                key={`measure-modern-${bIdx}`}
+                data-fiche-modern-measure
+              >
+                {renderModernBlock(block, `measure-block-${bIdx}`, false)}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {legacySessions.length > 0 && (
+          <div
+            data-fiche-session-measure
+            style={{ width: "281mm" }}
+          >
+            <table style={{ width: "100%", tableLayout: "fixed" }}>
+              <tbody>
+                {legacySessions.map((session) => (
+                  <tr key={`measure-${session.id}`}>
+                    <td style={{ width: "12%" }}>{session.title}</td>
+                    <td style={{ width: "28%" }}>
+                      <FicheContentRenderer content={session.demarche} />
+                    </td>
+                    <td style={{ width: "38%" }}>
+                      <FicheContentRenderer content={session.traceEcrite} />
+                    </td>
+                    <td style={{ width: "22%" }}>
+                      <FicheContentRenderer content={session.evaluation} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
       )}
 
       {/* =========================================================================
@@ -882,273 +1294,10 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
       </div>
 
       {/* =========================================================================
-          PAGES 2 À N : SÉANCES (MODÈLE OFFICIEL MAROCAIN)
+          PAGES 2 À N : SÉANCES PACKÉES EN CONTINU (MODÈLE OFFICIEL MAROCAIN)
       ========================================================================= */}
-      {landscapePages.map((item, pageIdx) => {
+      {effectiveModernPages.map((pageBlocks, pageIdx) => {
         const pageNumber = 2 + pageIdx;
-
-        if (item.type === "seance") {
-          const { session, isContinuation, continuationData } = item;
-          const activeCont = continuationData || session.continuation;
-          const rows: PlanificationRow[] =
-            session.planification && session.planification.length > 0
-              ? session.planification
-              : [
-                  {
-                    etape: "Tissage",
-                    apprenant:
-                      "- Répondre aux questions\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Élaborer la propriété (règle) obtenue",
-                    methodologie: "Collectif",
-                    enseignant:
-                      "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
-                  },
-                  {
-                    etape: "Traces écrites",
-                    apprenant:
-                      "- Relecture de la règle ou propriété (les propriétés)\n- Participation oralement ou par écrit à l'élaboration d'exemples",
-                    methodologie: "Individuelle",
-                    enseignant: "- Présenter la partie concernée du cours",
-                  },
-                  {
-                    etape: "évaluation",
-                    apprenant:
-                      "- Répondre aux questions de l'exercice\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Corriger sur tableau l'exercice",
-                    methodologie: "Collectif",
-                    enseignant:
-                      "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants",
-                  },
-                ];
-
-          const tissageContent = isContinuation
-            ? activeCont?.tissageEvaluation || ""
-            : session.tissageEvaluation || "";
-          const coursContent = isContinuation
-            ? activeCont?.cours || ""
-            : session.cours || "";
-          const notesContent = isContinuation
-            ? activeCont?.notes || ""
-            : session.notes || "";
-
-          return (
-            <div
-              key={`page-${pageNumber}`}
-              className="a4-page-sheet page-landscape"
-            >
-              <div>
-                {renderHeader()}
-
-                <table className="moroccan-fiche-table">
-                  <colgroup>
-                    <col style={{ width: "3.2%" }} />
-                    <col style={{ width: "14.5%" }} />
-                    <col style={{ width: "3.2%" }} />
-                    <col style={{ width: "17.6%" }} />
-                    <col style={{ width: "28.0%" }} />
-                    <col style={{ width: "29.5%" }} />
-                    <col style={{ width: "4.0%" }} />
-                  </colgroup>
-
-                  {!isContinuation && (
-                    <thead>
-                      <tr>
-                        <th colSpan={7} className="moroccan-fiche-banner">
-                          <span>{session.title}</span>
-                          {session.duration ? (
-                            <span className="ml-2 font-normal opacity-90">
-                              ({session.duration})
-                            </span>
-                          ) : null}
-                        </th>
-                      </tr>
-                      <tr>
-                        <th colSpan={4} className="moroccan-fiche-superhead">
-                          Fiche de planification
-                        </th>
-                        <th colSpan={3} className="moroccan-fiche-superhead">
-                          Fiche de gestion
-                        </th>
-                      </tr>
-                      <tr>
-                        <th className="moroccan-fiche-colhead">
-                          <span className="fiche-vertical-text">étapes</span>
-                        </th>
-                        <th className="moroccan-fiche-colhead">
-                          Ce que fait l&apos;apprenant
-                        </th>
-                        <th className="moroccan-fiche-colhead">
-                          <span className="fiche-vertical-text">
-                            Méthodologie
-                          </span>
-                        </th>
-                        <th className="moroccan-fiche-colhead">
-                          Ce que fait l&apos;enseignant
-                        </th>
-                        <th className="moroccan-fiche-colhead">
-                          Tissage et évaluation
-                        </th>
-                        <th className="moroccan-fiche-colhead">Cours</th>
-                        <th className="moroccan-fiche-colhead">Notes</th>
-                      </tr>
-                    </thead>
-                  )}
-
-                  <tbody>
-                    {isContinuation ? (
-                      <tr>
-                        <td className="moroccan-fiche-body-cell" />
-                        <td className="moroccan-fiche-body-cell" />
-                        <td className="moroccan-fiche-body-cell" />
-                        <td className="moroccan-fiche-body-cell" />
-                        <td className="moroccan-fiche-body-cell">
-                          <FicheContentRenderer content={tissageContent} />
-                        </td>
-                        <td className="moroccan-fiche-body-cell">
-                          <FicheContentRenderer content={coursContent} />
-                        </td>
-                        <td className="moroccan-fiche-body-cell">
-                          <FicheContentRenderer content={notesContent} />
-                        </td>
-                      </tr>
-                    ) : (
-                      rows.map((row, rIdx) => (
-                        <tr key={`${session.id}-row-${rIdx}`}>
-                          <td className="moroccan-fiche-body-cell fiche-vertical-cell">
-                            <span className="fiche-vertical-text">
-                              {row.etape}
-                            </span>
-                          </td>
-                          <td className="moroccan-fiche-body-cell">
-                            <FicheContentRenderer content={row.apprenant} />
-                          </td>
-                          <td className="moroccan-fiche-body-cell fiche-vertical-cell">
-                            <span className="fiche-vertical-text">
-                              {row.methodologie}
-                            </span>
-                          </td>
-                          <td className="moroccan-fiche-body-cell">
-                            <FicheContentRenderer content={row.enseignant} />
-                          </td>
-                          {rIdx === 0 && (
-                            <>
-                              <td
-                                rowSpan={rows.length}
-                                className="moroccan-fiche-body-cell"
-                              >
-                                <FicheContentRenderer content={tissageContent} />
-                              </td>
-                              <td
-                                rowSpan={rows.length}
-                                className="moroccan-fiche-body-cell"
-                              >
-                                <FicheContentRenderer content={coursContent} />
-                              </td>
-                              <td
-                                rowSpan={rows.length}
-                                className="moroccan-fiche-body-cell"
-                              >
-                                <FicheContentRenderer content={notesContent} />
-                              </td>
-                            </>
-                          )}
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              {renderFooter(pageNumber)}
-            </div>
-          );
-        }
-
-        if (item.type === "exercices") {
-          const { session } = item;
-          const rows: PlanificationRow[] =
-            session.exercicesRows && session.exercicesRows.length > 0
-              ? session.exercicesRows
-              : [
-                  {
-                    etape: "évaluation",
-                    apprenant:
-                      "- Échange et comparaison des réponses avec les apprenants\n- Présenter les difficultés\n- Corriger sur tableau les exercices",
-                    methodologie: "Collectif",
-                    enseignant:
-                      session.tissageEvaluation ||
-                      session.evaluation ||
-                      "- Proposer une série d'exercices ou des exercices du manuel scolaire",
-                  },
-                ];
-
-          return (
-            <div
-              key={`page-${pageNumber}`}
-              className="a4-page-sheet page-landscape"
-            >
-              <div>
-                {renderHeader()}
-
-                <table className="moroccan-fiche-table">
-                  <colgroup>
-                    <col style={{ width: "11%" }} />
-                    <col style={{ width: "24%" }} />
-                    <col style={{ width: "11%" }} />
-                    <col style={{ width: "54%" }} />
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      <th colSpan={4} className="moroccan-fiche-banner">
-                        <span>{session.title || "Séance d'exercices"}</span>
-                        {session.duration ? (
-                          <span className="ml-2 font-normal opacity-90">
-                            ({session.duration})
-                          </span>
-                        ) : null}
-                      </th>
-                    </tr>
-                    <tr>
-                      <th colSpan={4} className="moroccan-fiche-superhead">
-                        Fiche de gestion des séances d&apos;exercices
-                      </th>
-                    </tr>
-                    <tr>
-                      <th className="moroccan-fiche-colhead">Les étapes</th>
-                      <th className="moroccan-fiche-colhead">
-                        Ce que fait l&apos;apprenant
-                      </th>
-                      <th className="moroccan-fiche-colhead">Méthodologie</th>
-                      <th className="moroccan-fiche-colhead">
-                        Ce que fait l&apos;enseignant
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row, rIdx) => (
-                      <tr key={`${session.id}-ex-${rIdx}`}>
-                        <td className="moroccan-fiche-body-cell text-center align-middle font-sans font-semibold">
-                          {row.etape}
-                        </td>
-                        <td className="moroccan-fiche-body-cell">
-                          <FicheContentRenderer content={row.apprenant} />
-                        </td>
-                        <td className="moroccan-fiche-body-cell text-center align-middle font-sans font-semibold">
-                          {row.methodologie}
-                        </td>
-                        <td className="moroccan-fiche-body-cell">
-                          <FicheContentRenderer content={row.enseignant} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {renderFooter(pageNumber)}
-            </div>
-          );
-        }
-
-        // Legacy fallback page
         return (
           <div
             key={`page-${pageNumber}`}
@@ -1157,7 +1306,53 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
             <div>
               {renderHeader()}
 
-              {item.sessions.length > 0 && (
+              {pageBlocks.map((block, bIdx) => {
+                const prev = bIdx > 0 ? pageBlocks[bIdx - 1] : null;
+                const isSameSessionCont =
+                  prev !== null &&
+                  block.type === "seance" &&
+                  block.isContinuation &&
+                  prev.type === "seance" &&
+                  prev.session.id === block.session.id;
+
+                return (
+                  <div
+                    key={`p${pageNumber}-b${bIdx}`}
+                    style={
+                      bIdx === 0
+                        ? undefined
+                        : isSameSessionCont
+                          ? { marginTop: 0 }
+                          : { marginTop: "10px" }
+                    }
+                  >
+                    {renderModernBlock(
+                      block,
+                      `p${pageNumber}-block-${bIdx}`,
+                      isSameSessionCont
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {renderFooter(pageNumber)}
+          </div>
+        );
+      })}
+
+      {/* Legacy fallback pages */}
+      {legacyChunks.map((chunk, chunkIdx) => {
+        const pageNumber = 2 + effectiveModernPages.length + chunkIdx;
+        return (
+          <div
+            key={`page-${pageNumber}`}
+            className="a4-page-sheet page-landscape"
+          >
+            <div>
+              {renderHeader()}
+
+              {chunk.length > 0 && (
                 <div className="mb-4">
                   <div
                     className="bg-[#1B3A5C] text-white px-3 py-1.5 rounded-t-md font-sans font-bold text-xs flex justify-between items-center"
@@ -1167,7 +1362,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
                       DÉROULEMENT DU PLAN DE SÉQUENCE (SCÉNARIO PÉDAGOGIQUE)
                     </span>
                     <span className="text-[10px] text-white font-normal">
-                      Partie {item.chunkIdx + 1} / {item.totalLegacyChunks}
+                      Partie {chunkIdx + 1} / {legacyChunks.length}
                     </span>
                   </div>
                   <table className="legacy-table w-full text-xs border-collapse border border-[#C9D2DC]">
@@ -1191,7 +1386,7 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {item.sessions.map((session, sIdx) => {
+                      {chunk.map((session, sIdx) => {
                         const isEven = sIdx % 2 === 1;
                         return (
                           <tr

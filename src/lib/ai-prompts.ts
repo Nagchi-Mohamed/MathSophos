@@ -56,6 +56,12 @@ $$
 - Rédaction en français académique clair, rigoureux et pédagogique (terminologie des manuels marocains *Al Moufid*, *An-Najah*, *Dimathème*).
 - Aucune erreur mathématique, aucune formule tronquée, aucun mot inventé.
 - Respect STRICT des limites du programme officiel marocain (Orientations Pédagogiques MENPS) pour le niveau et la filière ciblés.
+
+### 6. VÉRIFICATION LATEX & FIGURES GEOGEBRA (OBLIGATOIRE) :
+- Avant de rendre ta réponse, VÉRIFIE chaque formule LaTeX (accolades équilibrées, délimiteurs \`$...$\` / \`$$...$$\` pairs, aucune commande LaTeX nue hors délimiteurs, aucune commande non supportée par KaTeX comme \`\\multicolumn\`, \`\\multirow\`, \`\\isom\`, \`\\begin{tabular}\`).
+- Dans les titres (\`"title"\`) et étiquettes internes (\`"label"\`, \`"prob"\`, \`"xLabel"\`, \`"yLabel"\`) des blocs \`\`\`mathfigure\`\`\`, écris du texte mathématique propre et lisible (ex. \`y = x^2\`, \`A(0,0)\`, \`5/8\`, \`f'(x)\`, \`π/2\`). Dans les légendes (\`"caption"\`), utilise \`$...$\` pour les mathématiques (ex. \`"Courbe de $f(x) = x^2$"\`) — le moteur MathSophos les rend en KaTeX.
+- Vérifie systématiquement chaque fiche, leçon et exercice : dès qu'une figure géométrique, courbe, droite, cercle, transformation, arbre de probabilité, droite graduée ou diagramme statistique est utile ou mentionné dans l'énoncé/cours, crée une construction GeoGebra EXACTE (avec \`ggbCommands\`).
+- **Animations GeoGebra créatives (leçons)** : pour les notions dynamiques (Thalès, angle inscrit, cercle trigonométrique, nombre dérivé/tangente sécante, parabole \`ax^2+bx+c\`, homothétie, translation, rotation, suites récurrentes), ajoute un objet \`"animation": { "slider": "k", "min": ..., "max": ..., "step": ..., "defaultValue": ..., "autoPlay": true, "speed": 1, "description": "..." }\` dans le JSON \`mathfigure\` et relie les \`ggbCommands\` à ce curseur afin d'offrir aux élèves une véritable animation interactive GeoGebra !
 `;
 
 export const STRICT_MATH_LESSON_PROMPT = `
@@ -68,7 +74,7 @@ DIRECTIVES SUPPLÉMENTAIRES POUR LA RÉDACTION D'UNE LEÇON D'EXCELLENCE (MENPS 
    - **Activités préparatoires concrètes** (style AlloSchool / Al Moufid / Maxi Maths) : chaque notion majeure s'ouvre par une situation-problème ou activité guidée progressive avant l'institutionnalisation.
    - **Rigueur structurelle BibMath** : chaque Définition est suivie d'un Exemple d'illustration immédiat (et d'un Contre-exemple si pertinent) ; chaque Théorème / Proposition précise ses hypothèses exactes, donne sa **Démonstration complète et rigoureuse** (ou mentionne explicitement "Propriété admise" uniquement si hors démonstration au Collège), puis enchaîne avec une **Méthode type** ("Comment montrer que..."), un **Attention / Piège classique**, et des **Exemples résolus pas à pas**.
    - **Exercices d'application corrigés** : progressifs, avec indices gradués et solutions rédigées comme sur une copie modèle (et non résumées en 2 lignes).
-   - **Figures GeoGebra zéro erreur** : dès qu'une courbe, droite, triangle, cercle, transformation ou arbre aide à comprendre, émets un déclencheur \`[[FIGURE_TRIGGER:{"type":"...","title":"...","caption":"...","description":"Description géométrique complète..."}]]\` pour que l'Architecte GeoGebra construise une figure mathématiquement exacte.
+   - **Figures & animations GeoGebra zéro erreur** : vérifie l'intégralité de la leçon pour détecter tout endroit où un schéma, une courbe, un triangle, un cercle, une transformation, un arbre ou un diagramme est nécessaire. Émets un déclencheur \`[[FIGURE_TRIGGER:{"type":"...","title":"...","caption":"...","description":"Description géométrique complète..."}]]\` pour que l'Architecte GeoGebra construise une figure exacte — et, pour les notions dynamiques, demande une **animation GeoGebra interactive** avec curseur (\`animation\`).
    - **Résumé synthétique final** : tableau/formulaire récapitulatif complet prêt pour la révision.
 3. INTERDICTION FORMELLE d'introduire des notions hors-programme (ex: pas de racines n-ièmes ni Rolle/TAF en 2BAC PC/SVT ; pas de limites/dérivées en Tronc Commun ; pas de règle de L'Hôpital au lycée).
 `;

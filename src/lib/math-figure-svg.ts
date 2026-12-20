@@ -1,6 +1,18 @@
 import { compile, EvalFunction } from "mathjs";
 import { compileGeoGebraCommands } from "@/lib/geogebra-compiler";
 
+export interface GeoGebraAnimationSpec {
+  slider?: string;
+  label?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  defaultValue?: number;
+  autoPlay?: boolean;
+  speed?: number;
+  description?: string;
+}
+
 export interface PlotFunctionSpec {
   expr: string;
   label?: string;
@@ -19,6 +31,7 @@ export interface PlotSpec {
   yMax?: number;
   grid?: boolean;
   ggbCommands?: string[];
+  animation?: GeoGebraAnimationSpec;
   functions?: PlotFunctionSpec[];
   asymptotes?: Array<{
     axis?: "x" | "y";
@@ -85,6 +98,7 @@ export interface GeometrySpec {
   showGrid?: boolean;
   showAxes?: boolean;
   ggbCommands?: string[];
+  animation?: GeoGebraAnimationSpec;
   constructions?: GeometryConstruction[];
   points?: Record<
     string,
@@ -244,6 +258,127 @@ function escapeAttr(str: string): string {
   return escapeXml(str);
 }
 
+const SVG_GREEK_AND_SYMBOLS: Array<[RegExp, string]> = [
+  [/\\overrightarrow\{([^}]+)\}/g, "$1⃗"],
+  [/\\vec\{([^}]+)\}/g, "$1⃗"],
+  [/\\widehat\{([^}]+)\}/g, "$1̂"],
+  [/\\overline\{([^}]+)\}/g, "$1̄"],
+  [/\\bar\{([^}]+)\}/g, "$1̄"],
+  [/\\hat\{([^}]+)\}/g, "$1̂"],
+  [/\\dfrac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)"],
+  [/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2"],
+  [/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g, "ⁿ√($2)"],
+  [/\\sqrt\{([^{}]+)\}/g, "√($1)"],
+  [/\\text\{([^{}]+)\}/g, "$1"],
+  [/\\mathrm\{([^{}]+)\}/g, "$1"],
+  [/\\mathbf\{([^{}]+)\}/g, "$1"],
+  [/\\textbf\{([^{}]+)\}/g, "$1"],
+  [/\\mathcal\{C\}/g, "𝒞"],
+  [/\\mathbb\{R\}/g, "ℝ"],
+  [/\\mathbb\{N\}/g, "ℕ"],
+  [/\\mathbb\{Z\}/g, "ℤ"],
+  [/\\mathbb\{Q\}/g, "ℚ"],
+  [/\\mathbb\{D\}/g, "𝔻"],
+  [/\\mathbb\{C\}/g, "ℂ"],
+  [/\\infty/g, "∞"],
+  [/\\pi\b/g, "π"],
+  [/\\alpha\b/g, "α"],
+  [/\\beta\b/g, "β"],
+  [/\\gamma\b/g, "γ"],
+  [/\\delta\b/g, "δ"],
+  [/\\Delta\b/g, "Δ"],
+  [/\\theta\b/g, "θ"],
+  [/\\lambda\b/g, "λ"],
+  [/\\mu\b/g, "μ"],
+  [/\\sigma\b/g, "σ"],
+  [/\\omega\b/g, "ω"],
+  [/\\Omega\b/g, "Ω"],
+  [/\\varphi\b/g, "φ"],
+  [/\\phi\b/g, "φ"],
+  [/\\varepsilon\b/g, "ε"],
+  [/\\leq?\b/g, "≤"],
+  [/\\geq?\b/g, "≥"],
+  [/\\neq?\b/g, "≠"],
+  [/\\approx\b/g, "≈"],
+  [/\\equiv\b/g, "≡"],
+  [/\\times\b/g, "×"],
+  [/\\div\b/g, "÷"],
+  [/\\cdot\b/g, "·"],
+  [/\\wedge\b/g, "∧"],
+  [/\\pm\b/g, "±"],
+  [/\\mp\b/g, "∓"],
+  [/\\in\b/g, "∈"],
+  [/\\notin\b/g, "∉"],
+  [/\\subset\b/g, "⊂"],
+  [/\\cup\b/g, "∪"],
+  [/\\cap\b/g, "∩"],
+  [/\\circ\b/g, "°"],
+  [/\\degree\b/g, "°"],
+  [/\\perp\b/g, "⊥"],
+  [/\\parallel\b/g, "∥"],
+  [/\\angle\b/g, "∠"],
+  [/\\triangle\b/g, "△"],
+  [/\\implies\b/g, "⇒"],
+  [/\\Rightarrow\b/g, "⇒"],
+  [/\\iff\b/g, "⇔"],
+  [/\\Leftrightarrow\b/g, "⇔"],
+  [/\\mapsto\b/g, "↦"],
+  [/\\to\b/g, "→"],
+  [/\\rightarrow\b/g, "→"],
+  [/\\forall\b/g, "∀"],
+  [/\\exists\b/g, "∃"],
+  [/\\left|\\right/g, ""],
+  [/\\(?:quad|qquad|;|,|\s)/g, " "],
+  [/\\(sin|cos|tan|ln|log|exp|lim|min|max|card|Card)\b/g, "$1"],
+];
+
+const SUPERSCRIPTS: Record<string, string> = {
+  "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+  "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+  "+": "⁺", "-": "⁻", "n": "ⁿ", "i": "ⁱ",
+};
+
+const SUBSCRIPTS: Record<string, string> = {
+  "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄",
+  "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+  "+": "₊", "-": "₋", "n": "ₙ", "i": "ᵢ", "k": "ₖ", "p": "ₚ",
+};
+
+function toMappedScript(txt: string, map: Record<string, string>): string | null {
+  let out = "";
+  for (const ch of txt) {
+    if (!map[ch]) return null;
+    out += map[ch];
+  }
+  return out;
+}
+
+/**
+ * Converts common inline LaTeX inside SVG `<text>` elements (titles, labels,
+ * tree probabilities, axis names) into clean Unicode math typography, then XML-escapes.
+ */
+export function formatSvgMathText(raw: string): string {
+  let s = String(raw ?? "");
+  if (!s) return "";
+  // Strip surrounding math delimiters $...$ and $$...$$
+  s = s.replace(/\$\$([\s\S]*?)\$\$/g, "$1").replace(/\$([^$]+)\$/g, "$1");
+  s = s.replace(/\\\[([\s\S]*?)\\\]/g, "$1").replace(/\\\(([\s\S]*?)\\\)/g, "$1");
+  // Convert known LaTeX macros (run twice for simple nested cases like \frac{\pi}{2})
+  for (let pass = 0; pass < 2; pass++) {
+    for (const [re, rep] of SVG_GREEK_AND_SYMBOLS) {
+      s = s.replace(re, rep);
+    }
+  }
+  // Convert simple superscripts & subscripts (e.g. x^2, R_1, u_{n+1})
+  s = s.replace(/\^\{([^}]+)\}/g, (m, g) => toMappedScript(g, SUPERSCRIPTS) ?? m);
+  s = s.replace(/\^([0-9ni+\-])(?![a-zA-Z0-9])/g, (m, g) => SUPERSCRIPTS[g] ?? m);
+  s = s.replace(/_\{([^}]+)\}/g, (m, g) => toMappedScript(g, SUBSCRIPTS) ?? `_${g}`);
+  s = s.replace(/_([0-9nikp+\-])(?![a-zA-Z0-9])/g, (m, g) => SUBSCRIPTS[g] ?? m);
+  // Strip any leftover lone braces from simple macros (e.g. \frac{1}{2})
+  s = s.replace(/\{([^{}]+)\}/g, "$1");
+  return escapeXml(s.replace(/\s+/g, " ").trim());
+}
+
 /**
  * Normalizes friendly math strings (`ln(x)`, `π`, `²`, `|x|`, etc.) for mathjs evaluation.
  */
@@ -344,7 +479,7 @@ function renderPlotSvg(spec: PlotSpec): string {
 
   if (spec.title) {
     parts.push(
-      `<text x="${W / 2}" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${escapeXml(spec.title)}</text>`
+      `<text x="${W / 2}" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${formatSvgMathText(spec.title)}</text>`
     );
   }
 
@@ -364,7 +499,7 @@ function renderPlotSvg(spec: PlotSpec): string {
     }
     if (Math.abs(gx) > 1e-9) {
       parts.push(`<line x1="${px.toFixed(1)}" y1="${(y0Px - 3).toFixed(1)}" x2="${px.toFixed(1)}" y2="${(y0Px + 3).toFixed(1)}" stroke="#475569" stroke-width="1.2" />`);
-      parts.push(`<text x="${px.toFixed(1)}" y="${Math.min(H - 12, y0Px + 15).toFixed(1)}" text-anchor="middle" font-size="10" fill="#475569">${escapeXml(formatTickNumber(gx))}</text>`);
+      parts.push(`<text x="${px.toFixed(1)}" y="${Math.min(H - 12, y0Px + 15).toFixed(1)}" text-anchor="middle" font-size="10" fill="#475569">${formatSvgMathText(formatTickNumber(gx))}</text>`);
     }
   }
 
@@ -376,7 +511,7 @@ function renderPlotSvg(spec: PlotSpec): string {
     }
     if (Math.abs(gy) > 1e-9) {
       parts.push(`<line x1="${(x0Px - 3).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(x0Px + 3).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#475569" stroke-width="1.2" />`);
-      parts.push(`<text x="${Math.max(padL - 6, x0Px - 7).toFixed(1)}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#475569">${escapeXml(formatTickNumber(gy))}</text>`);
+      parts.push(`<text x="${Math.max(padL - 6, x0Px - 7).toFixed(1)}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#475569">${formatSvgMathText(formatTickNumber(gy))}</text>`);
     }
   }
 
@@ -425,13 +560,13 @@ function renderPlotSvg(spec: PlotSpec): string {
       const px = toPxX(asym.value);
       clipped.push(`<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${H - padB}" stroke="${escapeAttr(color)}" stroke-width="1.4" stroke-dasharray="5,4" />`);
       if (asym.label) {
-        clipped.push(`<text x="${(px + 5).toFixed(1)}" y="${padT + 14}" font-size="10" font-weight="600" fill="${escapeAttr(color)}">${escapeXml(asym.label)}</text>`);
+        clipped.push(`<text x="${(px + 5).toFixed(1)}" y="${padT + 14}" font-size="10" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(asym.label)}</text>`);
       }
     } else if (asym.axis === "y" && typeof asym.value === "number") {
       const py = toPxY(asym.value);
       clipped.push(`<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="1.4" stroke-dasharray="5,4" />`);
       if (asym.label) {
-        clipped.push(`<text x="${W - padR - 6}" y="${(py - 5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="${escapeAttr(color)}">${escapeXml(asym.label)}</text>`);
+        clipped.push(`<text x="${W - padR - 6}" y="${(py - 5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(asym.label)}</text>`);
       }
     } else if (asym.expr) {
       const fn = safeCompile(asym.expr);
@@ -503,7 +638,7 @@ function renderPlotSvg(spec: PlotSpec): string {
     clipped.push(`<line x1="${toPxX(xMin).toFixed(1)}" y1="${toPxY(yLeft).toFixed(1)}" x2="${toPxX(xMax).toFixed(1)}" y2="${toPxY(yRight).toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="1.6" stroke-dasharray="4,3" />`);
     clipped.push(`<circle cx="${toPxX(tan.at).toFixed(1)}" cy="${toPxY(y0).toFixed(1)}" r="3.5" fill="${escapeAttr(color)}" />`);
     if (tan.label) {
-      clipped.push(`<text x="${(toPxX(tan.at) + 6).toFixed(1)}" y="${(toPxY(y0) - 8).toFixed(1)}" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${escapeXml(tan.label)}</text>`);
+      clipped.push(`<text x="${(toPxX(tan.at) + 6).toFixed(1)}" y="${(toPxY(y0) - 8).toFixed(1)}" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(tan.label)}</text>`);
     }
   }
 
@@ -519,7 +654,7 @@ function renderPlotSvg(spec: PlotSpec): string {
       `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="${pt.hollow ? "#ffffff" : escapeAttr(color)}" stroke="${escapeAttr(color)}" stroke-width="2" />`
     );
     if (pt.label) {
-      parts.push(`<text x="${(px + 6).toFixed(1)}" y="${(py - 6).toFixed(1)}" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${escapeXml(pt.label)}</text>`);
+      parts.push(`<text x="${(px + 6).toFixed(1)}" y="${(py - 6).toFixed(1)}" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${formatSvgMathText(pt.label)}</text>`);
     }
   }
 
@@ -530,7 +665,7 @@ function renderPlotSvg(spec: PlotSpec): string {
       const lx = W - padR - 10;
       parts.push(`<rect x="${lx - 115}" y="${ly - 10}" width="118" height="15" rx="3" fill="#ffffff" fill-opacity="0.88" />`);
       parts.push(`<line x1="${lx - 110}" y1="${ly - 2.5}" x2="${lx - 92}" y2="${ly - 2.5}" stroke="${escapeAttr(item.color)}" stroke-width="2.2" />`);
-      parts.push(`<text x="${lx - 88}" y="${ly + 1}" font-size="10.5" font-weight="600" fill="#0f172a">${escapeXml(item.label)}</text>`);
+      parts.push(`<text x="${lx - 88}" y="${ly + 1}" font-size="10.5" font-weight="600" fill="#0f172a">${formatSvgMathText(item.label)}</text>`);
     });
   }
 
@@ -949,7 +1084,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
   parts.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#ffffff" />`);
 
   if (spec.title) {
-    parts.push(`<text x="${W / 2}" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${escapeXml(spec.title)}</text>`);
+    parts.push(`<text x="${W / 2}" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${formatSvgMathText(spec.title)}</text>`);
   }
 
   // Optional grid & axes
@@ -992,7 +1127,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
       `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${escapeAttr(c.fill || "none")}" fill-opacity="${c.fill && c.fill !== "none" ? "0.1" : "0"}" stroke="${escapeAttr(c.stroke || "#2563eb")}" stroke-width="1.8" ${c.dashed ? 'stroke-dasharray="5,4"' : ""} />`
     );
     if (c.label) {
-      parts.push(`<text x="${(cx + rPx * 0.72 + 4).toFixed(1)}" y="${(cy - rPx * 0.72 - 4).toFixed(1)}" font-size="11" font-weight="600" fill="${escapeAttr(c.stroke || "#2563eb")}">${escapeXml(c.label)}</text>`);
+      parts.push(`<text x="${(cx + rPx * 0.72 + 4).toFixed(1)}" y="${(cy - rPx * 0.72 - 4).toFixed(1)}" font-size="11" font-weight="600" fill="${escapeAttr(c.stroke || "#2563eb")}">${formatSvgMathText(c.label)}</text>`);
     }
   }
 
@@ -1034,7 +1169,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
       `<line x1="${ex1.toFixed(1)}" y1="${ey1.toFixed(1)}" x2="${ex2.toFixed(1)}" y2="${ey2.toFixed(1)}" stroke="${escapeAttr(l.color || "#64748b")}" stroke-width="1.5" ${l.dashed ? 'stroke-dasharray="5,4"' : ""} />`
     );
     if (l.label) {
-      parts.push(`<text x="${((x1 + x2) / 2 + 6).toFixed(1)}" y="${((y1 + y2) / 2 - 6).toFixed(1)}" font-size="11" font-weight="600" fill="${escapeAttr(l.color || "#334155")}">${escapeXml(l.label)}</text>`);
+      parts.push(`<text x="${((x1 + x2) / 2 + 6).toFixed(1)}" y="${((y1 + y2) / 2 - 6).toFixed(1)}" font-size="11" font-weight="600" fill="${escapeAttr(l.color || "#334155")}">${formatSvgMathText(l.label)}</text>`);
     }
   }
 
@@ -1095,7 +1230,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
       const rOuter = baseR + (count - 1) * 4.5;
       const lx = vx + (rOuter + 13) * Math.cos(midAng);
       const ly = vy + (rOuter + 13) * Math.sin(midAng);
-      parts.push(`<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${escapeXml(ang.label)}</text>`);
+      parts.push(`<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(ang.label)}</text>`);
     }
   }
 
@@ -1126,7 +1261,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
       }
     }
     if (s.label) {
-      parts.push(`<text x="${(mx + nx * 13).toFixed(1)}" y="${(my + ny * 13 + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${escapeXml(s.label)}</text>`);
+      parts.push(`<text x="${(mx + nx * 13).toFixed(1)}" y="${(my + ny * 13 + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(s.label)}</text>`);
     }
   }
 
@@ -1139,7 +1274,7 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     const color = v.color || "#2563eb";
     parts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="2.1" marker-end="url(#${arrowId})" />`);
     if (v.label) {
-      parts.push(`<text x="${((x1 + x2) / 2 + 8).toFixed(1)}" y="${((y1 + y2) / 2 - 8).toFixed(1)}" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${escapeXml(v.label)}</text>`);
+      parts.push(`<text x="${((x1 + x2) / 2 + 8).toFixed(1)}" y="${((y1 + y2) / 2 - 8).toFixed(1)}" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${formatSvgMathText(v.label)}</text>`);
     }
   }
 
@@ -1154,12 +1289,12 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     if (pt.label) {
       const ox = pt.offset ? pt.offset[0] : 8;
       const oy = pt.offset ? pt.offset[1] : -8;
-      parts.push(`<text x="${(px + ox).toFixed(1)}" y="${(py + oy).toFixed(1)}" font-size="12" font-weight="700" fill="#0f172a">${escapeXml(pt.label)}</text>`);
+      parts.push(`<text x="${(px + ox).toFixed(1)}" y="${(py + oy).toFixed(1)}" font-size="12" font-weight="700" fill="#0f172a">${formatSvgMathText(pt.label)}</text>`);
     }
   }
 
   for (const lbl of spec.labels || []) {
-    parts.push(`<text x="${toPxX(lbl.x).toFixed(1)}" y="${toPxY(lbl.y).toFixed(1)}" font-size="11.5" font-weight="600" fill="${escapeAttr(lbl.color || "#334155")}">${escapeXml(lbl.text)}</text>`);
+    parts.push(`<text x="${toPxX(lbl.x).toFixed(1)}" y="${toPxY(lbl.y).toFixed(1)}" font-size="11.5" font-weight="600" fill="${escapeAttr(lbl.color || "#334155")}">${formatSvgMathText(lbl.text)}</text>`);
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="w-full max-w-[560px] h-auto mx-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white shadow-sm">${parts.join("")}</svg>`;
@@ -1179,7 +1314,7 @@ function renderNumberLineSvg(spec: NumberLineSpec): string {
   const parts: string[] = [];
   parts.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#ffffff" />`);
   if (spec.title) {
-    parts.push(`<text x="${W / 2}" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">${escapeXml(spec.title)}</text>`);
+    parts.push(`<text x="${W / 2}" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">${formatSvgMathText(spec.title)}</text>`);
   }
 
   // Axis line + arrow
@@ -1191,7 +1326,7 @@ function renderNumberLineSvg(spec: NumberLineSpec): string {
   for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) {
     const px = toPx(v);
     parts.push(`<line x1="${px.toFixed(1)}" y1="${yAxis - 5}" x2="${px.toFixed(1)}" y2="${yAxis + 5}" stroke="#475569" stroke-width="1.2" />`);
-    parts.push(`<text x="${px.toFixed(1)}" y="${yAxis + 22}" text-anchor="middle" font-size="10.5" fill="#475569">${escapeXml(formatTickNumber(v))}</text>`);
+    parts.push(`<text x="${px.toFixed(1)}" y="${yAxis + 22}" text-anchor="middle" font-size="10.5" fill="#475569">${formatSvgMathText(formatTickNumber(v))}</text>`);
   }
 
   // Intervals
@@ -1210,7 +1345,7 @@ function renderNumberLineSvg(spec: NumberLineSpec): string {
       parts.push(`<circle cx="${x2.toFixed(1)}" cy="${yAxis}" r="5" fill="${iv.rightClosed ? escapeAttr(color) : "#ffffff"}" stroke="${escapeAttr(color)}" stroke-width="2" />`);
     }
     if (iv.label) {
-      parts.push(`<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yAxis - 15}" text-anchor="middle" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${escapeXml(iv.label)}</text>`);
+      parts.push(`<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yAxis - 15}" text-anchor="middle" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${formatSvgMathText(iv.label)}</text>`);
     }
   }
 
@@ -1220,7 +1355,7 @@ function renderNumberLineSvg(spec: NumberLineSpec): string {
     const color = pt.color || "#dc2626";
     parts.push(`<circle cx="${px.toFixed(1)}" cy="${yAxis}" r="4.5" fill="${pt.filled !== false ? escapeAttr(color) : "#ffffff"}" stroke="${escapeAttr(color)}" stroke-width="2" />`);
     if (pt.label) {
-      parts.push(`<text x="${px.toFixed(1)}" y="${yAxis - 14}" text-anchor="middle" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${escapeXml(pt.label)}</text>`);
+      parts.push(`<text x="${px.toFixed(1)}" y="${yAxis - 14}" text-anchor="middle" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${formatSvgMathText(pt.label)}</text>`);
     }
   }
 
@@ -1245,7 +1380,7 @@ function renderTreeSvg(spec: TreeSpec): string {
   const parts: string[] = [];
   parts.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#ffffff" />`);
   if (spec.title) {
-    parts.push(`<text x="${W / 2}" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">${escapeXml(spec.title)}</text>`);
+    parts.push(`<text x="${W / 2}" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">${formatSvgMathText(spec.title)}</text>`);
   }
 
   let nextLeafY = 0;
@@ -1268,10 +1403,10 @@ function renderTreeSvg(spec: TreeSpec): string {
         const mx = (x + pos.x) / 2;
         const my = (y + pos.y) / 2 - 5;
         parts.push(`<rect x="${(mx - 18).toFixed(1)}" y="${(my - 10).toFixed(1)}" width="36" height="13" rx="3" fill="#ffffff" />`);
-        parts.push(`<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#2563eb">${escapeXml(child.prob)}</text>`);
+        parts.push(`<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#2563eb">${formatSvgMathText(child.prob)}</text>`);
       }
       parts.push(`<circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="13" fill="#eff6ff" stroke="${escapeAttr(child.color || "#2563eb")}" stroke-width="1.6" />`);
-      parts.push(`<text x="${pos.x.toFixed(1)}" y="${(pos.y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${escapeXml(child.label)}</text>`);
+      parts.push(`<text x="${pos.x.toFixed(1)}" y="${(pos.y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${formatSvgMathText(child.label)}</text>`);
     }
     return { x, y };
   };
@@ -1279,7 +1414,7 @@ function renderTreeSvg(spec: TreeSpec): string {
   const rootPos = layout(root, 0);
   parts.push(`<circle cx="${rootPos.x.toFixed(1)}" cy="${rootPos.y.toFixed(1)}" r="12" fill="#f1f5f9" stroke="#334155" stroke-width="1.6" />`);
   if (root.label) {
-    parts.push(`<text x="${rootPos.x.toFixed(1)}" y="${(rootPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${escapeXml(root.label)}</text>`);
+    parts.push(`<text x="${rootPos.x.toFixed(1)}" y="${(rootPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${formatSvgMathText(root.label)}</text>`);
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="w-full max-w-[580px] h-auto mx-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white shadow-sm">${parts.join("")}</svg>`;
@@ -1305,7 +1440,7 @@ function renderChartSvg(spec: ChartSpec): string {
   const parts: string[] = [];
   parts.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#ffffff" />`);
   if (spec.title) {
-    parts.push(`<text x="${W / 2}" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">${escapeXml(spec.title)}</text>`);
+    parts.push(`<text x="${W / 2}" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">${formatSvgMathText(spec.title)}</text>`);
   }
 
   // Horizontal grid lines
@@ -1313,7 +1448,7 @@ function renderChartSvg(spec: ChartSpec): string {
     const val = (maxVal * i) / 4;
     const py = H - padB - (i / 4) * drawH;
     parts.push(`<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />`);
-    parts.push(`<text x="${padL - 6}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#475569">${escapeXml(formatTickNumber(val))}</text>`);
+    parts.push(`<text x="${padL - 6}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#475569">${formatSvgMathText(formatTickNumber(val))}</text>`);
   }
   parts.push(`<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#334155" stroke-width="1.5" />`);
   parts.push(`<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#334155" stroke-width="1.5" />`);
@@ -1325,8 +1460,8 @@ function renderChartSvg(spec: ChartSpec): string {
     const bx = cx - barW / 2;
     const by = H - padB - bh;
     parts.push(`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="${escapeAttr(color)}" fill-opacity="0.82" stroke="${escapeAttr(color)}" stroke-width="1" />`);
-    parts.push(`<text x="${cx.toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">${escapeXml(formatTickNumber(v))}</text>`);
-    parts.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 15}" text-anchor="middle" font-size="10" fill="#334155">${escapeXml(lbl)}</text>`);
+    parts.push(`<text x="${cx.toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">${formatSvgMathText(formatTickNumber(v))}</text>`);
+    parts.push(`<text x="${cx.toFixed(1)}" y="${H - padB + 15}" text-anchor="middle" font-size="10" fill="#334155">${formatSvgMathText(lbl)}</text>`);
   });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="w-full max-w-[540px] h-auto mx-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white shadow-sm">${parts.join("")}</svg>`;
@@ -1621,8 +1756,30 @@ export function getMathFigureBounds(spec: MathFigureSpec): [number, number, numb
  * inspect, zoom, and manipulate the exact dynamic construction in GeoGebra.
  */
 export function toGeoGebraCommands(spec: MathFigureSpec): string[] {
+  const animPrefix: string[] = [];
+  if (
+    (spec.type === "geometry" || spec.type === "plot") &&
+    spec.animation &&
+    spec.animation.slider
+  ) {
+    const slider = spec.animation.slider.replace(/[^a-zA-Z0-9_]/g, "");
+    const existing = Array.isArray(spec.ggbCommands) ? spec.ggbCommands : [];
+    const alreadyDeclared = existing.some((cmd) =>
+      new RegExp(`^\\s*${slider}\\s*=`, "i").test(cmd)
+    );
+    if (slider && !alreadyDeclared) {
+      const min = Number.isFinite(spec.animation.min) ? Number(spec.animation.min) : -5;
+      const max = Number.isFinite(spec.animation.max) ? Number(spec.animation.max) : 5;
+      const step = Number.isFinite(spec.animation.step) ? Number(spec.animation.step) : 0.1;
+      const speed = Number.isFinite(spec.animation.speed) ? Number(spec.animation.speed) : 1;
+      animPrefix.push(`${slider} = Slider(${min}, ${max}, ${step}, ${speed}, 140, false, true, false, false)`);
+      if (Number.isFinite(spec.animation.defaultValue)) {
+        animPrefix.push(`SetValue(${slider}, ${Number(spec.animation.defaultValue)})`);
+      }
+    }
+  }
   if ((spec.type === "geometry" || spec.type === "plot") && Array.isArray(spec.ggbCommands) && spec.ggbCommands.length > 0) {
-    return spec.ggbCommands;
+    return [...animPrefix, ...spec.ggbCommands];
   }
   const cmds: string[] = [];
   if (spec.type === "geometry") {

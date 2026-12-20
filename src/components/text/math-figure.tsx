@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import katex from "katex";
+import { FICHE_KATEX_MACROS } from "@/lib/katex-macros";
 import {
   getMathFigureBounds,
   MathFigureSpec,
@@ -8,7 +10,42 @@ import {
   toGeoGebraCommands,
   tryParseMathFigureSpec,
 } from "@/lib/math-figure-svg";
-import { Compass, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Compass, Pause, Play, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+
+function renderCaptionHtml(caption: string): string {
+  const esc = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  const re = /\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\$([^$\n]+?)\$|\\\(([\s\S]*?)\\\)/g;
+  let out = "";
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(caption)) !== null) {
+    if (m.index > last) out += esc(caption.slice(last, m.index));
+    const expr = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? "").trim();
+    const isDisplay = m[1] !== undefined || m[2] !== undefined;
+    if (!expr) {
+      out += esc(m[0]);
+    } else {
+      try {
+        out += katex.renderToString(expr, {
+          displayMode: isDisplay,
+          throwOnError: false,
+          strict: false,
+          macros: FICHE_KATEX_MACROS,
+        });
+      } catch {
+        out += esc(m[0]);
+      }
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < caption.length) out += esc(caption.slice(last));
+  return out;
+}
 
 interface MathFigureProps {
   spec: MathFigureSpec | string;
@@ -46,8 +83,10 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
   const [ggbOpen, setGgbOpen] = useState(false);
   const [ggbLoading, setGgbLoading] = useState(false);
   const [ggbError, setGgbError] = useState<string | null>(null);
+  const [isAnimating, setIsAnimating] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const ggbApiRef = useRef<any>(null);
   const dragRef = useRef<{ active: boolean; startX: number; startY: number; origX: number; origY: number }>({
     active: false,
     startX: 0,
@@ -70,12 +109,30 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
   );
 
   const supportsGgb = parsed?.type === "geometry" || parsed?.type === "plot";
+  const animSpec =
+    parsed && (parsed.type === "geometry" || parsed.type === "plot")
+      ? parsed.animation
+      : undefined;
+  const ggbCommandsPreview = useMemo(
+    () => (parsed && supportsGgb ? toGeoGebraCommands(parsed) : []),
+    [parsed, supportsGgb]
+  );
+  const hasAnimation = Boolean(
+    animSpec ||
+      ggbCommandsPreview.some((cmd) => /Slider\(|SetAnimating\(/i.test(cmd))
+  );
+  const captionHtml = useMemo(
+    () => (parsed?.caption ? renderCaptionHtml(parsed.caption) : ""),
+    [parsed?.caption]
+  );
 
   useEffect(() => {
     if (!ggbOpen || !parsed || !supportsGgb) return;
     let cancelled = false;
     setGgbLoading(true);
     setGgbError(null);
+    setIsAnimating(false);
+    ggbApiRef.current = null;
 
     const commands = toGeoGebraCommands(parsed);
     const bounds = getMathFigureBounds(parsed);
@@ -91,7 +148,7 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
             width: 580,
             height: 380,
             showToolBar: true,
-            showAlgebraInput: false,
+            showAlgebraInput: hasAnimation,
             showMenuBar: false,
             enableShiftDragZoom: true,
             showZoomButtons: true,
@@ -99,6 +156,7 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
             language: "fr",
             appletOnLoad: (api: any) => {
               if (!cancelled && api && typeof api.evalCommand === "function") {
+                ggbApiRef.current = api;
                 try {
                   api.setGridVisible?.(true);
                   const showAxes = parsed.type === "plot" || Boolean((parsed as any).showAxes);
@@ -108,6 +166,17 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
                   }
                   if (typeof api.setCoordSystem === "function") {
                     api.setCoordSystem(bounds[0], bounds[1], bounds[2], bounds[3]);
+                  }
+                  const sliderName = animSpec?.slider?.replace(/[^a-zA-Z0-9_]/g, "");
+                  if (sliderName && typeof api.setAnimating === "function") {
+                    api.setAnimating(sliderName, true);
+                    if (Number.isFinite(animSpec?.speed) && typeof api.setAnimationSpeed === "function") {
+                      api.setAnimationSpeed(sliderName, Number(animSpec?.speed));
+                    }
+                    if (animSpec?.autoPlay !== false && typeof api.startAnimation === "function") {
+                      api.startAnimation();
+                      setIsAnimating(true);
+                    }
                   }
                 } catch (err) {
                   console.warn("[MathFigure] GeoGebra command error:", err);
@@ -129,8 +198,32 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
 
     return () => {
       cancelled = true;
+      try {
+        ggbApiRef.current?.stopAnimation?.();
+      } catch {
+        // ignore cleanup error
+      }
+      ggbApiRef.current = null;
     };
-  }, [ggbOpen, parsed, supportsGgb, ggbId]);
+  }, [ggbOpen, parsed, supportsGgb, ggbId, hasAnimation, animSpec]);
+
+  const toggleAnimation = () => {
+    const api = ggbApiRef.current;
+    if (!api) return;
+    try {
+      const sliderName = animSpec?.slider?.replace(/[^a-zA-Z0-9_]/g, "");
+      if (isAnimating) {
+        api.stopAnimation?.();
+        setIsAnimating(false);
+      } else {
+        if (sliderName) api.setAnimating?.(sliderName, true);
+        api.startAnimation?.();
+        setIsAnimating(true);
+      }
+    } catch (err) {
+      console.warn("[MathFigure] toggleAnimation error:", err);
+    }
+  };
 
   if (!svgHtml || !parsed) {
     return null;
@@ -202,19 +295,42 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
         </div>
       ) : (
         <div className="w-full max-w-[600px] rounded-xl border border-blue-200 dark:border-blue-800 bg-white p-2 shadow-sm">
-          <div className="flex items-center justify-between px-2 pb-2 text-xs text-slate-600">
+          <div className="flex items-center justify-between px-2 pb-2 text-xs text-slate-600 gap-2">
             <span className="font-semibold flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-blue-600" />
-              GeoGebra Interactif — Molette / boutons pour zoomer et déplacer
+              {hasAnimation
+                ? animSpec?.description || "Animation GeoGebra interactive"
+                : "GeoGebra Interactif — Molette / boutons pour zoomer et déplacer"}
             </span>
-            <button
-              type="button"
-              onClick={() => setGgbOpen(false)}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-slate-600 hover:bg-slate-100"
-            >
-              <X className="w-3.5 h-3.5" />
-              Fermer
-            </button>
+            <div className="inline-flex items-center gap-1.5">
+              {hasAnimation && !ggbLoading && !ggbError && (
+                <button
+                  type="button"
+                  onClick={toggleAnimation}
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-emerald-700 hover:bg-emerald-100 font-medium"
+                >
+                  {isAnimating ? (
+                    <>
+                      <Pause className="w-3 h-3" />
+                      Pause
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3 h-3" />
+                      Animer
+                    </>
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setGgbOpen(false)}
+                className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-slate-600 hover:bg-slate-100"
+              >
+                <X className="w-3.5 h-3.5" />
+                Fermer
+              </button>
+            </div>
           </div>
           {ggbLoading && (
             <div className="h-[380px] flex items-center justify-center text-xs text-slate-500">
@@ -234,9 +350,10 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
 
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2 max-w-xl">
         {parsed.caption && (
-          <figcaption className="text-xs md:text-sm text-center text-muted-foreground italic mr-1">
-            {parsed.caption}
-          </figcaption>
+          <figcaption
+            className="text-xs md:text-sm text-center text-muted-foreground italic mr-1"
+            dangerouslySetInnerHTML={{ __html: captionHtml }}
+          />
         )}
 
         {!ggbOpen && (
@@ -282,11 +399,23 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
           <button
             type="button"
             onClick={() => setGgbOpen(true)}
-            className="print:hidden inline-flex items-center gap-1 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 px-2.5 py-0.5 text-[11px] font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
-            title="Ouvrir cette construction dans GeoGebra interactif"
+            className={`print:hidden inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+              hasAnimation
+                ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
+                : "border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50"
+            }`}
+            title={
+              hasAnimation
+                ? "Lancer l'animation interactive dans GeoGebra"
+                : "Ouvrir cette construction dans GeoGebra interactif"
+            }
           >
-            <Compass className="w-3 h-3" />
-            GeoGebra interactif
+            {hasAnimation ? (
+              <Play className="w-3 h-3" />
+            ) : (
+              <Compass className="w-3 h-3" />
+            )}
+            {hasAnimation ? "Animation GeoGebra" : "GeoGebra interactif"}
           </button>
         )}
       </div>
