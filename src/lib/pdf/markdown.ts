@@ -3,10 +3,14 @@
 import { remarkSectionize } from "@/lib/remark-sectionize";
 import { remarkLatexImages } from "@/lib/remark-latex-images";
 import { renderMathFigureSvg, tryParseMathFigureSpec } from "@/lib/math-figure-svg";
+import { renderMathCaptionHtml } from "@/lib/math-caption";
+import { FICHE_KATEX_MACROS } from "@/lib/katex-macros";
+import { latexDocumentPreprocessor } from "@/lib/latex-document-preprocessor";
 
 export async function processMarkdownForPdf(content: string): Promise<string> {
   try {
-    const markdownWithFigures = content.replace(
+    const cleaned = latexDocumentPreprocessor.convertToMarkdown(content || "");
+    const markdownWithFigures = cleaned.replace(
       /```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi,
       (_block, rawSpec: string) => {
         const spec = tryParseMathFigureSpec(rawSpec);
@@ -32,7 +36,7 @@ export async function processMarkdownForPdf(content: string): Promise<string> {
           `<svg role="img" aria-label="${label}" style="display:block;width:100%;max-width:580px;height:auto;margin:0 auto;" `
         );
         const caption = spec.caption
-          ? `<figcaption>${label}</figcaption>`
+          ? `<figcaption>${renderMathCaptionHtml(spec.caption)}</figcaption>`
           : "";
 
         return `<figure class="pdf-math-figure">${styledSvg}${caption}</figure>`;
@@ -77,7 +81,8 @@ export async function processMarkdownForPdf(content: string): Promise<string> {
         output: 'html',
         macros: {
           "\\implies": "\\Rightarrow",
-          "\\iff": "\\Leftrightarrow"
+          "\\iff": "\\Leftrightarrow",
+          ...FICHE_KATEX_MACROS,
         }
       })
       .use(rehypeStringify, { allowDangerousHtml: true })

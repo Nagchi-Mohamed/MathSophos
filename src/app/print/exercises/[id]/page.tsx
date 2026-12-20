@@ -9,21 +9,20 @@ interface PageProps {
   params: Promise<{
     id: string
   }>
-  searchParams: Promise<{
-    include?: string
-  }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 export default async function PrintSeriesPage({ params, searchParams }: PageProps) {
   const { id } = await params
-  const { include } = await searchParams
+  const sp = await searchParams
+  const str = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined)
+  const include = str("include")
   const { data: series } = await getSeriesById(id)
 
   if (!series) {
     notFound()
   }
 
-  const professorName = process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof:Mohamed Nagchi"
   const options = include ? include.split(',') : ['exercises', 'hints', 'solutions']
   const showExercises = options.includes('exercises')
   const showHints = options.includes('hints')
@@ -33,19 +32,22 @@ export default async function PrintSeriesPage({ params, searchParams }: PageProp
     <div>
       <PrintOptimizer />
 
-      {/* Optimized Print Header */}
       <PrintHeader
-        title={`Série: ${series.title}`}
-        level={formatLevel(series.level)}
-        stream={formatStream(series.stream || "NONE") || undefined}
-        semester={series.semester}
+        title={str("title") || `Série: ${series.title}`}
+        professorName={str("teacherName") || undefined}
+        schoolName={str("schoolName")}
+        schoolYear={str("schoolYear")}
+        duration={str("duration")}
+        subject={str("subject")}
+        level={str("level") || formatLevel(series.level)}
+        stream={str("stream") !== undefined ? str("stream") : (formatStream(series.stream || "NONE") || undefined)}
+        semester={str("semester") || series.semester}
         category="SÉRIE D'EXERCICES"
       />
 
-      {/* Exercises List */}
       <div className="space-y-8">
         {series.exercises.map((exercise: any, index: number) => (
-          <div key={exercise.id} className="exercise-item">
+          <div key={exercise.id} className="exercise-item break-inside-avoid">
             <div className="flex items-center gap-3 mb-4">
               <span className="flex items-center justify-center w-8 h-8 rounded-full text-white font-bold text-sm bg-black">
                 {index + 1}
@@ -54,14 +56,12 @@ export default async function PrintSeriesPage({ params, searchParams }: PageProp
             </div>
 
             <div className="pl-11 space-y-6">
-              {/* Énoncé */}
               {showExercises && (
                 <div className="prose prose-slate max-w-none">
                   <ExerciseContentRenderer content={exercise.problemTextFr} />
                 </div>
               )}
 
-              {/* Indices */}
               {showHints && exercise.hints && exercise.hints.length > 0 && (
                 <div className="p-4 rounded border bg-gray-50">
                   <h3 className="font-bold mb-2">Indices :</h3>
@@ -78,7 +78,6 @@ export default async function PrintSeriesPage({ params, searchParams }: PageProp
                 </div>
               )}
 
-              {/* Solution */}
               {showSolutions && (
                 <div className="p-4 rounded border bg-gray-50">
                   <h3 className="font-bold mb-2">Solution :</h3>

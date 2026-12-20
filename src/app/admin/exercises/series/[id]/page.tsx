@@ -141,6 +141,9 @@ export default async function SeriesDetailsPage({ params }: PageProps) {
                   <SeriesPdfDownloadButton
                     seriesId={series.id}
                     seriesTitle={series.title}
+                    level={series.level}
+                    stream={series.stream}
+                    semester={series.semester}
                   />
                   <SeriesPublishButton id={series.id} isPublic={series.public} />
                   <Link href={`/admin/exercises/series/${series.id}/edit`}>

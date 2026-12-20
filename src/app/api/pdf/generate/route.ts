@@ -4,7 +4,7 @@ import puppeteer from "puppeteer-core"
 
 export const maxDuration = 60; // Set max execution time to 60s for Vercel
 import { auth } from "@/auth"
-import { canAccessAdmin } from "@/lib/roles"
+import { canDownloadTeacherPdf } from "@/lib/roles"
 import { generatePdfHtml } from "@/lib/pdf/templates"
 import { processMarkdownForPdf } from "@/lib/pdf/markdown"
 import { prisma } from "@/lib/prisma"
@@ -29,10 +29,10 @@ export async function POST(req: NextRequest) {
 
     // Authorization check
     // 1. Solver/Custom types are allowed for all authenticated users (or even public if needed)
-    // 2. Database resources (Exam/Lesson/Series) are restricted to Admin/Editor
+    // 2. Database resources (Exam/Lesson/Series/Chapter) are allowed for Teacher+ (Teacher/Moderator/Editor/Admin)
     const isPublicType = body.type === 'solver' || body.type === 'custom';
 
-    if (!isPublicType && (!session?.user || !canAccessAdmin(session.user.role))) {
+    if (!isPublicType && (!session?.user || !canDownloadTeacherPdf(session.user.role))) {
       console.warn("[PDF API] Unauthorized access attempt to restricted resource", session?.user?.email);
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -212,17 +212,24 @@ export async function POST(req: NextRequest) {
       console.log("[PDF API] Markdown processed successfully");
 
       console.log("[PDF API] Generating HTML for lesson...");
+      const customOverrides = body.metadata || {};
+      const finalTitle = customOverrides.title || title;
       htmlContent = generatePdfHtml({
-        title,
+        title: finalTitle,
         subtitle: `Level: ${lesson.level}`,
         content: processedBody,
         headerType: 'lesson',
         isPreNumbered, // Pass the flag
         meta: {
-          "level": formatLevel(lesson.level),
-          "stream": lesson.stream !== 'NONE' ? lesson.stream : undefined,
-          "semester": lesson.semester.toString(),
-          "category": lesson.category || undefined
+          "level": customOverrides.level || formatLevel(lesson.level),
+          "stream": customOverrides.stream !== undefined ? customOverrides.stream : (lesson.stream !== 'NONE' ? lesson.stream : undefined),
+          "semester": customOverrides.semester || lesson.semester.toString(),
+          "category": customOverrides.category || lesson.category || undefined,
+          "professor": customOverrides.teacherName || customOverrides.professor || session?.user?.name || process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof: Mohamed Nagchi",
+          "schoolName": customOverrides.schoolName || "",
+          "schoolYear": customOverrides.schoolYear || "",
+          "subject": customOverrides.subject || "",
+          "duration": customOverrides.duration || "",
         } as any
       });
       console.log("[PDF API] HTML generated for lesson");
@@ -416,8 +423,9 @@ export async function POST(req: NextRequest) {
         }
 
         // Create an object structure compatible with our converter
+        const includeExercises = body.includeExercises !== false;
         const exerciseData = {
-          problemText: problemText,
+          problemText: includeExercises ? problemText : "",
           hints: body.includeHints ? ex.hints : [],
           solution: solutionText
         };
@@ -443,25 +451,22 @@ export async function POST(req: NextRequest) {
         formatLevel(series.level); // Use level enum, not stream
       const moduleName = lesson?.module?.name || "";
 
+      const customOverrides = body.metadata || {};
       htmlContent = generatePdfHtml({
-        title,
+        title: customOverrides.title || title,
         headerType: 'series',
         content: processedBody,
-        // Series doesn't have "Pre-numbered" content like lessons (1. Intro), 
-        // it uses "## Exercice N" which we want to box. 
-        // We set isPreNumbered = true to avoid adding "Book Icon + 1." to "Exercice 1".
-        // Instead, we rely on the specific styling for "Exercice" blocks if we had them, 
-        // or just let them be standard headers. 
-        // Actually, let's use the standard "Box Numbering" for robustness, 
-        // but since we manually added "Exercice N", we don't want "1. Exercice N".
-        // Use PRE-NUMBERED to avoid double numbering.
         isPreNumbered: true,
         meta: {
-          "level": streamName || "Mathématiques",
-          "stream": "",  // Already included in level if exists
-          "semester": series.semester?.toString() || lesson?.semester?.toString() || "",
+          "level": customOverrides.level || streamName || "Mathématiques",
+          "stream": customOverrides.stream !== undefined ? customOverrides.stream : "",
+          "semester": customOverrides.semester || series.semester?.toString() || lesson?.semester?.toString() || "",
           "category": "SÉRIE D'EXERCICES",
-          "professor": process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof: Mohamed Nagchi"
+          "professor": customOverrides.teacherName || customOverrides.professor || session?.user?.name || process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof: Mohamed Nagchi",
+          "schoolName": customOverrides.schoolName || "",
+          "schoolYear": customOverrides.schoolYear || "",
+          "subject": customOverrides.subject || "",
+          "duration": customOverrides.duration || "",
         } as any
       });
     } else if (type === 'exam' && id) {
@@ -520,19 +525,24 @@ export async function POST(req: NextRequest) {
         typeLabel += " - CORRIGÉ";
       }
 
+      const customOverrides = body.metadata || {};
       htmlContent = generatePdfHtml({
-        title,
+        title: customOverrides.title || title,
         subtitle: content.subtitle,
         headerType: 'exam',
         content: processedBody,
         meta: {
-          "Duration": content.duration,
+          "Duration": customOverrides.duration || content.duration,
           "Total Points": content.totalPoints?.toString(),
-          "category": typeLabel.toUpperCase(), // Ensure uppercase for category
-          "level": formatLevel(exam.level),
-          "semester": exam.semester.toString(),
-          "stream": exam.stream !== 'NONE' ? exam.stream : undefined,
-          "professor": process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof: Mohamed Nagchi"
+          "category": typeLabel.toUpperCase(),
+          "level": customOverrides.level || formatLevel(exam.level),
+          "semester": customOverrides.semester || exam.semester.toString(),
+          "stream": customOverrides.stream !== undefined ? customOverrides.stream : (exam.stream !== 'NONE' ? exam.stream : undefined),
+          "professor": customOverrides.teacherName || customOverrides.professor || session?.user?.name || process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof: Mohamed Nagchi",
+          "schoolName": customOverrides.schoolName || "",
+          "schoolYear": customOverrides.schoolYear || "",
+          "subject": customOverrides.subject || "",
+          "duration": customOverrides.duration || content.duration || "",
         } as any
       });
 

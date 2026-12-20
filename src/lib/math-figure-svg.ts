@@ -1,5 +1,6 @@
 import { compile, EvalFunction } from "mathjs";
 import { compileGeoGebraCommands } from "@/lib/geogebra-compiler";
+import { renderMathCaptionHtml } from "@/lib/math-caption";
 
 export interface GeoGebraAnimationSpec {
   slider?: string;
@@ -381,9 +382,19 @@ function toMappedScript(txt: string, map: Record<string, string>): string | null
   return out;
 }
 
+function renderInlineSvgScript(raw: string): string {
+  // Handle simple nested ^ or _ inside a superscript/subscript (e.g. C_{f^-1})
+  const escaped = escapeXml(raw);
+  return escaped
+    .replace(/\^\{([^}]+)\}/g, (_m, g) => `<tspan baseline-shift="super" font-size="78%">${g}</tspan>`)
+    .replace(/\^(\([^)]+\)|-?\d+|[a-zA-Z])/g, (_m, g) => `<tspan baseline-shift="super" font-size="78%">${String(g).replace(/^\((.*)\)$/, "$1")}</tspan>`)
+    .replace(/_\{([^}]+)\}/g, (_m, g) => `<tspan baseline-shift="sub" font-size="78%">${g}</tspan>`)
+    .replace(/_([a-zA-Z0-9]+)/g, (_m, g) => `<tspan baseline-shift="sub" font-size="78%">${g}</tspan>`);
+}
+
 /**
- * Converts common inline LaTeX inside SVG `<text>` elements (titles, labels,
- * tree probabilities, axis names) into clean Unicode math typography, then XML-escapes.
+ * Converts inline LaTeX AND plain-text math (e^x, e^(-x), f^{-1}(x), C_{f^-1}, u_{n+1}, sqrt(x))
+ * inside SVG `<text>` elements into crisp vector typography with real `<tspan>` super/subscripts.
  */
 export function formatSvgMathText(raw: string): string {
   let s = String(raw ?? "");
@@ -397,15 +408,53 @@ export function formatSvgMathText(raw: string): string {
       s = s.replace(re, rep);
     }
   }
-  // Convert simple superscripts & subscripts (e.g. x^2, R_1, u_{n+1})
-  s = s.replace(/\^\{([^}]+)\}/g, (m, g) => toMappedScript(g, SUPERSCRIPTS) ?? m);
-  s = s.replace(/\^([0-9ni+\-])(?![a-zA-Z0-9])/g, (m, g) => SUPERSCRIPTS[g] ?? m);
-  s = s.replace(/_\{([^}]+)\}/g, (m, g) => toMappedScript(g, SUBSCRIPTS) ?? `_${g}`);
-  s = s.replace(/_([0-9nikp+\-])(?![a-zA-Z0-9])/g, (m, g) => SUBSCRIPTS[g] ?? m);
-  // Strip any leftover lone braces from simple macros (e.g. \frac{1}{2})
-  s = s.replace(/\{([^{}]+)\}/g, "$1");
-  return escapeXml(s.replace(/\s+/g, " ").trim());
+  // Convert friendly plain-text math notation (2 passes for nested sqrt)
+  for (let p = 0; p < 2; p++) {
+    s = s.replace(/\bsqrt\(([^()]+)\)/gi, "√($1)");
+  }
+  s = s
+    .replace(/\b([A-Za-z0-9]+)_prime\b/g, "$1'")
+    .replace(/>=/g, "≥")
+    .replace(/<=/g, "≤")
+    .replace(/\+inf(?![a-zA-Z])/gi, "+∞")
+    .replace(/-inf(?![a-zA-Z])/gi, "-∞")
+    .replace(/(?<=[0-9a-zA-Z)])\s*\*\s*(?=[0-9a-zA-Z(])/g, "·")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // Render superscripts/subscripts with SVG <tspan> while XML-escaping all text chunks safely
+  const tokenRe =
+    /\^\{([^}]+)\}|\^\(([^()]+)\)|\^(-?\d+|[a-zA-Z])|_\{([^}]+)\}|(?<=[a-zA-Z0-9)])_([a-zA-Z0-9]{1,3})(?![a-zA-Z0-9_])/g;
+  let out = "";
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = tokenRe.exec(s)) !== null) {
+    if (m.index > last) {
+      out += escapeXml(s.slice(last, m.index).replace(/\{([^{}]+)\}/g, "$1"));
+    }
+    if (m[1] !== undefined) {
+      out += `<tspan baseline-shift="super" font-size="72%">${renderInlineSvgScript(m[1])}</tspan>`;
+    } else if (m[2] !== undefined) {
+      out += `<tspan baseline-shift="super" font-size="72%">${renderInlineSvgScript(m[2])}</tspan>`;
+    } else if (m[3] !== undefined) {
+      out += `<tspan baseline-shift="super" font-size="72%">${escapeXml(m[3])}</tspan>`;
+    } else if (m[4] !== undefined) {
+      out += `<tspan baseline-shift="sub" font-size="72%">${renderInlineSvgScript(m[4])}</tspan>`;
+    } else if (m[5] !== undefined) {
+      out += `<tspan baseline-shift="sub" font-size="72%">${escapeXml(m[5])}</tspan>`;
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) {
+    out += escapeXml(s.slice(last).replace(/\{([^{}]+)\}/g, "$1"));
+  }
+  return out;
 }
+
+// Keep legacy script maps referenced cleanly
+void SUPERSCRIPTS;
+void SUBSCRIPTS;
+void toMappedScript;
 
 /**
  * Normalizes friendly math strings (`ln(x)`, `π`, `²`, `|x|`, etc.) for mathjs evaluation.
@@ -1529,7 +1578,7 @@ export function renderMathFigureHtml(specOrRaw: MathFigureSpec | string): string
   const svg = renderMathFigureSvg(spec);
   if (!svg) return "";
   const caption = spec.caption
-    ? `<figcaption class="mt-2 text-xs text-center text-slate-600 dark:text-slate-400 italic">${escapeXml(spec.caption)}</figcaption>`
+    ? `<figcaption class="mt-2 text-xs text-center text-slate-600 dark:text-slate-400 italic">${renderMathCaptionHtml(spec.caption)}</figcaption>`
     : "";
   return `<figure class="my-4 flex flex-col items-center break-inside-avoid">${svg}${caption}</figure>`;
 }

@@ -264,6 +264,10 @@ export function ExamDetailView({ exam, relatedExams }: ExamDetailViewProps) {
                     <ExamPdfDownloadButton
                       examId={exam.id}
                       examTitle={exam.title}
+                      level={exam.level}
+                      stream={exam.stream}
+                      semester={exam.semester}
+                      duration={content.duration}
                       variant="outline"
                       size="sm"
                       className="gap-1.5"

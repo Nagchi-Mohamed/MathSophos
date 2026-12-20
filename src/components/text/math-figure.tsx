@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import katex from "katex";
-import { FICHE_KATEX_MACROS } from "@/lib/katex-macros";
+import { renderMathCaptionHtml } from "@/lib/math-caption";
 import {
   getMathFigureBounds,
   MathFigureSpec,
@@ -13,38 +12,7 @@ import {
 import { Compass, Pause, Play, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 
 function renderCaptionHtml(caption: string): string {
-  const esc = (s: string) =>
-    s
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  const re = /\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\$([^$\n]+?)\$|\\\(([\s\S]*?)\\\)/g;
-  let out = "";
-  let last = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(caption)) !== null) {
-    if (m.index > last) out += esc(caption.slice(last, m.index));
-    const expr = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? "").trim();
-    const isDisplay = m[1] !== undefined || m[2] !== undefined;
-    if (!expr) {
-      out += esc(m[0]);
-    } else {
-      try {
-        out += katex.renderToString(expr, {
-          displayMode: isDisplay,
-          throwOnError: false,
-          strict: false,
-          macros: FICHE_KATEX_MACROS,
-        });
-      } catch {
-        out += esc(m[0]);
-      }
-    }
-    last = m.index + m[0].length;
-  }
-  if (last < caption.length) out += esc(caption.slice(last));
-  return out;
+  return renderMathCaptionHtml(caption);
 }
 
 interface MathFigureProps {

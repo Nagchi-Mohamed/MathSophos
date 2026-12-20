@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { canDownloadTeacherPdf } from "@/lib/roles";
 import {
   ArrowLeft,
   ArrowRight,
@@ -87,6 +89,8 @@ function getDifficultyTier(index: number, total: number): { label: string; color
 }
 
 export function SeriesExercisesView({ series, isAdmin }: SeriesViewProps) {
+  const { data: session } = useSession();
+  const canDownloadPdf = isAdmin || Boolean(session?.user?.role && canDownloadTeacherPdf(session.user.role));
   const [paperMode, setPaperMode] = useState(false);
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
@@ -265,10 +269,13 @@ export function SeriesExercisesView({ series, isAdmin }: SeriesViewProps) {
                       seriesId={series.id}
                       seriesTitle={series.title}
                     />
-                    {isAdmin && (
+                    {canDownloadPdf && (
                       <SeriesDownloadButton
                         seriesId={series.id}
                         seriesTitle={series.title}
+                        level={series.level}
+                        stream={series.stream}
+                        semester={series.semester}
                       />
                     )}
                   </div>

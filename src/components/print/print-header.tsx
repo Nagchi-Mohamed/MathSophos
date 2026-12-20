@@ -1,12 +1,17 @@
 "use client"
 
-import { GraduationCap } from "lucide-react"
+import { GraduationCap, School, Calendar, Clock } from "lucide-react"
 import { MathSophosIcon } from "@/components/ui/math-sophos-logo"
 
 interface PrintHeaderProps {
   title: string
   subtitle?: string
   professorName?: string
+  schoolName?: string
+  schoolYear?: string
+  duration?: string
+  subject?: string
+  textbook?: string
   level?: string
   stream?: string
   semester?: number | string
@@ -17,17 +22,24 @@ interface PrintHeaderProps {
 export function PrintHeader({
   title,
   subtitle,
-  professorName = process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof:Mohamed Nagchi",
+  professorName = process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof: Mohamed Nagchi",
+  schoolName,
+  schoolYear,
+  duration,
+  subject,
+  textbook,
   level,
   stream,
   semester,
   module,
   category = "MATHEMATICS"
 }: PrintHeaderProps) {
+  const showMetaRow = Boolean(schoolName || schoolYear || duration || textbook);
+
   return (
     <div className="mb-6 font-sans">
       {/* Top Row: Logo & Professor */}
-      <div className="flex justify-between items-start mb-6">
+      <div className="flex justify-between items-start gap-4 mb-5">
         {/* Left: Branding */}
         <div className="flex gap-4 items-center">
           <div className="shrink-0">
@@ -35,13 +47,15 @@ export function PrintHeader({
           </div>
           <div>
             <h1 className="text-2xl font-bold text-primary print:text-blue-600 leading-none mb-1">MathSophos</h1>
-            <p className="text-sm text-muted-foreground print:text-gray-600">Plateforme d'apprentissage des mathématiques</p>
+            <p className="text-sm text-muted-foreground print:text-gray-600">
+              {subject || "Plateforme d'apprentissage des mathématiques"}
+            </p>
           </div>
         </div>
 
         {/* Right: Professor Box */}
         <div className="flex items-center gap-3 bg-foreground text-background px-5 py-3 rounded-xl print:bg-black print:text-white border border-border profile-box">
-          <GraduationCap className="w-6 h-6 text-primary" />
+          <GraduationCap className="w-6 h-6 text-primary shrink-0" />
           <div className="text-right leading-tight">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground/80 mb-0.5">PROFESSEUR</p>
             <p className="font-bold text-base whitespace-nowrap">{professorName}</p>
@@ -49,13 +63,42 @@ export function PrintHeader({
         </div>
       </div>
 
+      {/* Optional School / Year / Duration Strip */}
+      {showMetaRow && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4 px-4 py-2.5 rounded-lg border border-border bg-muted/30 print:bg-gray-50 print:border-gray-400 text-xs text-foreground print:text-black">
+          {schoolName && (
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <School className="w-3.5 h-3.5 text-primary print:text-blue-600" />
+              <span>{schoolName}</span>
+            </span>
+          )}
+          {schoolYear && (
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <Calendar className="w-3.5 h-3.5 text-primary print:text-blue-600" />
+              <span>Année scolaire : {schoolYear}</span>
+            </span>
+          )}
+          {duration && (
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <Clock className="w-3.5 h-3.5 text-primary print:text-blue-600" />
+              <span>Durée : {duration}</span>
+            </span>
+          )}
+          {textbook && (
+            <span className="font-medium">
+              Manuel : {textbook}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Middle Row: Metadata Grid */}
-      <div className="grid grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-2 gap-4 mb-5">
         {/* Left Box: Stream/Level */}
         <div className="bg-card rounded-xl p-4 border border-border print:bg-transparent print:border-black print:text-black text-foreground">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground print:text-gray-600 mb-1">FILIÈRE / NIVEAU</p>
           <p className="font-bold text-lg leading-none">
-            {stream || level || "N/A"}
+            {level && stream ? `${level} — ${stream}` : (stream || level || "N/A")}
           </p>
         </div>
 
@@ -86,7 +129,6 @@ export function PrintHeader({
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
-          /* Ensure the black box prints black */
           .profile-box {
             background-color: black !important;
             color: white !important;

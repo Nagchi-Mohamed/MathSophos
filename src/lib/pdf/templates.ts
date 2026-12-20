@@ -166,14 +166,29 @@ export function generatePdfHtml({ title, subtitle, content, meta, headerType, is
 }
 
 
+function escapeHeaderHtml(str: string): string {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function generateHeader(type: string, title: string, subtitle?: string, meta?: Record<string, string>) {
   if (type === 'lesson' || type === 'chapter' || type === 'series' || type === 'exam' || type === 'solver') {
-    const level = meta?.level || "Niveau";
-    const stream = meta?.stream;
-    const isSup = /universit|sup[ée]rieur|cpge|licence|mip/i.test(`${level} ${stream || ""}`);
-    const semester = (!isSup && meta?.semester) ? `Semestre ${meta.semester}` : "";
-    const category = meta?.category || "MATHEMATICS";
-    const professor = meta?.professor || "Prof:Mohamed Nagchi";
+    const level = escapeHeaderHtml(meta?.level || "Niveau");
+    const stream = meta?.stream ? escapeHeaderHtml(meta.stream) : "";
+    const isSup = /universit|sup[ée]rieur|cpge|licence|mip/i.test(`${level} ${stream}`);
+    const semester = (!isSup && meta?.semester) ? `Semestre ${escapeHeaderHtml(meta.semester)}` : "";
+    const category = escapeHeaderHtml(meta?.category || "MATHEMATICS");
+    const professor = escapeHeaderHtml(meta?.professor || process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof: Mohamed Nagchi");
+    const schoolName = meta?.schoolName ? escapeHeaderHtml(meta.schoolName) : "";
+    const schoolYear = meta?.schoolYear ? escapeHeaderHtml(meta.schoolYear) : "";
+    const duration = (meta?.duration || meta?.Duration) ? escapeHeaderHtml(meta?.duration || meta?.Duration || "") : "";
+    const subject = escapeHeaderHtml(meta?.subject || "Plateforme d'apprentissage des mathématiques");
+    const textbook = meta?.textbook ? escapeHeaderHtml(meta.textbook) : "";
+    const safeTitle = escapeHeaderHtml(title);
 
     // Combine Level and Stream for the first box if both exist
     const info1Label = "FILIÈRE / NIVEAU";
@@ -182,6 +197,13 @@ function generateHeader(type: string, title: string, subtitle?: string, meta?: R
     // Combine Module/Semester for second box (omit Semestre for Supérieur)
     const info2Label = isSup ? "PROGRAMME" : "MODULE / SEMESTRE";
     const info2Value = isSup ? "Cours & Démonstrations" : (semester || "N/A");
+
+    const extraMetaBits = [
+      schoolName ? `<span>🏫 ${schoolName}</span>` : "",
+      schoolYear ? `<span>📅 Année scolaire : ${schoolYear}</span>` : "",
+      duration ? `<span>⏱️ Durée : ${duration}</span>` : "",
+      textbook ? `<span>📘 Manuel : ${textbook}</span>` : "",
+    ].filter(Boolean);
 
     return `
       <div class="header-simple">
@@ -193,7 +215,7 @@ function generateHeader(type: string, title: string, subtitle?: string, meta?: R
              </div>
              <div>
                <div class="hs-brand-name">MathSophos</div>
-               <div class="hs-brand-sub">Plateforme d'apprentissage des mathématiques</div>
+               <div class="hs-brand-sub">${subject}</div>
              </div>
           </div>
           
@@ -204,6 +226,12 @@ function generateHeader(type: string, title: string, subtitle?: string, meta?: R
             </div>
           </div>
         </div>
+
+        ${extraMetaBits.length > 0 ? `
+        <div style="display:flex;flex-wrap:wrap;gap:14px;padding:8px 12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;font-size:11px;color:#1e293b;font-weight:500;">
+          ${extraMetaBits.join("")}
+        </div>
+        ` : ""}
 
         ${type !== 'solver' ? `
         <!-- Middle Row: Info Boxes -->
@@ -222,7 +250,7 @@ function generateHeader(type: string, title: string, subtitle?: string, meta?: R
         <!-- Bottom Row: Title Banner -->
         <div class="hs-title-banner">
           <div class="hs-subject">${category}</div>
-          <h1 class="hs-main-title">${title}</h1>
+          <h1 class="hs-main-title">${safeTitle}</h1>
         </div>
       </div>
     `;

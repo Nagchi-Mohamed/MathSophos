@@ -31,6 +31,7 @@ interface ExamCardProps {
     controlNumber: number | null;
     cycle: string;
     level: string;
+    stream?: string | null;
     semester: number;
     createdAt: Date;
     content?: any;
@@ -212,7 +213,13 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
             </Link>
           )}
           {showAdminActions && (
-            <ExamPdfDownloadButton examId={exam.id} examTitle={exam.title} />
+            <ExamPdfDownloadButton
+              examId={exam.id}
+              examTitle={exam.title}
+              level={exam.level}
+              stream={exam.stream}
+              semester={exam.semester}
+            />
           )}
         </div>
       </CardFooter>

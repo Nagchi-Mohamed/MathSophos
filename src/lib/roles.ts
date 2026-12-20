@@ -107,6 +107,13 @@ export function canDeleteContent(role: UserRole): boolean {
 }
 
 /**
+ * Check if a user can download customizable teacher PDFs (fiches, lessons, series, exams)
+ */
+export function canDownloadTeacherPdf(role: UserRole): boolean {
+  return ROLE_HIERARCHY[role] >= ROLE_HIERARCHY[UserRole.TEACHER]
+}
+
+/**
  * Check if a user can publish content
  * ADMIN, and EDITOR can publish
  */

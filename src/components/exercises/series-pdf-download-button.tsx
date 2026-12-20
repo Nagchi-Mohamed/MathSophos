@@ -1,197 +1,147 @@
 "use client"
 
 import { useState } from "react"
+import { useSession } from "next-auth/react"
 import { Button } from "@/components/ui/button"
-import { Download, Loader2 } from "lucide-react"
-import { toast } from "sonner"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu"
+import { Download } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
+import { canDownloadTeacherPdf } from "@/lib/roles"
+import { TeacherPdfDialog } from "@/components/pdf/teacher-pdf-dialog"
+import { formatLevel, formatStream } from "@/utils/formatters"
 
 interface SeriesPdfDownloadButtonProps {
   seriesId: string
   seriesTitle: string
+  level?: string
+  stream?: string | null
+  semester?: number | string
   className?: string
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+  size?: "default" | "sm" | "lg" | "icon"
 }
-
-import { useSession } from "next-auth/react"
 
 export function SeriesPdfDownloadButton({
   seriesId,
   seriesTitle,
-  className
+  level,
+  stream,
+  semester,
+  className,
+  variant = "secondary",
+  size = "default",
 }: SeriesPdfDownloadButtonProps) {
   const { data: session } = useSession()
-  const [isLoading, setIsLoading] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
-
+  const [open, setOpen] = useState(false)
   const [options, setOptions] = useState({
-    exercises: true,  // Énoncé
-    hints: true,      // Indices
-    solutions: true   // Solution
+    exercises: true,
+    hints: true,
+    solutions: true,
   })
 
-  if (!session?.user || (session.user.role !== "ADMIN" && session.user.role !== "EDITOR")) {
+  if (!session?.user || !canDownloadTeacherPdf(session.user.role)) {
     return null
   }
 
-  const handleDownload = async () => {
-    try {
-      setIsLoading(true)
-      setIsOpen(false)
-      toast.info("Génération du PDF en cours...")
-
-      const response = await fetch("/api/pdf/generate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          type: 'series',
-          id: seriesId,
-          title: seriesTitle,
-          includeHints: options.hints,
-          includeCorrection: options.solutions
-        }),
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        console.error("PDF generation failed:", errorData)
-        throw new Error(errorData.details || errorData.error || "Erreur lors de la génération du PDF")
-      }
-
-      const blob = await response.blob()
-      const downloadUrl = window.URL.createObjectURL(blob)
-      const a = document.createElement("a")
-      a.href = downloadUrl
-      a.download = `serie-${seriesTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(downloadUrl)
-      document.body.removeChild(a)
-
-      toast.success("PDF téléchargé avec succès")
-    } catch (error) {
-      console.error(error)
-      toast.error(error instanceof Error ? error.message : "Impossible de générer le PDF")
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  const formattedLevel = level ? formatLevel(level) : ""
+  const formattedStream = stream && stream !== "NONE" ? (formatStream(stream) || "") : ""
+  const includeList = [
+    options.exercises ? "exercises" : null,
+    options.hints ? "hints" : null,
+    options.solutions ? "solutions" : null,
+  ].filter(Boolean) as string[]
+  const safeFilename = `serie-${seriesTitle.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.pdf`
 
   return (
-    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="secondary"
-          disabled={isLoading}
-          className={className}
-        >
-          {isLoading ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Download className="mr-2 h-4 w-4" />
-          )}
-          Télécharger PDF
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-80" align="end">
-        <div className="p-2">
-          <div className="mb-3">
-            <h4 className="font-medium text-sm mb-1">Options du PDF</h4>
-            <p className="text-xs text-muted-foreground">
-              Sélectionnez les éléments à inclure
-            </p>
-          </div>
+    <>
+      <Button
+        variant={variant}
+        size={size}
+        onClick={() => setOpen(true)}
+        className={className}
+      >
+        <Download className="mr-2 h-4 w-4" />
+        Télécharger PDF
+      </Button>
 
-          <div className="space-y-2 mb-3">
-            <div className="flex items-center space-x-2 py-1.5 px-2 rounded hover:bg-accent cursor-pointer"
-              onClick={() => setOptions({ ...options, exercises: !options.exercises })}
-            >
+      <TeacherPdfDialog
+        open={open}
+        onOpenChange={setOpen}
+        dialogTitle="Personnaliser et télécharger la série d'exercices (PDF)"
+        initialFields={{
+          title: seriesTitle,
+          gradeLevel: formattedLevel,
+          stream: formattedStream,
+          semester: semester ? String(semester) : "",
+          subject: "Mathématiques",
+        }}
+        optionsSlot={
+          <div className="flex flex-wrap items-center gap-5 py-1">
+            <span className="text-xs font-semibold text-muted-foreground">Contenu à inclure :</span>
+            <label className="flex items-center gap-2 text-xs cursor-pointer">
               <Checkbox
-                id="exercises"
                 checked={options.exercises}
-                onCheckedChange={(checked) =>
-                  setOptions({ ...options, exercises: checked === true })
-                }
-                onClick={(e) => e.stopPropagation()}
+                onCheckedChange={(checked) => setOptions((prev) => ({ ...prev, exercises: checked === true }))}
               />
-              <Label
-                htmlFor="exercises"
-                className="text-sm font-normal cursor-pointer flex-1"
-              >
-                Énoncé
-              </Label>
-            </div>
-
-            <div className="flex items-center space-x-2 py-1.5 px-2 rounded hover:bg-accent cursor-pointer"
-              onClick={() => setOptions({ ...options, hints: !options.hints })}
-            >
+              <span>Énoncés</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs cursor-pointer">
               <Checkbox
-                id="hints"
                 checked={options.hints}
-                onCheckedChange={(checked) =>
-                  setOptions({ ...options, hints: checked === true })
-                }
-                onClick={(e) => e.stopPropagation()}
+                onCheckedChange={(checked) => setOptions((prev) => ({ ...prev, hints: checked === true }))}
               />
-              <Label
-                htmlFor="hints"
-                className="text-sm font-normal cursor-pointer flex-1"
-              >
-                Indices
-              </Label>
-            </div>
-
-            <div className="flex items-center space-x-2 py-1.5 px-2 rounded hover:bg-accent cursor-pointer"
-              onClick={() => setOptions({ ...options, solutions: !options.solutions })}
-            >
+              <span>Indices</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs cursor-pointer">
               <Checkbox
-                id="solutions"
                 checked={options.solutions}
-                onCheckedChange={(checked) =>
-                  setOptions({ ...options, solutions: checked === true })
-                }
-                onClick={(e) => e.stopPropagation()}
+                onCheckedChange={(checked) => setOptions((prev) => ({ ...prev, solutions: checked === true }))}
               />
-              <Label
-                htmlFor="solutions"
-                className="text-sm font-normal cursor-pointer flex-1"
-              >
-                Solution
-              </Label>
-            </div>
+              <span>Solutions détaillées</span>
+            </label>
           </div>
-
-          <DropdownMenuSeparator className="my-2" />
-
-          <Button
-            onClick={handleDownload}
-            disabled={isLoading || (!options.exercises && !options.hints && !options.solutions)}
-            className="w-full"
-            size="sm"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Génération...
-              </>
-            ) : (
-              <>
-                <Download className="mr-2 h-4 w-4" />
-                Télécharger
-              </>
-            )}
-          </Button>
-        </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        }
+        buildPreviewUrl={(fields) => {
+          const sp = new URLSearchParams()
+          sp.set("include", includeList.length > 0 ? includeList.join(",") : "exercises")
+          if (fields.teacherName) sp.set("teacherName", fields.teacherName)
+          if (fields.schoolName) sp.set("schoolName", fields.schoolName)
+          if (fields.schoolYear) sp.set("schoolYear", fields.schoolYear)
+          if (fields.subject) sp.set("subject", fields.subject)
+          if (fields.gradeLevel) sp.set("level", fields.gradeLevel)
+          if (fields.stream) sp.set("stream", fields.stream)
+          if (fields.semester) sp.set("semester", fields.semester)
+          if (fields.title) sp.set("title", fields.title)
+          if (fields.duration) sp.set("duration", fields.duration)
+          return `/print/exercises/${seriesId}?${sp.toString()}`
+        }}
+        onDownloadPdf={(fields) =>
+          fetch("/api/pdf/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "series",
+              id: seriesId,
+              title: fields.title || seriesTitle,
+              includeExercises: options.exercises,
+              includeHints: options.hints,
+              includeCorrection: options.solutions,
+              metadata: {
+                teacherName: fields.teacherName,
+                schoolName: fields.schoolName,
+                schoolYear: fields.schoolYear,
+                subject: fields.subject,
+                level: fields.gradeLevel,
+                stream: fields.stream,
+                semester: fields.semester,
+                title: fields.title || seriesTitle,
+                duration: fields.duration,
+              },
+            }),
+          })
+        }
+        downloadFilename={safeFilename}
+      />
+    </>
   )
 }
-

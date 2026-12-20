@@ -53,6 +53,13 @@ import { Label } from "@/components/ui/label";
 import { formatLevel, formatStream } from "@/utils/formatters";
 import { getOfficialLessonSpec } from "@/lib/moroccan-curriculum-op";
 import { useRouter, useSearchParams } from "next/navigation";
+import {
+  clearTeacherPdfProfile,
+  getDefaultSchoolYear,
+  loadTeacherPdfProfile,
+  saveTeacherPdfProfile,
+} from "@/lib/teacher-pdf-profile";
+import { CheckCircle2, RotateCcw } from "lucide-react";
 
 import { useSession } from "next-auth/react";
 
@@ -185,25 +192,35 @@ function FichesListInner({
 
   useEffect(() => {
     if (!selectedPdfFiche) return;
+    const saved = loadTeacherPdfProfile(session?.user?.id, session?.user?.name);
     setDownloadFields({
-      teacherName: session?.user?.name || selectedPdfFiche.teacherName || "",
-      schoolName: selectedPdfFiche.schoolName || "",
-      schoolYear: selectedPdfFiche.schoolYear || "",
-      subject: selectedPdfFiche.subject || "Mathématiques",
-      textbook: selectedPdfFiche.textbook || "",
+      teacherName: saved.teacherName || session?.user?.name || selectedPdfFiche.teacherName || "",
+      schoolName: saved.schoolName || selectedPdfFiche.schoolName || "",
+      schoolYear: saved.schoolYear || selectedPdfFiche.schoolYear || getDefaultSchoolYear(),
+      subject: saved.subject || selectedPdfFiche.subject || "Mathématiques",
+      textbook: saved.textbook || selectedPdfFiche.textbook || "",
       gradeLevel: selectedPdfFiche.gradeLevel || "",
       stream: selectedPdfFiche.stream || "",
       semester: String(selectedPdfFiche.semester || 1),
       lessonTitle: selectedPdfFiche.lessonTitle || "",
       duration: selectedPdfFiche.duration || "",
     });
-  }, [selectedPdfFiche, session?.user?.name]);
+  }, [selectedPdfFiche, session?.user?.id, session?.user?.name]);
 
   const updateDownloadField = (
     field: keyof typeof downloadFields,
     value: string,
   ) => {
     setDownloadFields((current) => ({ ...current, [field]: value }));
+    if (
+      field === "teacherName" ||
+      field === "schoolName" ||
+      field === "schoolYear" ||
+      field === "subject" ||
+      field === "textbook"
+    ) {
+      saveTeacherPdfProfile({ [field]: value }, session?.user?.id);
+    }
   };
 
   const getCustomizationParams = () => {
@@ -238,6 +255,16 @@ function FichesListInner({
     if (!selectedPdfFiche) return;
 
     setIsDownloading(true);
+    saveTeacherPdfProfile(
+      {
+        teacherName: downloadFields.teacherName,
+        schoolName: downloadFields.schoolName,
+        schoolYear: downloadFields.schoolYear,
+        subject: downloadFields.subject,
+        textbook: downloadFields.textbook,
+      },
+      session?.user?.id,
+    );
     try {
       const params = getCustomizationParams();
       const response = await fetch(
@@ -992,13 +1019,38 @@ function FichesListInner({
             </div>
           </div>
           <div className="border-b bg-background p-3">
-            <div className="mb-2">
-              <p className="text-sm font-semibold">
-                Personnaliser avant téléchargement
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Ces modifications ne changent pas la fiche enregistrée.
-              </p>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold">
+                  Personnaliser avant téléchargement
+                </p>
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  Vos informations (professeur, établissement, année, matière, manuel) sont mémorisées automatiquement pour tous vos téléchargements.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-xs h-7 gap-1 text-muted-foreground"
+                onClick={() => {
+                  clearTeacherPdfProfile(session?.user?.id);
+                  if (selectedPdfFiche) {
+                    setDownloadFields((prev) => ({
+                      ...prev,
+                      teacherName: session?.user?.name || selectedPdfFiche.teacherName || "",
+                      schoolName: selectedPdfFiche.schoolName || "",
+                      schoolYear: selectedPdfFiche.schoolYear || getDefaultSchoolYear(),
+                      subject: selectedPdfFiche.subject || "Mathématiques",
+                      textbook: selectedPdfFiche.textbook || "",
+                    }));
+                  }
+                  toast.info("Informations mémorisées réinitialisées.");
+                }}
+              >
+                <RotateCcw className="w-3 h-3" /> Réinitialiser
+              </Button>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               <div className="space-y-1">

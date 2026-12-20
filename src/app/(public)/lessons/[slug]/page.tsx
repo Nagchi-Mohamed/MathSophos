@@ -5,7 +5,7 @@ import { getLessonBySlug } from "@/actions/content"
 import { formatLevel } from "@/utils/formatters"
 import type { Metadata } from "next"
 import { auth } from "@/auth"
-import { canAccessAdmin } from "@/lib/roles"
+import { canAccessAdmin, canDownloadTeacherPdf } from "@/lib/roles"
 import { LessonPdfDownloadButton } from "@/components/lessons/lesson-pdf-download-button"
 import { FloatingAssistant } from "@/components/ui/floating-assistant"
 import { toTextbookLesson } from "@/lib/textbook-adapter"
@@ -52,13 +52,37 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const textbookLesson = toTextbookLesson(lesson)
 
   const isAdmin = !!(session?.user?.role && canAccessAdmin(session.user.role))
+  const canPdf = !!(session?.user?.role && canDownloadTeacherPdf(session.user.role))
 
   return (
     <div className="relative">
+      {canPdf && (
+        <div className="container max-w-7xl mx-auto px-4 pt-4 flex flex-wrap gap-2 justify-end items-center print:hidden">
+          {isAdmin && (
+            <Link href={`/admin/lessons/${lesson.id}/edit`}>
+              <Button size="sm" className="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm">
+                <Pencil className="w-3.5 h-3.5" />
+                Modifier cette leçon
+              </Button>
+            </Link>
+          )}
+          <LessonPdfDownloadButton
+            lessonId={lesson.id}
+            lessonSlug={lesson.slug}
+            lessonTitle={lesson.titleFr}
+            level={lesson.level}
+            stream={lesson.stream}
+            semester={lesson.semester}
+            category={lesson.category}
+            className="text-xs"
+          />
+        </div>
+      )}
+
       {/* Textbook Reader with inline annotation support for admin/teachers */}
       <TextbookReader lesson={textbookLesson} isAdmin={isAdmin} linkedSeries={(lesson as any).series || []} />
 
-      {/* Admin Floating Downloads / Controls */}
+      {/* Bottom Downloads / Controls */}
       <div className="container max-w-7xl mx-auto px-4 pb-8 flex flex-wrap gap-4 justify-end items-center print:hidden">
         {lesson.fileUrl && (
           <a
@@ -73,21 +97,17 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             </Button>
           </a>
         )}
-
-        {session?.user?.role && canAccessAdmin(session.user.role) && (
-          <div className="flex items-center gap-2">
-            <Link href={`/admin/lessons/${lesson.id}/edit`}>
-              <Button size="sm" className="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm">
-                <Pencil className="w-3.5 h-3.5" />
-                Modifier cette leçon
-              </Button>
-            </Link>
-            <LessonPdfDownloadButton
-              lessonId={lesson.id}
-              lessonTitle={lesson.titleFr}
-              className="text-xs"
-            />
-          </div>
+        {canPdf && (
+          <LessonPdfDownloadButton
+            lessonId={lesson.id}
+            lessonSlug={lesson.slug}
+            lessonTitle={lesson.titleFr}
+            level={lesson.level}
+            stream={lesson.stream}
+            semester={lesson.semester}
+            category={lesson.category}
+            className="text-xs"
+          />
         )}
       </div>
 
