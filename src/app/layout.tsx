@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   alternates: {
-    canonical: "https://math-sophos.vercel.app/",
+    canonical: `${siteUrl.replace(/\/$/, "")}/`,
   },
   openGraph: {
     type: "website",

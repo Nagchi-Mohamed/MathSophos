@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   alternates: {
-    canonical: 'https://math-sophos.vercel.app/',
+    canonical: `${(process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app").replace(/\/$/, "")}/`,
   },
 };
 

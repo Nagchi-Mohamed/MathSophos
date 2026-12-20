@@ -92,13 +92,13 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://math-sophos.vercel.app"
+                  href={process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group"
                 >
                   <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/60 group-hover:text-primary transition-colors" />
-                  math-sophos.vercel.app
+                  {(process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "")}
                 </a>
               </li>
             </ul>
