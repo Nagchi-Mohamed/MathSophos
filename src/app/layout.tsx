@@ -17,6 +17,7 @@ const roboto = Roboto({
 });
 
 import type { Metadata, Viewport } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 
 // ... existing code ...
 
@@ -30,57 +31,77 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_APP_URL || "https://nagchimath.vercel.app";
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "NAGCHI MATH ACADEMY",
   title: {
-    default: "NAGCHI MATH ACADEMY - Plateforme Éducative Marocaine | Mathématiques",
+    default: "NAGCHI MATH ACADEMY — Nagchi Math | Cours, Exercices & Examens (Maroc)",
     template: "%s | NAGCHI MATH ACADEMY",
   },
   description:
-    "La plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université. Cours, exercices corrigés, fiches pédagogiques et assistance IA.",
+    "Nagchi Math Academy (Nagchi Math / Nagchi Academy) par Prof Mohamed Nagchi : la plateforme gratuite de mathématiques au Maroc du collège à l'université. Cours, exercices corrigés, examens, fiches pédagogiques, classes en direct et solveur IA.",
   keywords: [
+    "nagchi",
+    "nagchi math",
+    "nagchi academy",
+    "nagchi math academy",
+    "nagchimath",
+    "Mohamed Nagchi",
+    "Prof Mohamed Nagchi",
     "Mathématiques",
     "Maroc",
+    "Cours de maths Maroc",
+    "Exercices corrigés",
+    "Examens nationaux maths",
+    "Fiches pédagogiques mathématiques",
     "Baccalauréat",
+    "Collège",
+    "Lycée",
     "Université",
     "Soutien scolaire",
-    "IA",
-    "Éducation",
-    "NAGCHI MATH ACADEMY",
-    "Nagchi Math",
+    "IA mathématiques",
   ],
-  authors: [{ name: "NAGCHI MATH ACADEMY" }],
+  authors: [{ name: "Prof. Mohamed Nagchi" }, { name: "NAGCHI MATH ACADEMY" }],
+  creator: "Mohamed Nagchi",
+  publisher: "NAGCHI MATH ACADEMY",
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   alternates: {
-    canonical: `${siteUrl.replace(/\/$/, "")}/`,
+    canonical: `${siteUrl}/`,
   },
   openGraph: {
     type: "website",
     locale: "fr_MA",
-    url: siteUrl,
-    title: "NAGCHI MATH ACADEMY - Plateforme Éducative Marocaine",
+    url: `${siteUrl}/`,
+    title: "NAGCHI MATH ACADEMY — Nagchi Math | Plateforme de Mathématiques",
     description:
-      "Apprenez les mathématiques avec une approche moderne et interactive.",
+      "Nagchi Math Academy (Prof Mohamed Nagchi) : cours, exercices corrigés, examens, fiches pédagogiques et classes en direct pour les élèves du Maroc.",
     siteName: "NAGCHI MATH ACADEMY",
     images: [
       {
         url: "/images/nagchi-og.png",
         width: 1200,
         height: 630,
-        alt: "NAGCHI MATH ACADEMY",
+        alt: "NAGCHI MATH ACADEMY — Nagchi Math",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "NAGCHI MATH ACADEMY - Plateforme Éducative Marocaine",
-    description: "Révolutionnez votre apprentissage des maths.",
+    title: "NAGCHI MATH ACADEMY — Nagchi Math",
+    description:
+      "Cours, exercices corrigés, examens, fiches pédagogiques et IA avec Prof Mohamed Nagchi.",
     images: ["/images/nagchi-og.png"],
   },
   verification: {
@@ -100,13 +121,51 @@ export default function RootLayout({
 }>) {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "NAGCHI MATH ACADEMY",
-    alternateName: ["Nagchi Math Academy", "Nagchi Math", "NMA"],
-    url: siteUrl,
-    description:
-      "La plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université.",
-    inLanguage: "fr-MA",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: "NAGCHI MATH ACADEMY",
+        alternateName: [
+          "Nagchi",
+          "Nagchi Math",
+          "Nagchi Academy",
+          "Nagchi Math Academy",
+          "NagchiMath",
+          "Prof Mohamed Nagchi",
+          "NMA",
+        ],
+        url: `${siteUrl}/`,
+        description:
+          "Nagchi Math Academy par Prof Mohamed Nagchi : plateforme éducative interactive au Maroc pour les mathématiques, du collège à l'université.",
+        inLanguage: "fr-MA",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${siteUrl}/lessons?search={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "EducationalOrganization",
+        "@id": `${siteUrl}/#organization`,
+        name: "NAGCHI MATH ACADEMY",
+        alternateName: ["Nagchi", "Nagchi Math", "Nagchi Academy", "NagchiMath"],
+        url: `${siteUrl}/`,
+        logo: `${siteUrl}/icon-512.png`,
+        image: `${siteUrl}/images/nagchi-og.png`,
+        founder: {
+          "@type": "Person",
+          name: "Mohamed Nagchi",
+          alternateName: "Prof Mohamed Nagchi",
+          jobTitle: "Professeur de mathématiques",
+        },
+        areaServed: {
+          "@type": "Country",
+          name: "Morocco",
+        },
+        inLanguage: "fr-MA",
+      },
+    ],
   };
 
   return (

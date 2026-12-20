@@ -26,16 +26,17 @@ import { getChaptersByLesson } from "@/actions/chapters";
 import { getLessonById } from "@/actions/content";
 
 import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "Cours & Leçons de Mathématiques",
-  description: "Explorez nos cours et leçons de mathématiques structurés par cycle (Collège, Lycée, Supérieur), filière et niveau.",
+  description: "Explorez les cours et leçons de mathématiques de Nagchi Math Academy structurés par cycle (Collège, Lycée, Supérieur), filière et niveau.",
   robots: {
-    index: false,
+    index: true,
     follow: true,
   },
   alternates: {
-    canonical: `${(process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app").replace(/\/$/, "")}/`,
+    canonical: `${getSiteUrl()}/lessons`,
   },
 };
 

@@ -11,16 +11,17 @@ import { getModulesByStream } from "@/actions/modules"
 import { getPaginatedLessons, LessonFilters } from "@/actions/content"
 
 import type { Metadata } from "next"
+import { getSiteUrl } from "@/lib/site-url"
 
 export const metadata: Metadata = {
   title: "Examens & Devoirs Surveillés Corrigés",
-  description: "Téléchargez les devoirs surveillés et anciens examens nationaux du Baccalauréat avec leurs corrigés détaillés.",
+  description: "Téléchargez les devoirs surveillés et anciens examens nationaux de mathématiques de Nagchi Math Academy avec leurs corrigés détaillés.",
   robots: {
-    index: false,
+    index: true,
     follow: true,
   },
   alternates: {
-    canonical: `${(process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app").replace(/\/$/, "")}/`,
+    canonical: `${getSiteUrl()}/exams-controls`,
   },
 }
 

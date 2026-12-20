@@ -13,16 +13,17 @@ import { getPaginatedLessons, LessonFilters } from "@/actions/content";
 import { T } from "@/components/ui/t";
 
 import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "Exercices Corrigés & Séries de Maths",
-  description: "Accédez à nos séries d'exercices corrigés de mathématiques pour le collège, le lycée et l'université au Maroc.",
+  description: "Accédez aux séries d'exercices corrigés de mathématiques de Nagchi Math Academy pour le collège, le lycée et l'université au Maroc.",
   robots: {
-    index: false,
+    index: true,
     follow: true,
   },
   alternates: {
-    canonical: `${(process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app").replace(/\/$/, "")}/`,
+    canonical: `${getSiteUrl()}/exercises`,
   },
 };
 
