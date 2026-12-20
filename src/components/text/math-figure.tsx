@@ -145,24 +145,36 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
           {
             id: `ggb_${ggbId}`,
             appName: parsed.type === "plot" ? "graphing" : "geometry",
-            width: 580,
-            height: 380,
-            showToolBar: true,
-            showAlgebraInput: hasAnimation,
+            perspective: "G",
+            width: 660,
+            height: 390,
+            showToolBar: false,
+            showToolBarHelp: false,
+            showAlgebraInput: false,
+            showAlgebraView: false,
             showMenuBar: false,
+            showSuggestionButtons: false,
+            allowStyleBar: false,
+            enableLabelDrags: false,
             enableShiftDragZoom: true,
             showZoomButtons: true,
             showResetIcon: true,
+            showFullscreenButton: true,
+            borderColor: "#e2e8f0",
             language: "fr",
             appletOnLoad: (api: any) => {
               if (!cancelled && api && typeof api.evalCommand === "function") {
                 ggbApiRef.current = api;
                 try {
+                  api.setPerspective?.("G");
                   api.setGridVisible?.(true);
                   const showAxes = parsed.type === "plot" || Boolean((parsed as any).showAxes);
                   api.setAxesVisible?.(showAxes, showAxes);
                   for (const cmd of commands) {
-                    api.evalCommand(cmd);
+                    const ok = api.evalCommand(cmd);
+                    if (ok === false) {
+                      console.warn("[MathFigure] GeoGebra rejected command:", cmd);
+                    }
                   }
                   if (typeof api.setCoordSystem === "function") {
                     api.setCoordSystem(bounds[0], bounds[1], bounds[2], bounds[3]);
@@ -294,8 +306,8 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
           </div>
         </div>
       ) : (
-        <div className="w-full max-w-[600px] rounded-xl border border-blue-200 dark:border-blue-800 bg-white p-2 shadow-sm">
-          <div className="flex items-center justify-between px-2 pb-2 text-xs text-slate-600 gap-2">
+        <div className="w-full max-w-[700px] rounded-xl border border-blue-200 dark:border-blue-800 bg-white p-2 shadow-sm overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between px-2 pb-2 text-xs text-slate-600 gap-2">
             <span className="font-semibold flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-blue-600" />
               {hasAnimation
@@ -343,7 +355,7 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
           <div
             id={`ggb_container_${ggbId}`}
             ref={containerRef}
-            className={ggbLoading ? "hidden" : "w-full overflow-x-auto flex justify-center"}
+            className={ggbLoading ? "hidden" : "w-full overflow-hidden rounded-lg flex justify-center"}
           />
         </div>
       )}

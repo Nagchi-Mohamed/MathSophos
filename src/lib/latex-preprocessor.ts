@@ -1,6 +1,6 @@
 import { repairCorruptedLatex } from "@/lib/latex-repair";
 
-// Node.js LaTeX Preprocessor
+// Node.js / Browser LaTeX Preprocessor
 export const latexPreprocessor = {
   /**
    * Convert \begin{tabular} to \begin{array} for KaTeX compatibility
@@ -8,133 +8,133 @@ export const latexPreprocessor = {
    */
   convertTabularToArray: (content: string) => {
     return content
-      .replace(/\\begin{tabular}(\{[^}]*\})?/g, (match, alignment) => {
-        // Preserve alignment if present, otherwise use default
-        return `\\begin{array}${alignment || '{c}'}`
+      .replace(/\\begin{tabular}(\{[^}]*\})?/g, (_, alignment) => {
+        return `\\begin{array}${alignment || "{c}"}`;
       })
-      .replace(/\\end{tabular}/g, '\\end{array}')
+      .replace(/\\end{tabular}/g, "\\end{array}");
   },
 
   normalizeDelimiters: (content: string) => {
-    // Convert various LaTeX delimiters to MathJax format
-    let normalized = content
-      .replace(/\\\[/g, '$$')
-      .replace(/\\\]/g, '$$')
-      .replace(/\\\(/g, '$')
-      .replace(/\\\)/g, '$')
-      .replace(/\\begin{equation\*?}/g, '$$')
-      .replace(/\\end{equation\*?}/g, '$$')
-      // Precise fixes for common rendering artifacts
-      .replace(/qeq1/g, 'q \\neq 1')
-      .replace(/q\\neq1/g, 'q \\neq 1')
-      .replace(/\(où\s*qeq1\)/g, '(où $q \\neq 1$)') // Handle (où qeq1) specifically
-      .replace(/\\neq\s*1/g, '\\neq 1'); // Ensure spacing
+    // Convert various LaTeX delimiters to standard $...$ / $$...$$ KaTeX format
+    // Protect fenced code blocks so JSON mathfigures are never modified
+    const parts = content.split(/(```[\s\S]*?```)/g);
+    return parts
+      .map((part, idx) => {
+        if (idx % 2 === 1) return part;
 
-    // Convert tabular to array for KaTeX compatibility
-    normalized = repairCorruptedLatex(latexPreprocessor.convertTabularToArray(normalized));
+        let normalized = part
+          .replace(/\\\[/g, "$$")
+          .replace(/\\\]/g, "$$")
+          .replace(/\\\(/g, "$")
+          .replace(/\\\)/g, "$")
+          .replace(/\\begin{equation\*?}/g, "$$")
+          .replace(/\\end{equation\*?}/g, "$$")
+          // Precise fixes for common rendering artifacts
+          .replace(/qeq1/g, "q \\neq 1")
+          .replace(/q\\neq1/g, "q \\neq 1")
+          .replace(/\(où\s*qeq1\)/g, "(où $q \\neq 1$)")
+          .replace(/\\neq\s*1/g, "\\neq 1");
 
-    return normalized;
+        // Convert tabular to array for KaTeX compatibility
+        normalized = repairCorruptedLatex(
+          latexPreprocessor.convertTabularToArray(normalized)
+        );
+
+        // Ensure multi-line $$...$$ blocks have opening/closing $$ on their own lines,
+        // because remark-math treats text on the opening $$ line as fence metadata (dropping it!).
+        normalized = normalized.replace(/\$\$([\s\S]*?)\$\$/g, (match, inner) => {
+          if (!inner.includes("\n") && !inner.includes("\r")) return match;
+          const trimmed = inner.replace(/^\r?\n+|\r?\n+$/g, "").trim();
+          return `\n\n$$\n${trimmed}\n$$\n\n`;
+        });
+
+        return normalized;
+      })
+      .join("");
   },
 
   wrapDisplayMath: (content: string) => {
-    // Ensure display math has proper spacing
-    return content.replace(/\$\$([\s\S]*?)\$\$/g, '\n\n$$$1$$\n\n');
+    return content.replace(/\$\$([\s\S]*?)\$\$/g, (_match, inner) => `\n\n$$\n${String(inner).trim()}\n$$\n\n`);
   },
 
   escapeHTML: (content: string) => {
-    // Escape HTML but preserve LaTeX
     return content
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
   },
 
   /**
-   * Wrap standalone LaTeX commands in delimiters
-   * This handles cases where LaTeX commands appear without $ or \( delimiters
+   * Wrap standalone LaTeX commands in delimiters outside math mode, code blocks, SVG, and raw LaTeX envs.
    */
   wrapStandaloneLatexCommands: (content: string) => {
-    // Common LaTeX commands that should be wrapped
     const latexCommands = [
       // Math symbols
-      '\\\\mathbb', '\\\\mathcal', '\\\\mathfrak', '\\\\mathbf', '\\\\mathrm',
+      "\\\\mathbb", "\\\\mathcal", "\\\\mathfrak", "\\\\mathbf", "\\\\mathrm",
       // Greek letters
-      '\\\\alpha', '\\\\beta', '\\\\gamma', '\\\\delta', '\\\\epsilon', '\\\\zeta', '\\\\eta', '\\\\theta',
-      '\\\\iota', '\\\\kappa', '\\\\lambda', '\\\\mu', '\\\\nu', '\\\\xi', '\\\\pi', '\\\\rho',
-      '\\\\sigma', '\\\\tau', '\\\\upsilon', '\\\\phi', '\\\\chi', '\\\\psi', '\\\\omega',
-      '\\\\Gamma', '\\\\Delta', '\\\\Theta', '\\\\Lambda', '\\\\Xi', '\\\\Pi', '\\\\Sigma',
-      '\\\\Upsilon', '\\\\Phi', '\\\\Psi', '\\\\Omega',
+      "\\\\alpha", "\\\\beta", "\\\\gamma", "\\\\delta", "\\\\epsilon", "\\\\zeta", "\\\\eta", "\\\\theta",
+      "\\\\iota", "\\\\kappa", "\\\\lambda", "\\\\mu", "\\\\nu", "\\\\xi", "\\\\pi", "\\\\rho",
+      "\\\\sigma", "\\\\tau", "\\\\upsilon", "\\\\phi", "\\\\chi", "\\\\psi", "\\\\omega",
+      "\\\\Gamma", "\\\\Delta", "\\\\Theta", "\\\\Lambda", "\\\\Xi", "\\\\Pi", "\\\\Sigma",
+      "\\\\Upsilon", "\\\\Phi", "\\\\Psi", "\\\\Omega",
       // Relations and operators
-      '\\\\in', '\\\\notin', '\\\\subset', '\\\\subseteq', '\\\\supset', '\\\\supseteq',
-      '\\\\cup', '\\\\cap', '\\\\setminus', '\\\\emptyset', '\\\\infty',
-      '\\\\leq', '\\\\geq', '\\\\neq', '\\\\approx', '\\\\equiv', '\\\\sim',
-      '\\\\times', '\\\\div', '\\\\pm', '\\\\mp', '\\\\cdot', '\\\\circ',
-      '\\\\mid', '\\\\nmid', '\\\\parallel', '\\\\perp',
+      "\\\\in", "\\\\notin", "\\\\subset", "\\\\subseteq", "\\\\supset", "\\\\supseteq",
+      "\\\\cup", "\\\\cap", "\\\\setminus", "\\\\emptyset", "\\\\infty",
+      "\\\\leq", "\\\\geq", "\\\\neq", "\\\\approx", "\\\\equiv", "\\\\sim",
+      "\\\\times", "\\\\div", "\\\\pm", "\\\\mp", "\\\\cdot", "\\\\circ",
+      "\\\\mid", "\\\\nmid", "\\\\parallel", "\\\\perp",
       // Functions
-      '\\\\sin', '\\\\cos', '\\\\tan', '\\\\cot', '\\\\sec', '\\\\csc',
-      '\\\\arcsin', '\\\\arccos', '\\\\arctan',
-      '\\\\sinh', '\\\\cosh', '\\\\tanh',
-      '\\\\log', '\\\\ln', '\\\\exp',
-      '\\\\lim', '\\\\sup', '\\\\inf', '\\\\max', '\\\\min',
-      '\\\\sum', '\\\\prod', '\\\\int', '\\\\oint',
+      "\\\\sin", "\\\\cos", "\\\\tan", "\\\\cot", "\\\\sec", "\\\\csc",
+      "\\\\arcsin", "\\\\arccos", "\\\\arctan",
+      "\\\\sinh", "\\\\cosh", "\\\\tanh",
+      "\\\\log", "\\\\ln", "\\\\exp",
+      "\\\\lim", "\\\\sup", "\\\\inf", "\\\\max", "\\\\min",
+      "\\\\sum", "\\\\prod", "\\\\int", "\\\\oint",
       // Arrows
-      '\\\\rightarrow', '\\\\leftarrow', '\\\\leftrightarrow',
-      '\\\\Rightarrow', '\\\\Leftarrow', '\\\\Leftrightarrow',
-      '\\\\implies', '\\\\iff',
-      // Others
-      '\\\\frac', '\\\\sqrt', '\\\\overline', '\\\\underline',
-      '\\\\vec', '\\\\hat', '\\\\tilde', '\\\\bar'
+      "\\\\rightarrow", "\\\\leftarrow", "\\\\leftrightarrow",
+      "\\\\Rightarrow", "\\\\Leftarrow", "\\\\Leftrightarrow",
+      "\\\\implies", "\\\\iff",
+      // Others (including \dfrac, \overrightarrow, \widehat)
+      "\\\\dfrac", "\\\\frac", "\\\\sqrt", "\\\\overline", "\\\\underline",
+      "\\\\overrightarrow", "\\\\widehat", "\\\\vec", "\\\\hat", "\\\\tilde", "\\\\bar",
     ];
 
-    // Create a regex pattern that matches any LaTeX command not already in delimiters
-    // We need to avoid matching commands that are already inside $...$ or \(...\) or \[...\]
-    let result = content;
-
-    // Pattern to match LaTeX commands with their arguments
-    // This will match things like \mathbb{N}, \frac{1}{2}, \sin x, etc.
+    // Capture full 1-arg or 2-arg LaTeX commands (so \frac{\pi}{2} stays intact)
     const commandPattern = new RegExp(
-      `(${latexCommands.join('|')})(?![a-zA-Z])(?:\\{[^}]*\\}|\\s+\\w+)?`,
-      'g'
+      `(${latexCommands.join("|")})(?![a-zA-Z])(?:\\[[^\\]]*\\])?(?:\\{[^{}]*\\}(?:\\{[^{}]*\\})?|\\s+[a-zA-Z0-9]+)?`,
+      "g"
     );
 
-    // We need to be careful not to wrap commands that are already in math mode
-    // Strategy: Split by existing delimiters, process only the non-math parts
+    // Protect fenced code blocks, SVGs, HTML tags, existing math, and raw LaTeX environments
+    const protectedRegex =
+      /(```[\s\S]*?```|<svg\b[\s\S]*?<\/svg>|\$\$[\s\S]*?\$\$|\$[^$\n]+?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\\begin\{(?:array|tabular|matrix|pmatrix|bmatrix|vmatrix|cases|aligned|align\*?|gather\*?|equation\*?)\}[\s\S]*?\\end\{(?:array|tabular|matrix|pmatrix|bmatrix|vmatrix|cases|aligned|align\*?|gather\*?|equation\*?)\}|<[^>]+>)/g;
+
     const parts: string[] = [];
     let lastIndex = 0;
+    let match: RegExpExecArray | null;
 
-    // Find all existing math delimiters
-    const mathRegex = /(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g;
-    let match;
-
-    while ((match = mathRegex.exec(content)) !== null) {
-      // Add text before math
+    while ((match = protectedRegex.exec(content)) !== null) {
       const textBefore = content.substring(lastIndex, match.index);
       if (textBefore) {
-        // Wrap standalone commands in this text
-        parts.push(textBefore.replace(commandPattern, '$$$&$$'));
+        parts.push(textBefore.replace(commandPattern, "$$$&$$"));
       }
-      // Add the math part unchanged
       parts.push(match[0]);
       lastIndex = match.index + match[0].length;
     }
 
-    // Add remaining text
     const remainingText = content.substring(lastIndex);
     if (remainingText) {
-      parts.push(remainingText.replace(commandPattern, '$$$&$$'));
+      parts.push(remainingText.replace(commandPattern, "$$$&$$"));
     }
 
-    return parts.join('');
+    return parts.join("");
   },
 
   normalizeLatex: (content: string) => {
-    // First wrap standalone commands
     let normalized = latexPreprocessor.wrapStandaloneLatexCommands(content);
-    // Then normalize delimiters
     normalized = latexPreprocessor.normalizeDelimiters(normalized);
     return normalized;
-  }
+  },
 };
-

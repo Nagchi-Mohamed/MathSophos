@@ -9,6 +9,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeKatex from "rehype-katex";
 import { latexPreprocessor } from "@/lib/latex-preprocessor";
 import { latexDocumentPreprocessor } from "@/lib/latex-document-preprocessor";
+import { FICHE_KATEX_MACROS } from "@/lib/katex-macros";
 import { cn } from "@/lib/utils";
 import { remarkSectionize } from "@/lib/remark-sectionize";
 import { remarkLatexImages } from "@/lib/remark-latex-images";
@@ -144,29 +145,8 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
           [rehypeKatex, {
             throwOnError: false,
             errorColor: "#ef4444",
-            macros: {
-              "\\ch": "\\operatorname{ch}",
-              "\\sh": "\\operatorname{sh}",
-              "\\th": "\\operatorname{th}",
-              "\\argch": "\\operatorname{argch}",
-              "\\argsh": "\\operatorname{argsh}",
-              "\\argth": "\\operatorname{argth}",
-              "\\Argch": "\\operatorname{Argch}",
-              "\\Argsh": "\\operatorname{Argsh}",
-              "\\Argth": "\\operatorname{Argth}",
-              "\\Arctan": "\\operatorname{Arctan}",
-              "\\Arcsin": "\\operatorname{Arcsin}",
-              "\\Arccos": "\\operatorname{Arccos}",
-              "\\tg": "\\operatorname{tg}",
-              "\\cotg": "\\operatorname{cotg}",
-              "\\cotan": "\\operatorname{cotan}",
-              "\\card": "\\operatorname{card}",
-              "\\Card": "\\operatorname{Card}",
-              "\\vect": "\\operatorname{Vect}",
-              "\\Vect": "\\operatorname{Vect}",
-              "\\rg": "\\operatorname{rg}",
-              "\\im": "\\operatorname{Im}",
-            },
+            strict: false,
+            macros: FICHE_KATEX_MACROS,
           }],
         ]}
         components={{

@@ -233,7 +233,7 @@ const BARE_LATEX_COMMANDS = [
 ];
 
 const BARE_CMD_REGEX = new RegExp(
-  `(?<![a-zA-Z\\\\])(${BARE_LATEX_COMMANDS.join("|")})(?![a-zA-Z])`,
+  `(?<![a-zA-Z_\\\\])(${BARE_LATEX_COMMANDS.join("|")})(?![a-zA-Z_])`,
   "g"
 );
 
