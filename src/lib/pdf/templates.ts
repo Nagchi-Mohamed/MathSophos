@@ -19,6 +19,7 @@ import 'katex';
  * Generates the full HTML document for Puppeteer
  */
 export function generatePdfHtml({ title, subtitle, content, meta, headerType, isPreNumbered = false }: CommonPdfProps): string {
+  const isSolver = headerType === 'solver';
   // Generate Header HTML based on type
   const headerHtml = generateHeader(headerType, title, subtitle, meta);
 
@@ -77,6 +78,7 @@ export function generatePdfHtml({ title, subtitle, content, meta, headerType, is
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+      ${isSolver ? `<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">` : ''}
       
       <!-- KaTeX Styles -->
       ${styles}
@@ -89,7 +91,7 @@ export function generatePdfHtml({ title, subtitle, content, meta, headerType, is
       <!-- KaTeX Scripts -->
       ${scripts}
     </head>
-    <body class="pdf-document ${isPreNumbered ? 'pre-numbered' : ''}">
+    <body class="pdf-document ${isSolver ? 'pdf-solver' : ''} ${isPreNumbered ? 'pre-numbered' : ''}">
       <!-- Fixed Border Frame (Now safe at top:0 because page margin is 0) -->
       <div class="page-frame">
         <div class="page-frame-inner"></div>
@@ -111,6 +113,7 @@ export function generatePdfHtml({ title, subtitle, content, meta, headerType, is
               ${headerHtml}
               <div class="main-content">
                 ${content}
+                ${isSolver ? `<div class="nagchi-closing">Fin... Bon courage</div>` : ''}
                 
                 <!-- Footer with QR Code -->
                 <div class="pdf-footer-qr" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; page-break-inside: avoid;">
@@ -231,12 +234,19 @@ function generateHeader(type: string, title: string, subtitle?: string, meta?: R
              </div>
           </div>
           
+          ${type === 'solver' ? `
+          <div class="hs-prof-box hs-prof-nagchi">
+            <span class="hs-prof-signature">${professor}</span>
+            ${schoolYear ? `<span class="hs-prof-year">${schoolYear}</span>` : ""}
+          </div>
+          ` : `
           <div class="hs-prof-box">
             <div class="hs-prof-row">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M22 10v6M2 10v6"/><path d="M20 20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10"/><path d="M12 2a4 4 0 0 1 4 4v6a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V6a4 4 0 0 1 4-4Z"/></svg>
               <span>${professor}</span>
             </div>
           </div>
+          `}
         </div>
 
         ${extraMetaBits.length > 0 ? `

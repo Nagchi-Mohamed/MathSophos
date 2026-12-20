@@ -6,11 +6,13 @@ import { renderMathFigureSvg, tryParseMathFigureSpec } from "@/lib/math-figure-s
 import { renderMathCaptionHtml } from "@/lib/math-caption";
 import { FICHE_KATEX_MACROS } from "@/lib/katex-macros";
 import { latexDocumentPreprocessor } from "@/lib/latex-document-preprocessor";
+import { normalizeNagchiAnswerBlocks } from "@/lib/nagchi-answer-format";
 
 export async function processMarkdownForPdf(content: string): Promise<string> {
   try {
     const cleaned = latexDocumentPreprocessor.convertToMarkdown(content || "");
-    const markdownWithFigures = cleaned.replace(
+    const markdownWithFigures = normalizeNagchiAnswerBlocks(
+      cleaned.replace(
       /```(?:mathfigure|figure)\s*\r?\n([\s\S]*?)```/gi,
       (_block, rawSpec: string) => {
         const spec = tryParseMathFigureSpec(rawSpec);
@@ -41,7 +43,7 @@ export async function processMarkdownForPdf(content: string): Promise<string> {
 
         return `<figure class="pdf-math-figure">${styledSvg}${caption}</figure>`;
       }
-    );
+    ));
 
     // robust dynamic imports for ESM packages
     const remarkMod = await import('remark');

@@ -406,5 +406,133 @@ export const pdfStyles = `
     font-style: italic;
     text-align: center;
   }
+
+  /* --- AI Solver PDF: Scoped exclusively to Prof. Mohamed Nagchi style (answers + prof badge) --- */
+  body.pdf-solver .hs-prof-box.hs-prof-nagchi {
+    background: linear-gradient(90deg, #dde4ff 0%, #f1f0ff 55%, #e4e9ff 100%);
+    color: #0f213e;
+    border: 1px solid #c7d2fe;
+    border-radius: 8px;
+    padding: 0.45rem 1.15rem;
+    align-items: center;
+    justify-content: center;
+    min-width: 175px;
+  }
+
+  body.pdf-solver .hs-prof-signature {
+    font-family: 'Playfair Display', 'Georgia', 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    color: #0f213e;
+    border-bottom: 1.5px solid #1e3a8a;
+    padding-bottom: 1px;
+    line-height: 1.25;
+  }
+
+  body.pdf-solver .hs-prof-year {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-top: 3px;
+    letter-spacing: 0.03em;
+  }
+
+  /* Keep non-answer content/questions clean without lesson box chrome or emojis */
+  body.pdf-solver section.lesson-box {
+    border-left: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0.75rem 0;
+  }
+
+  body.pdf-solver section.lesson-box h2,
+  body.pdf-solver section.lesson-box h3 {
+    display: block;
+    font-size: 1.15rem;
+    border-bottom: 1px dotted #94a3b8;
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.6rem;
+    color: #0f172a;
+  }
+
+  body.pdf-solver section.lesson-box h2::before,
+  body.pdf-solver section.lesson-box h3::before {
+    content: none !important;
+  }
+
+  /* Answers only: Prof. Mohamed Nagchi royal blue italic correction ink */
+  body.pdf-solver .main-content .nagchi-answer {
+    color: #1546b8;
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    margin: 0.25rem 0 0.75rem 0.2rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  body.pdf-solver .main-content .nagchi-answer p {
+    color: #1546b8;
+    margin: 0 0 0.3rem 0;
+    text-align: left;
+  }
+
+  body.pdf-solver .main-content .nagchi-answer ul,
+  body.pdf-solver .main-content .nagchi-answer ol {
+    color: #1546b8;
+    margin: 0.15rem 0 0.35rem 0;
+    padding-left: 1.25rem;
+  }
+
+  body.pdf-solver .main-content .nagchi-answer li {
+    color: #1546b8;
+    margin-bottom: 0.18rem;
+  }
+
+  body.pdf-solver .main-content .nagchi-answer strong {
+    color: #1546b8;
+    font-weight: 700;
+  }
+
+  body.pdf-solver .main-content .nagchi-answer .katex {
+    color: #1546b8;
+    font-style: normal;
+    font-size: 1.05em;
+  }
+
+  body.pdf-solver .main-content .nagchi-answer .katex-display {
+    margin: 0.35rem 0;
+    padding: 0.15rem 0;
+    text-align: left;
+  }
+
+  body.pdf-solver .main-content .nagchi-answer .katex-display > .katex {
+    text-align: left;
+  }
+
+  body.pdf-solver .main-content .nagchi-answer .pdf-math-figure {
+    color: #000000;
+    font-style: normal;
+  }
+
+  body.pdf-solver .main-content .nagchi-answer .pdf-math-figure figcaption {
+    color: #475569;
+    font-style: italic;
+  }
+
+  body.pdf-solver .main-content .nagchi-closing {
+    text-align: center;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 10.5pt;
+    color: #0f172a;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
 `;
 

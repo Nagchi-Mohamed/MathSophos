@@ -8,6 +8,7 @@ import remarkBreaks from "remark-breaks";
 import rehypeRaw from "rehype-raw";
 import rehypeKatex from "rehype-katex";
 import { latexPreprocessor } from "@/lib/latex-preprocessor";
+import { normalizeNagchiAnswerBlocks } from "@/lib/nagchi-answer-format";
 import { cn } from "@/lib/utils";
 import { MathFigure } from "@/components/text/math-figure";
 import "katex/dist/katex.min.css";
@@ -29,7 +30,7 @@ export function SolverContentRenderer({ content }: SolverContentRendererProps) {
     const visibleContent = content
       .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:[\s\S]*?\]\](?:\s*-->)?/gi, "")
       .replace(/\n{3,}/g, "\n\n");
-    return latexPreprocessor.normalizeDelimiters(visibleContent);
+    return normalizeNagchiAnswerBlocks(latexPreprocessor.normalizeDelimiters(visibleContent));
   }, [content]);
 
   return (
@@ -174,6 +175,22 @@ export function SolverContentRenderer({ content }: SolverContentRendererProps) {
             if (className?.includes("katex")) {
               return (
                 <div className={cn(className, "notranslate")} {...props} />
+              );
+            }
+            if (className?.includes("nagchi-answer")) {
+              return (
+                <div
+                  className={cn(
+                    className,
+                    "my-1.5 pl-1 text-[#1546b8] dark:text-sky-300 font-serif italic",
+                    "[&_p]:text-[#1546b8] [&_p]:dark:text-sky-300 [&_p]:mb-1.5 [&_p]:leading-snug",
+                    "[&_ul]:text-[#1546b8] [&_ul]:dark:text-sky-300 [&_ol]:text-[#1546b8] [&_ol]:dark:text-sky-300 [&_li]:mb-0.5",
+                    "[&_strong]:text-[#1546b8] [&_strong]:dark:text-sky-200",
+                    "[&_.katex]:text-[#1546b8] [&_.katex]:dark:text-sky-300 [&_.katex]:not-italic",
+                    "[&_.katex-display]:my-1.5"
+                  )}
+                  {...props}
+                />
               );
             }
             return <div className={className} {...props} />;
