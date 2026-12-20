@@ -52,11 +52,15 @@ export default async function LiveClassPage(props: LivePageProps) {
       : "Invité";
 
   return (
-    <div className="max-w-[1600px] mx-auto px-3 sm:px-4 md:px-6 py-4 md:py-6 space-y-3 sm:space-y-4">
-      {preview.isMember && <ClassroomNav classroomId={preview.id} />}
+    <div className="max-w-[1600px] mx-auto px-2 sm:px-4 md:px-6 py-2 sm:py-4 md:py-6 space-y-2 sm:space-y-4">
+      {preview.isMember && (
+        <div className="hidden sm:block">
+          <ClassroomNav classroomId={preview.id} />
+        </div>
+      )}
 
-      {/* Live Session Title Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 bg-white dark:bg-zinc-900 p-3 sm:p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
+      {/* Live Session Title Bar (compact on phones so video fills the viewport) */}
+      <div className="hidden sm:flex flex-row items-center justify-between gap-3 bg-white dark:bg-zinc-900 p-3 sm:p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
         <div className="flex items-center gap-3">
           <div className="p-2 sm:p-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200/50 dark:border-red-900/40 flex items-center justify-center shrink-0">
             <Video className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
@@ -100,8 +104,8 @@ export default async function LiveClassPage(props: LivePageProps) {
         />
       </div>
 
-      {/* Permissions Info */}
-      <div className="flex items-start sm:items-center gap-2.5 bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 p-3 sm:p-4 rounded-xl sm:rounded-2xl text-xs text-blue-900 dark:text-blue-200">
+      {/* Permissions Info (desktop/tablet) */}
+      <div className="hidden sm:flex items-center gap-2.5 bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 p-3 sm:p-4 rounded-xl sm:rounded-2xl text-xs text-blue-900 dark:text-blue-200">
         <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5 sm:mt-0" />
         <div>
           <strong>Conseil :</strong> Autorisez l&apos;accès à la caméra et au microphone dans votre navigateur pour participer pleinement à la session.

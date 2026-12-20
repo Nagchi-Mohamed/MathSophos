@@ -51,8 +51,8 @@ export function MobileControls({
   const showUnread = hasUnreadMessages || unreadCount > 0;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 p-2.5 z-50 md:hidden">
-      <div className="bg-zinc-950/95 backdrop-blur-xl border border-zinc-800 rounded-2xl px-3 py-2.5 shadow-2xl space-y-2">
+    <div className="w-full shrink-0 bg-zinc-950/95 backdrop-blur-xl border-t border-zinc-800 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden z-30">
+      <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <Button
             size="icon"

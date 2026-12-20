@@ -52,17 +52,17 @@ export function AudioSettings({ room, onClose }: AudioSettingsProps) {
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
       const inputs = devices
-        .filter((d) => d.kind === "audioinput")
-        .map((d) => ({
+        .filter((d) => d.kind === "audioinput" && d.deviceId.trim().length > 0)
+        .map((d, idx) => ({
           deviceId: d.deviceId,
-          label: d.label || `Microphone ${d.deviceId.slice(0, 5)}`,
+          label: d.label || `Microphone ${idx + 1}`,
           kind: d.kind,
         }));
       const outputs = devices
-        .filter((d) => d.kind === "audiooutput")
-        .map((d) => ({
+        .filter((d) => d.kind === "audiooutput" && d.deviceId.trim().length > 0)
+        .map((d, idx) => ({
           deviceId: d.deviceId,
-          label: d.label || `Haut-parleur ${d.deviceId.slice(0, 5)}`,
+          label: d.label || `Haut-parleur ${idx + 1}`,
           kind: d.kind,
         }));
 
@@ -294,9 +294,9 @@ export function AudioSettings({ room, onClose }: AudioSettingsProps) {
 
           <div className="space-y-2">
             <Label className="text-zinc-200 text-xs font-semibold">Microphone</Label>
-            <Select value={selectedMicrophone} onValueChange={changeMicrophone}>
+            <Select value={selectedMicrophone || undefined} onValueChange={changeMicrophone}>
               <SelectTrigger className="bg-zinc-900 border-zinc-800 text-white">
-                <SelectValue placeholder="Sélectionnez un microphone" />
+                <SelectValue placeholder={microphones.length > 0 ? "Sélectionnez un microphone" : "Microphone par défaut"} />
               </SelectTrigger>
               <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
                 {microphones.map((d) => (
@@ -354,9 +354,9 @@ export function AudioSettings({ room, onClose }: AudioSettingsProps) {
                 Tester le son
               </Button>
             </div>
-            <Select value={selectedSpeaker} onValueChange={changeSpeaker}>
+            <Select value={selectedSpeaker || undefined} onValueChange={changeSpeaker}>
               <SelectTrigger className="bg-zinc-900 border-zinc-800 text-white">
-                <SelectValue placeholder="Sélectionnez des haut-parleurs" />
+                <SelectValue placeholder={speakers.length > 0 ? "Sélectionnez des haut-parleurs" : "Sortie audio par défaut"} />
               </SelectTrigger>
               <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
                 {speakers.map((d) => (

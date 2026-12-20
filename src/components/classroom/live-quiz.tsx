@@ -836,11 +836,13 @@ export function LiveQuiz({ room, isTeacher, participants, onClose }: LiveQuizPro
                         <SelectValue placeholder="Sélectionnez la bonne réponse" />
                       </SelectTrigger>
                       <SelectContent className="bg-zinc-900 border-zinc-800">
-                        {newQuestion.options?.map((option, index) => (
-                          <SelectItem key={index} value={option}>
-                            {option}
-                          </SelectItem>
-                        ))}
+                        {newQuestion.options
+                          ?.filter((option) => option.trim().length > 0)
+                          .map((option, index) => (
+                            <SelectItem key={`${index}-${option}`} value={option}>
+                              {option}
+                            </SelectItem>
+                          ))}
                       </SelectContent>
                     </Select>
                   ) : newQuestion.type === "true_false" ? (

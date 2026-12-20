@@ -1215,7 +1215,7 @@ export function Whiteboard({ room, isTeacher, onClose }: WhiteboardProps) {
 
         {/* Tools Bar */}
         {canDraw && (
-          <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-zinc-900/80 border-b border-zinc-800 shrink-0 overflow-x-auto">
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 px-3 py-2 bg-zinc-900/80 border-b border-zinc-800 shrink-0 overflow-x-auto no-scrollbar">
             {/* Drawing tools */}
             <div className="flex items-center gap-1 bg-zinc-950/80 p-1 rounded-xl border border-zinc-800">
               {tools.map((t) => {

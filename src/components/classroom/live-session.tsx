@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useRef, useCallback, useMemo, Component, type ReactNode } from "react";
 import {
   LiveKitRoom,
   RoomAudioRenderer,
@@ -193,6 +193,64 @@ function parseMeta(metadata?: string): { role?: string; image?: string | null } 
   }
 }
 
+class LiveRoomErrorBoundary extends Component<
+  { children: ReactNode; roomName: string },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: ReactNode; roomName: string }) {
+    super(props);
+    this.state = { hasError: false, message: "" };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return {
+      hasError: true,
+      message: error?.message || "Erreur inattendue lors du chargement du direct.",
+    };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error("LiveRoomErrorBoundary caught:", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex h-full min-h-[400px] w-full items-center justify-center bg-zinc-950 p-6 text-white">
+          <div className="text-center max-w-md space-y-4">
+            <AlertCircle className="h-10 w-10 text-rose-400 mx-auto" />
+            <h3 className="text-lg font-bold">Impossible d&apos;ouvrir le direct sur cet appareil</h3>
+            <p className="text-xs text-zinc-400 break-words">{this.state.message}</p>
+            <p className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl p-2.5">
+              Astuce mobile : ouvrez le lien directement dans Chrome ou Safari (pas dans Messenger/WhatsApp).
+            </p>
+            <div className="flex justify-center gap-2 pt-1">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-zinc-700 text-zinc-200"
+                onClick={() => {
+                  window.location.href = `/classrooms/${this.props.roomName}`;
+                }}
+              >
+                Retour
+              </Button>
+              <Button
+                size="sm"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                onClick={() => window.location.reload()}
+              >
+                Réessayer
+              </Button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export function LiveSession({
   roomName,
   joinCode,
@@ -283,8 +341,8 @@ export function LiveSession({
   if (!isMounted) return null;
 
   return (
-    <div className="h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-8rem)] md:h-[calc(100vh-7rem)] min-h-[540px] w-full rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-zinc-950 relative select-none">
-      <style jsx global>{`
+    <div className="h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-7.5rem)] md:h-[calc(100vh-7rem)] min-h-[420px] w-full rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-zinc-950 relative select-none">
+      <style>{`
         @keyframes nagchi-float-up {
           0% {
             transform: translateY(0) scale(0.8);
@@ -310,18 +368,19 @@ export function LiveSession({
           <p className="text-sm text-zinc-400 font-medium">Préparation de la salle en direct...</p>
         </div>
       ) : (
+        <LiveRoomErrorBoundary roomName={roomName}>
         <LiveKitRoom
           video={
             preJoinChoices?.videoEnabled
               ? preJoinChoices.videoDeviceId
-                ? { deviceId: preJoinChoices.videoDeviceId }
-                : true
+                ? { deviceId: { ideal: preJoinChoices.videoDeviceId } }
+                : { facingMode: "user" }
               : false
           }
           audio={
             preJoinChoices?.audioEnabled
               ? preJoinChoices.audioDeviceId
-                ? { deviceId: preJoinChoices.audioDeviceId }
+                ? { deviceId: { ideal: preJoinChoices.audioDeviceId } }
                 : true
               : false
           }
@@ -369,6 +428,7 @@ export function LiveSession({
             />
           )}
         </LiveKitRoom>
+        </LiveRoomErrorBoundary>
       )}
     </div>
   );
@@ -392,10 +452,18 @@ function CustomLobby({
     mirrorLocal: boolean;
   }) => void;
 }) {
-  const [videoEnabled, setVideoEnabled] = useState(true);
-  const [audioEnabled, setAudioEnabled] = useState(true);
+  const hasMediaApi =
+    typeof navigator !== "undefined" &&
+    typeof navigator.mediaDevices?.getUserMedia === "function";
+
+  const [videoEnabled, setVideoEnabled] = useState(hasMediaApi);
+  const [audioEnabled, setAudioEnabled] = useState(hasMediaApi);
   const [mirrorLocal, setMirrorLocal] = useState(true);
-  const [mediaWarning, setMediaWarning] = useState<string | null>(null);
+  const [mediaWarning, setMediaWarning] = useState<string | null>(
+    hasMediaApi
+      ? null
+      : "Ce navigateur intégré limite l'accès caméra/micro. Ouvrez le lien dans Chrome ou Safari, ou rejoignez en mode écoute."
+  );
   const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([]);
   const [audioDevices, setAudioDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedVideoDevice, setSelectedVideoDevice] = useState("");
@@ -405,36 +473,40 @@ function CustomLobby({
   const videoRef = useRef<HTMLVideoElement>(null);
   const activeVideoTrackRef = useRef<LocalVideoTrack | null>(null);
 
-  // Enumerate devices safely
-  useEffect(() => {
-    let mounted = true;
-    const loadDevices = async () => {
-      try {
-        if (!navigator.mediaDevices?.enumerateDevices) return;
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        if (!mounted) return;
-        const vids = devices.filter((d) => d.kind === "videoinput");
-        const auds = devices.filter((d) => d.kind === "audioinput");
-        setVideoDevices(vids);
-        setAudioDevices(auds);
-        setSelectedVideoDevice((prev) => prev || vids[0]?.deviceId || "");
-        setSelectedAudioDevice((prev) => prev || auds[0]?.deviceId || "");
-      } catch {
-        // Ignore gracefully
-      }
-    };
-
-    loadDevices();
-    navigator.mediaDevices?.addEventListener?.("devicechange", loadDevices);
-    return () => {
-      mounted = false;
-      navigator.mediaDevices?.removeEventListener?.("devicechange", loadDevices);
-    };
+  const refreshDevices = useCallback(async () => {
+    try {
+      if (typeof navigator === "undefined" || !navigator.mediaDevices?.enumerateDevices) return;
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      // CRITICAL: Radix <SelectItem value=""> crashes the entire page on mobile browsers
+      // before permissions are granted because enumerateDevices returns empty deviceIds.
+      const vids = devices.filter(
+        (d) => d.kind === "videoinput" && typeof d.deviceId === "string" && d.deviceId.trim().length > 0
+      );
+      const auds = devices.filter(
+        (d) => d.kind === "audioinput" && typeof d.deviceId === "string" && d.deviceId.trim().length > 0
+      );
+      setVideoDevices(vids);
+      setAudioDevices(auds);
+      setSelectedVideoDevice((prev) => (prev && vids.some((v) => v.deviceId === prev) ? prev : vids[0]?.deviceId || ""));
+      setSelectedAudioDevice((prev) => (prev && auds.some((a) => a.deviceId === prev) ? prev : auds[0]?.deviceId || ""));
+    } catch {
+      // Ignore gracefully on restricted webviews
+    }
   }, []);
 
-  // Audio visualizer using modern AnalyserNode + rAF (NO deprecated ScriptProcessorNode!)
+  // Enumerate devices safely
   useEffect(() => {
-    if (!audioEnabled) {
+    if (!hasMediaApi) return;
+    void refreshDevices();
+    navigator.mediaDevices?.addEventListener?.("devicechange", refreshDevices);
+    return () => {
+      navigator.mediaDevices?.removeEventListener?.("devicechange", refreshDevices);
+    };
+  }, [hasMediaApi, refreshDevices]);
+
+  // Audio visualizer using AnalyserNode + rAF (with strict mobile/webview guards)
+  useEffect(() => {
+    if (!audioEnabled || !hasMediaApi) {
       setAudioLevel(0);
       return;
     }
@@ -453,11 +525,15 @@ function CustomLobby({
           stream.getTracks().forEach((t) => t.stop());
           return;
         }
+        void refreshDevices();
         const AudioCtx =
           window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return;
         audioCtx = new AudioCtx();
-        if (audioCtx.state === "suspended") await audioCtx.resume();
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume().catch(() => null);
+        }
         const analyser = audioCtx.createAnalyser();
         analyser.fftSize = 512;
         analyser.smoothingTimeConstant = 0.8;
@@ -477,22 +553,24 @@ function CustomLobby({
       } catch {
         if (!cancelled) {
           setAudioLevel(0);
+          setAudioEnabled(false);
           setMediaWarning("Microphone indisponible ou non autorisé. Vous pouvez rejoindre sans micro.");
         }
       }
     };
 
-    startMicPreview();
+    void startMicPreview();
     return () => {
       cancelled = true;
       if (rafId) cancelAnimationFrame(rafId);
       stream?.getTracks().forEach((t) => t.stop());
       if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => null);
     };
-  }, [audioEnabled, selectedAudioDevice]);
+  }, [audioEnabled, selectedAudioDevice, hasMediaApi, refreshDevices]);
 
-  // Video preview with proper ref cleanup (no stale closure!)
+  // Video preview with proper ref cleanup (no stale closure or OverconstrainedError!)
   useEffect(() => {
+    if (!hasMediaApi) return;
     let cancelled = false;
 
     const stopCurrent = () => {
@@ -509,7 +587,9 @@ function CustomLobby({
       try {
         const tracks = await createLocalTracks({
           audio: false,
-          video: selectedVideoDevice ? { deviceId: selectedVideoDevice } : true,
+          video: selectedVideoDevice
+            ? { deviceId: { ideal: selectedVideoDevice } }
+            : { facingMode: "user" },
         });
         const vidTrack = tracks[0] as LocalVideoTrack;
         if (cancelled) {
@@ -517,6 +597,7 @@ function CustomLobby({
           return;
         }
         activeVideoTrackRef.current = vidTrack;
+        void refreshDevices();
         setMediaWarning(null);
         if (videoRef.current) {
           vidTrack.attach(videoRef.current);
@@ -524,17 +605,17 @@ function CustomLobby({
       } catch {
         if (!cancelled) {
           setVideoEnabled(false);
-          setMediaWarning("Caméra introuvable ou bloquée. Vous pouvez rejoindre en mode audio.");
+          setMediaWarning("Caméra introuvable ou bloquée. Vous pouvez rejoindre en mode audio ou écoute.");
         }
       }
     };
 
-    startPreview();
+    void startPreview();
     return () => {
       cancelled = true;
       stopCurrent();
     };
-  }, [videoEnabled, selectedVideoDevice]);
+  }, [videoEnabled, selectedVideoDevice, hasMediaApi, refreshDevices]);
 
   const handleJoinClick = () => {
     // Release preview camera cleanly before LiveKitRoom acquires its own track
@@ -670,21 +751,24 @@ function CustomLobby({
             </div>
           )}
 
-          {/* Device selectors */}
+          {/* Device selectors (only rendered when valid non-empty deviceIds exist) */}
           <div className="space-y-3">
             {audioDevices.length > 0 && (
               <div className="space-y-1.5">
                 <label className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
                   Microphone
                 </label>
-                <Select value={selectedAudioDevice} onValueChange={setSelectedAudioDevice}>
+                <Select
+                  value={selectedAudioDevice || undefined}
+                  onValueChange={setSelectedAudioDevice}
+                >
                   <SelectTrigger className="bg-zinc-900 border-zinc-800 text-white text-xs h-10 rounded-xl">
-                    <SelectValue placeholder="Sélectionner un micro" />
+                    <SelectValue placeholder="Microphone par défaut" />
                   </SelectTrigger>
                   <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
-                    {audioDevices.map((d) => (
+                    {audioDevices.map((d, idx) => (
                       <SelectItem key={d.deviceId} value={d.deviceId} className="text-xs">
-                        {d.label || `Micro ${d.deviceId.slice(0, 5)}`}
+                        {d.label || `Micro ${idx + 1}`}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -697,14 +781,17 @@ function CustomLobby({
                 <label className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
                   Caméra
                 </label>
-                <Select value={selectedVideoDevice} onValueChange={setSelectedVideoDevice}>
+                <Select
+                  value={selectedVideoDevice || undefined}
+                  onValueChange={setSelectedVideoDevice}
+                >
                   <SelectTrigger className="bg-zinc-900 border-zinc-800 text-white text-xs h-10 rounded-xl">
-                    <SelectValue placeholder="Sélectionner une caméra" />
+                    <SelectValue placeholder="Caméra par défaut" />
                   </SelectTrigger>
                   <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
-                    {videoDevices.map((d) => (
+                    {videoDevices.map((d, idx) => (
                       <SelectItem key={d.deviceId} value={d.deviceId} className="text-xs">
-                        {d.label || `Caméra ${d.deviceId.slice(0, 5)}`}
+                        {d.label || `Caméra ${idx + 1}`}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1678,25 +1765,6 @@ function LiveConferenceStage({
             onPinChange={setPinnedId}
             mirrorLocal={mirrorLocal}
           />
-
-          {/* Mobile Controls */}
-          {isMobile && (
-            <MobileControls
-              isAudioEnabled={isMicrophoneEnabled}
-              isVideoEnabled={isCameraEnabled}
-              isHandRaised={isMyHandRaised}
-              unreadCount={unreadCount}
-              participantCount={participants.length}
-              onToggleAudio={() => void handleToggleMic()}
-              onToggleVideo={() => void handleToggleCamera()}
-              onToggleHand={toggleRaiseHand}
-              onOpenWhiteboard={() => setShowWhiteboard(true)}
-              onLeave={() => void handleLeave()}
-              onOpenChat={() => toggleSidebar("chat")}
-              onOpenParticipants={() => toggleSidebar("participants")}
-              onOpenMore={() => setShowToolsSheet(true)}
-            />
-          )}
         </div>
 
         {/* Sidebar (Participants & Math-enabled Chat) */}
@@ -1892,6 +1960,25 @@ function LiveConferenceStage({
           </div>
         )}
       </div>
+
+      {/* Mobile In-Flow Controls Bar (never covers video tiles or chat input!) */}
+      {isMobile && sidebarView === "none" && (
+        <MobileControls
+          isAudioEnabled={isMicrophoneEnabled}
+          isVideoEnabled={isCameraEnabled}
+          isHandRaised={isMyHandRaised}
+          unreadCount={unreadCount}
+          participantCount={participants.length}
+          onToggleAudio={() => void handleToggleMic()}
+          onToggleVideo={() => void handleToggleCamera()}
+          onToggleHand={toggleRaiseHand}
+          onOpenWhiteboard={() => setShowWhiteboard(true)}
+          onLeave={() => void handleLeave()}
+          onOpenChat={() => toggleSidebar("chat")}
+          onOpenParticipants={() => toggleSidebar("participants")}
+          onOpenMore={() => setShowToolsSheet(true)}
+        />
+      )}
 
       {/* Desktop Bottom Control Bar */}
       <div className="hidden md:flex items-center justify-between gap-2 px-4 h-[76px] bg-zinc-900/95 backdrop-blur-xl border-t border-zinc-800 shrink-0 z-30">
