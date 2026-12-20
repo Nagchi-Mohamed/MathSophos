@@ -264,10 +264,20 @@ export const pdfStyles = `
     position: relative;
   }
 
-  /* Protect specific elements from splitting */
-  table, img, figure, .katex-display {
-    break-inside: avoid;
-    page-break-inside: avoid;
+  /* Protect specific elements from splitting across pages */
+  table.layout-table {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  .main-content table,
+  .main-content table tr,
+  img,
+  figure,
+  svg,
+  .katex-display,
+  .pdf-math-figure {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   /* Ensure headers stick to their following content */
@@ -376,6 +386,14 @@ export const pdfStyles = `
     page-break-inside: avoid;
     break-inside: avoid;
     text-align: center;
+  }
+  .pdf-math-figure svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
   .pdf-math-figure figcaption {
     margin-top: 0.4rem;

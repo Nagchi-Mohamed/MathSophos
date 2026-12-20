@@ -7,6 +7,10 @@ import {
 } from "./fiche-content-renderer";
 import { latexPreprocessor } from "@/lib/latex-preprocessor";
 import { formatFicheHtmlText } from "@/lib/latex-repair";
+import {
+  FicheAtom,
+  splitFicheColumnIntoAtoms,
+} from "@/lib/fiche-pagination";
 import "katex/dist/katex.min.css";
 
 interface FichePrintContentProps {
@@ -106,10 +110,21 @@ type LandscapePageItem =
       session: NormalizedSession;
       isContinuation: boolean;
       continuationData?: FicheSessionContinuation;
+      /** Populated after atomic pagination splitting */
+      isSplitSlice?: boolean;
+      showHeader?: boolean;
+      planRows?: PlanificationRow[];
+      tissageAtoms?: FicheAtom[];
+      coursAtoms?: FicheAtom[];
+      notesAtoms?: FicheAtom[];
     }
   | {
       type: "exercices";
       session: NormalizedSession;
+      isSplitSlice?: boolean;
+      isContinuation?: boolean;
+      showHeader?: boolean;
+      exRows?: PlanificationRow[];
     }
   | {
       type: "legacy";
@@ -118,6 +133,142 @@ type LandscapePageItem =
       totalLegacyChunks: number;
       isLastLegacy: boolean;
     };
+
+function getDefaultSeanceRows(session: NormalizedSession): PlanificationRow[] {
+  return session.planification && session.planification.length > 0
+    ? session.planification
+    : [
+        {
+          etape: "Tissage",
+          apprenant:
+            "- Répondre aux questions\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Élaborer la propriété (règle) obtenue",
+          methodologie: "Collectif",
+          enseignant:
+            "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
+        },
+        {
+          etape: "Traces écrites",
+          apprenant:
+            "- Relecture de la règle ou propriété (les propriétés)\n- Participation oralement ou par écrit à l'élaboration d'exemples",
+          methodologie: "Individuelle",
+          enseignant: "- Présenter la partie concernée du cours",
+        },
+        {
+          etape: "évaluation",
+          apprenant:
+            "- Répondre aux questions de l'exercice\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Corriger sur tableau l'exercice",
+          methodologie: "Collectif",
+          enseignant:
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants",
+        },
+      ];
+}
+
+function getDefaultExercicesRows(session: NormalizedSession): PlanificationRow[] {
+  return session.exercicesRows && session.exercicesRows.length > 0
+    ? session.exercicesRows
+    : [
+        {
+          etape: "évaluation",
+          apprenant:
+            "- Échange et comparaison des réponses avec les apprenants\n- Présenter les difficultés\n- Corriger sur tableau les exercices",
+          methodologie: "Collectif",
+          enseignant:
+            session.tissageEvaluation ||
+            session.evaluation ||
+            "- Proposer une série d'exercices ou des exercices du manuel scolaire",
+        },
+      ];
+}
+
+function renderAtomList(atoms: FicheAtom[], keyPrefix: string) {
+  if (!atoms || atoms.length === 0) return null;
+  return (
+    <div className="fiche-atom-stack">
+      {atoms.map((atom, idx) => (
+        <div
+          key={`${keyPrefix}-a-${idx}`}
+          className="fiche-atom-block"
+          style={idx === 0 ? undefined : { marginTop: `${atom.gapBefore}px` }}
+        >
+          <FicheContentRenderer content={atom.content} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Greedily consumes atomic blocks from a column without exceeding `budget` px.
+ * Stops before any figure, table, equation, or short heading+following block that would overflow.
+ */
+function takeAtomsForBudget(
+  atoms: FicheAtom[],
+  heights: number[],
+  startIdx: number,
+  budget: number,
+  allowForceOne: boolean
+): number {
+  let idx = startIdx;
+  let used = 0;
+
+  while (idx < atoms.length) {
+    const gap = idx === startIdx ? 0 : Math.max(1.5, atoms[idx].gapBefore);
+    const h = heights[idx] || 0;
+
+    if (used + gap + h > budget) {
+      if (idx === startIdx && allowForceOne) {
+        idx++;
+      }
+      break;
+    }
+
+    // Keep short headings glued to the immediately following block (e.g. "Exemple :" + figure/table)
+    if (atoms[idx].isHeading && idx + 1 < atoms.length) {
+      const nextGap = Math.max(1.5, atoms[idx + 1].gapBefore);
+      const nextH = heights[idx + 1] || 0;
+      if (used + gap + h + nextGap + nextH > budget) {
+        if (idx === startIdx && allowForceOne) {
+          // On a fresh empty page, still place heading (or heading+next) so we always advance
+          idx++;
+          if (h + nextGap + nextH <= budget * 1.15) {
+            idx++;
+          }
+        }
+        break;
+      }
+    }
+
+    used += gap + h;
+    idx++;
+  }
+
+  return idx;
+}
+
+function takeRowsForBudget(
+  heights: number[],
+  startIdx: number,
+  budget: number,
+  allowForceOne: boolean
+): number {
+  let idx = startIdx;
+  let used = 0;
+
+  while (idx < heights.length) {
+    const h = heights[idx] || 0;
+    if (used + h > budget) {
+      if (idx === startIdx && allowForceOne) {
+        idx++;
+      }
+      break;
+    }
+    used += h;
+    idx++;
+  }
+
+  return idx;
+}
 
 function isModernSession(item: any): boolean {
   return Boolean(
@@ -234,7 +385,51 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
     return blocks;
   }, [sessions, hasModernSessions]);
 
-  // Measure actual rendered heights and pack consecutive blocks onto A4 landscape pages.
+  // Pre-compute atomic content blocks for each modern block so oversized sessions,
+  // figures, and tables split cleanly across A4 pages without ever getting clipped.
+  const modernBlockAtoms = useMemo(() => {
+    return modernBlocks.map((block) => {
+      if (block.type === "seance") {
+        const activeCont = block.continuationData || block.session.continuation;
+        const tissageRaw = block.isContinuation
+          ? activeCont?.tissageEvaluation || ""
+          : block.session.tissageEvaluation || "";
+        const coursRaw = block.isContinuation
+          ? activeCont?.cours || ""
+          : block.session.cours || "";
+        const notesRaw = block.isContinuation
+          ? activeCont?.notes || ""
+          : block.session.notes || "";
+
+        return {
+          planRows: block.isContinuation ? [] : getDefaultSeanceRows(block.session),
+          tissageAtoms: splitFicheColumnIntoAtoms(tissageRaw),
+          coursAtoms: splitFicheColumnIntoAtoms(coursRaw),
+          notesAtoms: splitFicheColumnIntoAtoms(notesRaw),
+          exRows: [] as PlanificationRow[],
+        };
+      }
+      if (block.type === "exercices") {
+        return {
+          planRows: [] as PlanificationRow[],
+          tissageAtoms: [] as FicheAtom[],
+          coursAtoms: [] as FicheAtom[],
+          notesAtoms: [] as FicheAtom[],
+          exRows: getDefaultExercicesRows(block.session),
+        };
+      }
+      return {
+        planRows: [] as PlanificationRow[],
+        tissageAtoms: [] as FicheAtom[],
+        coursAtoms: [] as FicheAtom[],
+        notesAtoms: [] as FicheAtom[],
+        exRows: [] as PlanificationRow[],
+      };
+    });
+  }, [modernBlocks]);
+
+  // Measure actual rendered heights and pack consecutive blocks/atoms onto A4 landscape pages.
+  // Never clips or splits figures, tables, LaTeX arrays, display equations, or planification rows.
   useEffect(() => {
     if (!mounted) return;
     if (modernBlocks.length === 0 && legacySessions.length === 0) {
@@ -259,8 +454,17 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
       const probeFooter = document.querySelector<HTMLElement>(
         "[data-fiche-probe-footer]"
       );
+      const probeFullThead = document.querySelector<HTMLElement>(
+        "[data-fiche-probe-full-thead]"
+      );
+      const probeContThead = document.querySelector<HTMLElement>(
+        "[data-fiche-probe-cont-thead]"
+      );
+      const probeExThead = document.querySelector<HTMLElement>(
+        "[data-fiche-probe-ex-thead]"
+      );
 
-      let availableHeight = 670;
+      let availableHeight = 660;
       if (probeSheet) {
         const sheetStyle = getComputedStyle(probeSheet);
         const padTop = parseFloat(sheetStyle.paddingTop) || 0;
@@ -269,55 +473,316 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           probeSheet.getBoundingClientRect().height - padTop - padBottom;
         const headerH = probeHeader?.getBoundingClientRect().height || 30;
         const footerH = probeFooter?.getBoundingClientRect().height || 26;
-        // 10px safety buffer so content never touches or clips behind the footer
-        const computed = innerHeight - headerH - footerH - 10;
+        // 16px safety buffer so content NEVER clips behind footer or print's 209mm page box
+        const computed = innerHeight - headerH - footerH - 16;
         if (computed > 200) {
           availableHeight = computed;
         }
       }
 
-      // Pack modern blocks continuously
+      const fullTheadH = Math.max(
+        56,
+        probeFullThead?.getBoundingClientRect().height || 66
+      );
+      const contTheadH = Math.max(
+        38,
+        probeContThead?.getBoundingClientRect().height || 46
+      );
+      const exTheadH = Math.max(
+        56,
+        probeExThead?.getBoundingClientRect().height || 66
+      );
+      // Cell vertical padding (top 4 + bottom 4) + border slack
+      const CELL_PAD_V = 12;
+      const MIN_USEFUL_REMAINING = 135;
+
+      // Pack modern blocks continuously, splitting oversized blocks strictly at atomic boundaries
       if (modernBlocks.length > 0) {
-        const blockNodes = Array.from(
-          document.querySelectorAll<HTMLElement>("[data-fiche-modern-measure]")
-        );
-        if (blockNodes.length === modernBlocks.length) {
-          const pages: LandscapePageItem[][] = [];
-          let currentPage: LandscapePageItem[] = [];
-          let currentHeight = 0;
+        const pages: LandscapePageItem[][] = [];
+        let currentPage: LandscapePageItem[] = [];
+        let currentHeight = 0;
 
-          modernBlocks.forEach((block, idx) => {
-            const h = blockNodes[idx].getBoundingClientRect().height || 0;
-            const prev =
-              currentPage.length > 0 ? currentPage[currentPage.length - 1] : null;
-            const isSameSessionCont =
-              prev !== null &&
-              block.type === "seance" &&
-              block.isContinuation &&
-              prev.type === "seance" &&
-              prev.session.id === block.session.id;
-            const gap = currentPage.length === 0 ? 0 : isSameSessionCont ? 0 : 10;
-
-            if (
-              currentPage.length > 0 &&
-              currentHeight + gap + h > availableHeight
-            ) {
-              pages.push(currentPage);
-              currentPage = [block];
-              currentHeight = h;
-            } else {
-              currentPage.push(block);
-              currentHeight += gap + h;
-            }
-          });
-
+        const flushPage = () => {
           if (currentPage.length > 0) {
             pages.push(currentPage);
+            currentPage = [];
+            currentHeight = 0;
           }
-          setPackedLandscapePages(pages);
-        } else {
-          setPackedLandscapePages(modernBlocks.map((b) => [b]));
-        }
+        };
+
+        modernBlocks.forEach((block, bIdx) => {
+          const atomsInfo = modernBlockAtoms[bIdx];
+          const fullNode = document.querySelector<HTMLElement>(
+            `[data-fiche-modern-measure="${bIdx}"]`
+          );
+          const fullH = fullNode?.getBoundingClientRect().height || 0;
+
+          const prev =
+            currentPage.length > 0 ? currentPage[currentPage.length - 1] : null;
+          const isSameSessionCont =
+            prev !== null &&
+            block.type === "seance" &&
+            block.isContinuation &&
+            prev.type === "seance" &&
+            prev.session.id === block.session.id;
+          const gap = currentPage.length === 0 ? 0 : isSameSessionCont ? 0 : 10;
+
+          // Fast path: whole block fits intact on the current page (1:1 DOM match with measured fullNode)
+          if (fullH > 0 && currentHeight + gap + fullH <= availableHeight) {
+            currentPage.push(block);
+            currentHeight += gap + fullH;
+            return;
+          }
+
+          // Split seance block atomically across remaining space + subsequent pages
+          if (block.type === "seance") {
+            const planRowHs = atomsInfo.planRows.map(
+              (_r, rIdx) =>
+                document
+                  .querySelector<HTMLElement>(
+                    `[data-fiche-plan-row="${bIdx}-${rIdx}"]`
+                  )
+                  ?.getBoundingClientRect().height || 36
+            );
+            const tissageHs = atomsInfo.tissageAtoms.map(
+              (_a, aIdx) =>
+                document
+                  .querySelector<HTMLElement>(
+                    `[data-fiche-atom="${bIdx}-tissage-${aIdx}"]`
+                  )
+                  ?.getBoundingClientRect().height || 18
+            );
+            const coursHs = atomsInfo.coursAtoms.map(
+              (_a, aIdx) =>
+                document
+                  .querySelector<HTMLElement>(
+                    `[data-fiche-atom="${bIdx}-cours-${aIdx}"]`
+                  )
+                  ?.getBoundingClientRect().height || 18
+            );
+            const notesHs = atomsInfo.notesAtoms.map(
+              (_a, aIdx) =>
+                document
+                  .querySelector<HTMLElement>(
+                    `[data-fiche-atom="${bIdx}-notes-${aIdx}"]`
+                  )
+                  ?.getBoundingClientRect().height || 18
+            );
+
+            let pIdx = 0;
+            let tIdx = 0;
+            let cIdx = 0;
+            let nIdx = 0;
+            let sliceIdx = 0;
+
+            while (
+              pIdx < atomsInfo.planRows.length ||
+              tIdx < atomsInfo.tissageAtoms.length ||
+              cIdx < atomsInfo.coursAtoms.length ||
+              nIdx < atomsInfo.notesAtoms.length
+            ) {
+              const prevOnPage =
+                currentPage.length > 0
+                  ? currentPage[currentPage.length - 1]
+                  : null;
+              const mergeSeamless =
+                prevOnPage !== null &&
+                prevOnPage.type === "seance" &&
+                prevOnPage.session.id === block.session.id &&
+                (sliceIdx > 0 || block.isContinuation);
+              const sliceGap =
+                currentPage.length === 0 ? 0 : mergeSeamless ? 0 : 10;
+              const isContSlice = sliceIdx > 0 || block.isContinuation;
+              const showHeader = !mergeSeamless;
+              const headerH = showHeader
+                ? isContSlice
+                  ? contTheadH
+                  : fullTheadH
+                : 0;
+              const remaining = availableHeight - currentHeight - sliceGap;
+
+              // If current page lacks meaningful room for this slice, flush to a fresh page
+              if (currentPage.length > 0 && remaining < headerH + MIN_USEFUL_REMAINING) {
+                flushPage();
+                continue;
+              }
+
+              const budget = Math.max(80, remaining - headerH - CELL_PAD_V);
+              const isFreshPage = currentPage.length === 0;
+
+              let nextP = takeRowsForBudget(planRowHs, pIdx, budget, false);
+              let nextT = takeAtomsForBudget(
+                atomsInfo.tissageAtoms,
+                tissageHs,
+                tIdx,
+                budget,
+                false
+              );
+              let nextC = takeAtomsForBudget(
+                atomsInfo.coursAtoms,
+                coursHs,
+                cIdx,
+                budget,
+                false
+              );
+              let nextN = takeAtomsForBudget(
+                atomsInfo.notesAtoms,
+                notesHs,
+                nIdx,
+                budget,
+                false
+              );
+
+              const tookAnything =
+                nextP > pIdx || nextT > tIdx || nextC > cIdx || nextN > nIdx;
+
+              if (!tookAnything) {
+                if (!isFreshPage) {
+                  // Next figure/table/row won't fit here -> move cleanly to the next page!
+                  flushPage();
+                  continue;
+                }
+                // Fresh empty page, single oversized item: force one forward step per blocked column
+                if (pIdx < atomsInfo.planRows.length) {
+                  nextP = takeRowsForBudget(planRowHs, pIdx, budget, true);
+                }
+                if (tIdx < atomsInfo.tissageAtoms.length) {
+                  nextT = takeAtomsForBudget(
+                    atomsInfo.tissageAtoms,
+                    tissageHs,
+                    tIdx,
+                    budget,
+                    true
+                  );
+                }
+                if (cIdx < atomsInfo.coursAtoms.length) {
+                  nextC = takeAtomsForBudget(
+                    atomsInfo.coursAtoms,
+                    coursHs,
+                    cIdx,
+                    budget,
+                    true
+                  );
+                }
+                if (nIdx < atomsInfo.notesAtoms.length) {
+                  nextN = takeAtomsForBudget(
+                    atomsInfo.notesAtoms,
+                    notesHs,
+                    nIdx,
+                    budget,
+                    true
+                  );
+                }
+              }
+
+              const slicePlanRows = atomsInfo.planRows.slice(pIdx, nextP);
+              const sliceTissage = atomsInfo.tissageAtoms.slice(tIdx, nextT);
+              const sliceCours = atomsInfo.coursAtoms.slice(cIdx, nextC);
+              const sliceNotes = atomsInfo.notesAtoms.slice(nIdx, nextN);
+
+              // Exact rendered height of this slice
+              const sumSliceAtoms = (hs: number[], from: number, to: number, arr: FicheAtom[]) => {
+                let total = 0;
+                for (let i = from; i < to; i++) {
+                  total += (i === from ? 0 : Math.max(1.5, arr[i].gapBefore)) + (hs[i] || 0);
+                }
+                return total;
+              };
+              const pH = planRowHs.slice(pIdx, nextP).reduce((a, b) => a + b, 0);
+              const tH = sumSliceAtoms(tissageHs, tIdx, nextT, atomsInfo.tissageAtoms);
+              const cH = sumSliceAtoms(coursHs, cIdx, nextC, atomsInfo.coursAtoms);
+              const nH = sumSliceAtoms(notesHs, nIdx, nextN, atomsInfo.notesAtoms);
+              const bodyH = Math.max(pH, tH, cH, nH, 24) + CELL_PAD_V;
+              const sliceH = headerH + bodyH;
+
+              currentPage.push({
+                type: "seance",
+                session: block.session,
+                isContinuation: isContSlice,
+                isSplitSlice: true,
+                showHeader,
+                planRows: slicePlanRows,
+                tissageAtoms: sliceTissage,
+                coursAtoms: sliceCours,
+                notesAtoms: sliceNotes,
+              });
+              currentHeight += sliceGap + sliceH;
+
+              pIdx = nextP;
+              tIdx = nextT;
+              cIdx = nextC;
+              nIdx = nextN;
+              sliceIdx++;
+
+              // If more content remains for this session, start the next page immediately
+              if (
+                pIdx < atomsInfo.planRows.length ||
+                tIdx < atomsInfo.tissageAtoms.length ||
+                cIdx < atomsInfo.coursAtoms.length ||
+                nIdx < atomsInfo.notesAtoms.length
+              ) {
+                flushPage();
+              }
+            }
+            return;
+          }
+
+          // Split exercices block cleanly between whole rows
+          if (block.type === "exercices") {
+            const exRowHs = atomsInfo.exRows.map(
+              (_r, rIdx) =>
+                document
+                  .querySelector<HTMLElement>(
+                    `[data-fiche-ex-row="${bIdx}-${rIdx}"]`
+                  )
+                  ?.getBoundingClientRect().height || 60
+            );
+            let rIdx = 0;
+            let sliceIdx = 0;
+            while (rIdx < atomsInfo.exRows.length) {
+              const sliceGap = currentPage.length === 0 ? 0 : 10;
+              const isContSlice = sliceIdx > 0;
+              const headerH = isContSlice ? contTheadH : exTheadH;
+              const remaining = availableHeight - currentHeight - sliceGap;
+
+              if (currentPage.length > 0 && remaining < headerH + 90) {
+                flushPage();
+                continue;
+              }
+              const budget = Math.max(80, remaining - headerH - 4);
+              const nextR = takeRowsForBudget(
+                exRowHs,
+                rIdx,
+                budget,
+                currentPage.length === 0
+              );
+              if (nextR === rIdx) {
+                flushPage();
+                continue;
+              }
+              const sliceRows = atomsInfo.exRows.slice(rIdx, nextR);
+              const bodyH = exRowHs.slice(rIdx, nextR).reduce((a, b) => a + b, 0);
+              currentPage.push({
+                type: "exercices",
+                session: block.session,
+                isSplitSlice: true,
+                isContinuation: isContSlice,
+                showHeader: true,
+                exRows: sliceRows,
+              });
+              currentHeight += sliceGap + headerH + bodyH;
+              rIdx = nextR;
+              sliceIdx++;
+              if (rIdx < atomsInfo.exRows.length) {
+                flushPage();
+              }
+            }
+            return;
+          }
+        });
+
+        flushPage();
+        setPackedLandscapePages(pages);
       } else {
         setPackedLandscapePages([]);
       }
@@ -374,18 +839,18 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         if (!cancelled) {
-          timer = window.setTimeout(schedule, 60);
+          timer = window.setTimeout(schedule, 80);
         }
       });
     } else {
-      timer = window.setTimeout(schedule, 150);
+      timer = window.setTimeout(schedule, 180);
     }
 
     return () => {
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [mounted, modernBlocks, legacySessions]);
+  }, [mounted, modernBlocks, modernBlockAtoms, legacySessions]);
 
   if (!mounted) return null;
 
@@ -437,34 +902,16 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
     if (item.type === "seance") {
       const { session, isContinuation, continuationData } = item;
       const activeCont = continuationData || session.continuation;
-      const rows: PlanificationRow[] =
-        session.planification && session.planification.length > 0
-          ? session.planification
-          : [
-              {
-                etape: "Tissage",
-                apprenant:
-                  "- Répondre aux questions\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Élaborer la propriété (règle) obtenue",
-                methodologie: "Collectif",
-                enseignant:
-                  "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
-              },
-              {
-                etape: "Traces écrites",
-                apprenant:
-                  "- Relecture de la règle ou propriété (les propriétés)\n- Participation oralement ou par écrit à l'élaboration d'exemples",
-                methodologie: "Individuelle",
-                enseignant: "- Présenter la partie concernée du cours",
-              },
-              {
-                etape: "évaluation",
-                apprenant:
-                  "- Répondre aux questions de l'exercice\n- Présenter les difficultés\n- Présenter la production de chaque groupe\n- Corriger sur tableau l'exercice",
-                methodologie: "Collectif",
-                enseignant:
-                  "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants",
-              },
-            ];
+      const isSplit = Boolean(item.isSplitSlice);
+      const rows: PlanificationRow[] = isSplit
+        ? item.planRows || []
+        : isContinuation
+          ? []
+          : getDefaultSeanceRows(session);
+
+      const showHeader = isSplit
+        ? item.showHeader !== false
+        : !isContinuation && !mergeWithPrev;
 
       const tissageContent = isContinuation
         ? activeCont?.tissageEvaluation || ""
@@ -475,6 +922,19 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
       const notesContent = isContinuation
         ? activeCont?.notes || ""
         : session.notes || "";
+
+      const renderTissage = () =>
+        isSplit
+          ? renderAtomList(item.tissageAtoms || [], `${keyPrefix}-t`)
+          : <FicheContentRenderer content={tissageContent} />;
+      const renderCours = () =>
+        isSplit
+          ? renderAtomList(item.coursAtoms || [], `${keyPrefix}-c`)
+          : <FicheContentRenderer content={coursContent} />;
+      const renderNotes = () =>
+        isSplit
+          ? renderAtomList(item.notesAtoms || [], `${keyPrefix}-n`)
+          : <FicheContentRenderer content={notesContent} />;
 
       return (
         <table
@@ -492,26 +952,31 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
             <col style={{ width: "8.0%" }} />
           </colgroup>
 
-          {!isContinuation && (
+          {showHeader && (
             <thead>
               <tr>
                 <th colSpan={7} className="moroccan-fiche-banner">
-                  <span>{session.title}</span>
-                  {session.duration ? (
+                  <span>
+                    {session.title}
+                    {isContinuation ? " (suite)" : ""}
+                  </span>
+                  {session.duration && !isContinuation ? (
                     <span className="ml-2 font-normal opacity-90">
                       ({session.duration})
                     </span>
                   ) : null}
                 </th>
               </tr>
-              <tr>
-                <th colSpan={4} className="moroccan-fiche-superhead">
-                  Fiche de planification
-                </th>
-                <th colSpan={3} className="moroccan-fiche-superhead">
-                  Fiche de gestion
-                </th>
-              </tr>
+              {!isContinuation && (
+                <tr>
+                  <th colSpan={4} className="moroccan-fiche-superhead">
+                    Fiche de planification
+                  </th>
+                  <th colSpan={3} className="moroccan-fiche-superhead">
+                    Fiche de gestion
+                  </th>
+                </tr>
+              )}
               <tr>
                 <th className="moroccan-fiche-colhead">
                   <span className="fiche-vertical-text">étapes</span>
@@ -535,21 +1000,15 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           )}
 
           <tbody>
-            {isContinuation ? (
+            {rows.length === 0 ? (
               <tr>
                 <td className="moroccan-fiche-body-cell" />
                 <td className="moroccan-fiche-body-cell" />
                 <td className="moroccan-fiche-body-cell" />
                 <td className="moroccan-fiche-body-cell" />
-                <td className="moroccan-fiche-body-cell">
-                  <FicheContentRenderer content={tissageContent} />
-                </td>
-                <td className="moroccan-fiche-body-cell">
-                  <FicheContentRenderer content={coursContent} />
-                </td>
-                <td className="moroccan-fiche-body-cell">
-                  <FicheContentRenderer content={notesContent} />
-                </td>
+                <td className="moroccan-fiche-body-cell">{renderTissage()}</td>
+                <td className="moroccan-fiche-body-cell">{renderCours()}</td>
+                <td className="moroccan-fiche-body-cell">{renderNotes()}</td>
               </tr>
             ) : (
               rows.map((row, rIdx) => (
@@ -574,19 +1033,19 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
                         rowSpan={rows.length}
                         className="moroccan-fiche-body-cell"
                       >
-                        <FicheContentRenderer content={tissageContent} />
+                        {renderTissage()}
                       </td>
                       <td
                         rowSpan={rows.length}
                         className="moroccan-fiche-body-cell"
                       >
-                        <FicheContentRenderer content={coursContent} />
+                        {renderCours()}
                       </td>
                       <td
                         rowSpan={rows.length}
                         className="moroccan-fiche-body-cell"
                       >
-                        <FicheContentRenderer content={notesContent} />
+                        {renderNotes()}
                       </td>
                     </>
                   )}
@@ -601,20 +1060,10 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
     if (item.type === "exercices") {
       const { session } = item;
       const rows: PlanificationRow[] =
-        session.exercicesRows && session.exercicesRows.length > 0
-          ? session.exercicesRows
-          : [
-              {
-                etape: "évaluation",
-                apprenant:
-                  "- Échange et comparaison des réponses avec les apprenants\n- Présenter les difficultés\n- Corriger sur tableau les exercices",
-                methodologie: "Collectif",
-                enseignant:
-                  session.tissageEvaluation ||
-                  session.evaluation ||
-                  "- Proposer une série d'exercices ou des exercices du manuel scolaire",
-              },
-            ];
+        item.isSplitSlice && item.exRows
+          ? item.exRows
+          : getDefaultExercicesRows(session);
+      const isCont = Boolean(item.isContinuation);
 
       return (
         <table key={keyPrefix} className="moroccan-fiche-table">
@@ -627,19 +1076,24 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           <thead>
             <tr>
               <th colSpan={4} className="moroccan-fiche-banner">
-                <span>{session.title || "Séance d'exercices"}</span>
-                {session.duration ? (
+                <span>
+                  {session.title || "Séance d'exercices"}
+                  {isCont ? " (suite)" : ""}
+                </span>
+                {session.duration && !isCont ? (
                   <span className="ml-2 font-normal opacity-90">
                     ({session.duration})
                   </span>
                 ) : null}
               </th>
             </tr>
-            <tr>
-              <th colSpan={4} className="moroccan-fiche-superhead">
-                Fiche de gestion des séances d&apos;exercices
-              </th>
-            </tr>
+            {!isCont && (
+              <tr>
+                <th colSpan={4} className="moroccan-fiche-superhead">
+                  Fiche de gestion des séances d&apos;exercices
+                </th>
+              </tr>
+            )}
             <tr>
               <th className="moroccan-fiche-colhead">Les étapes</th>
               <th className="moroccan-fiche-colhead">
@@ -791,9 +1245,23 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
 
         .a4-page-sheet.page-landscape td figure svg {
           max-width: 100% !important;
-          max-height: 130px !important;
+          max-height: 128px !important;
           width: auto !important;
           height: auto !important;
+        }
+
+        .a4-page-sheet.page-landscape td .fiche-content table {
+          max-width: 100% !important;
+          font-size: 8.6px !important;
+        }
+
+        .fiche-atom-stack {
+          display: block;
+        }
+
+        .fiche-atom-block {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
         }
 
         .a4-page-sheet.page-landscape td figure figcaption {
@@ -911,9 +1379,14 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
         }
 
         .a4-page-sheet figure,
+        .a4-page-sheet svg,
         .a4-page-sheet img,
+        .a4-page-sheet .fiche-fig-row,
+        .a4-page-sheet .fiche-fig-grid-2,
+        .a4-page-sheet .fiche-atom-block,
         .a4-page-sheet .katex-display,
         .a4-page-sheet .fiche-content table,
+        .a4-page-sheet .moroccan-fiche-table tr,
         .a4-page-sheet .pedabox-container {
           break-inside: avoid !important;
           page-break-inside: avoid !important;
@@ -1075,6 +1548,82 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
         >
           <div>
             <div data-fiche-probe-header>{renderHeader()}</div>
+            <table className="moroccan-fiche-table">
+              <colgroup>
+                <col style={{ width: "3.0%" }} />
+                <col style={{ width: "13.5%" }} />
+                <col style={{ width: "3.0%" }} />
+                <col style={{ width: "16.0%" }} />
+                <col style={{ width: "27.5%" }} />
+                <col style={{ width: "29.0%" }} />
+                <col style={{ width: "8.0%" }} />
+              </colgroup>
+              <thead data-fiche-probe-full-thead>
+                <tr>
+                  <th colSpan={7} className="moroccan-fiche-banner">Séance</th>
+                </tr>
+                <tr>
+                  <th colSpan={4} className="moroccan-fiche-superhead">Fiche de planification</th>
+                  <th colSpan={3} className="moroccan-fiche-superhead">Fiche de gestion</th>
+                </tr>
+                <tr>
+                  <th className="moroccan-fiche-colhead"><span className="fiche-vertical-text">étapes</span></th>
+                  <th className="moroccan-fiche-colhead">Ce que fait l&apos;apprenant</th>
+                  <th className="moroccan-fiche-colhead"><span className="fiche-vertical-text">Méthodologie</span></th>
+                  <th className="moroccan-fiche-colhead">Ce que fait l&apos;enseignant</th>
+                  <th className="moroccan-fiche-colhead">Tissage et évaluation</th>
+                  <th className="moroccan-fiche-colhead">Cours</th>
+                  <th className="moroccan-fiche-colhead">Notes</th>
+                </tr>
+              </thead>
+            </table>
+            <table className="moroccan-fiche-table" style={{ marginTop: "4px" }}>
+              <colgroup>
+                <col style={{ width: "3.0%" }} />
+                <col style={{ width: "13.5%" }} />
+                <col style={{ width: "3.0%" }} />
+                <col style={{ width: "16.0%" }} />
+                <col style={{ width: "27.5%" }} />
+                <col style={{ width: "29.0%" }} />
+                <col style={{ width: "8.0%" }} />
+              </colgroup>
+              <thead data-fiche-probe-cont-thead>
+                <tr>
+                  <th colSpan={7} className="moroccan-fiche-banner">Séance (suite)</th>
+                </tr>
+                <tr>
+                  <th className="moroccan-fiche-colhead"><span className="fiche-vertical-text">étapes</span></th>
+                  <th className="moroccan-fiche-colhead">Ce que fait l&apos;apprenant</th>
+                  <th className="moroccan-fiche-colhead"><span className="fiche-vertical-text">Méthodologie</span></th>
+                  <th className="moroccan-fiche-colhead">Ce que fait l&apos;enseignant</th>
+                  <th className="moroccan-fiche-colhead">Tissage et évaluation</th>
+                  <th className="moroccan-fiche-colhead">Cours</th>
+                  <th className="moroccan-fiche-colhead">Notes</th>
+                </tr>
+              </thead>
+            </table>
+            <table className="moroccan-fiche-table" style={{ marginTop: "4px" }}>
+              <colgroup>
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "24%" }} />
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "54%" }} />
+              </colgroup>
+              <thead data-fiche-probe-ex-thead>
+                <tr>
+                  <th colSpan={4} className="moroccan-fiche-banner">Séance d&apos;exercices</th>
+                </tr>
+                <tr>
+                  <th colSpan={4} className="moroccan-fiche-superhead">Fiche de gestion des séances d&apos;exercices</th>
+                </tr>
+                <tr>
+                  <th className="moroccan-fiche-colhead">Les étapes</th>
+                  <th className="moroccan-fiche-colhead">Ce que fait l&apos;apprenant</th>
+                  <th className="moroccan-fiche-colhead">Méthodologie</th>
+                  <th className="moroccan-fiche-colhead">Ce que fait l&apos;enseignant</th>
+                </tr>
+              </thead>
+            </table>
           </div>
           <div data-fiche-probe-footer>{renderFooter(2)}</div>
         </div>
@@ -1092,14 +1641,127 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
               overflow: "visible",
             }}
           >
-            {modernBlocks.map((block, bIdx) => (
-              <div
-                key={`measure-modern-${bIdx}`}
-                data-fiche-modern-measure
-              >
-                {renderModernBlock(block, `measure-block-${bIdx}`, false)}
-              </div>
-            ))}
+            {modernBlocks.map((block, bIdx) => {
+              const info = modernBlockAtoms[bIdx];
+              return (
+                <div key={`measure-modern-${bIdx}`}>
+                  {/* Full block height check for fast-path intact packing */}
+                  <div data-fiche-modern-measure={bIdx}>
+                    {renderModernBlock(block, `measure-block-${bIdx}`, false)}
+                  </div>
+
+                  {/* Per-row & per-atom measurement inside exact column widths */}
+                  {block.type === "seance" && (
+                    <table className="moroccan-fiche-table">
+                      <colgroup>
+                        <col style={{ width: "3.0%" }} />
+                        <col style={{ width: "13.5%" }} />
+                        <col style={{ width: "3.0%" }} />
+                        <col style={{ width: "16.0%" }} />
+                        <col style={{ width: "27.5%" }} />
+                        <col style={{ width: "29.0%" }} />
+                        <col style={{ width: "8.0%" }} />
+                      </colgroup>
+                      <tbody>
+                        {info.planRows.map((row, rIdx) => (
+                          <tr
+                            key={`mp-${bIdx}-${rIdx}`}
+                            data-fiche-plan-row={`${bIdx}-${rIdx}`}
+                          >
+                            <td className="moroccan-fiche-body-cell fiche-vertical-cell">
+                              <span className="fiche-vertical-text">{row.etape}</span>
+                            </td>
+                            <td className="moroccan-fiche-body-cell">
+                              <FicheContentRenderer content={row.apprenant} />
+                            </td>
+                            <td className="moroccan-fiche-body-cell fiche-vertical-cell">
+                              <span className="fiche-vertical-text">{row.methodologie}</span>
+                            </td>
+                            <td className="moroccan-fiche-body-cell">
+                              <FicheContentRenderer content={row.enseignant} />
+                            </td>
+                            <td className="moroccan-fiche-body-cell" />
+                            <td className="moroccan-fiche-body-cell" />
+                            <td className="moroccan-fiche-body-cell" />
+                          </tr>
+                        ))}
+                        <tr>
+                          <td className="moroccan-fiche-body-cell" />
+                          <td className="moroccan-fiche-body-cell" />
+                          <td className="moroccan-fiche-body-cell" />
+                          <td className="moroccan-fiche-body-cell" />
+                          <td className="moroccan-fiche-body-cell">
+                            {info.tissageAtoms.map((atom, aIdx) => (
+                              <div
+                                key={`mt-${bIdx}-${aIdx}`}
+                                data-fiche-atom={`${bIdx}-tissage-${aIdx}`}
+                                className="fiche-atom-block"
+                              >
+                                <FicheContentRenderer content={atom.content} />
+                              </div>
+                            ))}
+                          </td>
+                          <td className="moroccan-fiche-body-cell">
+                            {info.coursAtoms.map((atom, aIdx) => (
+                              <div
+                                key={`mc-${bIdx}-${aIdx}`}
+                                data-fiche-atom={`${bIdx}-cours-${aIdx}`}
+                                className="fiche-atom-block"
+                              >
+                                <FicheContentRenderer content={atom.content} />
+                              </div>
+                            ))}
+                          </td>
+                          <td className="moroccan-fiche-body-cell">
+                            {info.notesAtoms.map((atom, aIdx) => (
+                              <div
+                                key={`mn-${bIdx}-${aIdx}`}
+                                data-fiche-atom={`${bIdx}-notes-${aIdx}`}
+                                className="fiche-atom-block"
+                              >
+                                <FicheContentRenderer content={atom.content} />
+                              </div>
+                            ))}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  )}
+
+                  {block.type === "exercices" && (
+                    <table className="moroccan-fiche-table">
+                      <colgroup>
+                        <col style={{ width: "11%" }} />
+                        <col style={{ width: "24%" }} />
+                        <col style={{ width: "11%" }} />
+                        <col style={{ width: "54%" }} />
+                      </colgroup>
+                      <tbody>
+                        {info.exRows.map((row, rIdx) => (
+                          <tr
+                            key={`me-${bIdx}-${rIdx}`}
+                            data-fiche-ex-row={`${bIdx}-${rIdx}`}
+                          >
+                            <td className="moroccan-fiche-body-cell text-center align-middle font-sans font-semibold">
+                              {row.etape}
+                            </td>
+                            <td className="moroccan-fiche-body-cell">
+                              <FicheContentRenderer content={row.apprenant} />
+                            </td>
+                            <td className="moroccan-fiche-body-cell text-center align-middle font-sans font-semibold">
+                              {row.methodologie}
+                            </td>
+                            <td className="moroccan-fiche-body-cell">
+                              <FicheContentRenderer content={row.enseignant} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 
