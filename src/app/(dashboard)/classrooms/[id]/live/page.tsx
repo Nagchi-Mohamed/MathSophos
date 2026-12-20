@@ -74,6 +74,7 @@ export default async function LiveClassPage(props: LivePageProps) {
           userName={session.user.name || "Participant"}
           userEmail={session.user.email}
           isTeacher={classroom.currentUserRole === "TEACHER"}
+          classroomTitle={classroom.name}
         />
       </div>
 

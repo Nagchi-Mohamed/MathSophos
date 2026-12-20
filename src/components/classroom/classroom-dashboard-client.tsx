@@ -40,6 +40,8 @@ interface ClassroomItem {
   };
   _count: {
     members: number;
+    assignments?: number;
+    announcements?: number;
   };
   role: string;
   createdAt: Date;
@@ -63,6 +65,10 @@ export function ClassroomDashboardClient({ classrooms }: ClassroomDashboardClien
     () => classrooms.filter((c) => c.role === "STUDENT").length,
     [classrooms]
   );
+  const totalMembers = useMemo(
+    () => classrooms.reduce((sum, c) => sum + c._count.members, 0),
+    [classrooms]
+  );
 
   // Filtered classrooms
   const filteredClassrooms = useMemo(() => {
@@ -78,7 +84,8 @@ export function ClassroomDashboardClient({ classrooms }: ClassroomDashboardClien
         const subjectMatch = c.subject?.toLowerCase().includes(query) || false;
         const sectionMatch = c.section?.toLowerCase().includes(query) || false;
         const ownerMatch = c.owner.name?.toLowerCase().includes(query) || false;
-        return nameMatch || subjectMatch || sectionMatch || ownerMatch;
+        const codeMatch = c.code.toLowerCase().includes(query);
+        return nameMatch || subjectMatch || sectionMatch || ownerMatch || codeMatch;
       }
 
       return true;
@@ -128,6 +135,11 @@ export function ClassroomDashboardClient({ classrooms }: ClassroomDashboardClien
                 <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-400" />
                 <span className="text-[11px] sm:text-xs text-slate-300 font-medium">Rejointes:</span>
                 <span className="text-xs sm:text-sm font-bold text-white">{studentCount}</span>
+              </div>
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-white/5 border border-white/10 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl backdrop-blur-md">
+                <Video className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
+                <span className="text-[11px] sm:text-xs text-slate-300 font-medium">Membres:</span>
+                <span className="text-xs sm:text-sm font-bold text-white">{totalMembers}</span>
               </div>
             </div>
           </div>
@@ -210,7 +222,11 @@ export function ClassroomDashboardClient({ classrooms }: ClassroomDashboardClien
               : "Créez votre première classe si vous êtes enseignant, ou rejoignez une classe avec le code fourni par votre professeur."}
           </p>
 
-          {!searchQuery && (
+          {searchQuery ? (
+            <Button variant="outline" onClick={() => setSearchQuery("")} className="rounded-xl">
+              Effacer la recherche
+            </Button>
+          ) : (
             <div className="flex flex-wrap justify-center gap-4">
               <JoinClassroomDialog />
               <CreateClassroomDialog />
@@ -283,8 +299,10 @@ export function ClassroomDashboardClient({ classrooms }: ClassroomDashboardClien
               name={classroom.name}
               section={classroom.section}
               subject={classroom.subject}
+              code={classroom.code}
               owner={classroom.owner}
               memberCount={classroom._count.members}
+              assignmentCount={classroom._count.assignments ?? 0}
               role={classroom.role}
               createdAt={classroom.createdAt}
             />

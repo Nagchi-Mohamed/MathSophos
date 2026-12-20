@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Room, LocalAudioTrack, createLocalAudioTrack } from "livekit-client";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Room } from "livekit-client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -17,14 +17,12 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import {
   Mic,
-  MicOff,
-  Volume2,
-  VolumeX,
   Settings,
   AlertCircle,
   CheckCircle,
   RefreshCw,
   X,
+  Volume2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -48,58 +46,60 @@ export function AudioSettings({ room, onClose }: AudioSettingsProps) {
   const [permissionStatus, setPermissionStatus] = useState<"granted" | "denied" | "prompt">("prompt");
   const [isTestingMic, setIsTestingMic] = useState(false);
 
-  // Load audio devices
-  useEffect(() => {
-    loadAudioDevices();
-    checkMicrophonePermission();
-  }, []);
+  const testCleanupRef = useRef<(() => void) | null>(null);
 
-  const loadAudioDevices = async () => {
+  const loadAudioDevices = useCallback(async () => {
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
-      const audioInputs = devices
+      const inputs = devices
         .filter((d) => d.kind === "audioinput")
         .map((d) => ({
           deviceId: d.deviceId,
           label: d.label || `Microphone ${d.deviceId.slice(0, 5)}`,
           kind: d.kind,
         }));
-
-      const audioOutputs = devices
+      const outputs = devices
         .filter((d) => d.kind === "audiooutput")
         .map((d) => ({
           deviceId: d.deviceId,
-          label: d.label || `Speaker ${d.deviceId.slice(0, 5)}`,
+          label: d.label || `Haut-parleur ${d.deviceId.slice(0, 5)}`,
           kind: d.kind,
         }));
 
-      setAudioDevices([...audioInputs, ...audioOutputs]);
+      setAudioDevices([...inputs, ...outputs]);
 
-      // Set default devices
-      if (audioInputs.length > 0 && !selectedMicrophone) {
-        setSelectedMicrophone(audioInputs[0].deviceId);
-      }
-      if (audioOutputs.length > 0 && !selectedSpeaker) {
-        setSelectedSpeaker(audioOutputs[0].deviceId);
-      }
+      const activeMic = room.getActiveDevice("audioinput");
+      const activeSpk = room.getActiveDevice("audiooutput");
+      setSelectedMicrophone((prev) => prev || activeMic || inputs[0]?.deviceId || "");
+      setSelectedSpeaker((prev) => prev || activeSpk || outputs[0]?.deviceId || "");
     } catch (error) {
       console.error("Failed to load audio devices:", error);
       toast.error("Impossible de charger les périphériques audio");
     }
-  };
+  }, [room]);
 
-  const checkMicrophonePermission = async () => {
-    try {
-      const result = await navigator.permissions.query({ name: "microphone" as PermissionName });
-      setPermissionStatus(result.state);
+  useEffect(() => {
+    loadAudioDevices();
 
-      result.addEventListener("change", () => {
-        setPermissionStatus(result.state);
-      });
-    } catch (error) {
-      console.error("Permission check failed:", error);
-    }
-  };
+    let statusObj: PermissionStatus | null = null;
+    const checkPermission = async () => {
+      try {
+        statusObj = await navigator.permissions.query({ name: "microphone" as PermissionName });
+        setPermissionStatus(statusObj.state);
+        statusObj.onchange = () => {
+          if (statusObj) setPermissionStatus(statusObj.state);
+        };
+      } catch {
+        // Ignore unsupported browsers
+      }
+    };
+    checkPermission();
+
+    return () => {
+      if (statusObj) statusObj.onchange = null;
+      testCleanupRef.current?.();
+    };
+  }, [loadAudioDevices]);
 
   const requestMicrophonePermission = async () => {
     try {
@@ -107,92 +107,115 @@ export function AudioSettings({ room, onClose }: AudioSettingsProps) {
       stream.getTracks().forEach((track) => track.stop());
       setPermissionStatus("granted");
       await loadAudioDevices();
-      toast.success("Permission accordée!");
+      toast.success("Accès microphone autorisé !");
     } catch (error) {
       console.error("Permission denied:", error);
       setPermissionStatus("denied");
-      toast.error("Permission refusée. Veuillez autoriser l'accès au microphone.");
+      toast.error("Permission refusée. Veuillez autoriser le microphone.");
     }
   };
 
+  const stopMicTest = () => {
+    testCleanupRef.current?.();
+    testCleanupRef.current = null;
+    setIsTestingMic(false);
+    setAudioLevel(0);
+  };
+
   const testMicrophone = async () => {
+    if (isTestingMic) {
+      stopMicTest();
+      return;
+    }
+
     setIsTestingMic(true);
-    let audioContext: AudioContext | null = null;
-    let microphone: MediaStreamAudioSourceNode | null = null;
-    let analyser: AnalyserNode | null = null;
-    let javascriptNode: ScriptProcessorNode | null = null;
     let stream: MediaStream | null = null;
+    let audioContext: AudioContext | null = null;
+    let rafId = 0;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    let active = true;
+
+    const cleanup = () => {
+      active = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (timeoutId) clearTimeout(timeoutId);
+      stream?.getTracks().forEach((t) => t.stop());
+      if (audioContext && audioContext.state !== "closed") {
+        audioContext.close().catch(() => null);
+      }
+    };
+    testCleanupRef.current = cleanup;
 
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        audio: { deviceId: selectedMicrophone ? { exact: selectedMicrophone } : undefined }
+        audio: selectedMicrophone ? { deviceId: { exact: selectedMicrophone } } : true,
       });
 
-      audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      if (audioContext.state === 'suspended') {
-        await audioContext.resume();
-      }
-      analyser = audioContext.createAnalyser();
-      microphone = audioContext.createMediaStreamSource(stream);
-      javascriptNode = audioContext.createScriptProcessor(2048, 1, 1);
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      audioContext = new AudioCtx();
+      if (audioContext.state === "suspended") await audioContext.resume();
 
+      const analyser = audioContext.createAnalyser();
       analyser.smoothingTimeConstant = 0.8;
-      analyser.fftSize = 1024;
+      analyser.fftSize = 512;
 
-      microphone.connect(analyser);
-      analyser.connect(javascriptNode);
-      javascriptNode.connect(audioContext.destination);
+      const source = audioContext.createMediaStreamSource(stream);
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
 
-      javascriptNode.onaudioprocess = () => {
-        if (!analyser) return;
-        const array = new Uint8Array(analyser.frequencyBinCount);
-        analyser.getByteFrequencyData(array);
-        let values = 0;
-        const length = array.length;
-        for (let i = 0; i < length; i++) {
-          values += array[i];
-        }
-        const average = values / length;
-        // Normalize to 0-100 range roughly
-        const level = Math.min(100, Math.max(0, average * 2));
+      const tick = () => {
+        if (!active) return;
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const level = Math.min(100, Math.round((sum / data.length) * 2.2));
         setAudioLevel(level);
-        setIsMicrophoneWorking(level > 5);
+        if (level > 5) setIsMicrophoneWorking(true);
+        rafId = requestAnimationFrame(tick);
       };
+      tick();
 
-      // Stop after 10 seconds or when component unmounts
-      setTimeout(() => {
+      timeoutId = setTimeout(() => {
+        cleanup();
+        testCleanupRef.current = null;
         setIsTestingMic(false);
         setAudioLevel(0);
-
-        // Cleanup
-        if (stream) stream.getTracks().forEach(track => track.stop());
-        if (javascriptNode) javascriptNode.disconnect();
-        if (analyser) analyser.disconnect();
-        if (microphone) microphone.disconnect();
-        if (audioContext && audioContext.state !== 'closed') audioContext.close();
       }, 10000);
-
     } catch (error) {
       console.error("Microphone test failed:", error);
-      toast.error("Test du microphone échoué");
+      cleanup();
+      testCleanupRef.current = null;
       setIsTestingMic(false);
+      toast.error("Test du microphone échoué");
+    }
+  };
 
-      // Cleanup on error
-      if (stream) stream.getTracks().forEach(track => track.stop());
-      if (audioContext && audioContext.state !== 'closed') audioContext.close();
+  const testSpeaker = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+      osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.16);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.45);
+      setTimeout(() => ctx.close().catch(() => null), 600);
+      toast.success("Son de test envoyé");
+    } catch {
+      toast.error("Impossible de jouer le son de test");
     }
   };
 
   const changeMicrophone = async (deviceId: string) => {
     try {
       setSelectedMicrophone(deviceId);
-
-      // Update LiveKit track
-      const track = await createLocalAudioTrack({
-        deviceId,
-      });
-
-      await room.localParticipant.publishTrack(track);
+      await room.switchActiveDevice("audioinput", deviceId);
       toast.success("Microphone changé");
     } catch (error) {
       console.error("Failed to change microphone:", error);
@@ -203,11 +226,11 @@ export function AudioSettings({ room, onClose }: AudioSettingsProps) {
   const changeSpeaker = async (deviceId: string) => {
     try {
       setSelectedSpeaker(deviceId);
-      // Note: Changing speaker requires HTMLMediaElement.setSinkId()
+      await room.switchActiveDevice("audiooutput", deviceId);
       toast.success("Haut-parleur changé");
     } catch (error) {
       console.error("Failed to change speaker:", error);
-      toast.error("Impossible de changer le haut-parleur");
+      toast.error("Impossible de changer le haut-parleur (navigateur non supporté)");
     }
   };
 
@@ -215,190 +238,143 @@ export function AudioSettings({ room, onClose }: AudioSettingsProps) {
   const speakers = audioDevices.filter((d) => d.kind === "audiooutput");
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
-      <Card className="bg-[#1a1a1a] border-zinc-800 w-full max-w-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-zinc-800">
+    <div className="fixed inset-0 z-[80] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <Card className="bg-zinc-950 border-zinc-800 w-full max-w-xl shadow-2xl">
+        <div className="flex items-center justify-between p-5 border-b border-zinc-800">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-              <Settings className="h-5 w-5 text-blue-500" />
+            <div className="h-10 w-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center">
+              <Settings className="h-5 w-5 text-blue-400" />
             </div>
             <div>
-              <h2 className="text-xl font-semibold text-white">
-                Paramètres Audio
-              </h2>
-              <p className="text-sm text-zinc-400">
-                Configurez votre microphone et vos haut-parleurs
-              </p>
+              <h2 className="text-lg font-bold text-white">Paramètres Audio</h2>
+              <p className="text-xs text-zinc-400">Configurez et testez vos périphériques</p>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
+          <Button variant="ghost" size="icon" onClick={onClose} className="text-zinc-300 hover:text-white">
             <X className="h-5 w-5" />
           </Button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 space-y-6">
-          {/* Permission Status */}
-          <Card className={cn(
-            "p-4 border",
-            permissionStatus === "granted" && "bg-green-500/10 border-green-500/20",
-            permissionStatus === "denied" && "bg-red-500/10 border-red-500/20",
-            permissionStatus === "prompt" && "bg-yellow-500/10 border-yellow-500/20"
-          )}>
-            <div className="flex items-center justify-between">
+        <div className="p-5 space-y-5">
+          <Card
+            className={cn(
+              "p-3.5 border",
+              permissionStatus === "granted" && "bg-emerald-500/10 border-emerald-500/25",
+              permissionStatus === "denied" && "bg-rose-500/10 border-rose-500/25",
+              permissionStatus === "prompt" && "bg-amber-500/10 border-amber-500/25"
+            )}
+          >
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 {permissionStatus === "granted" ? (
-                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  <CheckCircle className="h-5 w-5 text-emerald-400 shrink-0" />
                 ) : (
-                  <AlertCircle className="h-5 w-5 text-yellow-500" />
+                  <AlertCircle className="h-5 w-5 text-amber-400 shrink-0" />
                 )}
                 <div>
-                  <p className="font-medium text-white">
+                  <p className="text-sm font-semibold text-white">
                     {permissionStatus === "granted" && "Microphone autorisé"}
                     {permissionStatus === "denied" && "Microphone bloqué"}
-                    {permissionStatus === "prompt" && "Permission requise"}
+                    {permissionStatus === "prompt" && "Autorisation requise"}
                   </p>
-                  <p className="text-sm text-zinc-400">
-                    {permissionStatus === "granted" && "Vous pouvez utiliser votre microphone"}
-                    {permissionStatus === "denied" && "Veuillez autoriser l'accès dans les paramètres du navigateur"}
-                    {permissionStatus === "prompt" && "Cliquez pour autoriser l'accès au microphone"}
+                  <p className="text-xs text-zinc-400">
+                    {permissionStatus === "granted" && "Votre micro est prêt pour le cours"}
+                    {permissionStatus === "denied" && "Autorisez l'accès dans les paramètres du navigateur"}
+                    {permissionStatus === "prompt" && "Cliquez pour activer l'accès au microphone"}
                   </p>
                 </div>
               </div>
               {permissionStatus !== "granted" && (
-                <Button
-                  onClick={requestMicrophonePermission}
-                  className="bg-blue-600 hover:bg-blue-700"
-                >
+                <Button size="sm" onClick={requestMicrophonePermission} className="bg-blue-600 hover:bg-blue-700">
                   Autoriser
                 </Button>
               )}
             </div>
           </Card>
 
-          {/* Microphone Selection */}
           <div className="space-y-2">
-            <Label className="text-white">Microphone</Label>
+            <Label className="text-zinc-200 text-xs font-semibold">Microphone</Label>
             <Select value={selectedMicrophone} onValueChange={changeMicrophone}>
               <SelectTrigger className="bg-zinc-900 border-zinc-800 text-white">
                 <SelectValue placeholder="Sélectionnez un microphone" />
               </SelectTrigger>
-              <SelectContent className="bg-zinc-900 border-zinc-800">
-                {microphones.map((device) => (
-                  <SelectItem key={device.deviceId} value={device.deviceId}>
-                    {device.label}
+              <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
+                {microphones.map((d) => (
+                  <SelectItem key={d.deviceId} value={d.deviceId}>
+                    {d.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          {/* Microphone Test */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <Label className="text-white">Test du microphone</Label>
+              <Label className="text-zinc-200 text-xs font-semibold">Test du microphone</Label>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={testMicrophone}
-                disabled={isTestingMic || permissionStatus !== "granted"}
-                className="border-zinc-700"
+                className="border-zinc-700 text-zinc-200 hover:bg-zinc-800"
               >
                 {isTestingMic ? (
                   <>
-                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                    Test en cours...
+                    <RefreshCw className="h-3.5 w-3.5 mr-2 animate-spin" />
+                    Arrêter
                   </>
                 ) : (
                   <>
-                    <Mic className="h-4 w-4 mr-2" />
+                    <Mic className="h-3.5 w-3.5 mr-2" />
                     Tester
                   </>
                 )}
               </Button>
             </div>
-
-            {/* Audio Level Meter */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-zinc-400">Niveau audio</span>
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    isMicrophoneWorking
-                      ? "bg-green-500/10 text-green-400 border-green-500/20"
-                      : "bg-zinc-800 text-zinc-500 border-zinc-700"
-                  )}
-                >
-                  {isMicrophoneWorking ? "Fonctionne" : "Silencieux"}
-                </Badge>
-              </div>
-              <Progress
-                value={audioLevel}
-                className="h-2"
-              />
-              <p className="text-xs text-zinc-500">
-                Parlez dans votre microphone pour tester le niveau audio
-              </p>
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-zinc-400">Niveau détecté</span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  isMicrophoneWorking
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
+                    : "bg-zinc-800 text-zinc-400 border-zinc-700"
+                )}
+              >
+                {isMicrophoneWorking ? "Fonctionnel" : "Silencieux"}
+              </Badge>
             </div>
+            <Progress value={audioLevel} className="h-2" />
           </div>
 
-          {/* Speaker Selection */}
           <div className="space-y-2">
-            <Label className="text-white">Haut-parleurs</Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-zinc-200 text-xs font-semibold">Haut-parleurs</Label>
+              <Button variant="ghost" size="sm" onClick={testSpeaker} className="h-7 text-xs text-blue-400 hover:text-blue-300">
+                <Volume2 className="h-3.5 w-3.5 mr-1.5" />
+                Tester le son
+              </Button>
+            </div>
             <Select value={selectedSpeaker} onValueChange={changeSpeaker}>
               <SelectTrigger className="bg-zinc-900 border-zinc-800 text-white">
                 <SelectValue placeholder="Sélectionnez des haut-parleurs" />
               </SelectTrigger>
-              <SelectContent className="bg-zinc-900 border-zinc-800">
-                {speakers.map((device) => (
-                  <SelectItem key={device.deviceId} value={device.deviceId}>
-                    {device.label}
+              <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
+                {speakers.map((d) => (
+                  <SelectItem key={d.deviceId} value={d.deviceId}>
+                    {d.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
-
-          {/* Troubleshooting Tips */}
-          <Card className="bg-zinc-900 border-zinc-800 p-4">
-            <h3 className="font-semibold text-white mb-3 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-blue-500" />
-              Dépannage
-            </h3>
-            <ul className="space-y-2 text-sm text-zinc-400">
-              <li className="flex items-start gap-2">
-                <span className="text-blue-500 mt-0.5">•</span>
-                <span>Vérifiez que votre microphone est branché et allumé</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-500 mt-0.5">•</span>
-                <span>Assurez-vous qu'aucune autre application n'utilise le microphone</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-500 mt-0.5">•</span>
-                <span>Vérifiez les paramètres de confidentialité de votre navigateur</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-500 mt-0.5">•</span>
-                <span>Essayez de rafraîchir la page si le problème persiste</span>
-              </li>
-            </ul>
-          </Card>
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-2 p-6 border-t border-zinc-800">
-          <Button
-            variant="outline"
-            onClick={loadAudioDevices}
-            className="border-zinc-700"
-          >
-            <RefreshCw className="h-4 w-4 mr-2" />
+        <div className="flex items-center justify-end gap-2 p-4 border-t border-zinc-800">
+          <Button variant="outline" size="sm" onClick={loadAudioDevices} className="border-zinc-700 text-zinc-200">
+            <RefreshCw className="h-3.5 w-3.5 mr-2" />
             Actualiser
           </Button>
-          <Button onClick={onClose} className="bg-blue-600 hover:bg-blue-700">
+          <Button size="sm" onClick={onClose} className="bg-blue-600 hover:bg-blue-700 text-white">
             Terminé
           </Button>
         </div>

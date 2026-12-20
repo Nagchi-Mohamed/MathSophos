@@ -1,27 +1,29 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { Participant, Track } from "livekit-client";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { Participant, ParticipantEvent, RoomEvent, Track } from "livekit-client";
 import {
-  useRemoteParticipants,
+  useParticipants,
   useLocalParticipant,
+  useRoomContext,
   VideoTrack,
-  AudioTrack,
-  ParticipantTile,
+  ConnectionQualityIndicator,
 } from "@livekit/components-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import {
   Mic,
   MicOff,
-  Video,
-  VideoOff,
   Pin,
+  PinOff,
   Maximize,
   Minimize,
-  MoreVertical,
-  User,
+  Hand,
+  MonitorUp,
+  GraduationCap,
+  Sparkles,
 } from "lucide-react";
 
 interface VideoGridProps {
@@ -29,6 +31,20 @@ interface VideoGridProps {
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
   isMobile?: boolean;
+  raisedHands?: Set<string>;
+  pinnedParticipantId?: string | null;
+  spotlightedParticipantId?: string | null;
+  onPinChange?: (identity: string | null) => void;
+  mirrorLocal?: boolean;
+}
+
+function parseParticipantMeta(metadata?: string): { role?: string; image?: string | null } {
+  if (!metadata) return {};
+  try {
+    return JSON.parse(metadata);
+  } catch {
+    return {};
+  }
 }
 
 export function VideoGrid({
@@ -36,201 +52,249 @@ export function VideoGrid({
   isFullscreen,
   onToggleFullscreen,
   isMobile = false,
+  raisedHands,
+  pinnedParticipantId,
+  spotlightedParticipantId,
+  onPinChange,
+  mirrorLocal = true,
 }: VideoGridProps) {
-  const participants = useRemoteParticipants();
+  const room = useRoomContext();
+  const allParticipants = useParticipants();
   const { localParticipant } = useLocalParticipant();
-  const [pinnedParticipant, setPinnedParticipant] = useState<Participant | null>(null);
-  const [activeSpeaker, setActiveSpeaker] = useState<Participant | null>(null);
+  const [internalPin, setInternalPin] = useState<string | null>(null);
+  const [activeSpeakerId, setActiveSpeakerId] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // Calculate grid layout
-  const getGridLayout = () => {
-    const count = participants.length + 1; // +1 for local participant
+  const effectivePin = pinnedParticipantId !== undefined ? pinnedParticipantId : internalPin;
+  const setPin = (identity: string | null) => {
+    if (onPinChange) onPinChange(identity);
+    else setInternalPin(identity);
+  };
 
+  // Track active speakers properly with cleanup (no listener leaks!)
+  useEffect(() => {
+    const onActiveSpeakers = (speakers: Participant[]) => {
+      if (speakers.length > 0) {
+        setActiveSpeakerId(speakers[0].identity);
+      }
+    };
+    room.on(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers);
+    return () => {
+      room.off(RoomEvent.ActiveSpeakersChanged, onActiveSpeakers);
+    };
+  }, [room]);
+
+  // Detect any active screen share publication across ALL participants
+  const screenShareEntry = useMemo(() => {
+    for (const p of allParticipants) {
+      const pub = p.getTrackPublication(Track.Source.ScreenShare);
+      if (pub && pub.track && !pub.isMuted && (p.isLocal || pub.isSubscribed)) {
+        return { participant: p, publication: pub };
+      }
+    }
+    return null;
+  }, [allParticipants]);
+
+  // Calculate optimal gallery grid classes
+  const getGridLayout = (count: number) => {
     if (isMobile) {
-      // Mobile: simpler layouts
-      if (count === 1) return "grid-cols-1";
-      if (count === 2) return "grid-cols-1";
+      if (count <= 2) return "grid-cols-1";
       return "grid-cols-2";
     }
-
-    // Desktop: Google Meet style
-    if (count === 1) return "grid-cols-1";
-    if (count === 2) return "grid-cols-2";
+    if (count <= 1) return "grid-cols-1";
+    if (count <= 2) return "grid-cols-2";
     if (count <= 4) return "grid-cols-2";
-    if (count <= 6) return "grid-cols-3";
     if (count <= 9) return "grid-cols-3";
-    if (count <= 12) return "grid-cols-4";
     if (count <= 16) return "grid-cols-4";
     return "grid-cols-5";
   };
 
-  // Calculate tile aspect ratio
-  const getTileAspectRatio = () => {
-    const count = participants.length + 1;
-    if (count <= 2) return "aspect-video"; // 16:9
-    if (count <= 6) return "aspect-video";
-    return "aspect-square"; // 1:1 for many participants
-  };
+  const renderTile = (
+    participant: Participant,
+    options?: { fitContainer?: boolean; compact?: boolean }
+  ) => {
+    const isLocal = participant.identity === localParticipant?.identity;
+    const cameraPub = participant.getTrackPublication(Track.Source.Camera);
+    const micPub = participant.getTrackPublication(Track.Source.Microphone);
+    const isVideoReady =
+      !!cameraPub && !!cameraPub.track && !cameraPub.isMuted && (isLocal || cameraPub.isSubscribed);
+    const isAudioEnabled =
+      !!micPub && !micPub.isMuted && (isLocal || micPub.isSubscribed || participant.isMicrophoneEnabled);
 
-  // Detect active speaker
-  useEffect(() => {
-    const handleSpeaking = (participant: Participant) => {
-      setActiveSpeaker(participant);
-    };
-
-    participants.forEach((p) => {
-      p.on("isSpeakingChanged", () => {
-        if (p.isSpeaking) {
-          handleSpeaking(p);
-        }
-      });
-    });
-  }, [participants]);
-
-  const renderParticipantTile = (participant: Participant, isLocal: boolean = false, fitContainer: boolean = false) => {
-    const videoTrack = participant.videoTrackPublications.values().next().value;
-    const audioTrack = participant.audioTrackPublications.values().next().value;
-    const isVideoEnabled = videoTrack?.isSubscribed && !videoTrack?.isMuted;
-    const isAudioEnabled = audioTrack?.isSubscribed && !audioTrack?.isMuted;
-    const isPinned = pinnedParticipant?.identity === participant.identity;
-    const isActive = activeSpeaker?.identity === participant.identity;
+    const isPinned = effectivePin === participant.identity;
+    const isSpotlighted = spotlightedParticipantId === participant.identity;
+    const isSpeaking = participant.isSpeaking || activeSpeakerId === participant.identity;
+    const isHandRaised = raisedHands?.has(participant.identity) ?? false;
+    const meta = parseParticipantMeta(participant.metadata);
+    const isHost = meta.role === "TEACHER";
+    const displayName = participant.name || participant.identity;
 
     return (
       <div
         key={participant.identity}
         className={cn(
-          "relative rounded-lg overflow-hidden bg-zinc-900 border-2 transition-all",
-          fitContainer ? "w-full h-full" : getTileAspectRatio(),
-          isActive && "border-blue-500 ring-2 ring-blue-500/50",
-          isPinned && "border-green-500 ring-2 ring-green-500/50",
-          !isActive && !isPinned && "border-zinc-800"
+          "relative rounded-2xl overflow-hidden bg-zinc-900 border-2 transition-all duration-200 group/tile shadow-lg",
+          options?.fitContainer ? "w-full h-full" : options?.compact ? "h-full aspect-video" : "aspect-video w-full h-full",
+          isSpotlighted
+            ? "border-amber-400 ring-2 ring-amber-400/40"
+            : isPinned
+              ? "border-emerald-500 ring-2 ring-emerald-500/35"
+              : isSpeaking
+                ? "border-blue-500 ring-2 ring-blue-500/35"
+                : "border-zinc-800/90 hover:border-zinc-600"
         )}
       >
-        {/* Video or Avatar */}
-        {isVideoEnabled ? (
+        {/* Camera Feed or Avatar */}
+        {isVideoReady && cameraPub ? (
           <VideoTrack
             trackRef={{
-              participant: participant,
+              participant,
               source: Track.Source.Camera,
-              publication: videoTrack
+              publication: cameraPub,
             }}
-            className="w-full h-full object-cover"
+            className={cn(
+              "w-full h-full object-cover",
+              isLocal && mirrorLocal && "-scale-x-100"
+            )}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
-            <div className="h-20 w-20 rounded-full bg-zinc-700 flex items-center justify-center">
-              <User className="h-10 w-10 text-zinc-400" />
-            </div>
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-zinc-900 via-zinc-900 to-indigo-950/60 gap-2">
+            <Avatar
+              className={cn(
+                "border-2 shadow-xl",
+                options?.compact ? "h-10 w-10" : "h-20 w-20 sm:h-24 sm:w-24",
+                isSpeaking ? "border-blue-500 scale-105 transition-transform" : "border-zinc-700"
+              )}
+            >
+              <AvatarImage src={meta.image || ""} />
+              <AvatarFallback
+                className={cn(
+                  "bg-gradient-to-br from-indigo-600 to-blue-700 text-white font-bold",
+                  options?.compact ? "text-sm" : "text-2xl sm:text-3xl"
+                )}
+              >
+                {displayName[0]?.toUpperCase() || "?"}
+              </AvatarFallback>
+            </Avatar>
           </div>
         )}
 
-        {/* Overlay Info */}
-        <div className="absolute inset-0 pointer-events-none">
-          {/* Top Bar */}
-          <div className="absolute top-0 left-0 right-0 p-2 bg-gradient-to-b from-black/60 to-transparent">
-            <div className="flex items-center justify-between">
-              <Badge
-                variant="outline"
-                className="bg-black/40 border-white/20 text-white backdrop-blur-sm"
-              >
-                {participant.name || participant.identity}
-                {isLocal && " (Vous)"}
+        {/* Top Badges */}
+        <div className="absolute top-0 left-0 right-0 p-2 bg-gradient-to-b from-black/65 to-transparent flex items-start justify-between gap-2 pointer-events-none">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {isHandRaised && (
+              <Badge className="bg-amber-500 text-black font-bold text-[10px] px-1.5 py-0.5 gap-1 animate-bounce shadow-md">
+                <Hand className="h-3 w-3" />
+                {!options?.compact && "Main levée"}
               </Badge>
-              {isPinned && (
-                <Badge
-                  variant="outline"
-                  className="bg-green-500/20 border-green-500/50 text-green-400 backdrop-blur-sm"
-                >
-                  <Pin className="h-3 w-3" />
-                </Badge>
-              )}
-            </div>
+            )}
+            {isHost && (
+              <Badge className="bg-indigo-600/90 text-white border border-indigo-400/40 text-[10px] font-bold px-1.5 py-0.5 gap-1 backdrop-blur-sm">
+                <GraduationCap className="h-3 w-3" />
+                {!options?.compact && "Prof"}
+              </Badge>
+            )}
+            {isSpotlighted && (
+              <Badge className="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold px-1.5 py-0.5 gap-1 backdrop-blur-sm">
+                <Sparkles className="h-3 w-3" />
+                {!options?.compact && "Projecteur"}
+              </Badge>
+            )}
           </div>
 
-          {/* Bottom Bar */}
-          <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/60 to-transparent">
-            <div className="flex items-center justify-between">
-              {/* Audio Status */}
-              <div className="flex items-center gap-1">
-                {isAudioEnabled ? (
-                  <div className="h-6 w-6 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center">
-                    <Mic className="h-3 w-3 text-white" />
-                  </div>
-                ) : (
-                  <div className="h-6 w-6 rounded-full bg-red-500/80 backdrop-blur-sm flex items-center justify-center">
-                    <MicOff className="h-3 w-3 text-white" />
-                  </div>
-                )}
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center gap-1 pointer-events-auto">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 w-6 p-0 bg-black/40 hover:bg-black/60 backdrop-blur-sm"
-                  onClick={() =>
-                    setPinnedParticipant(isPinned ? null : participant)
-                  }
-                  title={isPinned ? "Détacher" : "Épingler"}
-                >
-                  <Pin className={cn("h-3 w-3", isPinned && "text-green-400")} />
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 w-6 p-0 bg-black/40 hover:bg-black/60 backdrop-blur-sm"
-                  onClick={() => {
-                    if (isPinned && isFullscreen) {
-                      onToggleFullscreen();
-                    } else {
-                      setPinnedParticipant(participant);
-                      if (!isFullscreen) onToggleFullscreen();
-                    }
-                  }}
-                  title={isPinned && isFullscreen ? "Quitter le plein écran" : "Plein écran"}
-                >
-                  {isPinned && isFullscreen ? (
-                    <Minimize className="h-3 w-3 text-white" />
-                  ) : (
-                    <Maximize className="h-3 w-3 text-white" />
-                  )}
-                </Button>
-              </div>
+          <div className="flex items-center gap-1.5">
+            {isPinned && (
+              <span className="h-6 w-6 rounded-full bg-emerald-600/90 text-white flex items-center justify-center shadow">
+                <Pin className="h-3 w-3" />
+              </span>
+            )}
+            <div className="bg-black/45 rounded-lg p-1 backdrop-blur-sm">
+              <ConnectionQualityIndicator participant={participant} />
             </div>
           </div>
+        </div>
 
-          {/* Speaking Indicator */}
-          {isActive && (
-            <div className="absolute inset-0 border-4 border-blue-500 rounded-lg pointer-events-none animate-pulse" />
+        {/* Bottom Info & Hover Controls */}
+        <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/75 via-black/30 to-transparent flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10 max-w-[80%]">
+            {isAudioEnabled ? (
+              <Mic className={cn("h-3 w-3 shrink-0", isSpeaking ? "text-emerald-400" : "text-white")} />
+            ) : (
+              <MicOff className="h-3 w-3 shrink-0 text-rose-400" />
+            )}
+            <span className={cn("font-semibold text-white truncate", options?.compact ? "text-[10px]" : "text-xs")}>
+              {displayName}
+              {isLocal && <span className="text-zinc-300 font-normal ml-1">(Vous)</span>}
+            </span>
+          </div>
+
+          {!options?.compact && (
+            <div className="flex items-center gap-1 opacity-0 group-hover/tile:opacity-100 focus-within:opacity-100 transition-opacity">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 rounded-lg bg-black/55 hover:bg-black/80 text-white border border-white/15"
+                onClick={() => setPin(isPinned ? null : participant.identity)}
+                title={isPinned ? "Détacher" : "Épingler"}
+              >
+                {isPinned ? <PinOff className="h-3.5 w-3.5 text-emerald-400" /> : <Pin className="h-3.5 w-3.5" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 rounded-lg bg-black/55 hover:bg-black/80 text-white border border-white/15"
+                onClick={() => {
+                  setPin(participant.identity);
+                  onToggleFullscreen();
+                }}
+                title={isFullscreen ? "Quitter le plein écran" : "Plein écran"}
+              >
+                {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
+              </Button>
+            </div>
           )}
         </div>
       </div>
     );
   };
 
-  if (viewMode === "speaker" && (pinnedParticipant || activeSpeaker)) {
-    const mainSpeaker = pinnedParticipant || activeSpeaker;
-    const otherParticipants = participants.filter(
-      (p) => p.identity !== mainSpeaker?.identity
-    );
-
+  // Priority 1: Active Screen Share stage (auto-promoted so formulas/slides are NEVER hidden or cropped!)
+  if (screenShareEntry) {
     return (
-      <div className="h-full flex flex-col gap-2 p-2">
-        {/* Main Speaker */}
-        <div className="flex-1 min-h-0">
-          {mainSpeaker && renderParticipantTile(mainSpeaker, false, true)}
+      <div className="h-full w-full flex flex-col gap-2 p-2 pt-16 pb-2">
+        <div className="flex-1 min-h-0 relative rounded-2xl overflow-hidden bg-zinc-950 border-2 border-emerald-500/60 shadow-2xl">
+          <div className="absolute top-3 left-3 z-20 flex items-center gap-2 bg-emerald-600/90 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg backdrop-blur-md">
+            <MonitorUp className="h-3.5 w-3.5" />
+            <span>
+              Écran partagé par {screenShareEntry.participant.name || screenShareEntry.participant.identity}
+              {screenShareEntry.participant.isLocal ? " (Vous)" : ""}
+            </span>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleFullscreen}
+            className="absolute top-3 right-3 z-20 h-8 w-8 rounded-xl bg-black/60 hover:bg-black/85 text-white border border-white/15"
+            title={isFullscreen ? "Quitter le plein écran" : "Plein écran"}
+          >
+            {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+          </Button>
+          <VideoTrack
+            trackRef={{
+              participant: screenShareEntry.participant,
+              source: Track.Source.ScreenShare,
+              publication: screenShareEntry.publication,
+            }}
+            className="w-full h-full object-contain bg-zinc-950"
+          />
         </div>
 
-        {/* Thumbnails */}
-        {((localParticipant && localParticipant.identity !== mainSpeaker?.identity) || otherParticipants.length > 0) && (
-          <div className="h-32 flex gap-2 overflow-x-auto">
-            {localParticipant && localParticipant.identity !== mainSpeaker?.identity && renderParticipantTile(localParticipant, true)}
-            {otherParticipants.map((p) => (
-              <div key={p.identity} className="w-40 flex-shrink-0">
-                {renderParticipantTile(p)}
+        {/* Participant Filmstrip */}
+        {allParticipants.length > 0 && (
+          <div className="h-24 sm:h-28 flex gap-2 overflow-x-auto pb-1 shrink-0">
+            {allParticipants.map((p) => (
+              <div key={p.identity} className="shrink-0 h-full">
+                {renderTile(p, { compact: true })}
               </div>
             ))}
           </div>
@@ -239,25 +303,71 @@ export function VideoGrid({
     );
   }
 
-  // Gallery View
-  const totalCount = participants.length + (localParticipant ? 1 : 0);
-  const isSingleParticipant = totalCount === 1;
+  // Priority 2: Speaker / Spotlight / Pinned View
+  const pinnedObj = effectivePin ? allParticipants.find((p) => p.identity === effectivePin) : null;
+  const spotlightObj = spotlightedParticipantId
+    ? allParticipants.find((p) => p.identity === spotlightedParticipantId)
+    : null;
+  const activeObj = activeSpeakerId ? allParticipants.find((p) => p.identity === activeSpeakerId) : null;
+  const remoteFallback = allParticipants.find((p) => !p.isLocal) || allParticipants[0];
+
+  if (viewMode === "speaker" || spotlightObj || pinnedObj) {
+    const mainParticipant = pinnedObj || spotlightObj || activeObj || remoteFallback;
+    const others = mainParticipant
+      ? allParticipants.filter((p) => p.identity !== mainParticipant.identity)
+      : [];
+
+    if (!mainParticipant) {
+      return (
+        <div className="h-full w-full flex items-center justify-center text-zinc-400 text-sm">
+          En attente de participants...
+        </div>
+      );
+    }
+
+    return (
+      <div className="h-full w-full flex flex-col gap-2 p-2 pt-16 pb-2">
+        <div className="flex-1 min-h-0">
+          {renderTile(mainParticipant, { fitContainer: true })}
+        </div>
+
+        {others.length > 0 && (
+          <div className="h-24 sm:h-28 flex gap-2 overflow-x-auto pb-1 shrink-0">
+            {others.map((p) => (
+              <div key={p.identity} className="shrink-0 h-full">
+                {renderTile(p, { compact: true })}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Priority 3: Adaptive Gallery View
+  const sortedParticipants = [...allParticipants].sort((a, b) => {
+    const aHand = raisedHands?.has(a.identity) ? 1 : 0;
+    const bHand = raisedHands?.has(b.identity) ? 1 : 0;
+    if (aHand !== bHand) return bHand - aHand;
+    const aRole = parseParticipantMeta(a.metadata).role === "TEACHER" ? 1 : 0;
+    const bRole = parseParticipantMeta(b.metadata).role === "TEACHER" ? 1 : 0;
+    if (aRole !== bRole) return bRole - aRole;
+    if (a.isLocal !== b.isLocal) return a.isLocal ? -1 : 1;
+    return 0;
+  });
+
+  const count = sortedParticipants.length;
 
   return (
     <div
       ref={gridRef}
       className={cn(
-        "h-full w-full p-2",
-        isSingleParticipant ? "overflow-hidden" : "overflow-auto",
-        "grid gap-2 auto-rows-fr",
-        getGridLayout()
+        "h-full w-full p-2 sm:p-3 pt-16 pb-2 grid gap-2 sm:gap-3 auto-rows-fr items-center",
+        count <= 1 ? "overflow-hidden" : "overflow-y-auto",
+        getGridLayout(count)
       )}
     >
-      {/* Local Participant */}
-      {localParticipant && renderParticipantTile(localParticipant, true, isSingleParticipant)}
-
-      {/* Remote Participants */}
-      {participants.map((participant) => renderParticipantTile(participant, false, isSingleParticipant))}
+      {sortedParticipants.map((p) => renderTile(p, { fitContainer: count <= 4 }))}
     </div>
   );
 }

@@ -11,11 +11,9 @@ import {
   Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-interface FileAttachment {
+export interface FileAttachment {
   id: string;
   name: string;
   size: number;
@@ -26,77 +24,64 @@ interface FileAttachment {
 }
 
 interface FileShareProps {
-  onFileSelect: (file: FileAttachment) => void;
+  onFileSelect: (file: FileAttachment) => void | Promise<void>;
   maxSizeMB?: number;
+  disabled?: boolean;
+  uploaderName?: string;
 }
 
-export function FileShare({ onFileSelect, maxSizeMB = 10 }: FileShareProps) {
+export function FileShare({
+  onFileSelect,
+  maxSizeMB = 1.5,
+  disabled = false,
+  uploaderName = "Participant",
+}: FileShareProps) {
   const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Check file size
     const fileSizeMB = file.size / (1024 * 1024);
     if (fileSizeMB > maxSizeMB) {
-      toast.error(`File too large. Maximum size is ${maxSizeMB}MB`);
+      toast.error(`Fichier trop volumineux (max ${maxSizeMB} Mo pour le partage en direct).`);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
     setUploading(true);
-    setUploadProgress(0);
-
     try {
-      // Simulate upload progress (in real app, this would be actual upload to server/S3)
-      const progressInterval = setInterval(() => {
-        setUploadProgress((prev) => {
-          if (prev >= 90) {
-            clearInterval(progressInterval);
-            return 90;
-          }
-          return prev + 10;
-        });
-      }, 100);
-
-      // Convert file to base64 or upload to server
-      const reader = new FileReader();
-      const fileData = await new Promise<string>((resolve) => {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
         reader.onload = (event) => resolve(event.target?.result as string);
+        reader.onerror = () => reject(new Error("Lecture du fichier échouée"));
         reader.readAsDataURL(file);
       });
 
-      clearInterval(progressInterval);
-      setUploadProgress(100);
-
       const attachment: FileAttachment = {
-        id: `file-${Date.now()}`,
+        id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         name: file.name,
         size: file.size,
-        type: file.type,
-        url: fileData,
-        uploadedBy: "current-user", // Would be actual user ID
+        type: file.type || "application/octet-stream",
+        url: dataUrl,
+        uploadedBy: uploaderName,
         uploadedAt: Date.now(),
       };
 
-      onFileSelect(attachment);
-      toast.success("File uploaded successfully!");
+      await onFileSelect(attachment);
+      toast.success(`« ${file.name} » partagé avec la classe.`);
     } catch (error) {
-      console.error("File upload error:", error);
-      toast.error("Failed to upload file");
+      console.error("File share error:", error);
+      toast.error("Impossible de partager ce fichier.");
     } finally {
       setUploading(false);
-      setUploadProgress(0);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
   return (
-    <div>
+    <div className="relative">
       <input
         ref={fileInputRef}
         type="file"
@@ -104,137 +89,129 @@ export function FileShare({ onFileSelect, maxSizeMB = 10 }: FileShareProps) {
         className="hidden"
         accept="image/*,.pdf,.doc,.docx,.txt"
       />
-
       <Button
+        type="button"
         variant="ghost"
         size="icon"
         onClick={() => fileInputRef.current?.click()}
-        disabled={uploading}
-        className="relative"
+        disabled={uploading || disabled}
+        className="text-zinc-400 hover:text-white hover:bg-zinc-800 shrink-0"
+        title={`Partager un fichier (max ${maxSizeMB} Mo)`}
       >
         <Paperclip className="h-4 w-4" />
       </Button>
-
-      {uploading && (
-        <div className="absolute bottom-full left-0 right-0 mb-2 bg-white dark:bg-zinc-900 p-3 rounded-lg shadow-lg border border-zinc-200 dark:border-zinc-800">
-          <div className="flex items-center gap-2 mb-2">
-            <File className="h-4 w-4 text-blue-600" />
-            <span className="text-sm font-medium">Uploading...</span>
-          </div>
-          <Progress value={uploadProgress} className="h-1" />
-        </div>
-      )}
     </div>
   );
 }
 
-export function FileAttachmentCard({ attachment, onDownload, onPreview }: {
+export function FileAttachmentCard({
+  attachment,
+  onDownload,
+  onPreview,
+}: {
   attachment: FileAttachment;
   onDownload: () => void;
   onPreview?: () => void;
 }) {
   const formatFileSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    if (bytes < 1024) return `${bytes} o`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Ko`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} Mo`;
   };
 
   const getFileIcon = () => {
     if (attachment.type.startsWith("image/")) {
-      return <ImageIcon className="h-5 w-5 text-blue-600" />;
+      return <ImageIcon className="h-4 w-4 text-blue-400" />;
     }
     if (attachment.type.includes("pdf")) {
-      return <FileText className="h-5 w-5 text-red-600" />;
+      return <FileText className="h-4 w-4 text-rose-400" />;
     }
-    return <File className="h-5 w-5 text-zinc-600" />;
+    return <File className="h-4 w-4 text-zinc-400" />;
   };
 
   const isImage = attachment.type.startsWith("image/");
   const isPDF = attachment.type.includes("pdf");
 
   return (
-    <div className="flex items-center gap-3 p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
-      <div className="flex-shrink-0">
-        {getFileIcon()}
-      </div>
+    <div className="flex items-center gap-2.5 p-2.5 rounded-xl border border-zinc-800 bg-zinc-900/90 hover:bg-zinc-800/90 transition-colors">
+      <div className="shrink-0">{getFileIcon()}</div>
 
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium truncate">{attachment.name}</p>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          {formatFileSize(attachment.size)}
+        <p className="text-xs font-semibold text-zinc-100 truncate">{attachment.name}</p>
+        <p className="text-[10px] text-zinc-400 truncate">
+          {formatFileSize(attachment.size)} • {attachment.uploadedBy}
         </p>
       </div>
 
-      <div className="flex gap-1">
+      <div className="flex gap-1 shrink-0">
         {(isImage || isPDF) && onPreview && (
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="h-7 w-7 text-zinc-300 hover:text-white"
             onClick={onPreview}
+            title="Aperçu"
           >
-            <Eye className="h-4 w-4" />
+            <Eye className="h-3.5 w-3.5" />
           </Button>
         )}
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8"
+          className="h-7 w-7 text-zinc-300 hover:text-white"
           onClick={onDownload}
+          title="Télécharger"
         >
-          <Download className="h-4 w-4" />
+          <Download className="h-3.5 w-3.5" />
         </Button>
       </div>
     </div>
   );
 }
 
-export function FilePreviewModal({ attachment, onClose }: {
+export function FilePreviewModal({
+  attachment,
+  onClose,
+}: {
   attachment: FileAttachment;
   onClose: () => void;
 }) {
   const isImage = attachment.type.startsWith("image/");
   const isPDF = attachment.type.includes("pdf");
 
+  const handleDownload = () => {
+    const a = document.createElement("a");
+    a.href = attachment.url;
+    a.download = attachment.name;
+    a.click();
+  };
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-      <div className="relative w-full max-w-4xl max-h-[90vh] bg-white dark:bg-zinc-900 rounded-lg overflow-hidden">
-        <div className="flex items-center justify-between p-4 border-b border-zinc-200 dark:border-zinc-800">
-          <h3 className="font-semibold truncate flex-1">{attachment.name}</h3>
-          <Button variant="ghost" size="icon" onClick={onClose}>
+    <div className="fixed inset-0 z-[90] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="relative w-full max-w-4xl max-h-[90vh] bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col">
+        <div className="flex items-center justify-between gap-2 p-4 border-b border-zinc-800">
+          <h3 className="font-semibold text-white truncate flex-1">{attachment.name}</h3>
+          <Button variant="outline" size="sm" onClick={handleDownload} className="border-zinc-700 text-zinc-200 gap-1.5">
+            <Download className="h-3.5 w-3.5" />
+            Télécharger
+          </Button>
+          <Button variant="ghost" size="icon" onClick={onClose} className="text-zinc-300 hover:text-white">
             <X className="h-4 w-4" />
           </Button>
         </div>
 
-        <div className="p-4 overflow-auto max-h-[calc(90vh-80px)]">
+        <div className="p-4 overflow-auto flex-1">
           {isImage ? (
-            <img
-              src={attachment.url}
-              alt={attachment.name}
-              className="max-w-full h-auto mx-auto"
-            />
+            <img src={attachment.url} alt={attachment.name} className="max-w-full h-auto mx-auto rounded-lg" />
           ) : isPDF ? (
-            <iframe
-              src={attachment.url}
-              className="w-full h-[600px] border-0"
-              title={attachment.name}
-            />
+            <iframe src={attachment.url} className="w-full h-[65vh] border-0 rounded-lg bg-white" title={attachment.name} />
           ) : (
-            <div className="text-center py-12 text-zinc-500">
-              <File className="h-16 w-16 mx-auto mb-4 text-zinc-400" />
-              <p>Preview not available for this file type</p>
-              <Button
-                variant="outline"
-                className="mt-4"
-                onClick={() => {
-                  const a = document.createElement("a");
-                  a.href = attachment.url;
-                  a.download = attachment.name;
-                  a.click();
-                }}
-              >
+            <div className="text-center py-12 text-zinc-400">
+              <File className="h-14 w-14 mx-auto mb-3 text-zinc-500" />
+              <p className="text-sm">Aperçu indisponible pour ce format de fichier.</p>
+              <Button variant="outline" className="mt-4 border-zinc-700 text-white" onClick={handleDownload}>
                 <Download className="h-4 w-4 mr-2" />
-                Download File
+                Télécharger
               </Button>
             </div>
           )}

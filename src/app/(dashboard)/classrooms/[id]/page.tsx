@@ -6,9 +6,10 @@ import { notFound, redirect } from "next/navigation";
 import { ClassroomNav } from "@/components/classroom/classroom-nav";
 import { ClassroomHeader } from "@/components/classroom/classroom-header";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Settings, Info } from "lucide-react";
+import { Calendar, Video, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
 
 interface ClassroomPageProps {
   params: Promise<{
@@ -30,6 +31,8 @@ export default async function ClassroomStreamPage(props: ClassroomPageProps) {
     return notFound();
   }
 
+  const isTeacher = classroom.currentUserRole === "TEACHER";
+
   return (
     <div className="flex-1 space-y-6 pt-6 px-4 md:px-8 max-w-5xl mx-auto">
       <ClassroomHeader classroom={classroom} />
@@ -39,36 +42,73 @@ export default async function ClassroomStreamPage(props: ClassroomPageProps) {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {/* Sidebar Info */}
         <div className="hidden md:block space-y-4">
-          {classroom.currentUserRole === "TEACHER" && (
-            <Card className="border-l-4 border-l-blue-500 shadow-md hover:shadow-lg transition-shadow animate-in slide-in-from-left-4 duration-500 delay-100">
+          {isTeacher && (
+            <Card className="border-l-4 border-l-indigo-500 shadow-md">
               <CardContent className="p-5">
-                <div className="text-sm font-semibold mb-2 text-zinc-500 uppercase tracking-wider flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-blue-500" />
-                  Class Code
+                <div className="text-xs font-bold mb-2 text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-indigo-500" />
+                  Code de la classe
                 </div>
-                <div className="flex items-center gap-3 bg-zinc-50 dark:bg-zinc-900/50 p-3 rounded-lg border border-zinc-100 dark:border-zinc-800">
-                  <div className="text-3xl font-mono font-bold text-blue-600 dark:text-blue-400 select-all tracking-wider">
+                <div className="flex items-center justify-center bg-zinc-50 dark:bg-zinc-900/60 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800">
+                  <div className="text-2xl font-mono font-bold text-indigo-600 dark:text-indigo-400 select-all tracking-widest">
                     {classroom.code}
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
-                  Share this code with your students to allow them to join this class.
+                  Partagez ce code avec vos élèves pour qu'ils rejoignent la classe.
                 </p>
               </CardContent>
             </Card>
           )}
 
-          <Card className="shadow-md hover:shadow-lg transition-shadow animate-in slide-in-from-left-4 duration-500 delay-200">
-            <CardContent className="p-5">
-              <h3 className="font-semibold mb-3 flex items-center justify-between">
-                <span>Upcoming</span>
-                <span className="text-xs font-normal text-muted-foreground">View all</span>
+          <Card className="shadow-md">
+            <CardContent className="p-5 space-y-3">
+              <h3 className="font-bold text-sm flex items-center justify-between">
+                <span>Travaux à venir</span>
+                <Link
+                  href={`/classrooms/${params.id}/assignments`}
+                  className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                >
+                  Tout voir
+                </Link>
               </h3>
-              <div className="py-6 text-center">
-                <p className="text-sm text-zinc-400 italic">No work due soon</p>
-              </div>
-              <Link href={`/classrooms/${params.id}/assignments`} className="block w-full text-center py-2 text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline hover:bg-blue-50 dark:hover:bg-blue-900/10 rounded transition-colors">
-                View Function
+
+              {classroom.assignments.length === 0 ? (
+                <div className="py-4 text-center">
+                  <p className="text-xs text-muted-foreground italic">
+                    Aucun devoir prévu pour le moment.
+                  </p>
+                </div>
+              ) : (
+                <ul className="space-y-2">
+                  {classroom.assignments.map((a) => (
+                    <li key={a.id}>
+                      <Link
+                        href={`/classrooms/${params.id}/assignments/${a.id}`}
+                        className="block p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 border border-zinc-200/70 dark:border-zinc-800 transition-colors"
+                      >
+                        <p className="text-xs font-semibold text-foreground truncate">{a.title}</p>
+                        {a.dueDate && (
+                          <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1">
+                            <Calendar className="h-3 w-3" />
+                            {format(new Date(a.dueDate), "d MMM yyyy", { locale: fr })}
+                          </p>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <Link
+                href={`/classrooms/${params.id}/live`}
+                className="flex items-center justify-between w-full px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 rounded-xl transition-colors"
+              >
+                <span className="flex items-center gap-1.5">
+                  <Video className="h-3.5 w-3.5" />
+                  Ouvrir le Direct HD
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </CardContent>
           </Card>
@@ -80,9 +120,10 @@ export default async function ClassroomStreamPage(props: ClassroomPageProps) {
           <StreamFeed
             announcements={classroom.announcements}
             currentUserId={session.user.id!}
+            isTeacher={isTeacher}
           />
         </div>
       </div>
-    </div >
+    </div>
   );
 }

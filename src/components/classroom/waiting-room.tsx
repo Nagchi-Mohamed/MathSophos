@@ -23,7 +23,6 @@ interface WaitingRoomProps {
 }
 
 export function WaitingRoom({
-  room,
   waitingParticipants,
   onAdmit,
   onDeny,
@@ -31,18 +30,15 @@ export function WaitingRoom({
 }: WaitingRoomProps) {
   const [timeElapsed, setTimeElapsed] = useState<Map<string, number>>(new Map());
 
-  // Update elapsed time every second
   useEffect(() => {
     const interval = setInterval(() => {
       const now = Date.now();
-      const newTimeElapsed = new Map<string, number>();
+      const map = new Map<string, number>();
       waitingParticipants.forEach((p) => {
-        const elapsed = Math.floor((now - p.joinedAt) / 1000);
-        newTimeElapsed.set(p.identity, elapsed);
+        map.set(p.identity, Math.floor((now - p.joinedAt) / 1000));
       });
-      setTimeElapsed(newTimeElapsed);
+      setTimeElapsed(map);
     }, 1000);
-
     return () => clearInterval(interval);
   }, [waitingParticipants]);
 
@@ -52,83 +48,78 @@ export function WaitingRoom({
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  if (waitingParticipants.length === 0) {
-    return null;
-  }
+  if (waitingParticipants.length === 0) return null;
 
   return (
-    <div className="fixed bottom-20 right-4 z-50 w-80 bg-white dark:bg-zinc-900 rounded-lg shadow-2xl border border-zinc-200 dark:border-zinc-800">
-      <div className="p-4 border-b border-zinc-200 dark:border-zinc-800">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-blue-600" />
-            <h3 className="font-semibold">Waiting Room</h3>
-          </div>
-          <Badge variant="secondary">{waitingParticipants.length}</Badge>
+    <div className="fixed bottom-24 right-4 z-[75] w-80 bg-zinc-950 rounded-2xl shadow-2xl border border-zinc-800 overflow-hidden text-white">
+      <div className="p-3.5 border-b border-zinc-800 bg-zinc-900 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Users className="h-4 w-4 text-amber-400" />
+          <h3 className="font-bold text-sm">Salle d'attente</h3>
         </div>
+        <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30">
+          {waitingParticipants.length}
+        </Badge>
       </div>
 
-      <div className="max-h-64 overflow-y-auto">
+      <div className="max-h-60 overflow-y-auto divide-y divide-zinc-800/80">
         {waitingParticipants.map((participant) => (
-          <div
-            key={participant.identity}
-            className="p-3 border-b border-zinc-100 dark:border-zinc-800 last:border-0 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarFallback className="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400">
-                  {participant.name[0]?.toUpperCase() || "?"}
-                </AvatarFallback>
-              </Avatar>
+          <div key={participant.identity} className="p-3 flex items-center gap-3 hover:bg-zinc-900/60">
+            <Avatar className="h-9 w-9">
+              <AvatarFallback className="bg-indigo-600 text-white font-bold text-xs">
+                {participant.name[0]?.toUpperCase() || "?"}
+              </AvatarFallback>
+            </Avatar>
 
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm truncate">{participant.name}</p>
-                <div className="flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
-                  <Clock className="h-3 w-3" />
-                  <span>Waiting {formatTime(timeElapsed.get(participant.identity) || 0)}</span>
-                </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-sm truncate">{participant.name}</p>
+              <div className="flex items-center gap-1 text-[11px] text-zinc-400">
+                <Clock className="h-3 w-3" />
+                <span>En attente ({formatTime(timeElapsed.get(participant.identity) || 0)})</span>
               </div>
+            </div>
 
-              <div className="flex gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-8 w-8 p-0 text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-900/20"
-                  onClick={() => {
-                    onAdmit(participant.identity);
-                    toast.success(`Admitted ${participant.name}`);
-                  }}
-                >
-                  <UserCheck className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
-                  onClick={() => {
-                    onDeny(participant.identity);
-                    toast.info(`Denied ${participant.name}`);
-                  }}
-                >
-                  <UserX className="h-4 w-4" />
-                </Button>
-              </div>
+            <div className="flex gap-1">
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/15 rounded-lg"
+                onClick={() => {
+                  onAdmit(participant.identity);
+                  toast.success(`${participant.name} admis dans le cours`);
+                }}
+                title="Admettre"
+              >
+                <UserCheck className="h-4 w-4" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 rounded-lg"
+                onClick={() => {
+                  onDeny(participant.identity);
+                  toast.info(`Accès refusé à ${participant.name}`);
+                }}
+                title="Refuser"
+              >
+                <UserX className="h-4 w-4" />
+              </Button>
             </div>
           </div>
         ))}
       </div>
 
       {waitingParticipants.length > 1 && (
-        <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50">
+        <div className="p-3 border-t border-zinc-800 bg-zinc-900">
           <Button
             size="sm"
-            className="w-full"
+            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
             onClick={() => {
               onAdmitAll();
-              toast.success(`Admitted all ${waitingParticipants.length} participants`);
+              toast.success(`${waitingParticipants.length} participants admis`);
             }}
           >
-            Admit All ({waitingParticipants.length})
+            Tout admettre ({waitingParticipants.length})
           </Button>
         </div>
       )}
@@ -136,8 +127,15 @@ export function WaitingRoom({
   );
 }
 
-// Waiting Room Screen for participants
-export function WaitingRoomScreen({ userName }: { userName: string }) {
+export function WaitingRoomScreen({
+  userName,
+  onLeave,
+  denied = false,
+}: {
+  userName: string;
+  onLeave?: () => void;
+  denied?: boolean;
+}) {
   const [dots, setDots] = useState("");
 
   useEffect(() => {
@@ -148,35 +146,37 @@ export function WaitingRoomScreen({ userName }: { userName: string }) {
   }, []);
 
   return (
-    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-zinc-900 dark:to-zinc-800">
-      <div className="text-center max-w-md px-6">
-        <div className="mb-8 relative">
-          <div className="absolute inset-0 bg-blue-500 blur-3xl opacity-20 rounded-full" />
-          <Users className="h-20 w-20 text-blue-600 dark:text-blue-400 mx-auto relative z-10" />
-        </div>
-
-        <h2 className="text-3xl font-bold mb-4 text-zinc-900 dark:text-white">
-          Waiting to join
-        </h2>
-
-        <p className="text-lg text-zinc-600 dark:text-zinc-300 mb-2">
-          Hi {userName}!
-        </p>
-
-        <p className="text-zinc-500 dark:text-zinc-400 mb-8">
-          The host will let you in soon{dots}
-        </p>
-
-        <div className="bg-white dark:bg-zinc-800 rounded-lg p-6 shadow-lg border border-zinc-200 dark:border-zinc-700">
-          <div className="flex items-center justify-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-            <Clock className="h-4 w-4" />
-            <span>Please wait while the host admits you</span>
+    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-950 via-indigo-950/50 to-zinc-950 text-white p-6">
+      <div className="text-center max-w-md space-y-5">
+        <div className="relative inline-flex items-center justify-center">
+          <div className="absolute inset-0 bg-indigo-500 blur-3xl opacity-25 rounded-full" />
+          <div className="relative h-20 w-20 rounded-3xl bg-zinc-900 border border-indigo-500/30 flex items-center justify-center">
+            <Users className="h-10 w-10 text-indigo-400" />
           </div>
         </div>
 
-        <p className="mt-6 text-xs text-zinc-400 dark:text-zinc-500">
-          Make sure your camera and microphone are ready
+        <h2 className="text-2xl sm:text-3xl font-bold">
+          {denied ? "Accès refusé" : "Salle d'attente"}
+        </h2>
+
+        <p className="text-zinc-300">
+          {denied
+            ? `Désolé ${userName}, l'enseignant n'a pas autorisé votre entrée.`
+            : `Bonjour ${userName} ! L'enseignant va vous admettre sous peu${dots}`}
         </p>
+
+        {!denied && (
+          <div className="bg-zinc-900/90 rounded-2xl p-4 border border-zinc-800 flex items-center justify-center gap-2 text-xs text-zinc-400">
+            <Clock className="h-4 w-4 text-amber-400" />
+            <span>Préparez votre microphone et votre caméra pendant l'attente.</span>
+          </div>
+        )}
+
+        {onLeave && (
+          <Button variant="outline" onClick={onLeave} className="border-zinc-700 text-zinc-200 hover:bg-zinc-800">
+            Retour aux classes
+          </Button>
+        )}
       </div>
     </div>
   );

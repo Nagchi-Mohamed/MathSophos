@@ -8,173 +8,140 @@ import {
   Video,
   VideoOff,
   PhoneOff,
-  MoreVertical,
+  LayoutGrid,
   Hand,
   MessageSquare,
   Users,
+  Sigma,
 } from "lucide-react";
-import { useState, useEffect } from "react";
 
 interface MobileControlsProps {
   isAudioEnabled: boolean;
   isVideoEnabled: boolean;
   isHandRaised: boolean;
-  hasUnreadMessages: boolean;
+  unreadCount?: number;
+  hasUnreadMessages?: boolean;
   onToggleAudio: () => void;
   onToggleVideo: () => void;
   onToggleHand: () => void;
+  onOpenWhiteboard?: () => void;
   onLeave: () => void;
   onOpenChat: () => void;
   onOpenParticipants: () => void;
   onOpenMore: () => void;
+  participantCount?: number;
 }
 
 export function MobileControls({
   isAudioEnabled,
   isVideoEnabled,
   isHandRaised,
-  hasUnreadMessages,
+  unreadCount = 0,
+  hasUnreadMessages = false,
   onToggleAudio,
   onToggleVideo,
   onToggleHand,
+  onOpenWhiteboard,
   onLeave,
   onOpenChat,
   onOpenParticipants,
   onOpenMore,
+  participantCount,
 }: MobileControlsProps) {
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastInteraction, setLastInteraction] = useState(Date.now());
-
-  // Auto-hide controls after 3 seconds of inactivity
-  useEffect(() => {
-    const checkActivity = setInterval(() => {
-      if (Date.now() - lastInteraction > 3000) {
-        setIsVisible(false);
-      }
-    }, 1000);
-
-    const handleInteraction = () => {
-      setLastInteraction(Date.now());
-      setIsVisible(true);
-    };
-
-    window.addEventListener("touchstart", handleInteraction);
-    window.addEventListener("click", handleInteraction);
-
-    return () => {
-      clearInterval(checkActivity);
-      window.removeEventListener("touchstart", handleInteraction);
-      window.removeEventListener("click", handleInteraction);
-    };
-  }, [lastInteraction]);
+  const showUnread = hasUnreadMessages || unreadCount > 0;
 
   return (
-    <div
-      className={cn(
-        "fixed bottom-0 left-0 right-0 p-4 transition-transform duration-300 z-50",
-        isVisible ? "translate-y-0" : "translate-y-full"
-      )}
-    >
-      {/* Main Controls Bar */}
-      <div className="bg-zinc-900/90 backdrop-blur-md border border-zinc-800 rounded-2xl p-4 shadow-xl">
+    <div className="fixed bottom-0 left-0 right-0 p-2.5 z-50 md:hidden">
+      <div className="bg-zinc-950/95 backdrop-blur-xl border border-zinc-800 rounded-2xl px-3 py-2.5 shadow-2xl space-y-2">
         <div className="flex items-center justify-between gap-2">
-          {/* Leave Button */}
-          <Button
-            size="icon"
-            variant="destructive"
-            onClick={onLeave}
-            className="h-12 w-12 rounded-full shadow-lg"
-          >
-            <PhoneOff className="h-5 w-5" />
-          </Button>
-
-          {/* Video Toggle */}
-          <Button
-            size="icon"
-            variant={isVideoEnabled ? "secondary" : "destructive"}
-            onClick={onToggleVideo}
-            className={cn(
-              "h-12 w-12 rounded-full",
-              !isVideoEnabled && "bg-red-500/10 text-red-500 hover:bg-red-500/20"
-            )}
-          >
-            {isVideoEnabled ? (
-              <Video className="h-5 w-5" />
-            ) : (
-              <VideoOff className="h-5 w-5" />
-            )}
-          </Button>
-
-          {/* Audio Toggle */}
           <Button
             size="icon"
             variant={isAudioEnabled ? "secondary" : "destructive"}
             onClick={onToggleAudio}
-            className={cn(
-              "h-12 w-12 rounded-full",
-              !isAudioEnabled && "bg-red-500/10 text-red-500 hover:bg-red-500/20"
-            )}
+            className="h-11 w-11 rounded-full"
+            title={isAudioEnabled ? "Couper le micro" : "Activer le micro"}
           >
-            {isAudioEnabled ? (
-              <Mic className="h-5 w-5" />
-            ) : (
-              <MicOff className="h-5 w-5" />
-            )}
+            {isAudioEnabled ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
           </Button>
 
-          {/* Raise Hand */}
+          <Button
+            size="icon"
+            variant={isVideoEnabled ? "secondary" : "destructive"}
+            onClick={onToggleVideo}
+            className="h-11 w-11 rounded-full"
+            title={isVideoEnabled ? "Couper la caméra" : "Activer la caméra"}
+          >
+            {isVideoEnabled ? <Video className="h-5 w-5" /> : <VideoOff className="h-5 w-5" />}
+          </Button>
+
+          {onOpenWhiteboard && (
+            <Button
+              size="icon"
+              variant="secondary"
+              onClick={onOpenWhiteboard}
+              className="h-11 w-11 rounded-full bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600/30"
+              title="Tableau blanc"
+            >
+              <Sigma className="h-5 w-5" />
+            </Button>
+          )}
+
           <Button
             size="icon"
             variant={isHandRaised ? "default" : "secondary"}
             onClick={onToggleHand}
             className={cn(
-              "h-12 w-12 rounded-full",
-              isHandRaised && "bg-blue-600 text-white"
+              "h-11 w-11 rounded-full",
+              isHandRaised && "bg-amber-500 hover:bg-amber-600 text-black"
             )}
+            title={isHandRaised ? "Baisser la main" : "Lever la main"}
           >
             <Hand className="h-5 w-5" />
           </Button>
 
-          {/* More Menu */}
           <Button
             size="icon"
-            variant="secondary"
-            onClick={onOpenMore}
-            className="h-12 w-12 rounded-full relative"
+            variant="destructive"
+            onClick={onLeave}
+            className="h-11 w-11 rounded-full bg-red-600 hover:bg-red-700"
+            title="Quitter"
           >
-            <MoreVertical className="h-5 w-5" />
-            {hasUnreadMessages && (
-              <span className="absolute top-0 right-0 h-3 w-3 bg-red-500 rounded-full border-2 border-zinc-900" />
-            )}
+            <PhoneOff className="h-5 w-5" />
           </Button>
         </div>
 
-        {/* Bottom Tab Bar */}
-        <div className="flex items-center justify-around mt-4 pt-4 border-t border-zinc-800">
-          <Button
-            variant="ghost"
-            size="sm"
+        <div className="flex items-center justify-around pt-1.5 border-t border-zinc-800/80">
+          <button
+            type="button"
             onClick={onOpenParticipants}
-            className="flex flex-col items-center gap-1 h-auto py-2 text-zinc-400 hover:text-white"
+            className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 hover:text-white py-1 px-2"
           >
-            <Users className="h-5 w-5" />
-            <span className="text-xs">Participants</span>
-          </Button>
+            <Users className="h-4 w-4" />
+            <span>{participantCount !== undefined ? `Membres (${participantCount})` : "Membres"}</span>
+          </button>
 
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
+            type="button"
             onClick={onOpenChat}
-            className="flex flex-col items-center gap-1 h-auto py-2 text-zinc-400 hover:text-white relative"
+            className="relative flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 hover:text-white py-1 px-2"
           >
-            <div className="relative">
-              <MessageSquare className="h-5 w-5" />
-              {hasUnreadMessages && (
-                <span className="absolute -top-1 -right-1 h-2 w-2 bg-red-500 rounded-full" />
-              )}
-            </div>
-            <span className="text-xs">Chat</span>
-          </Button>
+            <MessageSquare className="h-4 w-4" />
+            <span>Discussion</span>
+            {showUnread && (
+              <span className="h-4 min-w-[16px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                {unreadCount > 0 ? unreadCount : ""}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenMore}
+            className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 hover:text-white py-1 px-2"
+          >
+            <LayoutGrid className="h-4 w-4" />
+            <span>Outils</span>
+          </button>
         </div>
       </div>
     </div>

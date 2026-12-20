@@ -6,18 +6,19 @@ interface Assignment {
   id: string;
   title: string;
   dueDate: Date | null;
+  points?: number | null;
 }
 
 interface AssignmentListProps {
   assignments: Assignment[];
-  classroomId: string; // Add classroomId prop
+  classroomId: string;
 }
 
 export function AssignmentList({ assignments, classroomId }: AssignmentListProps) {
   if (assignments.length === 0) {
     return (
-      <div className="text-center py-8 text-muted-foreground border rounded-lg border-dashed bg-zinc-50 dark:bg-zinc-900/50">
-        <p>No assignments yet.</p>
+      <div className="text-center py-12 text-muted-foreground border-2 rounded-2xl border-dashed bg-zinc-50 dark:bg-zinc-900/40">
+        <p className="font-medium">Aucun devoir pour le moment.</p>
       </div>
     );
   }
@@ -30,6 +31,7 @@ export function AssignmentList({ assignments, classroomId }: AssignmentListProps
           id={assignment.id}
           title={assignment.title}
           dueDate={assignment.dueDate}
+          points={assignment.points}
           classroomId={classroomId}
         />
       ))}

@@ -5,7 +5,6 @@ import { AssignmentList } from "@/components/classroom/assignments/assignment-li
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { Separator } from "@/components/ui/separator";
 import { ClassroomNav } from "@/components/classroom/classroom-nav";
 
 interface PageProps {
@@ -23,12 +22,12 @@ export default async function AssignmentsIndexPage(props: PageProps) {
     where: { id: params.id },
     include: {
       members: {
-        where: { userId: session.user.id }
+        where: { userId: session.user.id },
       },
       assignments: {
-        orderBy: { createdAt: 'desc' }
-      }
-    }
+        orderBy: { createdAt: "desc" },
+      },
+    },
   });
 
   if (!classroom || !classroom.members.length) notFound();
@@ -37,16 +36,16 @@ export default async function AssignmentsIndexPage(props: PageProps) {
 
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Classwork</h1>
-          <p className="text-muted-foreground">Assignments and materials for {classroom.name}</p>
+          <h1 className="text-3xl font-bold">Travaux & Devoirs</h1>
+          <p className="text-muted-foreground">Devoirs et évaluations pour {classroom.name}</p>
         </div>
         {isTeacher && (
           <Link href={`/classrooms/${params.id}/assignments/create`}>
             <Button>
               <Plus className="w-4 h-4 mr-2" />
-              Create Assignment
+              Nouveau devoir
             </Button>
           </Link>
         )}
@@ -54,10 +53,7 @@ export default async function AssignmentsIndexPage(props: PageProps) {
 
       <ClassroomNav classroomId={params.id} />
 
-      <AssignmentList
-        assignments={classroom.assignments}
-        classroomId={params.id}
-      />
+      <AssignmentList assignments={classroom.assignments} classroomId={params.id} />
     </div>
   );
 }

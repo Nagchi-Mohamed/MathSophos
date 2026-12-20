@@ -56,8 +56,8 @@ export function JoinClassroomDialog() {
                 id="code"
                 name="code"
                 required
-                className="col-span-3 h-11 text-lg tracking-wide"
-                placeholder="ex: 7g5h9k3"
+                className="col-span-3 h-11 text-lg tracking-widest font-mono uppercase"
+                placeholder="ex: K7P4M9X"
               />
             </div>
           </div>

@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { submitAssignment } from "@/actions/classroom";
 import { toast } from "sonner";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle } from "lucide-react";
 
 interface SubmissionFormProps {
   assignmentId: string;
+  maxPoints?: number;
   existingSubmission: {
     content: string | null;
     status: string;
@@ -19,7 +20,11 @@ interface SubmissionFormProps {
   } | null;
 }
 
-export function SubmissionForm({ assignmentId, existingSubmission }: SubmissionFormProps) {
+export function SubmissionForm({
+  assignmentId,
+  maxPoints = 20,
+  existingSubmission,
+}: SubmissionFormProps) {
   const [content, setContent] = useState(existingSubmission?.content || "");
   const [isPending, startTransition] = useTransition();
 
@@ -27,12 +32,16 @@ export function SubmissionForm({ assignmentId, existingSubmission }: SubmissionF
   const isSubmitted = existingSubmission?.status === "SUBMITTED" || isGraded;
 
   const handleSubmit = () => {
+    if (!content.trim()) {
+      toast.error("Veuillez saisir votre réponse avant de rendre le devoir.");
+      return;
+    }
     startTransition(async () => {
       try {
         await submitAssignment(assignmentId, content);
-        toast.success("Assignment submitted successfully!");
-      } catch (error) {
-        toast.error("Failed to submit assignment");
+        toast.success("Devoir rendu avec succès !");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Échec de l'envoi du devoir");
       }
     });
   };
@@ -40,56 +49,47 @@ export function SubmissionForm({ assignmentId, existingSubmission }: SubmissionF
   return (
     <Card>
       <CardHeader>
-        <div className="flex justify-between items-center">
-          <CardTitle>Your Work</CardTitle>
+        <div className="flex justify-between items-center gap-2">
+          <CardTitle>Votre travail</CardTitle>
           {isSubmitted && (
             <Badge variant={isGraded ? "default" : "secondary"}>
-              {isGraded ? `Graded: ${existingSubmission.grade}/100` : "Submitted"}
+              {isGraded ? `Noté : ${existingSubmission.grade}/${maxPoints}` : "Rendu"}
             </Badge>
           )}
         </div>
         {isGraded && existingSubmission.feedback && (
-          <div className="mt-2 p-3 bg-muted rounded-md text-sm">
-            <span className="font-semibold">Feedback:</span> {existingSubmission.feedback}
+          <div className="mt-2 p-3 bg-muted rounded-xl text-sm">
+            <span className="font-semibold">Remarque du professeur :</span>{" "}
+            {existingSubmission.feedback}
           </div>
         )}
       </CardHeader>
       <CardContent className="space-y-4">
-        {isMainThread() ? (
-          <p className="text-muted-foreground">You have already submitted this assignment.</p>
-        ) : (
-          <Textarea
-            placeholder="Type your answer here or paste a link..."
-            className="min-h-[150px]"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            disabled={isPending || isGraded}
-          />
-        )}
+        <Textarea
+          placeholder="Saisissez votre réponse ou collez un lien vers votre travail..."
+          className="min-h-[150px]"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          disabled={isPending || isGraded}
+        />
 
         <div className="flex justify-end">
-          {isSubmitted ? (
-            isGraded ? (
-              <Button disabled variant="outline" className="w-full sm:w-auto">
-                <CheckCircle className="w-4 h-4 mr-2" />
-                Graded
-              </Button>
-            ) : (
-              <Button onClick={handleSubmit} disabled={isPending} variant="secondary" className="w-full sm:w-auto">
-                {isPending ? "Updating..." : "Resubmit"}
-              </Button>
-            )
+          {isGraded ? (
+            <Button disabled variant="outline" className="w-full sm:w-auto">
+              <CheckCircle className="w-4 h-4 mr-2" />
+              Corrigé
+            </Button>
+          ) : isSubmitted ? (
+            <Button onClick={handleSubmit} disabled={isPending} variant="secondary" className="w-full sm:w-auto">
+              {isPending ? "Mise à jour..." : "Renvoyer la réponse"}
+            </Button>
           ) : (
             <Button onClick={handleSubmit} disabled={isPending} className="w-full sm:w-auto">
-              {isPending ? "Submitting..." : "Turn In"}
+              {isPending ? "Envoi..." : "Rendre le devoir"}
             </Button>
           )}
         </div>
       </CardContent>
     </Card>
   );
-
-  function isMainThread() {
-    return false; // Helper placeholder
-  }
 }

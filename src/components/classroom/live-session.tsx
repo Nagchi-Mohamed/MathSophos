@@ -1,26 +1,27 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import {
   LiveKitRoom,
-  GridLayout,
-  ParticipantTile,
   RoomAudioRenderer,
-  ControlBar,
-  useTracks,
-  Chat,
   useLocalParticipant,
-  TrackToggle,
   useRoomContext,
   useConnectionState,
   useParticipants,
-  useRemoteParticipants,
-  ConnectionQualityIndicator,
-  VideoTrack,
   useMediaDeviceSelect,
 } from "@livekit/components-react";
 import "@livekit/components-styles";
-import { Track, LocalVideoTrack, createLocalTracks, DisconnectReason, ConnectionState, Participant, RemoteParticipant, RoomEvent, DataPacket_Kind, ParticipantEvent } from "livekit-client";
+import {
+  LocalVideoTrack,
+  createLocalTracks,
+  DisconnectReason,
+  ConnectionState,
+  Participant,
+  RemoteParticipant,
+  RoomEvent,
+  ParticipantEvent,
+  Track,
+} from "livekit-client";
 import {
   Loader2,
   AlertCircle,
@@ -31,26 +32,48 @@ import {
   VideoOff,
   Users,
   Settings2,
-  CheckCircle2,
   MonitorUp,
   X,
   LayoutGrid,
   Maximize2,
   Smile,
   Hand,
-  MoreVertical,
   ChevronUp,
-  PhoneOff,
   ShieldCheck,
   Disc,
   Check,
   Send,
   Lock,
-  StopCircle
+  StopCircle,
+  Sigma,
+  Copy,
+  Download,
+  UserX,
+  Sparkles,
+  Layers,
+  ClipboardList,
+  MessageSquarePlus,
+  Keyboard,
+  FileText,
+  Captions,
+  Cloud,
+  Palette,
+  EyeOff,
+  Search,
+  MoreHorizontal,
+  FlipHorizontal,
+  Clock,
+  GraduationCap,
+  Radio,
 } from "lucide-react";
 import { toast } from "sonner";
 import { MathSophosIcon } from "@/components/ui/math-sophos-logo";
-import { getParticipantToken, checkLiveKitConnection } from "@/actions/livekit";
+import {
+  getParticipantToken,
+  muteParticipantServer,
+  removeParticipantServer,
+  endLiveRoomServer,
+} from "@/actions/livekit";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -71,46 +94,113 @@ import {
   DropdownMenuTrigger,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuCheckboxItem
+  DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { EnhancedControls } from "@/components/classroom/enhanced-controls";
 import { Whiteboard } from "@/components/classroom/whiteboard";
 import { Polls } from "@/components/classroom/polls";
 import { WaitingRoom, WaitingRoomScreen } from "@/components/classroom/waiting-room";
 import { BackgroundEffects } from "@/components/classroom/background-effects";
-import { FileShare, FileAttachmentCard, FilePreviewModal } from "@/components/classroom/file-share";
+import {
+  FileShare,
+  FileAttachmentCard,
+  FilePreviewModal,
+  type FileAttachment,
+} from "@/components/classroom/file-share";
 import { BreakoutRooms } from "@/components/classroom/breakout-rooms";
 import { AttendanceTracker } from "@/components/classroom/attendance-tracker";
 import { LiveQuiz } from "@/components/classroom/live-quiz";
 import { LiveTranscription } from "@/components/classroom/live-transcription";
-import { RecordingManager } from "@/components/classroom/recording-manager";
 import { CollaborativeNotes } from "@/components/classroom/collaborative-notes";
-import { AnalyticsDashboard } from "@/components/classroom/analytics-dashboard";
 import { KeyboardShortcuts, useKeyboardShortcuts } from "@/components/classroom/keyboard-shortcuts";
 import { AIAssistant } from "@/components/classroom/ai-assistant";
-import { ReactionsBar } from "@/components/classroom/reactions-bar";
-import { PictureInPictureMode } from "@/components/classroom/picture-in-picture";
 import { FocusMode } from "@/components/classroom/focus-mode";
-import { SessionReplay } from "@/components/classroom/session-replay";
-import { SmartSpotlight } from "@/components/classroom/smart-spotlight";
 import { WordCloudPoll } from "@/components/classroom/word-cloud-poll";
 import { VideoGrid } from "@/components/classroom/video-grid";
 import { AudioSettings } from "@/components/classroom/audio-settings";
 import { MobileControls } from "@/components/classroom/mobile-controls";
+import { MathText } from "@/components/classroom/math-text";
 
 interface LiveSessionProps {
   roomName: string;
   userName: string;
   userEmail?: string | null;
   isTeacher: boolean;
+  classroomTitle?: string;
 }
 
-export function LiveSession({ roomName, userName, userEmail, isTeacher }: LiveSessionProps) {
+interface ChatMessage {
+  id: string;
+  timestamp: number;
+  senderIdentity: string;
+  senderName: string;
+  message: string;
+}
+
+interface FloatingReaction {
+  id: string;
+  emoji: string;
+  senderName: string;
+  leftPercent: number;
+}
+
+interface SecuritySettings {
+  lockMeeting: boolean;
+  enableWaitingRoom: boolean;
+  allowShareScreen: boolean;
+  allowChat: boolean;
+  allowUnmute: boolean;
+}
+
+const DEFAULT_SECURITY: SecuritySettings = {
+  lockMeeting: false,
+  enableWaitingRoom: false,
+  allowShareScreen: true,
+  allowChat: true,
+  allowUnmute: true,
+};
+
+const QUICK_REACTIONS = ["👍", "👏", "❤️", "🎉", "😂", "😮", "🤔", "✅"];
+
+const CHAT_MATH_SNIPPETS = [
+  { label: "$...$", value: "$  $" },
+  { label: "a/b", value: "$\\frac{a}{b}$" },
+  { label: "√", value: "$\\sqrt{x}$" },
+  { label: "x²", value: "$x^2$" },
+  { label: "Δ", value: "$\\Delta = b^2 - 4ac$" },
+  { label: "⇒", value: "$\\implies$" },
+  { label: "u⃗", value: "$\\overrightarrow{AB}$" },
+  { label: "ℝ", value: "$\\mathbb{R}$" },
+];
+
+const FILE_CHUNK_SIZE = 14000;
+
+function formatTimer(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function parseMeta(metadata?: string): { role?: string; image?: string | null } {
+  if (!metadata) return {};
+  try {
+    return JSON.parse(metadata);
+  } catch {
+    return {};
+  }
+}
+
+export function LiveSession({
+  roomName,
+  userName,
+  isTeacher,
+  classroomTitle,
+}: LiveSessionProps) {
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
-  const [networkStatus, setNetworkStatus] = useState<string | null>(null);
 
   const [preJoinChoices, setPreJoinChoices] = useState<{
     username: string;
@@ -118,6 +208,7 @@ export function LiveSession({ roomName, userName, userEmail, isTeacher }: LiveSe
     audioEnabled: boolean;
     videoDeviceId?: string;
     audioDeviceId?: string;
+    mirrorLocal: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -125,38 +216,62 @@ export function LiveSession({ roomName, userName, userEmail, isTeacher }: LiveSe
   }, []);
 
   useEffect(() => {
+    const url = process.env.NEXT_PUBLIC_LIVEKIT_URL;
+    if (!url) {
+      setError(
+        "Erreur de configuration : la variable NEXT_PUBLIC_LIVEKIT_URL est manquante."
+      );
+      return;
+    }
+
+    let cancelled = false;
     (async () => {
       try {
         const resp = await getParticipantToken(roomName, userName);
-        setToken(resp);
-      } catch (e) {
-        console.error(e);
-        setError("Failed to authenticate. Please check your connection.");
+        if (!cancelled) setToken(resp);
+      } catch (e: unknown) {
+        if (!cancelled) {
+          const msg =
+            e instanceof Error
+              ? e.message
+              : "Impossible de s'authentifier auprès du serveur de visioconférence.";
+          setError(msg);
+        }
       }
     })();
-  }, [roomName, userName]);
 
-  useEffect(() => {
-    const url = process.env.NEXT_PUBLIC_LIVEKIT_URL;
-    if (!url) {
-      setError("System Configuration Error: The LiveKit Server URL (NEXT_PUBLIC_LIVEKIT_URL) is missing from the environment configuration.");
-    } else if (!url.startsWith("wss://")) {
-      console.warn("LiveKit URL does not start with wss://. This may cause connection issues.");
-    }
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [roomName, userName]);
 
   if (error) {
     return (
-      <div className="flex h-full w-full items-center justify-center rounded-xl bg-zinc-950 border border-zinc-800 p-8">
-        <div className="text-center max-w-lg">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-6" />
-          <h3 className="text-2xl font-bold text-white mb-4">Connection Issue</h3>
-          <div className="bg-zinc-900/50 p-4 rounded-lg border border-red-500/20 mb-6 text-left overflow-hidden">
-            <p className="text-zinc-300 font-mono text-xs whitespace-pre-wrap break-all">{error}</p>
+      <div className="flex h-[70vh] w-full items-center justify-center rounded-2xl bg-zinc-950 border border-zinc-800 p-6">
+        <div className="text-center max-w-md space-y-5">
+          <div className="h-14 w-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mx-auto">
+            <AlertCircle className="h-7 w-7 text-rose-400" />
           </div>
-          <div className="flex justify-center gap-4 mt-8">
-            <Button variant="outline" onClick={() => window.location.href = '/classrooms'}>Back</Button>
-            <Button onClick={() => window.location.reload()}>Retry</Button>
+          <div>
+            <h3 className="text-xl font-bold text-white mb-2">Connexion impossible</h3>
+            <p className="text-sm text-zinc-400 leading-relaxed">{error}</p>
+          </div>
+          <div className="flex justify-center gap-3 pt-2">
+            <Button
+              variant="outline"
+              className="border-zinc-700 text-zinc-200 hover:bg-zinc-900"
+              onClick={() => {
+                window.location.href = `/classrooms/${roomName}`;
+              }}
+            >
+              Retour à la classe
+            </Button>
+            <Button
+              className="bg-indigo-600 hover:bg-indigo-700 text-white"
+              onClick={() => window.location.reload()}
+            >
+              Réessayer
+            </Button>
           </div>
         </div>
       </div>
@@ -166,36 +281,89 @@ export function LiveSession({ roomName, userName, userEmail, isTeacher }: LiveSe
   if (!isMounted) return null;
 
   return (
-    <div className="h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-8rem)] md:h-[calc(100vh-7rem)] w-full rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-zinc-950 relative group select-none">
+    <div className="h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-8rem)] md:h-[calc(100vh-7rem)] min-h-[540px] w-full rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-zinc-950 relative select-none">
+      <style jsx global>{`
+        @keyframes nagchi-float-up {
+          0% {
+            transform: translateY(0) scale(0.8);
+            opacity: 0;
+          }
+          15% {
+            opacity: 1;
+            transform: translateY(-20px) scale(1.1);
+          }
+          85% {
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(-260px) scale(1.25);
+            opacity: 0;
+          }
+        }
+      `}</style>
+
       {token === "" ? (
-        <div className="flex h-full w-full items-center justify-center bg-zinc-950">
-          <Loader2 className="h-10 w-10 animate-spin text-indigo-500" />
-          <p className="text-zinc-400 font-medium ml-4">Connecting to Classroom...</p>
+        <div className="flex h-full w-full flex-col items-center justify-center bg-zinc-950 gap-3">
+          <Loader2 className="h-9 w-9 animate-spin text-indigo-500" />
+          <p className="text-sm text-zinc-400 font-medium">Préparation de la salle en direct...</p>
         </div>
       ) : (
         <LiveKitRoom
-          video={preJoinChoices?.videoEnabled ? { deviceId: preJoinChoices.videoDeviceId } : false}
-          audio={preJoinChoices?.audioEnabled ? { deviceId: preJoinChoices.audioDeviceId } : false}
+          video={
+            preJoinChoices?.videoEnabled
+              ? preJoinChoices.videoDeviceId
+                ? { deviceId: preJoinChoices.videoDeviceId }
+                : true
+              : false
+          }
+          audio={
+            preJoinChoices?.audioEnabled
+              ? preJoinChoices.audioDeviceId
+                ? { deviceId: preJoinChoices.audioDeviceId }
+                : true
+              : false
+          }
           token={token}
           serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_URL}
           connect={!!preJoinChoices}
-          options={{ adaptiveStream: true, dynacast: true, publishDefaults: { simulcast: true } }}
+          options={{
+            adaptiveStream: true,
+            dynacast: true,
+            publishDefaults: { simulcast: true },
+          }}
           data-lk-theme="default"
-          style={{ height: '100%' }}
+          style={{ height: "100%" }}
           onDisconnected={(reason) => {
             if (reason === DisconnectReason.CLIENT_INITIATED) {
-              window.location.href = `/classrooms`;
+              window.location.href = `/classrooms/${roomName}`;
+            } else if (reason === DisconnectReason.ROOM_DELETED) {
+              toast.info("L'enseignant a mis fin à la session.");
+              window.location.href = `/classrooms/${roomName}`;
+            } else if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
+              toast.error("Vous avez été exclu de cette session.");
+              window.location.href = `/classrooms/${roomName}`;
             } else {
-              setError(`Disconnected: ${reason}`);
+              setError("La connexion au cours a été interrompue.");
               setPreJoinChoices(null);
             }
           }}
-          onError={(err) => setError(`Room Error: ${err.message}`)}
+          onError={(err) => setError(`Erreur de salle : ${err.message}`)}
         >
           {!preJoinChoices ? (
-            <CustomLobby userName={userName} isTeacher={isTeacher} onJoin={setPreJoinChoices} />
+            <CustomLobby
+              userName={userName}
+              isTeacher={isTeacher}
+              classroomTitle={classroomTitle}
+              onJoin={setPreJoinChoices}
+            />
           ) : (
-            <ZoomLikeConference isTeacher={isTeacher} />
+            <LiveConferenceStage
+              roomName={roomName}
+              isTeacher={isTeacher}
+              userName={userName}
+              mirrorLocal={preJoinChoices.mirrorLocal}
+              classroomTitle={classroomTitle}
+            />
           )}
         </LiveKitRoom>
       )}
@@ -203,899 +371,1196 @@ export function LiveSession({ roomName, userName, userEmail, isTeacher }: LiveSe
   );
 }
 
-function CustomLobby({ userName, isTeacher, onJoin }: { userName: string, isTeacher: boolean, onJoin: (values: any) => void }) {
+function CustomLobby({
+  userName,
+  isTeacher,
+  classroomTitle,
+  onJoin,
+}: {
+  userName: string;
+  isTeacher: boolean;
+  classroomTitle?: string;
+  onJoin: (values: {
+    username: string;
+    videoEnabled: boolean;
+    audioEnabled: boolean;
+    videoDeviceId?: string;
+    audioDeviceId?: string;
+    mirrorLocal: boolean;
+  }) => void;
+}) {
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(true);
-  const [videoTrack, setVideoTrack] = useState<LocalVideoTrack | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // Device hooks
+  const [mirrorLocal, setMirrorLocal] = useState(true);
+  const [mediaWarning, setMediaWarning] = useState<string | null>(null);
   const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([]);
   const [audioDevices, setAudioDevices] = useState<MediaDeviceInfo[]>([]);
-  const [selectedVideoDevice, setSelectedVideoDevice] = useState<string>("");
-  const [selectedAudioDevice, setSelectedAudioDevice] = useState<string>("");
+  const [selectedVideoDevice, setSelectedVideoDevice] = useState("");
+  const [selectedAudioDevice, setSelectedAudioDevice] = useState("");
   const [audioLevel, setAudioLevel] = useState(0);
 
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const activeVideoTrackRef = useRef<LocalVideoTrack | null>(null);
+
+  // Enumerate devices safely
   useEffect(() => {
-    if (!audioEnabled || !selectedAudioDevice) {
+    let mounted = true;
+    const loadDevices = async () => {
+      try {
+        if (!navigator.mediaDevices?.enumerateDevices) return;
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        if (!mounted) return;
+        const vids = devices.filter((d) => d.kind === "videoinput");
+        const auds = devices.filter((d) => d.kind === "audioinput");
+        setVideoDevices(vids);
+        setAudioDevices(auds);
+        setSelectedVideoDevice((prev) => prev || vids[0]?.deviceId || "");
+        setSelectedAudioDevice((prev) => prev || auds[0]?.deviceId || "");
+      } catch {
+        // Ignore gracefully
+      }
+    };
+
+    loadDevices();
+    navigator.mediaDevices?.addEventListener?.("devicechange", loadDevices);
+    return () => {
+      mounted = false;
+      navigator.mediaDevices?.removeEventListener?.("devicechange", loadDevices);
+    };
+  }, []);
+
+  // Audio visualizer using modern AnalyserNode + rAF (NO deprecated ScriptProcessorNode!)
+  useEffect(() => {
+    if (!audioEnabled) {
       setAudioLevel(0);
       return;
     }
 
-    let audioContext: AudioContext | null = null;
-    let microphone: MediaStreamAudioSourceNode | null = null;
-    let analyser: AnalyserNode | null = null;
-    let javascriptNode: ScriptProcessorNode | null = null;
+    let cancelled = false;
     let stream: MediaStream | null = null;
+    let audioCtx: AudioContext | null = null;
+    let rafId = 0;
 
-    const startAnalysis = async () => {
+    const startMicPreview = async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          audio: { deviceId: { exact: selectedAudioDevice } }
+          audio: selectedAudioDevice ? { deviceId: { ideal: selectedAudioDevice } } : true,
         });
-
-        audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-        if (audioContext.state === 'suspended') {
-          await audioContext.resume();
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
         }
-        analyser = audioContext.createAnalyser();
-        microphone = audioContext.createMediaStreamSource(stream);
-        javascriptNode = audioContext.createScriptProcessor(2048, 1, 1);
-
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
         analyser.smoothingTimeConstant = 0.8;
-        analyser.fftSize = 1024;
+        const src = audioCtx.createMediaStreamSource(stream);
+        src.connect(analyser);
+        const buffer = new Uint8Array(analyser.frequencyBinCount);
 
-        microphone.connect(analyser);
-        analyser.connect(javascriptNode);
-        javascriptNode.connect(audioContext.destination);
-
-        javascriptNode.onaudioprocess = () => {
-          if (!analyser) return;
-          const array = new Uint8Array(analyser.frequencyBinCount);
-          analyser.getByteFrequencyData(array);
-          let values = 0;
-          const length = array.length;
-          for (let i = 0; i < length; i++) {
-            values += array[i];
-          }
-          const average = values / length;
-          setAudioLevel(Math.min(100, Math.max(0, average * 2)));
+        const loop = () => {
+          if (cancelled) return;
+          analyser.getByteFrequencyData(buffer);
+          let sum = 0;
+          for (let i = 0; i < buffer.length; i++) sum += buffer[i];
+          setAudioLevel(Math.min(100, Math.round((sum / buffer.length) * 2.2)));
+          rafId = requestAnimationFrame(loop);
         };
-      } catch (e) {
-        console.error("Error accessing audio for visualizer", e);
+        loop();
+      } catch {
+        if (!cancelled) {
+          setAudioLevel(0);
+          setMediaWarning("Microphone indisponible ou non autorisé. Vous pouvez rejoindre sans micro.");
+        }
       }
     };
 
-    startAnalysis();
-
+    startMicPreview();
     return () => {
-      if (stream) stream.getTracks().forEach(track => track.stop());
-      if (javascriptNode) javascriptNode.disconnect();
-      if (analyser) analyser.disconnect();
-      if (microphone) microphone.disconnect();
-      if (audioContext && audioContext.state !== 'closed') audioContext.close();
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      stream?.getTracks().forEach((t) => t.stop());
+      if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => null);
     };
   }, [audioEnabled, selectedAudioDevice]);
 
+  // Video preview with proper ref cleanup (no stale closure!)
   useEffect(() => {
-    const getDevices = async () => {
+    let cancelled = false;
+
+    const stopCurrent = () => {
+      if (activeVideoTrackRef.current) {
+        activeVideoTrackRef.current.detach();
+        activeVideoTrackRef.current.stop();
+        activeVideoTrackRef.current = null;
+      }
+    };
+
+    const startPreview = async () => {
+      stopCurrent();
+      if (!videoEnabled) return;
       try {
-        // Initial enumerate
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const vids = devices.filter(d => d.kind === 'videoinput');
-        const auds = devices.filter(d => d.kind === 'audioinput');
-
-        setVideoDevices(vids);
-        setAudioDevices(auds);
-
-        if (vids.length > 0) setSelectedVideoDevice(vids[0].deviceId);
-        if (auds.length > 0) setSelectedAudioDevice(auds[0].deviceId);
-
-        // Listen for changes
-        navigator.mediaDevices.ondevicechange = async () => {
-          const newDevices = await navigator.mediaDevices.enumerateDevices();
-          setVideoDevices(newDevices.filter(d => d.kind === 'videoinput'));
-          setAudioDevices(newDevices.filter(d => d.kind === 'audioinput'));
-        };
-      } catch (e) {
-        console.error("Error enumerating devices", e);
-      }
-    };
-    getDevices();
-    return () => { navigator.mediaDevices.ondevicechange = null; };
-  }, []);
-
-  useEffect(() => {
-    let track: LocalVideoTrack | null = null;
-    const enableVideo = async () => {
-      if (videoEnabled) {
-        try {
-          if (videoTrack) {
-            videoTrack.stop();
-          }
-          const tracks = await createLocalTracks({
-            audio: false,
-            video: selectedVideoDevice ? { deviceId: selectedVideoDevice } : true
-          });
-          track = tracks[0] as LocalVideoTrack;
-          setVideoTrack(track);
-          if (videoRef.current) {
-            track.attach(videoRef.current);
-          }
-        } catch (e) {
-          console.error("Error accessing camera", e);
+        const tracks = await createLocalTracks({
+          audio: false,
+          video: selectedVideoDevice ? { deviceId: selectedVideoDevice } : true,
+        });
+        const vidTrack = tracks[0] as LocalVideoTrack;
+        if (cancelled) {
+          vidTrack.stop();
+          return;
         }
-      } else {
-        if (videoTrack) {
-          videoTrack.stop();
-          setVideoTrack(null);
+        activeVideoTrackRef.current = vidTrack;
+        setMediaWarning(null);
+        if (videoRef.current) {
+          vidTrack.attach(videoRef.current);
+        }
+      } catch {
+        if (!cancelled) {
+          setVideoEnabled(false);
+          setMediaWarning("Caméra introuvable ou bloquée. Vous pouvez rejoindre en mode audio.");
         }
       }
     };
-    enableVideo();
+
+    startPreview();
     return () => {
-      track?.stop();
+      cancelled = true;
+      stopCurrent();
     };
   }, [videoEnabled, selectedVideoDevice]);
 
+  const handleJoinClick = () => {
+    // Release preview camera cleanly before LiveKitRoom acquires its own track
+    if (activeVideoTrackRef.current) {
+      activeVideoTrackRef.current.detach();
+      activeVideoTrackRef.current.stop();
+      activeVideoTrackRef.current = null;
+    }
+    onJoin({
+      username: userName,
+      videoEnabled,
+      audioEnabled,
+      videoDeviceId: selectedVideoDevice || undefined,
+      audioDeviceId: selectedAudioDevice || undefined,
+      mirrorLocal,
+    });
+  };
+
   return (
-    <div className="h-full w-full bg-[#1a1a1a] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <Card className="max-w-4xl w-full bg-[#242424] border-0 shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 rounded-2xl">
-        {/* Camera preview — show first on mobile */}
-        <div className="bg-black relative flex items-center justify-center overflow-hidden min-h-[200px] sm:min-h-[240px] md:order-2 md:min-h-[360px]">
+    <div className="h-full w-full bg-gradient-to-br from-zinc-950 via-slate-950 to-indigo-950/70 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <Card className="max-w-5xl w-full bg-zinc-900/95 border border-zinc-800 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-5 rounded-3xl">
+        {/* Camera Preview */}
+        <div className="lg:col-span-3 bg-black relative flex items-center justify-center min-h-[240px] sm:min-h-[340px] overflow-hidden">
           {videoEnabled ? (
-            <video ref={videoRef} className="w-full h-full object-cover transform -scale-x-100" />
+            <video
+              ref={videoRef}
+              autoPlay
+              muted
+              playsInline
+              className={cn(
+                "w-full h-full object-cover",
+                mirrorLocal && "-scale-x-100"
+              )}
+            />
           ) : (
-            <div className="flex flex-col items-center gap-3 py-8">
-              <Avatar className="h-16 w-16 sm:h-24 sm:w-24">
-                <AvatarFallback className="text-xl sm:text-2xl bg-zinc-800 text-zinc-400">{userName[0]}</AvatarFallback>
+            <div className="flex flex-col items-center gap-3 py-10">
+              <Avatar className="h-20 w-20 sm:h-24 sm:w-24 border-2 border-indigo-500/40">
+                <AvatarFallback className="text-2xl sm:text-3xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white font-bold">
+                  {userName[0]?.toUpperCase() || "?"}
+                </AvatarFallback>
               </Avatar>
-              <div className="text-zinc-500 text-sm">Vidéo désactivée</div>
+              <p className="text-zinc-400 text-sm">Caméra désactivée</p>
             </div>
           )}
-          <div className="absolute bottom-3 left-3 right-3 flex justify-between text-[11px] text-white/60">
-            <div>{videoEnabled ? "✓ Vidéo OK" : "Vidéo : OFF"}</div>
+
+          {/* Top overlay */}
+          <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+            <Badge className="bg-black/60 backdrop-blur-md text-white border border-white/15 gap-1.5 px-2.5 py-1">
+              <MathSophosIcon size={14} />
+              <span>NAGCHI MATH ACADEMY</span>
+            </Badge>
+            {videoEnabled && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setMirrorLocal((m) => !m)}
+                className="h-8 text-xs bg-black/60 hover:bg-black/80 text-white border border-white/15 gap-1.5 rounded-xl"
+                title="Inverser l'effet miroir"
+              >
+                <FlipHorizontal className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Miroir</span>
+              </Button>
+            )}
+          </div>
+
+          {/* Bottom live toggles */}
+          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <div className={cn("h-2 w-2 rounded-full", audioLevel > 5 ? "bg-green-500 animate-pulse" : "bg-red-500")} />
-              <div className="w-16 sm:w-24 h-1 bg-zinc-700 rounded-full overflow-hidden">
-                <div className="h-full bg-green-500 transition-all duration-100 ease-out" style={{ width: `${audioLevel}%` }} />
+              <Button
+                type="button"
+                size="icon"
+                onClick={() => setAudioEnabled((a) => !a)}
+                className={cn(
+                  "h-10 w-10 rounded-full shadow-lg border",
+                  audioEnabled
+                    ? "bg-zinc-900/90 hover:bg-zinc-800 text-white border-white/20"
+                    : "bg-rose-600 hover:bg-rose-700 text-white border-rose-400/50"
+                )}
+                title={audioEnabled ? "Couper le micro" : "Activer le micro"}
+              >
+                {audioEnabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                onClick={() => setVideoEnabled((v) => !v)}
+                className={cn(
+                  "h-10 w-10 rounded-full shadow-lg border",
+                  videoEnabled
+                    ? "bg-zinc-900/90 hover:bg-zinc-800 text-white border-white/20"
+                    : "bg-rose-600 hover:bg-rose-700 text-white border-rose-400/50"
+                )}
+                title={videoEnabled ? "Arrêter la caméra" : "Activer la caméra"}
+              >
+                {videoEnabled ? <VideoIcon className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
+              </Button>
+            </div>
+
+            <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+              <span
+                className={cn(
+                  "h-2 w-2 rounded-full",
+                  audioEnabled && audioLevel > 5 ? "bg-emerald-400 animate-pulse" : "bg-zinc-500"
+                )}
+              />
+              <div className="w-16 sm:w-24 h-1.5 bg-zinc-700 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-75"
+                  style={{ width: `${audioEnabled ? audioLevel : 0}%` }}
+                />
               </div>
-              <span className="hidden sm:inline">{audioEnabled ? "Micro ON" : "Micro OFF"}</span>
             </div>
           </div>
         </div>
 
-        {/* Join controls */}
-        <div className="p-5 sm:p-8 md:p-10 flex flex-col justify-center bg-[#1a1a1a] md:order-1">
-          <h2 className="text-xl sm:text-2xl font-semibold text-white mb-5">Rejoindre la réunion</h2>
-          <div className="space-y-5">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">Votre nom</label>
-              <div className="h-10 flex items-center px-3 rounded-xl bg-[#2a2a2a] text-white border border-[#3e3e3e] text-sm">
-                {userName} {isTeacher && <span className="text-indigo-400 text-xs ml-1">(Enseignant)</span>}
+        {/* Join Configuration */}
+        <div className="lg:col-span-2 p-5 sm:p-7 flex flex-col justify-center space-y-5 bg-zinc-950">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+              Prêt pour le cours ?
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+              {classroomTitle ? `${classroomTitle} • ` : ""}
+              {userName} {isTeacher ? "(Enseignant)" : "(Élève)"}
+            </p>
+          </div>
+
+          {mediaWarning && (
+            <div className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{mediaWarning}</span>
+            </div>
+          )}
+
+          {/* Device selectors */}
+          <div className="space-y-3">
+            {audioDevices.length > 0 && (
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+                  Microphone
+                </label>
+                <Select value={selectedAudioDevice} onValueChange={setSelectedAudioDevice}>
+                  <SelectTrigger className="bg-zinc-900 border-zinc-800 text-white text-xs h-10 rounded-xl">
+                    <SelectValue placeholder="Sélectionner un micro" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
+                    {audioDevices.map((d) => (
+                      <SelectItem key={d.deviceId} value={d.deviceId} className="text-xs">
+                        {d.label || `Micro ${d.deviceId.slice(0, 5)}`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-            </div>
+            )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setAudioEnabled(!audioEnabled)}
-                className={cn(
-                  "flex flex-col items-center gap-2 p-3 rounded-xl border transition-all text-sm font-medium",
-                  audioEnabled
-                    ? "border-green-500/50 bg-green-500/10 text-green-400"
-                    : "border-red-500/50 bg-red-500/10 text-red-400"
-                )}
-              >
-                {audioEnabled ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
-                <span className="text-xs">{audioEnabled ? "Micro activé" : "Micro désactivé"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setVideoEnabled(!videoEnabled)}
-                className={cn(
-                  "flex flex-col items-center gap-2 p-3 rounded-xl border transition-all text-sm font-medium",
-                  videoEnabled
-                    ? "border-blue-500/50 bg-blue-500/10 text-blue-400"
-                    : "border-red-500/50 bg-red-500/10 text-red-400"
-                )}
-              >
-                {videoEnabled ? <VideoIcon className="h-5 w-5" /> : <VideoOff className="h-5 w-5" />}
-                <span className="text-xs">{videoEnabled ? "Vidéo activée" : "Vidéo désactivée"}</span>
-              </button>
-            </div>
+            {videoDevices.length > 0 && (
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+                  Caméra
+                </label>
+                <Select value={selectedVideoDevice} onValueChange={setSelectedVideoDevice}>
+                  <SelectTrigger className="bg-zinc-900 border-zinc-800 text-white text-xs h-10 rounded-xl">
+                    <SelectValue placeholder="Sélectionner une caméra" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
+                    {videoDevices.map((d) => (
+                      <SelectItem key={d.deviceId} value={d.deviceId} className="text-xs">
+                        {d.label || `Caméra ${d.deviceId.slice(0, 5)}`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
 
+          <div className="pt-1 space-y-2.5">
             <Button
-              className="w-full h-11 mt-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-blue-500/20 text-sm"
-              onClick={() => onJoin({
-                username: userName,
-                videoEnabled,
-                audioEnabled,
-                videoDeviceId: selectedVideoDevice,
-                audioDeviceId: selectedAudioDevice
-              })}
+              className="w-full h-11 bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/25 text-sm"
+              onClick={handleJoinClick}
             >
-              Rejoindre maintenant
+              Rejoindre la session HD
             </Button>
+            <p className="text-[11px] text-center text-zinc-500">
+              Tableau blanc LaTeX • Partage d'écran HD • Quiz & sondages intégrés
+            </p>
           </div>
         </div>
       </Card>
     </div>
-  )
-}
-
-interface ChatMessage {
-  timestamp: number;
-  sender?: Participant;
-  message: string;
-}
-
-function ZoomLikeConference({ isTeacher }: { isTeacher: boolean }) {
-  const tracks = useTracks(
-    [
-      { source: Track.Source.Camera, withPlaceholder: true },
-      { source: Track.Source.ScreenShare, withPlaceholder: false },
-    ],
-    { onlySubscribed: false },
   );
+}
 
-  const [viewMode, setViewMode] = useState<'gallery' | 'speaker'>('gallery');
-  const [sidebarView, setSidebarView] = useState<'none' | 'chat' | 'participants'>('none');
-  const { localParticipant, isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } = useLocalParticipant();
+function LiveConferenceStage({
+  roomName,
+  isTeacher,
+  userName,
+  mirrorLocal,
+  classroomTitle,
+}: {
+  roomName: string;
+  isTeacher: boolean;
+  userName: string;
+  mirrorLocal: boolean;
+  classroomTitle?: string;
+}) {
   const room = useRoomContext();
   const connectionState = useConnectionState(room);
   const participants = useParticipants();
+  const { localParticipant, isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } =
+    useLocalParticipant();
 
+  const [viewMode, setViewMode] = useState<"gallery" | "speaker">("gallery");
+  const [sidebarView, setSidebarView] = useState<"none" | "chat" | "participants">("none");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [sessionDuration, setSessionDuration] = useState(0);
+
+  // Chat state
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const chatEndRef = useRef<HTMLDivElement>(null);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [showMathBar, setShowMathBar] = useState(false);
   const [typingUsers, setTypingUsers] = useState<Set<string>>(new Set());
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  const handleTyping = useCallback(() => {
-    if (typingTimeoutRef.current) return;
-
-    if (room && localParticipant) {
-      const data = new TextEncoder().encode(JSON.stringify({ type: 'typing', identity: localParticipant.identity }));
-      room.localParticipant.publishData(data, { reliable: false });
-
-      typingTimeoutRef.current = setTimeout(() => {
-        typingTimeoutRef.current = null;
-      }, 2000);
-    }
-  }, [room, localParticipant]);
-
-  // Zoom-like Controls State
-  const [isRecording, setIsRecording] = useState(false);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const recordedChunksRef = useRef<Blob[]>([]);
-
-  // Speech detection for local participant
-  const [isSpeaking, setIsSpeaking] = useState(false);
-
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+  const sidebarViewRef = useRef(sidebarView);
   useEffect(() => {
-    if (!localParticipant) return;
+    sidebarViewRef.current = sidebarView;
+    if (sidebarView === "chat") setUnreadCount(0);
+  }, [sidebarView]);
 
-    const onSpeakingChanged = (speaking: boolean) => {
-      setIsSpeaking(speaking);
-    };
+  // File sharing with WebRTC chunking
+  const [fileAttachments, setFileAttachments] = useState<FileAttachment[]>([]);
+  const [previewFile, setPreviewFile] = useState<FileAttachment | null>(null);
+  const fileChunksRef = useRef<
+    Map<string, { meta: Omit<FileAttachment, "url">; total: number; parts: string[] }>
+  >(new Map());
 
-    localParticipant.on(ParticipantEvent.IsSpeakingChanged, onSpeakingChanged);
+  // Security & Waiting Room
+  const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(DEFAULT_SECURITY);
+  const securityRef = useRef(securitySettings);
+  useEffect(() => {
+    securityRef.current = securitySettings;
+  }, [securitySettings]);
 
-    // Check initial state
-    setIsSpeaking(localParticipant.isSpeaking);
+  const [waitingParticipants, setWaitingParticipants] = useState<
+    Array<{ identity: string; name: string; joinedAt: number }>
+  >([]);
+  const [waitingStatus, setWaitingStatus] = useState<"inside" | "waiting" | "denied">("inside");
 
-    return () => {
-      localParticipant.off(ParticipantEvent.IsSpeakingChanged, onSpeakingChanged);
-    };
-  }, [localParticipant]);
-
-  const startLocalRecording = async () => {
-    try {
-      // 1. Capture Screen (Video + System Audio)
-      const screenStream = await navigator.mediaDevices.getDisplayMedia({
-        video: { mediaSource: "screen" } as any,
-        audio: true
-      });
-
-      // 2. Capture Microphone (User Voice)
-      const micStream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-        video: false
-      });
-
-      // 3. Combine streams
-      // Note: MediaRecorder in Chrome/Firefox typically mixes multiple audio tracks.
-      const combinedStream = new MediaStream([
-        ...screenStream.getVideoTracks(),
-        ...screenStream.getAudioTracks(),
-        ...micStream.getAudioTracks()
-      ]);
-
-      const mediaRecorder = new MediaRecorder(combinedStream);
-      mediaRecorderRef.current = mediaRecorder;
-      recordedChunksRef.current = [];
-
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          recordedChunksRef.current.push(event.data);
-        }
-      };
-
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.style.display = "none";
-        a.href = url;
-        a.download = `recording-${new Date().toISOString()}.webm`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-
-        setIsRecording(false);
-        toast.info("Recording saved to computer.");
-
-        // Ensure all tracks are fully stopped
-        combinedStream.getTracks().forEach(track => track.stop());
-        screenStream.getTracks().forEach(track => track.stop());
-        micStream.getTracks().forEach(track => track.stop());
-      };
-
-      mediaRecorder.start();
-      setIsRecording(true);
-      toast.success("Recording Started", { description: "Capturing screen and microphone..." });
-
-      // Stop recording if the user stops sharing via browser UI
-      screenStream.getVideoTracks()[0].onended = () => {
-        stopLocalRecording();
-      };
-
-    } catch (err) {
-      console.error("Error starting recording:", err);
-      toast.error("Could not start recording", { description: "Permission denied or not supported." });
-    }
-  };
-
-  const stopLocalRecording = () => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
-      mediaRecorderRef.current.stop();
-    }
-  };
-
-  const [securitySettings, setSecuritySettings] = useState({
-    lockMeeting: false,
-    enableWaitingRoom: false,
-    allowShareScreen: true,
-    allowChat: true,
-    allowRename: true,
-    allowUnmute: true,
-  });
-
-  // Enhanced Features State
+  // Interactions
   const [raisedHands, setRaisedHands] = useState<Set<string>>(new Set());
-  const [pinnedParticipants, setPinnedParticipants] = useState<Set<string>>(new Set());
-  const [spotlightedParticipant, setSpotlightedParticipant] = useState<string | null>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [spotlightId, setSpotlightId] = useState<string | null>(null);
+  const [floatingReactions, setFloatingReactions] = useState<FloatingReaction[]>([]);
+
+  // Overlays
   const [showWhiteboard, setShowWhiteboard] = useState(false);
   const [showPolls, setShowPolls] = useState(false);
   const [showBackgroundEffects, setShowBackgroundEffects] = useState(false);
-  const [waitingParticipants, setWaitingParticipants] = useState<Array<{ identity: string, name: string, joinedAt: number }>>([]);
-  const [fileAttachments, setFileAttachments] = useState<any[]>([]);
-  const [previewFile, setPreviewFile] = useState<any | null>(null);
-
-  // New enterprise features
   const [showBreakoutRooms, setShowBreakoutRooms] = useState(false);
   const [showAttendance, setShowAttendance] = useState(false);
   const [showLiveQuiz, setShowLiveQuiz] = useState(false);
   const [showTranscription, setShowTranscription] = useState(false);
-  const [showRecordings, setShowRecordings] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
-  const [showAnalytics, setShowAnalytics] = useState(false);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
-
-  // Phase 3 features
   const [showAIAssistant, setShowAIAssistant] = useState(false);
-  const [showReactions, setShowReactions] = useState(false);
-  const [showPiP, setShowPiP] = useState(false);
-  const [focusModeActive, setFocusModeActive] = useState(false);
-  const [showSessionReplay, setShowSessionReplay] = useState(false);
-  const [showSmartSpotlight, setShowSmartSpotlight] = useState(false);
   const [showWordCloud, setShowWordCloud] = useState(false);
-  const [sessionDuration, setSessionDuration] = useState(0);
-
-  // New Enhanced States
   const [showAudioSettings, setShowAudioSettings] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [showToolsSheet, setShowToolsSheet] = useState(false);
+  const [focusModeActive, setFocusModeActive] = useState(false);
 
-  // Mobile detection
+  // Local Recording
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const recordingStreamsRef = useRef<MediaStream[]>([]);
+
+  // Local speaking highlight
+  const [isSpeaking, setIsSpeaking] = useState(false);
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
+    if (!localParticipant) return;
+    const onSpeaking = (speaking: boolean) => setIsSpeaking(speaking);
+    localParticipant.on(ParticipantEvent.IsSpeakingChanged, onSpeaking);
+    setIsSpeaking(localParticipant.isSpeaking);
+    return () => {
+      localParticipant.off(ParticipantEvent.IsSpeakingChanged, onSpeaking);
     };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+  }, [localParticipant]);
+
+  // Mobile check
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
   }, []);
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen();
-      setIsFullscreen(false);
-    }
-  };
-
-  const handleLeave = useCallback(async () => {
-    await room.disconnect();
-    window.location.href = '/classrooms';
-  }, [room]);
-  const [reactions, setReactions] = useState<Map<string, any>>(new Map());
-
-
-  // Immersive Mobile Controls
-  const [controlsVisible, setControlsVisible] = useState(true);
-  const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  const showControls = useCallback(() => {
-    setControlsVisible(true);
-    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-    controlsTimeoutRef.current = setTimeout(() => {
-      // Only auto-hide if no modal/sidebar is open
-      if (sidebarView === 'none' && !showWhiteboard && !showPolls) {
-        setControlsVisible(false);
-      }
-    }, 4000);
-  }, [sidebarView, showWhiteboard, showPolls]);
-
-  useEffect(() => {
-    showControls();
-    if (window.innerWidth < 768) {
-      setViewMode('speaker');
-    }
-    const handleActivity = () => showControls();
-    window.addEventListener('mousemove', handleActivity);
-    window.addEventListener('touchstart', handleActivity);
-    window.addEventListener('click', handleActivity);
-    return () => {
-      window.removeEventListener('mousemove', handleActivity);
-      window.removeEventListener('touchstart', handleActivity);
-      window.removeEventListener('click', handleActivity);
-      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-    };
-  }, [showControls]);
-
-  // Keyboard Shortcuts Integration
-  useKeyboardShortcuts({
-    "ctrl+shift+b": () => setShowBreakoutRooms(true),
-    "ctrl+shift+q": () => setShowLiveQuiz(true),
-    "ctrl+shift+t": () => setShowTranscription(true),
-    "ctrl+shift+n": () => setShowNotes(true),
-    "ctrl+shift+a": () => setShowAnalytics(true),
-    "ctrl+shift+k": () => setShowKeyboardShortcuts(true),
-    "ctrl+shift+w": () => setShowWhiteboard(true),
-    "ctrl+shift+p": () => setSidebarView(sidebarView === 'participants' ? 'none' : 'participants'),
-    "ctrl+shift+c": () => setSidebarView(sidebarView === 'chat' ? 'none' : 'chat'),
-    "ctrl+shift+h": () => toggleRaiseHand(),
-    "ctrl+shift+f": () => setFocusModeActive(!focusModeActive),
-    "ctrl+shift+g": () => setViewMode(viewMode === 'gallery' ? 'speaker' : 'gallery'),
-    "esc": () => {
-      // Close any open overlays
-      setShowBreakoutRooms(false);
-      setShowAttendance(false);
-      setShowLiveQuiz(false);
-      setShowTranscription(false);
-      setShowRecordings(false);
-      setShowNotes(false);
-      setShowAnalytics(false);
-      setShowKeyboardShortcuts(false);
-      setShowAIAssistant(false);
-      setShowWordCloud(false);
-      setShowSessionReplay(false);
-      setShowWhiteboard(false);
-      setShowPolls(false);
-      setShowBackgroundEffects(false);
-    },
-  });
-
-  // Track session duration
+  // Session & recording timers
   useEffect(() => {
     const interval = setInterval(() => {
-      setSessionDuration(prev => prev + 1);
+      setSessionDuration((prev) => prev + 1);
+      if (isRecording) setRecordingSeconds((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
+  }, [isRecording]);
+
+  // Track fullscreen changes
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
-
-  const handleVideoTap = (e: React.MouseEvent | React.TouchEvent) => {
-    // Don't toggle if clicking a button or interactive element
-    if ((e.target as HTMLElement).closest('button, input, .interactive')) return;
-    setControlsVisible(prev => !prev);
-    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-  };
-
-  const sendChat = useCallback((message: string) => {
-    if (room && localParticipant) {
-      const chatPacket = JSON.stringify({ type: 'chat', message, timestamp: Date.now() });
-      const encoder = new TextEncoder();
-      const data = encoder.encode(chatPacket);
-      room.localParticipant.publishData(data, { reliable: true });
-
-      // Add to local chat immediately
-      setChatMessages((prev) => [...prev, { timestamp: Date.now(), sender: localParticipant, message }]);
-      setChatInput("");
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => null);
+    } else {
+      document.exitFullscreen?.().catch(() => null);
     }
-  }, [room, localParticipant]);
+  }, []);
 
-  // Enhanced Control Actions
+  const sendData = useCallback(
+    (payload: Record<string, unknown>, reliable = true) => {
+      try {
+        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        room.localParticipant.publishData(bytes, { reliable });
+      } catch (e) {
+        console.error("Data publish error:", e);
+      }
+    },
+    [room]
+  );
+
+  // Add a floating reaction animation on the live stage
+  const spawnReaction = useCallback((emoji: string, senderName: string) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const leftPercent = 12 + Math.random() * 76;
+    setFloatingReactions((prev) => [...prev.slice(-14), { id, emoji, senderName, leftPercent }]);
+    setTimeout(() => {
+      setFloatingReactions((prev) => prev.filter((r) => r.id !== id));
+    }, 2600);
+  }, []);
+
+  // Update & broadcast security settings (Teacher)
+  const updateSecurity = useCallback(
+    (patch: Partial<SecuritySettings>) => {
+      setSecuritySettings((prev) => {
+        const next = { ...prev, ...patch };
+        sendData({ type: "security-settings", settings: next });
+        return next;
+      });
+    },
+    [sendData]
+  );
+
+  // Copy invite link
+  const copyInviteLink = useCallback(async () => {
+    const url = `${window.location.origin}/classrooms/${roomName}/live`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Lien du cours en direct copié !");
+    } catch {
+      toast.error("Impossible de copier le lien.");
+    }
+  }, [roomName]);
+
+  // Toggle Microphone with security check
+  const handleToggleMic = useCallback(async () => {
+    if (!isMicrophoneEnabled && !isTeacher && !securitySettings.allowUnmute) {
+      toast.warning("L'enseignant a verrouillé la réactivation des micros.");
+      return;
+    }
+    try {
+      await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
+    } catch {
+      toast.error("Impossible de modifier le microphone.");
+    }
+  }, [localParticipant, isMicrophoneEnabled, isTeacher, securitySettings.allowUnmute]);
+
+  const handleToggleCamera = useCallback(async () => {
+    try {
+      await localParticipant.setCameraEnabled(!isCameraEnabled);
+    } catch {
+      toast.error("Impossible de modifier la caméra.");
+    }
+  }, [localParticipant, isCameraEnabled]);
+
+  const handleToggleScreenShare = useCallback(async () => {
+    if (!isScreenShareEnabled && !isTeacher && !securitySettings.allowShareScreen) {
+      toast.warning("Le partage d'écran est réservé à l'enseignant.");
+      return;
+    }
+    try {
+      await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
+    } catch {
+      toast.error("Partage d'écran annulé ou permission refusée.");
+    }
+  }, [localParticipant, isScreenShareEnabled, isTeacher, securitySettings.allowShareScreen]);
+
+  // Raise Hand
   const toggleRaiseHand = useCallback(() => {
     const isRaised = raisedHands.has(localParticipant.identity);
-    const encoder = new TextEncoder();
-    const data = encoder.encode(JSON.stringify({
-      type: 'raise-hand',
+    sendData({
+      type: "raise-hand",
       identity: localParticipant.identity,
-      raised: !isRaised
-    }));
-    room.localParticipant.publishData(data, { reliable: true });
-
-    setRaisedHands(prev => {
+      name: localParticipant.name || userName,
+      raised: !isRaised,
+    });
+    setRaisedHands((prev) => {
       const next = new Set(prev);
-      if (isRaised) {
-        next.delete(localParticipant.identity);
-      } else {
-        next.add(localParticipant.identity);
-      }
+      if (isRaised) next.delete(localParticipant.identity);
+      else next.add(localParticipant.identity);
       return next;
     });
-  }, [room, localParticipant, raisedHands]);
+  }, [raisedHands, localParticipant, userName, sendData]);
 
-  const muteParticipant = useCallback((identity: string) => {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(JSON.stringify({
-      type: 'mute-request',
-      targetIdentity: identity
-    }));
-    room.localParticipant.publishData(data, { reliable: true });
-    toast.success("Mute request sent");
-  }, [room]);
+  // Teacher Host Controls (Server-enforced + Data channel fallback!)
+  const muteParticipant = useCallback(
+    async (identity: string) => {
+      sendData({ type: "mute-request", targetIdentity: identity });
+      try {
+        await muteParticipantServer(roomName, identity);
+      } catch {
+        // Fallback already sent via data channel
+      }
+      toast.success("Micro du participant coupé.");
+    },
+    [roomName, sendData]
+  );
 
-  const removeParticipant = useCallback((identity: string) => {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(JSON.stringify({
-      type: 'remove-request',
-      targetIdentity: identity
-    }));
-    room.localParticipant.publishData(data, { reliable: true });
-    toast.success("Participant removed");
-  }, [room]);
+  const lowerParticipantHand = useCallback(
+    (identity: string) => {
+      sendData({ type: "raise-hand", identity, raised: false });
+      setRaisedHands((prev) => {
+        const next = new Set(prev);
+        next.delete(identity);
+        return next;
+      });
+    },
+    [sendData]
+  );
 
-  const spotlightParticipant = useCallback((identity: string | null) => {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(JSON.stringify({
-      type: 'spotlight',
-      identity
-    }));
-    room.localParticipant.publishData(data, { reliable: true });
-    setSpotlightedParticipant(identity);
-  }, [room]);
+  const removeParticipant = useCallback(
+    async (identity: string) => {
+      sendData({ type: "remove-request", targetIdentity: identity });
+      try {
+        await removeParticipantServer(roomName, identity);
+      } catch {
+        // Fallback already sent
+      }
+      toast.success("Participant exclu du cours.");
+    },
+    [roomName, sendData]
+  );
+
+  const spotlightParticipant = useCallback(
+    (identity: string | null) => {
+      sendData({ type: "spotlight", identity });
+      setSpotlightId(identity);
+    },
+    [sendData]
+  );
 
   const muteAll = useCallback(() => {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(JSON.stringify({
-      type: 'mute-all'
-    }));
-    room.localParticipant.publishData(data, { reliable: true });
-    toast.success("Muted all participants");
-  }, [room]);
+    sendData({ type: "mute-all" });
+    toast.success("Tous les micros des élèves ont été coupés.");
+  }, [sendData]);
 
-  const pinParticipant = useCallback((identity: string) => {
-    setPinnedParticipants(prev => {
-      const next = new Set(prev);
-      if (next.has(identity)) {
-        next.delete(identity);
-      } else {
-        next.add(identity);
-      }
-      return next;
-    });
-  }, []);
+  // Waiting room handlers
+  const admitParticipant = useCallback(
+    (identity: string) => {
+      sendData({ type: "waiting-decision", targetIdentity: identity, decision: "admit" });
+      setWaitingParticipants((prev) => prev.filter((p) => p.identity !== identity));
+    },
+    [sendData]
+  );
 
-  const handleFileSelect = useCallback((file: any) => {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(JSON.stringify({
-      type: 'file-share',
-      file
-    }));
-    room.localParticipant.publishData(data, { reliable: true });
-    setFileAttachments(prev => [...prev, file]);
-  }, [room]);
-
-  const admitParticipant = useCallback((identity: string) => {
-    // In production, this would send a server request
-    setWaitingParticipants(prev => prev.filter(p => p.identity !== identity));
-  }, []);
-
-  const denyParticipant = useCallback((identity: string) => {
-    setWaitingParticipants(prev => prev.filter(p => p.identity !== identity));
-  }, []);
+  const denyParticipant = useCallback(
+    (identity: string) => {
+      sendData({ type: "waiting-decision", targetIdentity: identity, decision: "deny" });
+      setWaitingParticipants((prev) => prev.filter((p) => p.identity !== identity));
+    },
+    [sendData]
+  );
 
   const admitAll = useCallback(() => {
+    waitingParticipants.forEach((p) => {
+      sendData({ type: "waiting-decision", targetIdentity: p.identity, decision: "admit" });
+    });
     setWaitingParticipants([]);
+  }, [waitingParticipants, sendData]);
+
+  // Chat
+  const handleTyping = useCallback(() => {
+    if (typingTimeoutRef.current) return;
+    sendData({ type: "typing", name: localParticipant.name || userName }, false);
+    typingTimeoutRef.current = setTimeout(() => {
+      typingTimeoutRef.current = null;
+    }, 1800);
+  }, [sendData, localParticipant.name, userName]);
+
+  const sendChat = useCallback(
+    (message: string) => {
+      const trimmed = message.trim();
+      if (!trimmed) return;
+      if (!isTeacher && !securitySettings.allowChat) {
+        toast.warning("La discussion est momentanément désactivée par l'enseignant.");
+        return;
+      }
+      const msg: ChatMessage = {
+        id: `${localParticipant.identity}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        timestamp: Date.now(),
+        senderIdentity: localParticipant.identity,
+        senderName: localParticipant.name || userName,
+        message: trimmed,
+      };
+      sendData({ type: "chat", ...msg });
+      setChatMessages((prev) => [...prev, msg]);
+      setChatInput("");
+    },
+    [isTeacher, securitySettings.allowChat, localParticipant, userName, sendData]
+  );
+
+  const exportChatTranscript = useCallback(() => {
+    if (chatMessages.length === 0) {
+      toast.info("Aucun message à exporter.");
+      return;
+    }
+    const content = chatMessages
+      .map(
+        (m) =>
+          `[${new Date(m.timestamp).toLocaleTimeString("fr-FR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}] ${m.senderName}: ${m.message}`
+      )
+      .join("\n");
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `chat-cours-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Discussion exportée (.txt)");
+  }, [chatMessages]);
+
+  // Chunked Peer-to-Peer File Share over LiveKit data channel
+  const handleFileSelect = useCallback(
+    async (file: FileAttachment) => {
+      const total = Math.ceil(file.url.length / FILE_CHUNK_SIZE);
+      const { url, ...meta } = file;
+      for (let i = 0; i < total; i++) {
+        const chunk = url.slice(i * FILE_CHUNK_SIZE, (i + 1) * FILE_CHUNK_SIZE);
+        sendData({
+          type: "file-chunk",
+          meta,
+          index: i,
+          total,
+          chunk,
+        });
+        if (i < total - 1 && i % 4 === 3) {
+          await new Promise((r) => setTimeout(r, 12));
+        }
+      }
+      setFileAttachments((prev) => [...prev, file]);
+    },
+    [sendData]
+  );
+
+  // Local Recording
+  const stopLocalRecording = useCallback(() => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
   }, []);
 
-  useEffect(() => {
-    if (!room) return;
-
-    const onDataReceived = (
-      payload: Uint8Array,
-      participant?: RemoteParticipant,
-      kind?: DataPacket_Kind,
-      topic?: string
-    ) => {
-      const decoder = new TextDecoder();
-      const message = decoder.decode(payload);
+  const startLocalRecording = useCallback(async () => {
+    try {
+      const screenStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: true,
+      });
+      let micStream: MediaStream | null = null;
       try {
-        const parsed = JSON.parse(message);
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      } catch {
+        // Record screen even if mic unavailable
+      }
 
-        // Handle chat messages
-        if (parsed.type === 'chat') {
-          setChatMessages((prev) => [...prev, { timestamp: parsed.timestamp, sender: participant, message: parsed.message }]);
-        }
+      const tracks = [
+        ...screenStream.getVideoTracks(),
+        ...screenStream.getAudioTracks(),
+        ...(micStream ? micStream.getAudioTracks() : []),
+      ];
+      const combined = new MediaStream(tracks);
+      recordingStreamsRef.current = micStream ? [screenStream, micStream, combined] : [screenStream, combined];
 
-        // Handle raise hand
-        if (parsed.type === 'raise-hand') {
-          setRaisedHands(prev => {
-            const next = new Set(prev);
-            if (parsed.raised) {
-              next.add(parsed.identity);
-              if (isTeacher) {
-                toast.info(`${parsed.identity} raised their hand`, { duration: 3000 });
-              }
-            } else {
-              next.delete(parsed.identity);
+      const recorder = new MediaRecorder(combined);
+      mediaRecorderRef.current = recorder;
+      recordedChunksRef.current = [];
+      setRecordingSeconds(0);
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) recordedChunksRef.current.push(ev.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `cours-nagchi-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.webm`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        recordingStreamsRef.current.forEach((s) => s.getTracks().forEach((t) => t.stop()));
+        recordingStreamsRef.current = [];
+        setIsRecording(false);
+        setRecordingSeconds(0);
+        toast.success("Enregistrement sauvegardé sur votre ordinateur.");
+      };
+
+      screenStream.getVideoTracks()[0].onended = () => stopLocalRecording();
+      recorder.start();
+      setIsRecording(true);
+      toast.success("Enregistrement local démarré.");
+    } catch {
+      toast.error("Enregistrement annulé ou permission refusée.");
+    }
+  }, [stopLocalRecording]);
+
+  // Leave / End Meeting
+  const handleLeave = useCallback(async () => {
+    stopLocalRecording();
+    await room.disconnect();
+    window.location.href = `/classrooms/${roomName}`;
+  }, [room, roomName, stopLocalRecording]);
+
+  const handleEndForAll = useCallback(async () => {
+    stopLocalRecording();
+    sendData({ type: "end-meeting" });
+    try {
+      await endLiveRoomServer(roomName);
+    } catch {
+      // Fallback already broadcast
+    }
+    await room.disconnect();
+    window.location.href = `/classrooms/${roomName}`;
+  }, [room, roomName, sendData, stopLocalRecording]);
+
+  // Sync security settings when a new participant connects (Teacher side)
+  useEffect(() => {
+    if (!isTeacher) return;
+    const onConnected = () => {
+      sendData({ type: "security-settings", settings: securityRef.current });
+    };
+    room.on(RoomEvent.ParticipantConnected, onConnected);
+    return () => {
+      room.off(RoomEvent.ParticipantConnected, onConnected);
+    };
+  }, [room, isTeacher, sendData]);
+
+  // Ask teacher for security/waiting-room status on join (Student side)
+  useEffect(() => {
+    if (isTeacher || connectionState !== ConnectionState.Connected) return;
+    sendData({
+      type: "join-handshake",
+      identity: localParticipant.identity,
+      name: localParticipant.name || userName,
+    });
+  }, [isTeacher, connectionState, localParticipant.identity, localParticipant.name, userName, sendData]);
+
+  // Unified Data Channel Handler
+  useEffect(() => {
+    const onDataReceived = (payload: Uint8Array, participant?: RemoteParticipant) => {
+      try {
+        const parsed = JSON.parse(new TextDecoder().decode(payload));
+        if (typeof parsed?.type !== "string") return;
+
+        switch (parsed.type) {
+          case "chat": {
+            const incoming: ChatMessage = {
+              id: parsed.id || `${Date.now()}-${Math.random()}`,
+              timestamp: parsed.timestamp || Date.now(),
+              senderIdentity: parsed.senderIdentity || participant?.identity || "unknown",
+              senderName: parsed.senderName || participant?.name || "Participant",
+              message: String(parsed.message || ""),
+            };
+            setChatMessages((prev) =>
+              prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
+            );
+            if (sidebarViewRef.current !== "chat") {
+              setUnreadCount((c) => c + 1);
             }
-            return next;
-          });
-        }
-
-        // Handle mute request (from teacher)
-        if (parsed.type === 'mute-request' && parsed.targetIdentity === localParticipant.identity) {
-          localParticipant.setMicrophoneEnabled(false);
-          toast.info("You have been muted by the host");
-        }
-
-        // Handle mute all
-        if (parsed.type === 'mute-all' && !isTeacher) {
-          localParticipant.setMicrophoneEnabled(false);
-          toast.info("Host muted all participants");
-        }
-
-        // Handle remove request
-        if (parsed.type === 'remove-request' && parsed.targetIdentity === localParticipant.identity) {
-          toast.error("You have been removed from the meeting");
-          setTimeout(() => room.disconnect(), 1000);
-        }
-
-        // Handle spotlight
-        if (parsed.type === 'spotlight') {
-          setSpotlightedParticipant(parsed.identity);
-          if (parsed.identity) {
-            toast.info(`${parsed.identity} is now spotlighted`);
+            break;
           }
-        }
-
-        // Handle file share
-        if (parsed.type === 'file-share') {
-          setFileAttachments(prev => [...prev, parsed.file]);
-          toast.success(`${participant?.name || 'Someone'} shared a file`);
-        }
-
-        // Handle typing
-        if (parsed.type === 'typing' && participant) {
-          setTypingUsers(prev => {
-            const next = new Set(prev);
-            next.add(participant.name || participant.identity);
-            return next;
-          });
-
-          // Clear typing status after 3 seconds
-          setTimeout(() => {
-            setTypingUsers(prev => {
+          case "typing": {
+            const name = parsed.name || participant?.name || "Quelqu'un";
+            setTypingUsers((prev) => new Set(prev).add(name));
+            setTimeout(() => {
+              setTypingUsers((prev) => {
+                const next = new Set(prev);
+                next.delete(name);
+                return next;
+              });
+            }, 2600);
+            break;
+          }
+          case "raise-hand": {
+            const targetId = parsed.identity || participant?.identity;
+            if (!targetId) break;
+            setRaisedHands((prev) => {
               const next = new Set(prev);
-              next.delete(participant.name || participant.identity);
+              if (parsed.raised) {
+                next.add(targetId);
+                if (isTeacher && targetId !== localParticipant.identity) {
+                  toast.info(`✋ ${parsed.name || participant?.name || "Un élève"} lève la main !`);
+                }
+              } else {
+                next.delete(targetId);
+              }
               return next;
             });
-          }, 3000);
+            break;
+          }
+          case "reaction": {
+            if (parsed.emoji) {
+              spawnReaction(
+                String(parsed.emoji),
+                parsed.senderName || participant?.name || "Participant"
+              );
+            }
+            break;
+          }
+          case "mute-request": {
+            if (parsed.targetIdentity === localParticipant.identity) {
+              localParticipant.setMicrophoneEnabled(false).catch(() => null);
+              toast.info("L'enseignant a coupé votre microphone.");
+            }
+            break;
+          }
+          case "mute-all": {
+            if (!isTeacher) {
+              localParticipant.setMicrophoneEnabled(false).catch(() => null);
+              toast.info("L'enseignant a coupé tous les microphones.");
+            }
+            break;
+          }
+          case "remove-request": {
+            if (parsed.targetIdentity === localParticipant.identity) {
+              toast.error("Vous avez été exclu du cours.");
+              setTimeout(() => room.disconnect(), 800);
+            }
+            break;
+          }
+          case "end-meeting": {
+            toast.info("L'enseignant a terminé la session.");
+            setTimeout(() => room.disconnect(), 600);
+            break;
+          }
+          case "spotlight": {
+            setSpotlightId(parsed.identity ?? null);
+            break;
+          }
+          case "security-settings": {
+            if (parsed.settings && !isTeacher) {
+              setSecuritySettings(parsed.settings);
+            }
+            break;
+          }
+          case "join-handshake": {
+            if (isTeacher && parsed.identity) {
+              sendData({ type: "security-settings", settings: securityRef.current });
+              if (securityRef.current.enableWaitingRoom) {
+                setWaitingParticipants((prev) =>
+                  prev.some((w) => w.identity === parsed.identity)
+                    ? prev
+                    : [...prev, { identity: parsed.identity, name: parsed.name || "Élève", joinedAt: Date.now() }]
+                );
+                sendData({
+                  type: "waiting-decision",
+                  targetIdentity: parsed.identity,
+                  decision: "wait",
+                });
+              }
+            }
+            break;
+          }
+          case "waiting-decision": {
+            if (!isTeacher && parsed.targetIdentity === localParticipant.identity) {
+              if (parsed.decision === "wait") {
+                setWaitingStatus("waiting");
+                localParticipant.setMicrophoneEnabled(false).catch(() => null);
+                localParticipant.setCameraEnabled(false).catch(() => null);
+              } else if (parsed.decision === "admit") {
+                setWaitingStatus("inside");
+                toast.success("Vous êtes entré dans le cours !");
+              } else if (parsed.decision === "deny") {
+                setWaitingStatus("denied");
+              }
+            }
+            break;
+          }
+          case "file-chunk": {
+            const { meta, index, total, chunk } = parsed;
+            if (!meta?.id || typeof index !== "number" || typeof total !== "number" || typeof chunk !== "string") {
+              break;
+            }
+            let entry = fileChunksRef.current.get(meta.id);
+            if (!entry) {
+              entry = { meta, total, parts: new Array(total).fill("") };
+              fileChunksRef.current.set(meta.id, entry);
+            }
+            entry.parts[index] = chunk;
+            if (entry.parts.every((p) => p.length > 0)) {
+              const complete: FileAttachment = { ...entry.meta, url: entry.parts.join("") };
+              fileChunksRef.current.delete(meta.id);
+              setFileAttachments((prev) =>
+                prev.some((f) => f.id === complete.id) ? prev : [...prev, complete]
+              );
+              toast.success(`${complete.uploadedBy} a partagé « ${complete.name} »`);
+            }
+            break;
+          }
         }
-
-      } catch (e) {
-        console.error("Failed to parse data message:", e);
+      } catch {
+        // Ignore unrelated data packets from other overlays (whiteboard/polls/quiz)
       }
     };
 
     room.on(RoomEvent.DataReceived, onDataReceived);
-
     return () => {
       room.off(RoomEvent.DataReceived, onDataReceived);
     };
-  }, [room, localParticipant, isTeacher]);
+  }, [room, localParticipant, isTeacher, sendData, spawnReaction]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, sidebarView]);
 
-  // If not connected yet, show loading
-  if (connectionState !== ConnectionState.Connected) {
+  const closeAllOverlays = useCallback(() => {
+    setShowWhiteboard(false);
+    setShowPolls(false);
+    setShowBackgroundEffects(false);
+    setShowBreakoutRooms(false);
+    setShowAttendance(false);
+    setShowLiveQuiz(false);
+    setShowTranscription(false);
+    setShowNotes(false);
+    setShowKeyboardShortcuts(false);
+    setShowAIAssistant(false);
+    setShowWordCloud(false);
+    setShowAudioSettings(false);
+    setShowToolsSheet(false);
+  }, []);
+
+  // Keyboard shortcuts
+  const shortcutHandlers = useMemo(
+    () => ({
+      "ctrl+d": () => void handleToggleMic(),
+      "ctrl+e": () => void handleToggleCamera(),
+      "ctrl+shift+w": () => setShowWhiteboard((v) => !v),
+      "ctrl+shift+h": () => toggleRaiseHand(),
+      "ctrl+shift+c": () => setSidebarView((v) => (v === "chat" ? "none" : "chat")),
+      "ctrl+shift+p": () => setSidebarView((v) => (v === "participants" ? "none" : "participants")),
+      "ctrl+shift+g": () => setViewMode((v) => (v === "gallery" ? "speaker" : "gallery")),
+      "ctrl+shift+k": () => setShowKeyboardShortcuts((v) => !v),
+      "ctrl+shift+n": () => setShowNotes((v) => !v),
+      "ctrl+shift+t": () => setShowTranscription((v) => !v),
+      "ctrl+shift+q": () => setShowLiveQuiz((v) => !v),
+      "ctrl+shift+b": () => setShowBreakoutRooms((v) => !v),
+      esc: closeAllOverlays,
+    }),
+    [handleToggleMic, handleToggleCamera, toggleRaiseHand, closeAllOverlays]
+  );
+  useKeyboardShortcuts(shortcutHandlers);
+
+  // Connecting state
+  if (connectionState === ConnectionState.Connecting) {
     return (
-      <div className="flex h-full w-full justify-center items-center bg-[#1a1a1a]">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-          <p className="text-zinc-400">Entering meeting...</p>
-        </div>
+      <div className="flex h-full w-full flex-col justify-center items-center bg-zinc-950 gap-3">
+        <Loader2 className="h-9 w-9 animate-spin text-indigo-500" />
+        <p className="text-sm text-zinc-300 font-medium">Connexion à la salle en direct...</p>
       </div>
     );
   }
 
-  const toggleSidebar = (view: 'chat' | 'participants') => {
-    setSidebarView(current => current === view ? 'none' : view);
-  };
+  // Waiting room gate for students when host enabled waiting room
+  if (!isTeacher && waitingStatus !== "inside") {
+    return (
+      <WaitingRoomScreen
+        userName={userName}
+        denied={waitingStatus === "denied"}
+        onLeave={handleLeave}
+      />
+    );
+  }
+
+  const isMyHandRaised = raisedHands.has(localParticipant.identity);
+  const toggleSidebar = (view: "chat" | "participants") =>
+    setSidebarView((curr) => (curr === view ? "none" : view));
+
+  const toolsItems = [
+    { label: "Tableau blanc LaTeX", icon: Sigma, color: "text-indigo-400", onClick: () => setShowWhiteboard(true) },
+    { label: "Sondages rapides", icon: MessageSquarePlus, color: "text-purple-400", onClick: () => setShowPolls(true) },
+    { label: "Quiz en direct", icon: Sparkles, color: "text-rose-400", onClick: () => setShowLiveQuiz(true) },
+    { label: "Nuage de mots", icon: Cloud, color: "text-cyan-400", onClick: () => setShowWordCloud(true) },
+    { label: "Sous-groupes (Ateliers)", icon: Layers, color: "text-emerald-400", onClick: () => setShowBreakoutRooms(true) },
+    { label: "Notes collaboratives", icon: FileText, color: "text-blue-400", onClick: () => setShowNotes(true) },
+    { label: "Transcription en direct", icon: Captions, color: "text-amber-400", onClick: () => setShowTranscription(true) },
+    { label: "Synthèse de session", icon: Radio, color: "text-pink-400", onClick: () => setShowAIAssistant(true) },
+    { label: "Feuille de présence", icon: ClipboardList, color: "text-teal-400", onClick: () => setShowAttendance(true), teacherOnly: true },
+    { label: "Effets d'arrière-plan", icon: Palette, color: "text-violet-400", onClick: () => setShowBackgroundEffects(true) },
+    { label: focusModeActive ? "Quitter mode Focus" : "Mode Focus", icon: EyeOff, color: "text-zinc-300", onClick: () => setFocusModeActive((f) => !f) },
+    { label: "Paramètres audio", icon: Settings2, color: "text-zinc-300", onClick: () => setShowAudioSettings(true) },
+    { label: "Raccourcis clavier", icon: Keyboard, color: "text-zinc-300", onClick: () => setShowKeyboardShortcuts(true) },
+  ].filter((t) => !t.teacherOnly || isTeacher);
+
+  const localCameraTrack =
+    localParticipant.getTrackPublication(Track.Source.Camera)?.track?.mediaStreamTrack || null;
 
   return (
-    <div className="flex flex-col h-full w-full bg-black text-white relative overflow-hidden font-sans">
-
-      {/* Whiteboard Overlay */}
-      {showWhiteboard && (
-        <Whiteboard
-          room={room}
-          isTeacher={isTeacher}
-          onClose={() => setShowWhiteboard(false)}
-        />
+    <div className="flex flex-col h-full w-full bg-zinc-950 text-white relative overflow-hidden">
+      {/* Reconnecting Banner */}
+      {connectionState === ConnectionState.Reconnecting && (
+        <div className="absolute top-14 left-1/2 -translate-x-1/2 z-[65] bg-amber-500 text-black text-xs font-bold px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          Reconnexion en cours...
+        </div>
       )}
 
-      {/* Polls Overlay */}
-      {showPolls && (
-        <Polls
-          room={room}
-          isTeacher={isTeacher}
-          participants={participants}
-          onClose={() => setShowPolls(false)}
-        />
-      )}
-
-      {/* Background Effects Overlay */}
+      {/* Overlays */}
+      {showWhiteboard && <Whiteboard room={room} isTeacher={isTeacher} onClose={() => setShowWhiteboard(false)} />}
+      {showPolls && <Polls room={room} isTeacher={isTeacher} participants={participants} onClose={() => setShowPolls(false)} />}
       {showBackgroundEffects && (
-        <BackgroundEffects
-          videoTrack={localParticipant.videoTrackPublications.values().next().value?.track?.mediaStreamTrack || null}
-          onClose={() => setShowBackgroundEffects(false)}
-        />
+        <BackgroundEffects videoTrack={localCameraTrack} onClose={() => setShowBackgroundEffects(false)} />
       )}
-
-      {/* File Preview Modal */}
-      {previewFile && (
-        <FilePreviewModal
-          attachment={previewFile}
-          onClose={() => setPreviewFile(null)}
-        />
-      )}
-
-      {/* Breakout Rooms Overlay */}
+      {previewFile && <FilePreviewModal attachment={previewFile} onClose={() => setPreviewFile(null)} />}
       {showBreakoutRooms && (
-        <BreakoutRooms
-          room={room}
-          isTeacher={isTeacher}
-          participants={participants}
-          onClose={() => setShowBreakoutRooms(false)}
-        />
+        <BreakoutRooms room={room} isTeacher={isTeacher} participants={participants} onClose={() => setShowBreakoutRooms(false)} />
       )}
-
-      {/* Attendance Tracker Overlay */}
       {showAttendance && (
-        <AttendanceTracker
-          room={room}
-          isTeacher={isTeacher}
-          participants={participants}
-          onClose={() => setShowAttendance(false)}
-        />
+        <AttendanceTracker room={room} isTeacher={isTeacher} participants={participants} onClose={() => setShowAttendance(false)} />
       )}
-
-      {/* Live Quiz Overlay */}
       {showLiveQuiz && (
-        <LiveQuiz
-          room={room}
-          isTeacher={isTeacher}
-          participants={participants}
-          onClose={() => setShowLiveQuiz(false)}
-        />
+        <LiveQuiz room={room} isTeacher={isTeacher} participants={participants} onClose={() => setShowLiveQuiz(false)} />
       )}
-
-      {/* Live Transcription Overlay */}
       {showTranscription && (
-        <LiveTranscription
-          room={room}
-          isTeacher={isTeacher}
-          onClose={() => setShowTranscription(false)}
-        />
+        <LiveTranscription room={room} isTeacher={isTeacher} onClose={() => setShowTranscription(false)} />
       )}
-
-      {/* Recording Manager Overlay */}
-      {showRecordings && (
-        <RecordingManager
-          classroomId={room.name}
-          onClose={() => setShowRecordings(false)}
-        />
-      )}
-
-      {/* Collaborative Notes Overlay */}
-      {showNotes && (
-        <CollaborativeNotes
-          room={room}
-          participants={participants}
-          onClose={() => setShowNotes(false)}
-        />
-      )}
-
-      {/* Analytics Dashboard Overlay */}
-      {showAnalytics && (
-        <AnalyticsDashboard
-          classroomId={room.name}
-          onClose={() => setShowAnalytics(false)}
-        />
-      )}
-
-      {/* Keyboard Shortcuts Overlay */}
-      {showKeyboardShortcuts && (
-        <KeyboardShortcuts onClose={() => setShowKeyboardShortcuts(false)} />
-      )}
-
-      {/* Phase 3 - AI Assistant Overlay */}
+      {showNotes && <CollaborativeNotes room={room} participants={participants} onClose={() => setShowNotes(false)} />}
+      {showKeyboardShortcuts && <KeyboardShortcuts onClose={() => setShowKeyboardShortcuts(false)} />}
       {showAIAssistant && (
         <AIAssistant
           room={room}
           participants={participants}
           sessionDuration={sessionDuration}
+          chatMessages={chatMessages}
+          raisedHandsCount={raisedHands.size}
           onClose={() => setShowAIAssistant(false)}
         />
       )}
-
-      {/* Phase 3 - Word Cloud Poll Overlay */}
       {showWordCloud && (
         <WordCloudPoll
           room={room}
-          question="Quel est le mot clé de cette session?"
+          question="Quel est le concept clé à retenir ?"
           isTeacher={isTeacher}
           onClose={() => setShowWordCloud(false)}
         />
       )}
+      {showAudioSettings && <AudioSettings room={room} onClose={() => setShowAudioSettings(false)} />}
 
-      {/* Phase 3 - Session Replay Overlay */}
-      {showSessionReplay && (
-        <SessionReplay
-          sessionId={room.name}
-          duration={sessionDuration}
-          events={[]}
-          highlights={[]}
-          onClose={() => setShowSessionReplay(false)}
-        />
+      {/* Mobile / All Tools Sheet Modal */}
+      {showToolsSheet && (
+        <div
+          className="fixed inset-0 z-[75] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"
+          onClick={() => setShowToolsSheet(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-3xl p-5 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-base text-white">Outils de la classe</h3>
+              <Button variant="ghost" size="icon" onClick={() => setShowToolsSheet(false)} className="h-8 w-8">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {toolsItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      setShowToolsSheet(false);
+                      item.onClick();
+                    }}
+                    className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 transition-all text-center"
+                  >
+                    <Icon className={cn("h-5 w-5", item.color)} />
+                    <span className="text-[11px] font-medium text-zinc-200 leading-tight">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* Phase 3 - Focus Mode */}
+      {/* Focus Mode */}
       <FocusMode
         isActive={focusModeActive}
-        onToggle={() => setFocusModeActive(!focusModeActive)}
+        onToggle={() => setFocusModeActive((f) => !f)}
         onHideParticipants={(hide) => {
-          if (hide) setSidebarView('none');
+          if (hide) setSidebarView("none");
         }}
         onHideChat={(hide) => {
-          if (hide) setSidebarView('none');
+          if (hide) setSidebarView("none");
         }}
-        onMuteNotifications={(mute) => {
-          // Handle notification muting
-        }}
+        onMuteNotifications={() => null}
       />
 
-      {/* Waiting Room (for teachers) */}
+      {/* Teacher Waiting Room Floating Queue */}
       {isTeacher && waitingParticipants.length > 0 && (
         <WaitingRoom
           room={room}
@@ -1106,400 +1571,484 @@ function ZoomLikeConference({ isTeacher }: { isTeacher: boolean }) {
         />
       )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex overflow-hidden relative" onClick={handleVideoTap}>
-        {/* Video Grid Area */}
-        <div className="flex-1 relative bg-black flex items-center justify-center p-1" onTouchEnd={(e) => {
-          if (e.target === e.currentTarget) handleVideoTap(e);
-        }}>
-          {/* Top Bar (Auto-hides or subtle) */}
-          <div className={cn(
-            "absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-4 h-14 sm:h-16 transition-all duration-300 ease-in-out bg-gradient-to-b from-black/90 via-black/50 to-transparent pointer-events-auto gap-2",
-            controlsVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
-          )}>
-            <div className="flex items-center gap-3 text-xs text-zinc-300">
-              <div className="flex items-center gap-2.5">
-                <MathSophosIcon size={26} />
-                <span className="font-extrabold text-sm text-white tracking-tight hidden sm:inline">NAGCHI MATH ACADEMY Direct</span>
-                <Badge className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold px-2 py-0.5 shadow-xs uppercase tracking-wider">
-                  ● DIRECT HD
+      {/* Stage + Sidebar */}
+      <div className="flex-1 flex overflow-hidden relative min-h-0">
+        <div className="flex-1 relative bg-zinc-950 overflow-hidden">
+          {/* Sleek Top Status Bar */}
+          <div className="absolute top-0 left-0 right-0 z-30 h-14 px-3 sm:px-4 flex items-center justify-between gap-2 bg-gradient-to-b from-black/90 via-black/60 to-transparent">
+            <div className="flex items-center gap-2 min-w-0">
+              <MathSophosIcon size={24} className="shrink-0" />
+              <span className="font-bold text-xs sm:text-sm text-white truncate max-w-[140px] sm:max-w-[260px]">
+                {classroomTitle || "NAGCHI MATH ACADEMY"}
+              </span>
+              <Badge className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold px-2 py-0.5 shrink-0">
+                ● HD
+              </Badge>
+              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-zinc-300 bg-black/50 border border-white/10 px-2 py-0.5 rounded-lg">
+                <Clock className="h-3 w-3 text-indigo-400" />
+                {formatTimer(sessionDuration)}
+              </span>
+              {securitySettings.lockMeeting && (
+                <Badge className="bg-rose-500/20 text-rose-300 border-rose-500/30 text-[10px] gap-1 hidden md:inline-flex">
+                  <Lock className="h-3 w-3" /> Verrouillée
                 </Badge>
-              </div>
+              )}
               {isRecording && (
-                <div className="flex items-center gap-2 bg-red-950/80 border border-red-500/30 px-2.5 py-1 rounded-full text-xs">
-                  <div className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
-                  <span className="text-red-200 font-bold">Enregistrement...</span>
+                <div className="flex items-center gap-1.5 bg-red-950/90 border border-red-500/40 px-2.5 py-0.5 rounded-full text-[11px] font-mono">
+                  <span className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
+                  <span className="text-red-200 font-bold">REC {formatTimer(recordingSeconds)}</span>
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-2">
-              {!isMobile && (
-                <EnhancedControls
-                  room={room}
-                  isTeacher={isTeacher}
-                  participants={participants}
-                  raisedHands={raisedHands}
-                  pinnedParticipants={pinnedParticipants}
-                  spotlightedParticipant={spotlightedParticipant}
-                  onToggleRaiseHand={toggleRaiseHand}
-                  onMuteParticipant={muteParticipant}
-                  onRemoveParticipant={removeParticipant}
-                  onPinParticipant={pinParticipant}
-                  onSpotlightParticipant={spotlightParticipant}
-                  onMuteAll={muteAll}
-                  onOpenWhiteboard={() => setShowWhiteboard(true)}
-                  onOpenPolls={() => setShowPolls(true)}
-                  onOpenBreakoutRooms={() => setShowBreakoutRooms(true)}
-                  onOpenAttendance={() => setShowAttendance(true)}
-                  onOpenQuiz={() => setShowLiveQuiz(true)}
-                />
-              )}
 
-            </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
+              {raisedHands.size > 0 && (
+                <Badge className="bg-amber-500 text-black font-bold text-[10px] px-2 py-0.5 gap-1">
+                  <Hand className="h-3 w-3" />
+                  {raisedHands.size}
+                </Badge>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setShowAudioSettings(true)}
-                className="h-8 w-8 p-0 bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700 rounded-xl"
-                title="Paramètres audio/vidéo"
+                onClick={copyInviteLink}
+                className="h-8 text-xs bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-xl px-2.5 gap-1.5 hidden sm:inline-flex"
+                title="Copier le lien d'invitation"
               >
-                <Settings2 className="h-4 w-4" />
+                <Copy className="h-3.5 w-3.5" />
+                <span>Inviter</span>
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setViewMode(viewMode === 'gallery' ? 'speaker' : 'gallery')}
-                className="h-8 text-xs font-semibold bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700 rounded-xl px-3 gap-1.5"
+                onClick={() => setViewMode((v) => (v === "gallery" ? "speaker" : "gallery"))}
+                className="h-8 text-xs bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-xl px-2.5 gap-1.5"
+                title="Changer de disposition"
               >
-                {viewMode === 'gallery' ? <Maximize2 className="h-3.5 w-3.5" /> : <LayoutGrid className="h-3.5 w-3.5" />}
-                <span>{viewMode === 'gallery' ? 'Vue Intervenant' : 'Vue Mosaïque'}</span>
+                {viewMode === "gallery" ? <Maximize2 className="h-3.5 w-3.5" /> : <LayoutGrid className="h-3.5 w-3.5" />}
+                <span className="hidden md:inline">
+                  {viewMode === "gallery" ? "Intervenant" : "Mosaïque"}
+                </span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowAudioSettings(true)}
+                className="h-8 w-8 bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-xl"
+                title="Paramètres audio"
+              >
+                <Settings2 className="h-4 w-4" />
               </Button>
             </div>
           </div>
 
+          {/* Floating Emoji Reactions Layer */}
+          <div className="pointer-events-none fixed md:absolute inset-0 z-40 overflow-hidden">
+            {floatingReactions.map((r) => (
+              <div
+                key={r.id}
+                className="absolute bottom-24 flex flex-col items-center"
+                style={{
+                  left: `${r.leftPercent}%`,
+                  animation: "nagchi-float-up 2.5s ease-out forwards",
+                }}
+              >
+                <span className="text-4xl drop-shadow-lg">{r.emoji}</span>
+                <span className="text-[10px] font-bold bg-black/70 text-white px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">
+                  {r.senderName}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Main Video Grid (with auto screen-share promotion!) */}
           <VideoGrid
             viewMode={viewMode}
             isFullscreen={isFullscreen}
             onToggleFullscreen={toggleFullscreen}
             isMobile={isMobile}
+            raisedHands={raisedHands}
+            pinnedParticipantId={pinnedId}
+            spotlightedParticipantId={spotlightId}
+            onPinChange={setPinnedId}
+            mirrorLocal={mirrorLocal}
           />
-
-          {/* Audio Settings Overlay */}
-          {showAudioSettings && (
-            <AudioSettings
-              room={room}
-              onClose={() => setShowAudioSettings(false)}
-            />
-          )}
 
           {/* Mobile Controls */}
           {isMobile && (
             <MobileControls
-              isAudioEnabled={localParticipant.isMicrophoneEnabled}
-              isVideoEnabled={localParticipant.isCameraEnabled}
-              isHandRaised={false} // Would need to track this state for local user
-              hasUnreadMessages={false} // Would need to track unread messages
-              onToggleAudio={() => room.localParticipant.setMicrophoneEnabled(!localParticipant.isMicrophoneEnabled)}
-              onToggleVideo={() => room.localParticipant.setCameraEnabled(!localParticipant.isCameraEnabled)}
+              isAudioEnabled={isMicrophoneEnabled}
+              isVideoEnabled={isCameraEnabled}
+              isHandRaised={isMyHandRaised}
+              unreadCount={unreadCount}
+              participantCount={participants.length}
+              onToggleAudio={() => void handleToggleMic()}
+              onToggleVideo={() => void handleToggleCamera()}
               onToggleHand={toggleRaiseHand}
-              onLeave={handleLeave}
-              onOpenChat={() => setSidebarView(sidebarView === 'chat' ? 'none' : 'chat')}
-              onOpenParticipants={() => setSidebarView(sidebarView === 'participants' ? 'none' : 'participants')}
-              onOpenMore={() => setShowAudioSettings(true)}
+              onOpenWhiteboard={() => setShowWhiteboard(true)}
+              onLeave={() => void handleLeave()}
+              onOpenChat={() => toggleSidebar("chat")}
+              onOpenParticipants={() => toggleSidebar("participants")}
+              onOpenMore={() => setShowToolsSheet(true)}
             />
           )}
         </div>
 
-        {/* Sidebar — full-screen on mobile, fixed-width panel on md+ */}
-        {sidebarView !== 'none' && (
-          <div className="absolute inset-0 z-50 md:static md:z-auto w-full md:w-[320px] lg:w-[360px] bg-[#1a1a1a] border-l border-[#333] flex flex-col h-full animate-in slide-in-from-right duration-200 shadow-2xl">
-            <div className="h-13 border-b border-[#333] flex items-center justify-between px-4 py-3 bg-[#111] shrink-0">
-              <h3 className="font-bold text-sm text-white">
-                {sidebarView === 'participants' ? `👥 Participants (${participants.length})` : '💬 Discussion'}
-              </h3>
-              <Button variant="ghost" size="icon" onClick={() => setSidebarView('none')} className="h-8 w-8 hover:bg-white/10 rounded-xl">
+        {/* Sidebar (Participants & Math-enabled Chat) */}
+        {sidebarView !== "none" && (
+          <div className="absolute inset-0 z-50 md:static md:z-auto w-full md:w-[340px] lg:w-[370px] bg-zinc-950 border-l border-zinc-800 flex flex-col h-full shadow-2xl">
+            <div className="h-14 border-b border-zinc-800 flex items-center justify-between px-4 bg-zinc-900/90 shrink-0">
+              <div className="flex items-center gap-2">
+                <h3 className="font-bold text-sm text-white">
+                  {sidebarView === "participants"
+                    ? `Participants (${participants.length})`
+                    : "Discussion"}
+                </h3>
+                {sidebarView === "chat" && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-zinc-400 hover:text-white"
+                    onClick={exportChatTranscript}
+                    title="Exporter la discussion (.txt)"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setSidebarView("none")}
+                className="h-8 w-8 text-zinc-300 hover:bg-zinc-800 rounded-xl"
+              >
                 <X className="h-4 w-4" />
               </Button>
             </div>
 
-            <div className="flex-1 overflow-y-auto">
-              {sidebarView === 'participants' ? (
-                <ParticipantsList isTeacher={isTeacher} raisedHands={raisedHands} />
-              ) : (
-                <>
-
-
-                  {/* Chat Messages */}
-                  <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                    {/* File Attachments */}
-                    {fileAttachments.length > 0 && (
-                      <div className="mb-4 space-y-2">
-                        <div className="text-xs text-zinc-500 font-medium px-2">Shared Files</div>
-                        {fileAttachments.map((file, index) => (
-                          <FileAttachmentCard
-                            key={index}
-                            attachment={file}
-                            onDownload={() => {
-                              const a = document.createElement("a");
-                              a.href = file.url;
-                              a.download = file.name;
-                              a.click();
-                            }}
-                            onPreview={() => setPreviewFile(file)}
-                          />
-                        ))}
-                      </div>
-                    )}
-
-                    {chatMessages.length === 0 && fileAttachments.length === 0 ? (
-                      <div className="text-zinc-500 text-center text-sm mt-10">
-                        No messages yet
-                      </div>
-                    ) : (
-                      chatMessages.map((msg, index) => {
-                        const isMe = msg.sender?.identity === localParticipant.identity;
-                        return (
-                          <div key={index} className={cn("flex flex-col gap-1", isMe ? "items-end" : "items-start")}>
-                            <div className="flex items-center gap-2">
-                              <span className="text-[10px] text-zinc-500 font-medium">
-                                {msg.sender?.name || msg.sender?.identity || "Unknown"}
-                              </span>
-                              <span className="text-[10px] text-zinc-600">
-                                {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                              </span>
-                            </div>
-                            <div
-                              className={cn(
-                                "px-3 py-2 rounded-2xl text-sm max-w-[85%] break-words",
-                                isMe
-                                  ? "bg-blue-600 text-white rounded-tr-sm"
-                                  : "bg-[#333] text-zinc-200 rounded-tl-sm"
-                              )}
-                            >
-                              {msg.message}
-                            </div>
-                          </div>
-                        );
-                      })
-                    )}
-                    <div ref={chatEndRef} />
-                  </div>
-
-                  {/* Typing Indicator */}
-                  {typingUsers.size > 0 && (
-                    <div className="px-4 py-1 text-xs text-zinc-500 italic animate-pulse">
-                      {Array.from(typingUsers).length > 2
-                        ? "Multiple people are typing..."
-                        : `${Array.from(typingUsers).join(", ")} is typing...`
-                      }
+            {sidebarView === "participants" ? (
+              <ParticipantsPanel
+                isTeacher={isTeacher}
+                raisedHands={raisedHands}
+                spotlightId={spotlightId}
+                onInvite={copyInviteLink}
+                onMuteAll={muteAll}
+                onMuteOne={muteParticipant}
+                onRemoveOne={removeParticipant}
+                onLowerHand={lowerParticipantHand}
+                onPin={(id) => setPinnedId((prev) => (prev === id ? null : id))}
+                onSpotlight={(id) => spotlightParticipant(spotlightId === id ? null : id)}
+              />
+            ) : (
+              <div className="flex flex-col flex-1 min-h-0">
+                <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+                  {fileAttachments.length > 0 && (
+                    <div className="space-y-1.5 pb-2 border-b border-zinc-800/80">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 px-1">
+                        Fichiers partagés ({fileAttachments.length})
+                      </p>
+                      {fileAttachments.map((file) => (
+                        <FileAttachmentCard
+                          key={file.id}
+                          attachment={file}
+                          onPreview={() => setPreviewFile(file)}
+                          onDownload={() => {
+                            const a = document.createElement("a");
+                            a.href = file.url;
+                            a.download = file.name;
+                            a.click();
+                          }}
+                        />
+                      ))}
                     </div>
                   )}
 
-                  {/* Chat Input */}
-                  <div className="p-3 border-t border-[#333] bg-[#1a1a1a]">
+                  {chatMessages.length === 0 && fileAttachments.length === 0 ? (
+                    <div className="text-center py-12 space-y-2">
+                      <MessageSquare className="h-8 w-8 text-zinc-700 mx-auto" />
+                      <p className="text-xs text-zinc-400">Aucun message pour le moment.</p>
+                      <p className="text-[11px] text-zinc-500">
+                        Astuce : utilisez <code className="bg-zinc-900 px-1 py-0.5 rounded text-indigo-300">$\frac&#123;x&#125;&#123;2&#125;$</code> pour écrire des maths !
+                      </p>
+                    </div>
+                  ) : (
+                    chatMessages.map((msg) => {
+                      const isMe = msg.senderIdentity === localParticipant.identity;
+                      return (
+                        <div
+                          key={msg.id}
+                          className={cn("flex flex-col gap-1", isMe ? "items-end" : "items-start")}
+                        >
+                          <div className="flex items-center gap-1.5 px-1">
+                            <span className="text-[10px] font-semibold text-zinc-400">
+                              {isMe ? "Vous" : msg.senderName}
+                            </span>
+                            <span className="text-[10px] text-zinc-600">
+                              {new Date(msg.timestamp).toLocaleTimeString("fr-FR", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </span>
+                          </div>
+                          <div
+                            className={cn(
+                              "px-3 py-2 rounded-2xl text-sm max-w-[88%] break-words leading-relaxed",
+                              isMe
+                                ? "bg-indigo-600 text-white rounded-tr-sm"
+                                : "bg-zinc-900 border border-zinc-800 text-zinc-100 rounded-tl-sm"
+                            )}
+                          >
+                            <MathText text={msg.message} />
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                  <div ref={chatEndRef} />
+                </div>
+
+                {typingUsers.size > 0 && (
+                  <div className="px-4 py-1 text-[11px] text-zinc-400 italic animate-pulse">
+                    {typingUsers.size > 2
+                      ? "Plusieurs personnes écrivent..."
+                      : `${Array.from(typingUsers).join(", ")} écrit...`}
+                  </div>
+                )}
+
+                {showMathBar && (
+                  <div className="px-3 py-2 border-t border-zinc-800 bg-zinc-900/70 flex flex-wrap gap-1">
+                    {CHAT_MATH_SNIPPETS.map((s) => (
+                      <button
+                        key={s.label}
+                        type="button"
+                        onClick={() => setChatInput((prev) => `${prev}${prev ? " " : ""}${s.value}`)}
+                        className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-zinc-800 hover:bg-indigo-600 text-zinc-200 hover:text-white transition-colors"
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="p-3 border-t border-zinc-800 bg-zinc-950">
+                  {!isTeacher && !securitySettings.allowChat ? (
+                    <div className="text-center text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl py-2.5 flex items-center justify-center gap-2">
+                      <Lock className="h-3.5 w-3.5" />
+                      Discussion suspendue par l'enseignant
+                    </div>
+                  ) : (
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
-                        if (!chatInput.trim()) return;
                         sendChat(chatInput);
                       }}
-                      className="flex gap-2"
+                      className="flex items-center gap-1.5"
                     >
-                      <FileShare onFileSelect={handleFileSelect} />
+                      <FileShare
+                        onFileSelect={handleFileSelect}
+                        uploaderName={localParticipant.name || userName}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setShowMathBar((m) => !m)}
+                        className={cn(
+                          "shrink-0",
+                          showMathBar
+                            ? "bg-indigo-600/25 text-indigo-300"
+                            : "text-zinc-400 hover:text-white"
+                        )}
+                        title="Insérer une formule mathématique ($...$)"
+                      >
+                        <Sigma className="h-4 w-4" />
+                      </Button>
                       <Input
                         value={chatInput}
                         onChange={(e) => {
                           setChatInput(e.target.value);
                           handleTyping();
                         }}
-                        placeholder="Tapez un message..."
-                        className="bg-[#2a2a2a] border-none focus-visible:ring-1 focus-visible:ring-zinc-600 text-zinc-200"
+                        placeholder="Message ou formule $...$"
+                        className="bg-zinc-900 border-zinc-800 text-zinc-100 text-sm rounded-xl"
                       />
-                      <Button type="submit" size="icon" className="bg-blue-600 hover:bg-blue-700 text-white shrink-0">
+                      <Button
+                        type="submit"
+                        size="icon"
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white shrink-0 rounded-xl"
+                      >
                         <Send className="h-4 w-4" />
                       </Button>
                     </form>
-                  </div>
-                </>
-              )}
-            </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
 
-      {/* Bottom Control Bar */}
-      <div
-        className={cn(
-          "bg-[#1a1a1a]/95 backdrop-blur-md border-t border-white/10 flex items-center justify-between px-2 sm:px-4 select-none shrink-0 z-50 overflow-x-auto transition-all duration-300 ease-in-out absolute bottom-0 left-0 right-0 md:relative md:translate-y-0",
-          "h-[72px] sm:h-[80px] pb-safe",
-          !controlsVisible && "translate-y-full md:translate-y-0 opacity-0 md:opacity-100 pointer-events-none md:pointer-events-auto"
-        )}
-        onClick={(e) => e.stopPropagation()}
-      >
-
-        {/* Left: Audio/Video */}
-        <div className="flex items-center gap-1 shrink-0">
-          <div className="flex items-center gap-1 bg-[#2a2a2a] rounded-lg p-1">
+      {/* Desktop Bottom Control Bar */}
+      <div className="hidden md:flex items-center justify-between gap-2 px-4 h-[76px] bg-zinc-900/95 backdrop-blur-xl border-t border-zinc-800 shrink-0 z-30">
+        {/* Left: Audio & Video */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center bg-zinc-800/90 rounded-xl p-0.5 border border-zinc-700/70">
             <button
+              type="button"
+              onClick={() => void handleToggleMic()}
               className={cn(
-                "p-2 rounded hover:bg-[#333] transition-colors relative group min-w-[40px] flex items-center justify-center isolate",
-                isSpeaking && isMicrophoneEnabled && "bg-green-500/10 ring-1 ring-green-500/50"
+                "px-3 h-10 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all",
+                isMicrophoneEnabled
+                  ? isSpeaking
+                    ? "bg-emerald-500/20 text-emerald-300"
+                    : "text-white hover:bg-zinc-700/70"
+                  : "bg-rose-600/20 text-rose-400 hover:bg-rose-600/30"
               )}
-              onClick={() => localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled)}
+              title="Activer / couper le micro (Ctrl+D)"
             >
-              {isMicrophoneEnabled ? (
-                <div className="relative">
-                  <Mic className={cn("h-5 w-5 transition-colors duration-150", isSpeaking ? "text-green-500 fill-green-500" : "text-white")} />
-                  {isSpeaking && <span className="absolute inset-0 rounded-full animate-ping bg-green-500/50 opacity-75 -z-10"></span>}
-                </div>
-              ) : (
-                <MicOff className="h-5 w-5 text-red-500" />
-              )}
-              <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                {isMicrophoneEnabled ? "Couper le micro" : "Activer le micro"}
-              </span>
+              {isMicrophoneEnabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+              <span className="hidden xl:inline">{isMicrophoneEnabled ? "Micro" : "Muet"}</span>
             </button>
             <MediaDeviceMenu kind="audioinput" />
           </div>
 
-          <div className="flex items-center gap-1 bg-[#2a2a2a] rounded-lg p-1">
+          <div className="flex items-center bg-zinc-800/90 rounded-xl p-0.5 border border-zinc-700/70">
             <button
-              className={cn("p-2 rounded hover:bg-[#333] transition-colors relative group min-w-[40px] flex items-center justify-center isolate")}
-              onClick={() => localParticipant.setCameraEnabled(!isCameraEnabled)}
-            >
-              {isCameraEnabled ? (
-                <VideoIcon className="h-5 w-5 text-white" />
-              ) : (
-                <VideoOff className="h-5 w-5 text-red-500" />
+              type="button"
+              onClick={() => void handleToggleCamera()}
+              className={cn(
+                "px-3 h-10 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all",
+                isCameraEnabled
+                  ? "text-white hover:bg-zinc-700/70"
+                  : "bg-rose-600/20 text-rose-400 hover:bg-rose-600/30"
               )}
-              <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                {isCameraEnabled ? "Arrêter la vidéo" : "Démarrer la vidéo"}
-              </span>
+              title="Activer / arrêter la caméra (Ctrl+E)"
+            >
+              {isCameraEnabled ? <VideoIcon className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
+              <span className="hidden xl:inline">{isCameraEnabled ? "Caméra" : "Arrêtée"}</span>
             </button>
             <MediaDeviceMenu kind="videoinput" />
           </div>
         </div>
 
-        {/* Center: Main Controls */}
-        <div className="flex items-center justify-center gap-1 sm:gap-2 flex-1 overflow-x-auto px-1 sm:px-4 no-scrollbar">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="flex flex-col items-center gap-1 sm:gap-1.5 min-w-[48px] sm:min-w-[64px] py-1.5 sm:py-2 rounded-lg transition-all duration-200 hover:bg-[#2a2a2a] group">
-                <ShieldCheck className="h-5 w-5 text-zinc-300 group-hover:text-white stroke-[1.5] transition-colors" />
-                <span className="text-[9px] sm:text-[10px] font-medium text-zinc-500 group-hover:text-zinc-300 transition-colors hidden xs:block">Sécurité</span>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-[#1a1a1a] border-[#333] text-zinc-300 w-56 mb-2" side="top">
-              <DropdownMenuLabel className="text-xs text-zinc-500 uppercase">Paramètres de sécurité</DropdownMenuLabel>
-              <DropdownMenuSeparator className="bg-[#333]" />
-              <DropdownMenuCheckboxItem checked={securitySettings.lockMeeting} onCheckedChange={(c) => setSecuritySettings(p => ({ ...p, lockMeeting: !!c }))}>
-                Verrouiller la réunion
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem checked={securitySettings.enableWaitingRoom} onCheckedChange={(c) => setSecuritySettings(p => ({ ...p, enableWaitingRoom: !!c }))}>
-                Activer la salle d'attente
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuSeparator className="bg-[#333]" />
-              <DropdownMenuLabel className="text-xs text-zinc-500 uppercase">Autoriser les participants à :</DropdownMenuLabel>
-              <DropdownMenuCheckboxItem checked={securitySettings.allowShareScreen} onCheckedChange={(c) => setSecuritySettings(p => ({ ...p, allowShareScreen: !!c }))}>
-                Partager l'écran
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem checked={securitySettings.allowChat} onCheckedChange={(c) => setSecuritySettings(p => ({ ...p, allowChat: !!c }))}>
-                Discuter
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem checked={securitySettings.allowRename} onCheckedChange={(c) => setSecuritySettings(p => ({ ...p, allowRename: !!c }))}>
-                Se renommer
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem checked={securitySettings.allowUnmute} onCheckedChange={(c) => setSecuritySettings(p => ({ ...p, allowUnmute: !!c }))}>
-                Se réactiver le micro
-              </DropdownMenuCheckboxItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        {/* Center: Core Collaboration Controls */}
+        <div className="flex items-center gap-1">
+          {isTeacher && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="flex flex-col items-center gap-1 min-w-[60px] py-1.5 px-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors"
+                >
+                  <ShieldCheck className="h-5 w-5" />
+                  <span className="text-[10px] font-medium">Sécurité</span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-zinc-950 border-zinc-800 text-zinc-200 w-64 mb-2" side="top">
+                <DropdownMenuLabel className="text-xs text-zinc-400 uppercase tracking-wider">
+                  Contrôles de sécurité
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-zinc-800" />
+                <DropdownMenuCheckboxItem
+                  checked={securitySettings.lockMeeting}
+                  onCheckedChange={(c) => updateSecurity({ lockMeeting: !!c })}
+                >
+                  Verrouiller la réunion
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={securitySettings.enableWaitingRoom}
+                  onCheckedChange={(c) => updateSecurity({ enableWaitingRoom: !!c })}
+                >
+                  Activer la salle d'attente
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuSeparator className="bg-zinc-800" />
+                <DropdownMenuLabel className="text-[11px] text-zinc-400">
+                  Autoriser les élèves à :
+                </DropdownMenuLabel>
+                <DropdownMenuCheckboxItem
+                  checked={securitySettings.allowShareScreen}
+                  onCheckedChange={(c) => updateSecurity({ allowShareScreen: !!c })}
+                >
+                  Partager l'écran
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={securitySettings.allowChat}
+                  onCheckedChange={(c) => updateSecurity({ allowChat: !!c })}
+                >
+                  Écrire dans la discussion
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={securitySettings.allowUnmute}
+                  onCheckedChange={(c) => updateSecurity({ allowUnmute: !!c })}
+                >
+                  Réactiver leur micro
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+
           <ControlButton
             icon={Users}
-            label="Participants"
+            label="Membres"
             badge={participants.length}
-            active={sidebarView === 'participants'}
-            onClick={() => toggleSidebar('participants')}
+            active={sidebarView === "participants"}
+            onClick={() => toggleSidebar("participants")}
           />
+
           <ControlButton
             icon={MessageSquare}
             label="Discussion"
-            active={sidebarView === 'chat'}
-            onClick={() => toggleSidebar('chat')}
+            badge={unreadCount > 0 ? unreadCount : undefined}
+            badgeTone="danger"
+            active={sidebarView === "chat"}
+            onClick={() => toggleSidebar("chat")}
           />
 
-          <div className="w-px h-8 bg-[#333] mx-2" />
+          <div className="w-px h-7 bg-zinc-800 mx-1" />
 
-          <div
-            className={cn("flex flex-col items-center gap-1.5 group cursor-pointer px-4 min-w-[70px] py-2 rounded-lg transition-all", isScreenShareEnabled && "bg-[#2a2a2a]")}
-            onClick={async () => {
-              try {
-                await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
-              } catch (e) {
-                toast.error("Screen Share Failed", { description: "You might need to grant browser permissions." });
-              }
-            }}
-          >
-            <MonitorUp className={cn("h-5 w-5 stroke-[1.5]", !isScreenShareEnabled ? "text-green-500 group-hover:text-green-400" : "text-red-500")} />
-            <span className={cn("text-[10px] font-medium transition-colors", isScreenShareEnabled ? "text-red-500" : "text-green-500 group-hover:text-green-400")}>
-              {isScreenShareEnabled ? "Arrêter le partage" : "Partager"}
-            </span>
-          </div>
+          <ControlButton
+            icon={MonitorUp}
+            label={isScreenShareEnabled ? "Arrêter" : "Partager"}
+            variant={isScreenShareEnabled ? "danger" : "success"}
+            active={isScreenShareEnabled}
+            onClick={() => void handleToggleScreenShare()}
+          />
 
-          <div className="w-px h-8 bg-[#333] mx-2" />
+          <ControlButton
+            icon={Sigma}
+            label="Tableau"
+            active={showWhiteboard}
+            onClick={() => setShowWhiteboard((v) => !v)}
+          />
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className={cn("flex flex-col items-center gap-1.5 min-w-[64px] py-2 rounded-lg transition-all duration-200 hover:bg-[#2a2a2a] group", isRecording && "bg-[#2a2a2a]")}>
-                {isRecording ? (
-                  <StopCircle className="h-5 w-5 text-red-500 animate-pulse stroke-[1.5]" />
-                ) : (
-                  <Disc className="h-5 w-5 text-zinc-300 group-hover:text-white stroke-[1.5] transition-colors" />
-                )}
-                <span className={cn("text-[10px] font-medium transition-colors", isRecording ? "text-red-500" : "text-zinc-500 group-hover:text-zinc-300")}>
-                  {isRecording ? "Arrêter" : "Enregistrer"}
-                </span>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-[#1a1a1a] border-[#333] text-zinc-300 w-48 mb-2" side="top">
-              {isRecording ? (
-                <DropdownMenuItem className="text-red-500 hover:bg-red-500/10 hover:text-red-500 cursor-pointer" onClick={() => stopLocalRecording()}>
-                  Arrêter l'enregistrement
-                </DropdownMenuItem>
-              ) : (
-                <>
-                  <DropdownMenuItem className="hover:bg-[#333] cursor-pointer" onClick={() => toast.info("Cloud Recording", { description: "Cloud recording disabled for this demo." })}>
-                    Enregistrer dans le cloud
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-[#333] cursor-pointer" onClick={startLocalRecording}>
-                    Enregistrer sur cet ordinateur
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ControlButton
+            icon={Hand}
+            label={isMyHandRaised ? "Baissée" : "Main"}
+            active={isMyHandRaised}
+            variant={isMyHandRaised ? "amber" : "default"}
+            onClick={toggleRaiseHand}
+          />
 
           <Popover>
             <PopoverTrigger asChild>
-              <button className="flex flex-col items-center gap-1.5 min-w-[64px] py-2 rounded-lg transition-all duration-200 hover:bg-[#2a2a2a] group">
-                <Smile className="h-5 w-5 text-zinc-300 group-hover:text-yellow-400 stroke-[1.5] transition-colors" />
-                <span className="text-[10px] font-medium text-zinc-500 group-hover:text-zinc-300 transition-colors">Réactions</span>
+              <button
+                type="button"
+                className="flex flex-col items-center gap-1 min-w-[58px] py-1.5 px-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-amber-300 transition-colors"
+              >
+                <Smile className="h-5 w-5" />
+                <span className="text-[10px] font-medium">Réagir</span>
               </button>
             </PopoverTrigger>
-            <PopoverContent className="w-full p-2 bg-[#2a2a2a] border-[#333]" side="top">
-              <div className="flex gap-2">
-                {['👏', '👍', '🎉', '❤️', '😂', '😮'].map(emoji => (
+            <PopoverContent className="w-auto p-2 bg-zinc-950 border-zinc-800 rounded-2xl shadow-2xl" side="top">
+              <div className="flex gap-1">
+                {QUICK_REACTIONS.map((emoji) => (
                   <button
                     key={emoji}
-                    className="text-2xl hover:bg-[#333] p-2 rounded transition-colors"
+                    type="button"
+                    className="text-2xl hover:bg-zinc-800 p-2 rounded-xl transition-transform hover:scale-125"
                     onClick={() => {
-                      if (localParticipant) {
-                        const data = new TextEncoder().encode(JSON.stringify({ type: 'reaction', emoji }));
-                        localParticipant.publishData(data, { reliable: true });
-                        window.dispatchEvent(new CustomEvent('local-reaction', { detail: { identity: localParticipant.identity, emoji } }));
-                        toast.success(`Sent ${emoji}`);
-                      }
+                      sendData({ type: "reaction", emoji, senderName: localParticipant.name || userName });
+                      spawnReaction(emoji, "Vous");
                     }}
                   >
                     {emoji}
@@ -1508,327 +2057,407 @@ function ZoomLikeConference({ isTeacher }: { isTeacher: boolean }) {
               </div>
             </PopoverContent>
           </Popover>
+
+          <ControlButton
+            icon={isRecording ? StopCircle : Disc}
+            label={isRecording ? "Stop REC" : "Enreg."}
+            variant={isRecording ? "danger" : "default"}
+            active={isRecording}
+            onClick={() => (isRecording ? stopLocalRecording() : void startLocalRecording())}
+          />
+
+          <ControlButton
+            icon={MoreHorizontal}
+            label="Outils"
+            onClick={() => setShowToolsSheet(true)}
+          />
         </div>
 
-        {/* Right: End Call */}
-        <div className="flex items-center justify-end shrink-0">
-          <Button
-            variant="destructive"
-            className="bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl px-3 sm:px-6 h-9 sm:h-10 text-xs sm:text-sm shadow-lg shadow-red-500/20 whitespace-nowrap"
-            onClick={() => room.disconnect()}
-          >
-            <span className="hidden sm:inline">Terminer</span>
-            <span className="sm:hidden">Fin</span>
-          </Button>
+        {/* Right: Leave / End */}
+        <div className="flex items-center shrink-0">
+          {isTeacher ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button className="bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl px-5 h-10 text-xs shadow-lg shadow-red-600/20">
+                  Terminer
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-zinc-950 border-zinc-800 text-white w-56 mb-2" side="top" align="end">
+                <DropdownMenuItem
+                  onClick={() => void handleEndForAll()}
+                  className="text-rose-400 focus:text-rose-300 focus:bg-rose-950/50 cursor-pointer font-semibold"
+                >
+                  Terminer le cours pour tous
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void handleLeave()} className="cursor-pointer">
+                  Quitter seulement
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button
+              className="bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl px-5 h-10 text-xs shadow-lg shadow-red-600/20"
+              onClick={() => void handleLeave()}
+            >
+              Quitter
+            </Button>
+          )}
         </div>
-
       </div>
+
       <RoomAudioRenderer />
     </div>
   );
 }
 
-// Helper Components
-
-function ControlGroup({ children }: { children: React.ReactNode }) {
-  return <div className="relative flex items-center pr-3">{children}</div>;
-}
-
-function ControlButton({ icon: Icon, label, onClick, badge, active, variant = 'default' }: { icon: any, label: string, onClick: () => void, badge?: number, active?: boolean, variant?: 'default' | 'danger' | 'success' }) {
+function ControlButton({
+  icon: Icon,
+  label,
+  onClick,
+  badge,
+  badgeTone = "neutral",
+  active,
+  variant = "default",
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  onClick: () => void;
+  badge?: number;
+  badgeTone?: "neutral" | "danger";
+  active?: boolean;
+  variant?: "default" | "danger" | "success" | "amber";
+}) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center gap-1 sm:gap-1.5 min-w-[48px] sm:min-w-[64px] py-1.5 sm:py-2 rounded-lg transition-all duration-200 relative group active:scale-95",
-        "hover:bg-[#2a2a2a]",
-        active && "bg-[#2a2a2a]",
-        variant === 'danger' && "text-red-500 hover:bg-red-500/10",
-        variant === 'success' && "text-green-500 hover:bg-green-500/10"
+        "flex flex-col items-center gap-1 min-w-[58px] py-1.5 px-2 rounded-xl transition-all relative active:scale-95",
+        active ? "bg-zinc-800" : "hover:bg-zinc-800/80"
       )}
     >
       <div className="relative">
         <Icon
           className={cn(
-            "h-5 w-5 transition-colors duration-200 stroke-[1.5]",
-            active ? "text-blue-400" : "text-zinc-300 group-hover:text-white",
-            variant === 'danger' && "text-red-500 group-hover:text-red-400",
-            variant === 'success' && "text-green-500 group-hover:text-green-400"
+            "h-5 w-5 transition-colors",
+            variant === "danger"
+              ? "text-rose-400"
+              : variant === "success"
+                ? "text-emerald-400"
+                : variant === "amber"
+                  ? "text-amber-400 animate-pulse"
+                  : active
+                    ? "text-indigo-400"
+                    : "text-zinc-300"
           )}
         />
-        {badge ? (
-          <span className="absolute -top-2 -right-3 h-4 min-w-[16px] flex items-center justify-center bg-red-500 text-white text-[9px] font-bold px-1 rounded-full border-2 border-[#1a1a1a]">
+        {badge !== undefined && badge > 0 && (
+          <span
+            className={cn(
+              "absolute -top-2 -right-3 h-4 min-w-[16px] flex items-center justify-center text-[9px] font-bold px-1 rounded-full border-2 border-zinc-900",
+              badgeTone === "danger" ? "bg-rose-500 text-white" : "bg-zinc-700 text-white"
+            )}
+          >
             {badge}
           </span>
-        ) : null}
+        )}
       </div>
-      <span className={cn(
-        "text-[9px] sm:text-[10px] font-medium transition-colors hidden sm:block",
-        active ? "text-blue-400" : "text-zinc-500 group-hover:text-zinc-300",
-        variant === 'danger' && "text-red-500/80 group-hover:text-red-400",
-        variant === 'success' && "text-green-500/80 group-hover:text-green-400"
-      )}>
+      <span
+        className={cn(
+          "text-[10px] font-medium",
+          variant === "danger"
+            ? "text-rose-400"
+            : variant === "success"
+              ? "text-emerald-400"
+              : variant === "amber"
+                ? "text-amber-400"
+                : active
+                  ? "text-indigo-400"
+                  : "text-zinc-400"
+        )}
+      >
         {label}
       </span>
     </button>
-  )
+  );
 }
 
-function ParticipantsList({ isTeacher, raisedHands }: { isTeacher: boolean, raisedHands?: Set<string> }) {
+function ParticipantsPanel({
+  isTeacher,
+  raisedHands,
+  spotlightId,
+  onInvite,
+  onMuteAll,
+  onMuteOne,
+  onRemoveOne,
+  onLowerHand,
+  onPin,
+  onSpotlight,
+}: {
+  isTeacher: boolean;
+  raisedHands: Set<string>;
+  spotlightId: string | null;
+  onInvite: () => void;
+  onMuteAll: () => void;
+  onMuteOne: (id: string) => void;
+  onRemoveOne: (id: string) => void;
+  onLowerHand: (id: string) => void;
+  onPin: (id: string) => void;
+  onSpotlight: (id: string) => void;
+}) {
   const participants = useParticipants();
+  const { localParticipant } = useLocalParticipant();
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return [...participants]
+      .filter((p) => {
+        if (!q) return true;
+        return (p.name || p.identity).toLowerCase().includes(q);
+      })
+      .sort((a, b) => {
+        const aHand = raisedHands.has(a.identity) ? 1 : 0;
+        const bHand = raisedHands.has(b.identity) ? 1 : 0;
+        if (aHand !== bHand) return bHand - aHand;
+        const aHost = parseMeta(a.metadata).role === "TEACHER" ? 1 : 0;
+        const bHost = parseMeta(b.metadata).role === "TEACHER" ? 1 : 0;
+        if (aHost !== bHost) return bHost - aHost;
+        return (a.name || a.identity).localeCompare(b.name || b.identity);
+      });
+  }, [participants, query, raisedHands]);
+
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto p-2 space-y-1">
-        {participants.map((p) => (
-          <ParticipantItem key={p.identity} participant={p} isHandRaised={raisedHands?.has(p.identity)} />
-        ))}
+    <div className="flex flex-col flex-1 min-h-0">
+      <div className="p-2.5 border-b border-zinc-800/80">
+        <div className="relative">
+          <Search className="h-3.5 w-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Rechercher un participant..."
+            className="h-8 pl-8 text-xs bg-zinc-900 border-zinc-800 text-zinc-200 rounded-lg"
+          />
+        </div>
       </div>
-      <div className="p-3 border-t border-[#333] grid grid-cols-2 gap-2 bg-[#1a1a1a]">
-        <Button variant="outline" className="h-9 text-xs border-zinc-700 bg-[#2a2a2a] hover:bg-[#333] text-zinc-300" onClick={() => toast.info("Invite Link Copied")}>
-          Invite
+
+      <div className="flex-1 overflow-y-auto p-2 space-y-1">
+        {filtered.map((p) => {
+          const isLocal = p.identity === localParticipant.identity;
+          const isHandRaised = raisedHands.has(p.identity);
+          const meta = parseMeta(p.metadata);
+          const isHost = meta.role === "TEACHER";
+          const displayName = p.name || p.identity;
+          return (
+            <ParticipantRow
+              key={p.identity}
+              participant={p}
+              displayName={displayName}
+              image={meta.image || ""}
+              isLocal={isLocal}
+              isHost={isHost}
+              isTeacher={isTeacher}
+              isHandRaised={isHandRaised}
+              isSpotlighted={spotlightId === p.identity}
+              onMute={() => onMuteOne(p.identity)}
+              onRemove={() => onRemoveOne(p.identity)}
+              onLowerHand={() => onLowerHand(p.identity)}
+              onPin={() => onPin(p.identity)}
+              onSpotlight={() => onSpotlight(p.identity)}
+            />
+          );
+        })}
+      </div>
+
+      <div className={cn("p-3 border-t border-zinc-800 bg-zinc-900/70 grid gap-2", isTeacher ? "grid-cols-2" : "grid-cols-1")}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 text-xs border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 gap-1.5"
+          onClick={onInvite}
+        >
+          <Copy className="h-3.5 w-3.5" />
+          Inviter
         </Button>
         {isTeacher && (
-          <Button variant="destructive" className="h-9 text-xs bg-red-600/10 text-red-500 hover:bg-red-600/20 border-red-600/20 border" onClick={() => toast.success("Muted All Participants")}>
-            Mute All
+          <Button
+            variant="destructive"
+            size="sm"
+            className="h-9 text-xs bg-rose-600/15 text-rose-400 hover:bg-rose-600/25 border border-rose-500/30 gap-1.5"
+            onClick={onMuteAll}
+          >
+            <MicOff className="h-3.5 w-3.5" />
+            Tout couper
           </Button>
         )}
       </div>
     </div>
-  )
+  );
 }
 
-function ParticipantItem({ participant, isHandRaised }: { participant: Participant, isHandRaised?: boolean }) {
-  const { isMicrophoneEnabled, isCameraEnabled } = useParticipantStatus(participant);
-  // Check if it's me
-  const { localParticipant } = useLocalParticipant();
-  const isLocal = participant.identity === localParticipant.identity;
-
-  return (
-    <div className="flex items-center justify-between p-2 rounded hover:bg-[#2a2a2a] group transition-colors cursor-default">
-      <div className="flex items-center gap-3">
-        <Avatar className="h-8 w-8">
-          <AvatarFallback className="bg-zinc-700 text-xs text-white">
-            {participant.identity?.[0] || "?"}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex flex-col">
-          <span className="text-sm font-medium text-white flex items-center gap-2">
-            {participant.name || participant.identity}
-            {isLocal && <span className="text-zinc-500 text-xs ml-1">(Me)</span>}
-            {isHandRaised && <Hand className="h-4 w-4 text-yellow-500 fill-yellow-500 animate-pulse ml-2" />}
-          </span>
-        </div>
-      </div>
-      <div className="flex items-center gap-2 text-zinc-400">
-        {isCameraEnabled ? <VideoIcon className="h-4 w-4" /> : <VideoOff className="h-4 w-4 text-red-500" />}
-        {isMicrophoneEnabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4 text-red-500" />}
-      </div>
-    </div>
-  )
-}
-
-function useParticipantStatus(participant?: Participant) {
-  const [isMicrophoneEnabled, setIsMicrophoneEnabled] = useState(participant?.isMicrophoneEnabled ?? false);
-  const [isCameraEnabled, setIsCameraEnabled] = useState(participant?.isCameraEnabled ?? false);
+function ParticipantRow({
+  participant,
+  displayName,
+  image,
+  isLocal,
+  isHost,
+  isTeacher,
+  isHandRaised,
+  isSpotlighted,
+  onMute,
+  onRemove,
+  onLowerHand,
+  onPin,
+  onSpotlight,
+}: {
+  participant: Participant;
+  displayName: string;
+  image: string;
+  isLocal: boolean;
+  isHost: boolean;
+  isTeacher: boolean;
+  isHandRaised: boolean;
+  isSpotlighted: boolean;
+  onMute: () => void;
+  onRemove: () => void;
+  onLowerHand: () => void;
+  onPin: () => void;
+  onSpotlight: () => void;
+}) {
+  const [micOn, setMicOn] = useState(participant.isMicrophoneEnabled);
+  const [camOn, setCamOn] = useState(participant.isCameraEnabled);
 
   useEffect(() => {
-    if (!participant) return;
-    setIsMicrophoneEnabled(participant.isMicrophoneEnabled);
-    setIsCameraEnabled(participant.isCameraEnabled);
-
-    const onTrackMuted = (pub: any) => {
-      if (pub.kind === Track.Kind.Audio) setIsMicrophoneEnabled(false);
-      if (pub.kind === Track.Kind.Video) setIsCameraEnabled(false);
+    setMicOn(participant.isMicrophoneEnabled);
+    setCamOn(participant.isCameraEnabled);
+    const update = () => {
+      setMicOn(participant.isMicrophoneEnabled);
+      setCamOn(participant.isCameraEnabled);
     };
-    const onTrackUnmuted = (pub: any) => {
-      if (pub.kind === Track.Kind.Audio) setIsMicrophoneEnabled(true);
-      if (pub.kind === Track.Kind.Video) setIsCameraEnabled(true);
-    };
-
-    participant.on(ParticipantEvent.TrackMuted, onTrackMuted);
-    participant.on(ParticipantEvent.TrackUnmuted, onTrackUnmuted);
-
+    participant.on(ParticipantEvent.TrackMuted, update);
+    participant.on(ParticipantEvent.TrackUnmuted, update);
+    participant.on(ParticipantEvent.TrackPublished, update);
+    participant.on(ParticipantEvent.TrackUnpublished, update);
     return () => {
-      participant.off(ParticipantEvent.TrackMuted, onTrackMuted);
-      participant.off(ParticipantEvent.TrackUnmuted, onTrackUnmuted);
-    }
+      participant.off(ParticipantEvent.TrackMuted, update);
+      participant.off(ParticipantEvent.TrackUnmuted, update);
+      participant.off(ParticipantEvent.TrackPublished, update);
+      participant.off(ParticipantEvent.TrackUnpublished, update);
+    };
   }, [participant]);
 
-  return { isMicrophoneEnabled, isCameraEnabled };
-}
-
-function CustomParticipantTileRenderer(props: any) {
-  const { participant } = props;
-  const { isMicrophoneEnabled } = useParticipantStatus(participant);
-  // Return early if no participant to prevent errors
-  if (!participant) return null;
-  const [reaction, setReaction] = useState<string | null>(null);
-  const room = useRoomContext();
-
-  useEffect(() => {
-    const onData = (payload: Uint8Array, participant?: RemoteParticipant, kind?: DataPacket_Kind, topic?: string) => {
-      const str = new TextDecoder().decode(payload);
-      try {
-        const data = JSON.parse(str);
-        if (data.type === 'reaction' && participant?.identity === props.participant.identity) {
-          setReaction(data.emoji);
-          setTimeout(() => setReaction(null), 3000);
-        }
-      } catch (e) { }
-    };
-    // Listen for local reactions too
-    const onLocal = (e: any) => {
-      if (e.detail?.identity === props.participant.identity) {
-        setReaction(e.detail.emoji);
-        setTimeout(() => setReaction(null), 3000);
-      }
-    };
-
-    room.on(RoomEvent.DataReceived, onData);
-    window.addEventListener('local-reaction', onLocal);
-    return () => {
-      room.off(RoomEvent.DataReceived, onData);
-      window.removeEventListener('local-reaction', onLocal);
-    };
-  }, [room, props.participant.identity]);
-
   return (
-    <ParticipantTile {...props} className="relative group border border-[#333] rounded overflow-hidden data-[speaking=true]:border-green-500 transition-colors bg-[#222]">
-      {props.trackRef ? (
-        <VideoTrack
-          trackRef={props.trackRef}
-          className={cn(
-            "w-full h-full object-cover absolute inset-0 z-0",
-            participant.isLocal && "transform -scale-x-100"
-          )}
-        />
-      ) : (
-        <div className="w-full h-full flex items-center justify-center bg-[#1a1a1a]">
-          <div className="flex flex-col items-center gap-2">
-            <Avatar className="h-16 w-16">
-              <AvatarFallback className="text-2xl">{participant.identity?.[0]}</AvatarFallback>
-            </Avatar>
-          </div>
-        </div>
-      )}
-      {/* Custom Name Tag */}
-      <div className="absolute bottom-1 left-1 bg-black/60 backdrop-blur-sm px-2 py-1 rounded text-xs text-white font-medium flex items-center gap-2 z-20">
-        {isMicrophoneEnabled ? (
-          <div className="h-3 w-1.5 bg-green-500 rounded-full animate-[pulse_1s_ease-in-out_infinite]" />
-        ) : (
-          <MicOff className="h-3 w-3 text-red-500" />
-        )}
-        <span>{participant.name || participant.identity}</span>
-        {participant.isLocal && <span className="text-zinc-400 text-[10px] font-normal tracking-wide">(Me)</span>}
-      </div>
-      {/* Network Quality (Zoom style) */}
-      <div className="absolute top-2 right-2 z-20">
-        <ConnectionQualityIndicator participant={participant} />
-      </div>
-      {/* Reaction Overlay */}
-      {reaction && (
-        <div className="absolute top-4 left-4 text-4xl animate-bounce z-30 filter drop-shadow-lg">
-          {reaction}
-        </div>
-      )}
-    </ParticipantTile>
-  )
-}
-
-function SpeakerView({ tracks }: { tracks: any[] }) {
-  // Determine active speaker
-  const room = useRoomContext();
-  const [activeSpeakerId, setActiveSpeakerId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const onActiveSpeakerChange = (speakers: Participant[]) => {
-      if (speakers.length > 0) {
-        setActiveSpeakerId(speakers[0].identity);
-      }
-    };
-    room.on(RoomEvent.ActiveSpeakersChanged, onActiveSpeakerChange);
-    return () => { room.off(RoomEvent.ActiveSpeakersChanged, onActiveSpeakerChange); };
-  }, [room]);
-
-  // Logic: 
-  // 1. Screen Share (any)
-  // 2. Active Speaker (if not local)
-  // 3. First remote participant
-  // 4. Fallback
-
-  const screenShareTrack = tracks.find(t => t.source === Track.Source.ScreenShare);
-  const activeSpeakerTrack = tracks.find(t => t.participant.identity === activeSpeakerId && t.source === Track.Source.Camera);
-  const fallbackTrack = tracks.find(t => !t.participant.isLocal && t.source === Track.Source.Camera) || tracks[0];
-
-  const mainTrack = screenShareTrack || activeSpeakerTrack || fallbackTrack;
-  const otherTracks = tracks.filter(t => t !== mainTrack);
-
-  return (
-    <div className="h-full w-full flex flex-col">
-      {/* Top Strip — responsive thumbnail rail */}
-      {otherTracks.length > 0 && (
-        <div className="h-[90px] sm:h-[110px] md:h-[120px] flex gap-1.5 sm:gap-2 p-1.5 sm:p-2 overflow-x-auto bg-black border-b border-[#333] shrink-0">
-          {otherTracks.map(track => (
-            <div key={track.participant.identity + track.source} className="h-full aspect-video min-w-[120px] sm:min-w-[140px] md:min-w-[160px] rounded overflow-hidden">
-              <CustomParticipantTileRenderer trackRef={track} participant={track.participant} />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Main Stage */}
-      <div className="flex-1 p-2 min-h-0">
-        {mainTrack && (
-          <CustomParticipantTileRenderer
-            trackRef={mainTrack}
-            participant={mainTrack.participant}
-            style={{ height: '100%' }}
-            className={cn(
-              "w-full h-full object-contain",
-              mainTrack.source === Track.Source.ScreenShare && "object-contain bg-[#111]"
+    <div className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-zinc-900 transition-colors">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <Avatar className="h-8 w-8 shrink-0">
+          <AvatarImage src={image} />
+          <AvatarFallback className="bg-indigo-600/80 text-white text-xs font-bold">
+            {displayName[0]?.toUpperCase() || "?"}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-zinc-100 truncate">{displayName}</span>
+            {isLocal && <span className="text-[10px] text-zinc-500">(Vous)</span>}
+            {isHost && (
+              <GraduationCap className="h-3 w-3 text-indigo-400 shrink-0" />
             )}
-          />
-        )}
-        {!mainTrack && (
-          <div className="h-full w-full flex items-center justify-center text-zinc-500">
-            Waiting for participants...
           </div>
+          {isHandRaised && (
+            <span className="text-[10px] text-amber-400 font-semibold flex items-center gap-1">
+              <Hand className="h-2.5 w-2.5" /> Main levée
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1.5 shrink-0">
+        {camOn ? (
+          <VideoIcon className="h-3.5 w-3.5 text-zinc-400" />
+        ) : (
+          <VideoOff className="h-3.5 w-3.5 text-rose-500" />
+        )}
+        {micOn ? (
+          <Mic className="h-3.5 w-3.5 text-emerald-400" />
+        ) : (
+          <MicOff className="h-3.5 w-3.5 text-rose-500" />
+        )}
+        {isTeacher && !isLocal && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-7 w-7 text-zinc-400 hover:text-white">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="bg-zinc-950 border-zinc-800 text-zinc-200 w-48" align="end">
+              <DropdownMenuItem onClick={onMute} className="cursor-pointer text-xs gap-2">
+                <MicOff className="h-3.5 w-3.5 text-amber-400" /> Couper le micro
+              </DropdownMenuItem>
+              {isHandRaised && (
+                <DropdownMenuItem onClick={onLowerHand} className="cursor-pointer text-xs gap-2">
+                  <Hand className="h-3.5 w-3.5 text-amber-400" /> Baisser la main
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={onPin} className="cursor-pointer text-xs gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-400" /> Épingler
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={onSpotlight} className="cursor-pointer text-xs gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                {isSpotlighted ? "Retirer projecteur" : "Mettre en projecteur"}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-zinc-800" />
+              <DropdownMenuItem
+                onClick={onRemove}
+                className="cursor-pointer text-xs gap-2 text-rose-400 focus:text-rose-300 focus:bg-rose-950/40"
+              >
+                <UserX className="h-3.5 w-3.5" /> Exclure du cours
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
     </div>
-  )
+  );
 }
 
-function MediaDeviceMenu({ kind }: { kind: 'audioinput' | 'videoinput' }) {
+function MediaDeviceMenu({ kind }: { kind: "audioinput" | "videoinput" }) {
   const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({ kind });
-  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
-    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <button className="h-full w-6 hover:bg-[#333] rounded-r-lg flex items-center justify-center text-zinc-400 border-l border-[#333]">
+        <button
+          type="button"
+          className="h-10 w-6 hover:bg-zinc-700/70 rounded-r-lg flex items-center justify-center text-zinc-400 border-l border-zinc-700/70"
+          title={kind === "audioinput" ? "Changer de micro" : "Changer de caméra"}
+        >
           <ChevronUp className="h-3 w-3" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-[#1a1a1a] text-zinc-300 border-[#333] mb-2 min-w-[200px]" side="top" align="start">
-        <DropdownMenuLabel className="text-xs text-zinc-500 uppercase tracking-wider">
-          Select {kind === 'audioinput' ? 'Microphone' : 'Camera'}
+      <DropdownMenuContent className="bg-zinc-950 text-zinc-200 border-zinc-800 mb-2 min-w-[220px]" side="top" align="start">
+        <DropdownMenuLabel className="text-[11px] text-zinc-400 uppercase tracking-wider">
+          {kind === "audioinput" ? "Microphone" : "Caméra"}
         </DropdownMenuLabel>
-        <DropdownMenuSeparator className="bg-[#333]" />
+        <DropdownMenuSeparator className="bg-zinc-800" />
         {devices.map((device) => (
           <DropdownMenuItem
             key={device.deviceId}
-            className={cn("hover:bg-blue-600 focus:bg-blue-600 cursor-pointer text-xs flex items-center justify-between", activeDeviceId === device.deviceId && "text-indigo-400 font-medium")}
+            className={cn(
+              "cursor-pointer text-xs flex items-center justify-between gap-2",
+              activeDeviceId === device.deviceId && "text-indigo-400 font-semibold"
+            )}
             onClick={() => {
               setActiveMediaDevice(device.deviceId);
-              setIsOpen(false);
+              setOpen(false);
             }}
           >
-            {device.label || `Device ${device.deviceId.substring(0, 5)}...`}
-            {activeDeviceId === device.deviceId && <Check className="h-3 w-3 ml-2" />}
+            <span className="truncate">{device.label || `Périphérique ${device.deviceId.slice(0, 5)}`}</span>
+            {activeDeviceId === device.deviceId && <Check className="h-3.5 w-3.5 shrink-0" />}
           </DropdownMenuItem>
         ))}
         {devices.length === 0 && (
-          <div className="p-2 text-xs text-zinc-500 italic">No devices found</div>
+          <div className="p-2 text-xs text-zinc-500 italic">Aucun périphérique détecté</div>
         )}
       </DropdownMenuContent>
     </DropdownMenu>

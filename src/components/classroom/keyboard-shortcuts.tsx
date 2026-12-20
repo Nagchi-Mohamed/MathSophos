@@ -134,6 +134,20 @@ export function KeyboardShortcuts({ onClose }: KeyboardShortcutsProps) {
 export function useKeyboardShortcuts(handlers: Record<string, () => void>) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+
+      const key = e.key.toLowerCase();
+      if (isTyping) {
+        return;
+      }
+
       // Build the key combination string
       const keys: string[] = [];
       if (e.ctrlKey) keys.push("ctrl");
@@ -141,15 +155,12 @@ export function useKeyboardShortcuts(handlers: Record<string, () => void>) {
       if (e.altKey) keys.push("alt");
       if (e.metaKey) keys.push("meta");
 
-      // Add the actual key
-      const key = e.key.toLowerCase();
       if (!["control", "shift", "alt", "meta"].includes(key)) {
-        keys.push(key);
+        keys.push(key === "escape" ? "esc" : key);
       }
 
       const combination = keys.join("+");
 
-      // Check if we have a handler for this combination
       if (handlers[combination]) {
         e.preventDefault();
         handlers[combination]();
