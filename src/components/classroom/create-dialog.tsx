@@ -82,49 +82,49 @@ export function CreateClassroomDialog() {
           </DialogFooter>
         ) : (
         <form action={onSubmit}>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">
+          <div className="grid gap-3 sm:gap-4 py-3 sm:py-4">
+            <div className="grid grid-cols-1 sm:grid-cols-4 sm:items-center gap-1.5 sm:gap-4">
+              <Label htmlFor="name" className="sm:text-right">
                 Nom
               </Label>
               <Input
                 id="name"
                 name="name"
                 required
-                className="col-span-3"
+                className="sm:col-span-3"
                 placeholder="Maths 1er Bac"
               />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="section" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 sm:items-center gap-1.5 sm:gap-4">
+              <Label htmlFor="section" className="sm:text-right">
                 Section
               </Label>
               <Input
                 id="section"
                 name="section"
-                className="col-span-3"
+                className="sm:col-span-3"
                 placeholder="Groupe 2"
               />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="subject" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 sm:items-center gap-1.5 sm:gap-4">
+              <Label htmlFor="subject" className="sm:text-right">
                 Matière
               </Label>
               <Input
                 id="subject"
                 name="subject"
-                className="col-span-3"
+                className="sm:col-span-3"
                 placeholder="Mathématiques"
               />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="description" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 sm:items-center gap-1.5 sm:gap-4">
+              <Label htmlFor="description" className="sm:text-right">
                 Description
               </Label>
               <Input
                 id="description"
                 name="description"
-                className="col-span-3"
+                className="sm:col-span-3"
                 placeholder="Description optionnelle"
               />
             </div>

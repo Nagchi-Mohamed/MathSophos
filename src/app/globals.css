@@ -155,6 +155,24 @@
 
 /* Utilities */
 @layer utilities {
+  /* Tailwind v4 container defaults do not center or pad horizontally */
+  .container {
+    margin-inline: auto;
+    padding-inline: 0.875rem;
+  }
+
+  @media (width >= 640px) {
+    .container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (width >= 1024px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
   .gradient-text {
     background: linear-gradient(
       to right,
@@ -195,11 +213,26 @@
   html.dark {
     background-color: #0f172a;
     color-scheme: dark;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     background-color: #0f172a;
     color: #f8fafc;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  main,
+  [role="main"] {
+    min-width: 0;
   }
 }
 
@@ -221,6 +254,15 @@
   .paper-mode main,
   .paper-mode [role="main"] {
     background: transparent;
+  }
+
+  .professional-card {
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .katex-display {
+    font-size: 0.94em;
   }
 }
 
@@ -244,7 +286,8 @@
   }
 
   .math-expression {
-    @apply bg-muted p-3 rounded-md font-serif my-3 overflow-hidden;
+    @apply bg-muted p-3 rounded-md font-serif my-3 overflow-x-auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .example-box {
@@ -402,13 +445,15 @@ mjx-container table .hline {
   margin: 0 !important;
 }
 
-/* Ensure variation tables are centered and have proper spacing */
+/* Ensure variation tables are centered and horizontally scrollable on phones */
 div:has(table.variation-table),
 div:has(table[data-variation-table="true"]) {
   display: flex !important;
   justify-content: center !important;
   margin: 1.5rem 0 !important;
-  overflow-x: hidden !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 
 /* ============================================
@@ -667,6 +712,7 @@ iframe[class*="VIpgJd"],
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
   padding: 0.45rem 0.25rem;
   max-width: 100%;
 }

@@ -132,7 +132,7 @@ export function GoogleTranslate() {
 
       {/* Custom Dropdown Trigger */}
       <DropdownMenu>
-        <DropdownMenuTrigger className="flex items-center gap-2 hover:bg-neutral-800/50 px-3 py-1.5 rounded-md transition-colors cursor-pointer group outline-none">
+        <DropdownMenuTrigger className="flex items-center justify-center gap-2 hover:bg-neutral-800/50 px-2 sm:px-3 py-1.5 min-w-[38px] min-h-[38px] rounded-md transition-colors cursor-pointer group outline-none">
           <Globe className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
           <span className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors hidden sm:inline-block">
             {LANGUAGES.find(l => l.code === currentLang)?.label || 'Français'}

@@ -24,7 +24,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-32 overflow-hidden">
+      <section className="relative py-12 sm:py-20 md:py-32 overflow-hidden">
         {/* Decorative Background */}
         <div
           className="absolute inset-0 z-0 opacity-10 pointer-events-none"
@@ -37,13 +37,13 @@ export default function Home() {
         />
 
         <div className="container px-4 md:px-6 relative z-10">
-          <div className="flex flex-col items-center text-center space-y-8 max-w-4xl mx-auto">
+          <div className="flex flex-col items-center text-center space-y-6 sm:space-y-8 max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white drop-shadow-lg" style={{
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight leading-tight text-white drop-shadow-lg" style={{
                 textShadow: '0 2px 10px rgba(0,0,0,0.2)'
               }}>
                 Maîtrisez les Maths avec NAGCHI MATH ACADEMY
@@ -54,7 +54,7 @@ export default function Home() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto font-light leading-relaxed"
+              className="text-base sm:text-xl md:text-2xl text-white/90 max-w-3xl mx-auto font-light leading-relaxed"
             >
               L'excellence mathématique au service du système éducatif marocain. Une plateforme intelligente alliant rigueur pédagogique et puissance de l'IA pour votre réussite.
             </motion.p>
@@ -63,16 +63,16 @@ export default function Home() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.4 }}
-              className="flex flex-col sm:flex-row gap-4 pt-4"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2 sm:pt-4 w-full sm:w-auto"
             >
-              <Link href="/register">
-                <Button size="lg" className="w-full sm:w-auto text-lg px-8 bg-white text-blue-700 hover:bg-blue-50 border-none shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <Link href="/register" className="w-full sm:w-auto">
+                <Button size="lg" className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-8 bg-white text-blue-700 hover:bg-blue-50 border-none shadow-lg hover:-translate-y-1 transition-all duration-300">
                   Commencer Gratuitement
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
-              <Link href="/lessons">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto text-lg px-8 border-white text-white hover:bg-white/10 hover:text-white backdrop-blur-sm">
+              <Link href="/lessons" className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-8 border-white text-white hover:bg-white/10 hover:text-white backdrop-blur-sm">
                   Explorer les Cours
                 </Button>
               </Link>
@@ -83,14 +83,14 @@ export default function Home() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="flex flex-wrap justify-center gap-4 mt-8"
+              className="flex flex-wrap justify-center gap-2.5 sm:gap-4 mt-4 sm:mt-8"
             >
               {[
                 { icon: LifeBuoy, text: "Support 24/7" },
                 { icon: Check, text: "Programme Officiel" },
                 { icon: MathSophosIcon, text: "IA Avancée" }
               ].map((item, index) => (
-                <div key={index} className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur-sm text-white text-sm font-medium">
+                <div key={index} className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/15 backdrop-blur-sm text-white text-xs sm:text-sm font-medium">
                   {typeof item.icon === 'function' && item.icon === MathSophosIcon ? (
                     <item.icon size={18} />
                   ) : (
@@ -105,7 +105,7 @@ export default function Home() {
       </section >
 
       {/* NAGCHI MATH ACADEMY AI Section */}
-      <section className="py-20 relative overflow-hidden" style={{
+      <section className="py-12 sm:py-20 relative overflow-hidden" style={{
         background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%)'
       }}>
         {/* Decorative elements */}
@@ -113,7 +113,7 @@ export default function Home() {
         <div className="absolute bottom-0 right-0 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl translate-x-1/2 translate-y-1/2" />
 
         <div className="container px-4 md:px-6 relative z-10">
-          <div className="text-center mb-12">
+          <div className="text-center mb-8 sm:mb-12">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -124,10 +124,10 @@ export default function Home() {
                 <MathSophosIcon size={16} />
                 <span className="text-sm font-medium text-blue-600 dark:text-blue-400">Nouveau</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-3 sm:mb-4">
                 Essayez NAGCHI MATH ACADEMY AI
               </h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+              <p className="text-muted-foreground max-w-2xl mx-auto text-base sm:text-lg">
                 Résolvez vos problèmes mathématiques instantanément. Tapez, téléchargez ou photographiez votre problème.
               </p>
             </motion.div>
@@ -147,16 +147,16 @@ export default function Home() {
       {/* Statistics Section */}
       < section className="py-12 border-b bg-background" >
         <div className="container px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-8 text-center">
             {[
               { value: "10k+", label: "Élèves Actifs" },
               { value: "500+", label: "Cours Vidéo" },
               { value: "95%", label: "Taux de Réussite" },
               { value: "24/7", label: "Disponibilité IA" }
             ].map((stat, index) => (
-              <div key={index} className="p-4 rounded-xl border bg-card hover:shadow-md transition-shadow">
-                <div className="text-3xl md:text-4xl font-bold text-primary mb-2">{stat.value}</div>
-                <div className="text-sm text-muted-foreground font-medium uppercase tracking-wide">{stat.label}</div>
+              <div key={index} className="p-3 sm:p-4 rounded-xl border bg-card hover:shadow-md transition-shadow">
+                <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-1 sm:mb-2">{stat.value}</div>
+                <div className="text-xs sm:text-sm text-muted-foreground font-medium uppercase tracking-wide">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -164,7 +164,7 @@ export default function Home() {
       </section >
 
       {/* Features Section */}
-      < section className="py-20 bg-muted/30" >
+      < section className="py-12 sm:py-20 bg-muted/30" >
         <div className="container px-4 md:px-6">
           <div className="text-center mb-16">
             <h2 className="text-3xl font-bold tracking-tight mb-4">Pourquoi choisir NAGCHI MATH ACADEMY ?</h2>
@@ -216,7 +216,7 @@ export default function Home() {
       </section >
 
       {/* How It Works Section */}
-      < section className="py-20 bg-background" >
+      < section className="py-12 sm:py-20 bg-background" >
         <div className="container px-4 md:px-6">
           <h2 className="text-3xl font-bold tracking-tight mb-16 text-center">Comment ça marche ?</h2>
           <div className="grid md:grid-cols-3 gap-8 relative max-w-6xl mx-auto">
@@ -264,7 +264,7 @@ export default function Home() {
       <HomeVideoSection />
 
       {/* Levels Section */}
-      < section className="py-20 bg-muted/30" >
+      < section className="py-12 sm:py-20 bg-muted/30" >
         <div className="container px-4 md:px-6">
           <h2 className="text-3xl font-bold tracking-tight mb-12 text-center">Niveaux Disponibles</h2>
           <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
@@ -320,14 +320,14 @@ export default function Home() {
       </section >
 
       {/* CTA Section */}
-      <section className="py-20 text-white">
+      <section className="py-12 sm:py-20 text-white">
         <div className="container px-4 md:px-6 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">Prêt à exceller en maths ?</h2>
-          <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto font-light">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6">Prêt à exceller en maths ?</h2>
+          <p className="text-base sm:text-xl opacity-90 mb-6 sm:mb-8 max-w-2xl mx-auto font-light">
             Rejoignez des milliers d'élèves marocains qui utilisent NAGCHI MATH ACADEMY pour réussir leurs examens.
           </p>
           <Link href="/register">
-            <Button size="lg" variant="secondary" className="text-lg px-8 py-6 h-auto shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all bg-white text-primary hover:bg-gray-50 border-none">
+            <Button size="lg" variant="secondary" className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6 h-auto shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all bg-white text-primary hover:bg-gray-50 border-none">
               Créer un compte gratuit
             </Button>
           </Link>

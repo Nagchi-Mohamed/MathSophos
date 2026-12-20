@@ -73,7 +73,7 @@ export function NewTopicDialog() {
           Nouveau Sujet
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[600px] max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Créer un nouveau sujet</DialogTitle>
           <DialogDescription>
@@ -94,9 +94,9 @@ export function NewTopicDialog() {
               />
             </div>
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label htmlFor="content">Description</Label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <VideoUploadManager
                     entityType="forum_post"
                     entityId={uploadSessionId}

@@ -92,13 +92,13 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href={process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app"}
+                  href={process.env.NEXT_PUBLIC_APP_URL || "https://nagchimath.vercel.app"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group"
                 >
                   <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/60 group-hover:text-primary transition-colors" />
-                  {(process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                  {(process.env.NEXT_PUBLIC_APP_URL || "https://nagchimath.vercel.app").replace(/^https?:\/\//, "").replace(/\/$/, "")}
                 </a>
               </li>
             </ul>
@@ -117,7 +117,7 @@ export function Footer() {
 
       {/* ── Bottom bar ────────────────────────────────────────── */}
       <div className="border-t border-border/50">
-        <div className="container py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="container pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} NAGCHI MATH ACADEMY. Tous droits réservés.
           </p>

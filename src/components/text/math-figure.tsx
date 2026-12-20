@@ -109,13 +109,18 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
       .then(() => {
         if (cancelled || !window.GGBApplet || !containerRef.current) return;
         containerRef.current.innerHTML = "";
+        const availableWidth =
+          containerRef.current.clientWidth ||
+          Math.max(280, Math.min(window.innerWidth - 48, 660));
+        const appletWidth = Math.max(280, Math.min(660, Math.floor(availableWidth)));
+        const appletHeight = Math.round(appletWidth * (390 / 660));
         const app = new window.GGBApplet(
           {
             id: `ggb_${ggbId}`,
             appName: parsed.type === "plot" ? "graphing" : "geometry",
             perspective: "G",
-            width: 660,
-            height: 390,
+            width: appletWidth,
+            height: appletHeight,
             showToolBar: false,
             showToolBarHelp: false,
             showAlgebraInput: false,
@@ -323,7 +328,7 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
           <div
             id={`ggb_container_${ggbId}`}
             ref={containerRef}
-            className={ggbLoading ? "hidden" : "w-full overflow-hidden rounded-lg flex justify-center"}
+            className={ggbLoading ? "hidden" : "w-full overflow-x-auto rounded-lg flex justify-center"}
           />
         </div>
       )}

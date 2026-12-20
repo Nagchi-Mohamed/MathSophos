@@ -419,31 +419,31 @@ export function MathAISolver({ context }: MathAISolverProps = {}) {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-b">
-        <CardTitle className="flex items-center gap-3 text-2xl">
+      <CardHeader className="p-4 sm:p-6 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-b">
+        <CardTitle className="flex items-center gap-2.5 sm:gap-3 text-lg sm:text-2xl leading-tight">
           <div className="shrink-0">
-            <MathSophosIcon size={28} />
+            <MathSophosIcon size={26} />
           </div>
           NAGCHI MATH ACADEMY AI
         </CardTitle>
-        <p className="text-muted-foreground mt-2">
+        <p className="text-sm sm:text-base text-muted-foreground mt-1.5 sm:mt-2">
           Résolvez vos problèmes mathématiques instantanément avec l'intelligence artificielle
         </p>
       </CardHeader>
 
-      <CardContent className="pt-6">
+      <CardContent className="p-4 sm:p-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
-            <TabsTrigger value="text" className="flex items-center gap-2">
-              <FileText className="h-4 w-4" />
+          <TabsList className="grid w-full grid-cols-3 mb-4 sm:mb-6 h-11">
+            <TabsTrigger value="text" className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
+              <FileText className="h-4 w-4 shrink-0" />
               Texte
             </TabsTrigger>
-            <TabsTrigger value="upload" className="flex items-center gap-2">
-              <Upload className="h-4 w-4" />
+            <TabsTrigger value="upload" className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
+              <Upload className="h-4 w-4 shrink-0" />
               Fichier
             </TabsTrigger>
-            <TabsTrigger value="camera" className="flex items-center gap-2">
-              <Camera className="h-4 w-4" />
+            <TabsTrigger value="camera" className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
+              <Camera className="h-4 w-4 shrink-0" />
               Photo
             </TabsTrigger>
           </TabsList>
@@ -504,7 +504,7 @@ export function MathAISolver({ context }: MathAISolverProps = {}) {
             <div className="space-y-2">
               <Label>Télécharger, glisser-déposer ou coller une image / un PDF</Label>
               <div
-                className={`border-2 border-dashed rounded-lg p-8 text-center transition-all ${
+                className={`border-2 border-dashed rounded-lg p-5 sm:p-8 text-center transition-all ${
                   isDragging
                     ? "border-primary bg-primary/10 scale-[1.01]"
                     : "hover:border-primary/50"
@@ -607,7 +607,7 @@ export function MathAISolver({ context }: MathAISolverProps = {}) {
           <TabsContent value="camera" className="space-y-4">
             <div className="space-y-2">
               <Label>Prendre une photo du problème</Label>
-              <div className="border-2 border-dashed rounded-lg p-8 text-center hover:border-primary/50 transition-colors">
+              <div className="border-2 border-dashed rounded-lg p-5 sm:p-8 text-center hover:border-primary/50 transition-colors">
                 <input
                   ref={cameraInputRef}
                   type="file"
@@ -701,12 +701,12 @@ export function MathAISolver({ context }: MathAISolverProps = {}) {
                 <CheckCircle2 className="h-5 w-5 text-green-600" />
                 <h3 className="font-semibold text-lg">Solution</h3>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={handleCopyToClipboard}
-                  className="gap-2"
+                  className="gap-1.5 sm:gap-2 flex-1 sm:flex-initial"
                 >
                   {copied ? (
                     <>
@@ -787,7 +787,7 @@ export function MathAISolver({ context }: MathAISolverProps = {}) {
               </div>
             </div>
 
-            <div className="p-5 sm:p-6 bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-100 text-slate-900 [--foreground:#0f172a] [--muted-foreground:#334155] [--primary:#1d4ed8] dark:from-[#0b1f44] dark:via-[#0f2957] dark:to-[#13224a] dark:text-slate-100 dark:[--foreground:#f8fafc] dark:[--muted-foreground:#cbd5e1] dark:[--primary:#60a5fa] rounded-xl border-2 border-blue-300 dark:border-blue-500/50 shadow-lg shadow-blue-950/20">
+            <div className="p-4 sm:p-6 bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-100 text-slate-900 [--foreground:#0f172a] [--muted-foreground:#334155] [--primary:#1d4ed8] dark:from-[#0b1f44] dark:via-[#0f2957] dark:to-[#13224a] dark:text-slate-100 dark:[--foreground:#f8fafc] dark:[--muted-foreground:#cbd5e1] dark:[--primary:#60a5fa] rounded-xl border-2 border-blue-300 dark:border-blue-500/50 shadow-lg shadow-blue-950/20">
               <div className="max-w-none space-y-2">
                 <SolverContentRenderer content={solution} />
               </div>

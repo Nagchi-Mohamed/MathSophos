@@ -98,11 +98,11 @@ export function LessonSearchFilters() {
   ].filter(Boolean).length;
 
   return (
-    <div className="w-full bg-white dark:bg-gray-900 border-b dark:border-gray-800 mb-8 sticky top-16 z-10 shadow-sm">
-      <div className="container py-4">
-        <form onSubmit={handleSearch} className="flex flex-col gap-4">
-          <div className="flex gap-2">
-            <div className="relative flex-1">
+    <div className="w-full bg-white dark:bg-gray-900 border-b dark:border-gray-800 mb-6 md:mb-8 md:sticky md:top-16 z-10 shadow-sm">
+      <div className="container py-3 sm:py-4">
+        <form onSubmit={handleSearch} className="flex flex-col gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1 min-w-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 value={search}
@@ -111,21 +111,23 @@ export function LessonSearchFilters() {
                 className="pl-10"
               />
             </div>
-            <Button
-              type="button"
-              variant={showFilters ? "secondary" : "outline"}
-              onClick={() => setShowFilters(!showFilters)}
-              className="gap-2"
-            >
-              <Filter className="w-4 h-4" />
-              Filtres
-              {activeFiltersCount > 0 && (
-                <Badge variant="secondary" className="ml-1 px-1 h-5 min-w-5 flex items-center justify-center">
-                  {activeFiltersCount}
-                </Badge>
-              )}
-            </Button>
-            <Button type="submit">Rechercher</Button>
+            <div className="grid grid-cols-2 sm:flex gap-2 shrink-0">
+              <Button
+                type="button"
+                variant={showFilters ? "secondary" : "outline"}
+                onClick={() => setShowFilters(!showFilters)}
+                className="gap-2"
+              >
+                <Filter className="w-4 h-4" />
+                Filtres
+                {activeFiltersCount > 0 && (
+                  <Badge variant="secondary" className="ml-1 px-1 h-5 min-w-5 flex items-center justify-center">
+                    {activeFiltersCount}
+                  </Badge>
+                )}
+              </Button>
+              <Button type="submit">Rechercher</Button>
+            </div>
           </div>
 
           {showFilters && (
@@ -141,7 +143,7 @@ export function LessonSearchFilters() {
                     setCategory("all");
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Tous les cycles" />
                   </SelectTrigger>
                   <SelectContent>
@@ -163,7 +165,7 @@ export function LessonSearchFilters() {
                       setStream("all"); // Reset dependent filter
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full">
                       <SelectValue placeholder="Tous les niveaux" />
                     </SelectTrigger>
                     <SelectContent>
@@ -182,7 +184,7 @@ export function LessonSearchFilters() {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Filière</label>
                   <Select value={stream} onValueChange={setStream}>
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full">
                       <SelectValue placeholder="Toutes les filières" />
                     </SelectTrigger>
                     <SelectContent>
@@ -201,7 +203,7 @@ export function LessonSearchFilters() {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Semestre</label>
                   <Select value={semester} onValueChange={setSemester}>
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full">
                       <SelectValue placeholder="Tous les semestres" />
                     </SelectTrigger>
                     <SelectContent>
@@ -220,7 +222,7 @@ export function LessonSearchFilters() {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Matière</label>
                   <Select value={category} onValueChange={setCategory}>
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full">
                       <SelectValue placeholder="Toutes les matières" />
                     </SelectTrigger>
                     <SelectContent>

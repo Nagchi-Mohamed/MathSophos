@@ -14,7 +14,7 @@ interface VirtualKeyboardProps {
 
 export function VirtualKeyboard({ onInput, onDelete, onClear, className = '' }: VirtualKeyboardProps) {
   const [mode, setMode] = useState<'basic' | 'scientific' | 'greek'>('basic');
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const basicKeys = [
     ['7', '8', '9', '+', '('],
@@ -45,7 +45,7 @@ export function VirtualKeyboard({ onInput, onDelete, onClear, className = '' }: 
         variant="outline"
         size="sm"
         onClick={() => setIsExpanded(true)}
-        className="fixed bottom-4 right-4 z-50 shadow-lg"
+        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 sm:left-auto sm:right-4 z-50 shadow-lg bg-card/95 backdrop-blur-sm"
       >
         <ChevronUp className="w-4 h-4 mr-2" />
         Clavier Math
@@ -54,7 +54,7 @@ export function VirtualKeyboard({ onInput, onDelete, onClear, className = '' }: 
   }
 
   return (
-    <Card className={`fixed bottom-4 right-4 z-50 w-full max-w-md shadow-xl border-t-4 border-t-blue-500 ${className}`}>
+    <Card className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:left-auto sm:right-4 z-50 w-auto sm:w-full sm:max-w-md shadow-xl border-t-4 border-t-blue-500 ${className}`}>
       <div className="p-2 bg-gray-50 dark:bg-gray-800 border-b flex justify-between items-center">
         <div className="flex gap-1">
           <Button

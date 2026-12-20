@@ -170,16 +170,17 @@ export function FloatingAssistant({ pageType, entityId, entityTitle }: FloatingA
   return (
     <>
       {/* Floating Button */}
-      <div className="fixed bottom-6 right-6 z-50">
-        <div className="flex flex-col items-end gap-3">
+      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-3 sm:bottom-6 sm:right-6 z-40 print:hidden">
+        <div className="flex flex-col items-end gap-2 sm:gap-3">
           {/* Dismiss Button */}
           <Button
             variant="outline"
             size="sm"
             onClick={() => setIsVisible(false)}
-            className="bg-background/80 backdrop-blur-sm border shadow-lg hover:bg-background"
+            className="h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-full bg-background/85 backdrop-blur-sm border shadow-lg hover:bg-background"
+            aria-label="Masquer l'assistant"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </Button>
 
           {/* Notifications Button */}
@@ -194,10 +195,11 @@ export function FloatingAssistant({ pageType, entityId, entityTitle }: FloatingA
               <DialogTrigger asChild>
                 <Button
                   size="lg"
-                  className="rounded-full shadow-lg bg-red-500 hover:bg-red-600 text-white h-14 w-14"
+                  className="rounded-full shadow-lg bg-red-500 hover:bg-red-600 text-white h-11 w-11 sm:h-14 sm:w-14 p-0"
                   title="Signaler une erreur"
+                  aria-label="Signaler une erreur"
                 >
-                  <AlertTriangle className="w-6 h-6" />
+                  <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6" />
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-md">
@@ -261,10 +263,11 @@ export function FloatingAssistant({ pageType, entityId, entityTitle }: FloatingA
               <DialogTrigger asChild>
                 <Button
                   size="lg"
-                  className="rounded-full shadow-lg bg-blue-500 hover:bg-blue-600 text-white h-14 w-14"
+                  className="rounded-full shadow-lg bg-blue-500 hover:bg-blue-600 text-white h-11 w-11 sm:h-14 sm:w-14 p-0"
                   title="Contacter nous"
+                  aria-label="Contacter nous"
                 >
-                  <Mail className="w-6 h-6" />
+                  <Mail className="w-5 h-5 sm:w-6 sm:h-6" />
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-md" onInteractOutside={(e) => {
@@ -334,13 +337,14 @@ export function FloatingAssistant({ pageType, entityId, entityTitle }: FloatingA
               <DialogTrigger asChild>
                 <Button
                   size="lg"
-                  className="rounded-full shadow-lg bg-primary hover:bg-primary/90 h-14 w-14"
+                  className="rounded-full shadow-lg bg-primary hover:bg-primary/90 h-11 w-11 sm:h-14 sm:w-14 p-0"
                   title="Assistant NAGCHI MATH ACADEMY AI"
+                  aria-label="Assistant NAGCHI MATH ACADEMY AI"
                 >
-                  <MessageCircle className="w-6 h-6" />
+                  <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
+              <DialogContent className="w-[calc(100vw-1rem)] sm:max-w-4xl max-h-[90dvh] overflow-y-auto p-3 sm:p-6">
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
                     <MessageCircle className="w-5 h-5" />

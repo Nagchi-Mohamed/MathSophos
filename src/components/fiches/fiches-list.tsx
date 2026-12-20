@@ -59,7 +59,7 @@ import {
   loadTeacherPdfProfile,
   saveTeacherPdfProfile,
 } from "@/lib/teacher-pdf-profile";
-import { CheckCircle2, RotateCcw } from "lucide-react";
+import { CheckCircle2, RotateCcw, SlidersHorizontal, ChevronDown, ChevronUp } from "lucide-react";
 
 import { useSession } from "next-auth/react";
 
@@ -177,6 +177,7 @@ function FichesListInner({
     useState<PedagogicalSheet | null>(null);
   const [previewZoom, setPreviewZoom] = useState(75);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [showMobilePdfForm, setShowMobilePdfForm] = useState(false);
   const [downloadFields, setDownloadFields] = useState({
     teacherName: "",
     schoolName: "",
@@ -910,29 +911,33 @@ function FichesListInner({
         open={!!previewPdfFiche}
         onOpenChange={(open) => !open && setPreviewPdfFiche(null)}
       >
-        <DialogContent className="max-w-[95vw] h-[92vh] flex flex-col p-0">
-          <div className="p-4 pr-12 border-b flex justify-between items-center bg-muted/30">
-            <DialogTitle className="font-semibold text-lg flex items-center gap-2 m-0">
-              <FileText className="w-5 h-5 text-primary" />
-              <InlineLatex content={previewPdfFiche?.lessonTitle || ""} />
+        <DialogContent className="w-[calc(100vw-0.75rem)] max-w-[96vw] h-[92dvh] max-h-[92dvh] flex flex-col gap-0 p-0 overflow-hidden">
+          <div className="p-3 sm:p-4 pr-11 sm:pr-12 border-b flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-muted/30 shrink-0">
+            <DialogTitle className="font-semibold text-sm sm:text-lg flex items-center gap-2 m-0 min-w-0">
+              <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+              <span className="truncate">
+                <InlineLatex content={previewPdfFiche?.lessonTitle || ""} />
+              </span>
             </DialogTitle>
-            <div className="flex gap-2 items-center">
+            <div className="flex gap-1.5 sm:gap-2 items-center flex-wrap">
               <Button
                 variant="outline"
                 size="icon"
+                className="h-8 w-8 sm:h-9 sm:w-9"
                 onClick={() =>
-                  setPreviewZoom((zoom) => Math.max(50, zoom - 10))
+                  setPreviewZoom((zoom) => Math.max(40, zoom - 10))
                 }
                 title="Réduire"
               >
                 <ZoomOut className="w-4 h-4" />
               </Button>
-              <span className="text-xs font-medium w-12 text-center">
+              <span className="text-xs font-medium w-10 text-center">
                 {previewZoom}%
               </span>
               <Button
                 variant="outline"
                 size="icon"
+                className="h-8 w-8 sm:h-9 sm:w-9"
                 onClick={() =>
                   setPreviewZoom((zoom) => Math.min(150, zoom + 10))
                 }
@@ -941,6 +946,8 @@ function FichesListInner({
                 <ZoomIn className="w-4 h-4" />
               </Button>
               <Button
+                size="sm"
+                className="h-8 sm:h-9 text-xs sm:text-sm"
                 onClick={() => {
                   if (previewPdfFiche) {
                     setSelectedPdfFiche(previewPdfFiche);
@@ -948,13 +955,13 @@ function FichesListInner({
                   }
                 }}
               >
-                <Download className="w-4 h-4 mr-2" /> Télécharger
+                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" /> Télécharger
               </Button>
             </div>
           </div>
-          <div className="flex-1 bg-slate-200 overflow-auto relative">
+          <div className="flex-1 bg-slate-200 overflow-auto relative min-h-0">
             {previewPdfFiche && (
-              <div className="min-w-full min-h-full p-4 flex items-start justify-center">
+              <div className="min-w-full min-h-full p-2 sm:p-4 flex items-start justify-start sm:justify-center">
                 <iframe
                   id="fiche-read-preview"
                   src={previewUrl}
@@ -977,16 +984,17 @@ function FichesListInner({
         open={!!selectedPdfFiche}
         onOpenChange={(open) => !open && setSelectedPdfFiche(null)}
       >
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0">
-          <div className="p-4 pr-12 border-b flex justify-between items-center bg-muted/30">
-            <DialogTitle className="font-semibold text-lg flex items-center gap-2 m-0">
-              <Download className="w-5 h-5 text-primary" />
+        <DialogContent className="w-[calc(100vw-0.75rem)] sm:w-[calc(100vw-2rem)] max-w-4xl h-[92dvh] max-h-[92dvh] flex flex-col gap-0 p-0 overflow-hidden">
+          <div className="p-3 sm:p-4 pr-11 sm:pr-12 border-b flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-muted/30 shrink-0">
+            <DialogTitle className="font-semibold text-sm sm:text-lg flex items-center gap-2 m-0">
+              <Download className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
               Personnaliser et télécharger
             </DialogTitle>
-            <div className="flex gap-2 items-center">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2 items-center">
               <Button
                 variant="outline"
                 size="sm"
+                className="h-8 text-xs sm:text-sm"
                 onClick={() => {
                   if (selectedPdfFiche) {
                     const texContent = generateLatexForFiche(selectedPdfFiche);
@@ -1003,56 +1011,70 @@ function FichesListInner({
                   }
                 }}
               >
-                <Code className="w-4 h-4 mr-2" /> LaTeX
+                <Code className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" /> LaTeX
               </Button>
               <Button
                 variant="outline"
                 size="sm"
+                className="h-8 text-xs sm:text-sm"
                 onClick={() => handlePrintIframe()}
               >
-                <Printer className="w-4 h-4 mr-2" /> Imprimer / PDF
+                <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" /> Imprimer
               </Button>
-              <Button onClick={handleDownloadPdf} disabled={isDownloading}>
-                <Download className="w-4 h-4 mr-2" />
-                {isDownloading ? "Génération..." : "Télécharger le PDF"}
+              <Button size="sm" className="h-8 text-xs sm:text-sm" onClick={handleDownloadPdf} disabled={isDownloading}>
+                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" />
+                {isDownloading ? "Génération..." : "Télécharger PDF"}
               </Button>
             </div>
           </div>
-          <div className="border-b bg-background p-3">
+          <div className="border-b bg-background p-2.5 sm:p-3 shrink-0 max-h-[48dvh] md:max-h-none overflow-y-auto">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-sm font-semibold">
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-semibold">
                   Personnaliser avant téléchargement
                 </p>
-                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                <p className="hidden sm:flex text-xs text-muted-foreground items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   Vos informations (professeur, établissement, année, matière, manuel) sont mémorisées automatiquement pour tous vos téléchargements.
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-xs h-7 gap-1 text-muted-foreground"
-                onClick={() => {
-                  clearTeacherPdfProfile(session?.user?.id);
-                  if (selectedPdfFiche) {
-                    setDownloadFields((prev) => ({
-                      ...prev,
-                      teacherName: session?.user?.name || selectedPdfFiche.teacherName || "",
-                      schoolName: selectedPdfFiche.schoolName || "",
-                      schoolYear: selectedPdfFiche.schoolYear || getDefaultSchoolYear(),
-                      subject: selectedPdfFiche.subject || "Mathématiques",
-                      textbook: selectedPdfFiche.textbook || "",
-                    }));
-                  }
-                  toast.info("Informations mémorisées réinitialisées.");
-                }}
-              >
-                <RotateCcw className="w-3 h-3" /> Réinitialiser
-              </Button>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="md:hidden text-xs h-7 gap-1"
+                  onClick={() => setShowMobilePdfForm((v) => !v)}
+                >
+                  <SlidersHorizontal className="w-3 h-3" />
+                  {showMobilePdfForm ? "Masquer" : "Modifier"}
+                  {showMobilePdfForm ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs h-7 gap-1 text-muted-foreground"
+                  onClick={() => {
+                    clearTeacherPdfProfile(session?.user?.id);
+                    if (selectedPdfFiche) {
+                      setDownloadFields((prev) => ({
+                        ...prev,
+                        teacherName: session?.user?.name || selectedPdfFiche.teacherName || "",
+                        schoolName: selectedPdfFiche.schoolName || "",
+                        schoolYear: selectedPdfFiche.schoolYear || getDefaultSchoolYear(),
+                        subject: selectedPdfFiche.subject || "Mathématiques",
+                        textbook: selectedPdfFiche.textbook || "",
+                      }));
+                    }
+                    toast.info("Informations mémorisées réinitialisées.");
+                  }}
+                >
+                  <RotateCcw className="w-3 h-3" /> Réinitialiser
+                </Button>
+              </div>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className={`${showMobilePdfForm ? "grid" : "hidden"} md:grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-5 gap-2.5 sm:gap-3`}>
               <div className="space-y-1">
                 <Label className="text-xs">Nom du professeur</Label>
                 <Input

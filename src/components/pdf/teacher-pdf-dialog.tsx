@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Download, Loader2, Printer, RotateCcw, CheckCircle2 } from "lucide-react";
+import { Download, Loader2, Printer, RotateCcw, CheckCircle2, SlidersHorizontal, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "sonner";
 import {
   clearTeacherPdfProfile,
@@ -57,6 +57,7 @@ export function TeacherPdfDialog({
   const userId = session?.user?.id;
   const iframeId = `pdf_preview_${useId().replace(/:/g, "_")}`;
   const [isDownloading, setIsDownloading] = useState(false);
+  const [showMobileForm, setShowMobileForm] = useState(false);
   const [fields, setFields] = useState<TeacherPdfFields>({
     teacherName: "",
     schoolName: "",
@@ -191,49 +192,62 @@ export function TeacherPdfDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl h-[92vh] flex flex-col p-0">
-        <div className="p-4 pr-12 border-b flex flex-wrap justify-between items-center gap-2 bg-muted/30">
-          <DialogTitle className="font-semibold text-base md:text-lg flex items-center gap-2 m-0">
-            <Download className="w-5 h-5 text-primary" />
-            {dialogTitle}
+      <DialogContent className="w-[calc(100vw-0.75rem)] sm:w-[calc(100vw-2rem)] max-w-5xl h-[92dvh] max-h-[92dvh] flex flex-col gap-0 p-0 overflow-hidden">
+        <div className="p-3 sm:p-4 pr-11 sm:pr-12 border-b flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-muted/30 shrink-0">
+          <DialogTitle className="font-semibold text-sm sm:text-base md:text-lg flex items-center gap-2 m-0 leading-snug">
+            <Download className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
+            <span className="truncate">{dialogTitle}</span>
           </DialogTitle>
-          <div className="flex flex-wrap gap-2 items-center">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2 items-center">
             {extraActions}
-            <Button variant="outline" size="sm" onClick={handlePrintIframe}>
-              <Printer className="w-4 h-4 mr-1.5" /> Imprimer / PDF
+            <Button variant="outline" size="sm" onClick={handlePrintIframe} className="text-xs sm:text-sm h-8 sm:h-9">
+              <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" /> Imprimer
             </Button>
-            <Button size="sm" onClick={handleDownload} disabled={isDownloading}>
+            <Button size="sm" onClick={handleDownload} disabled={isDownloading} className="text-xs sm:text-sm h-8 sm:h-9">
               {isDownloading ? (
-                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 animate-spin" />
               ) : (
-                <Download className="w-4 h-4 mr-1.5" />
+                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" />
               )}
-              {isDownloading ? "Génération..." : "Télécharger le PDF"}
+              {isDownloading ? "Génération..." : "Télécharger"}
             </Button>
           </div>
         </div>
 
-        <div className="border-b bg-background p-3 space-y-2.5">
+        <div className="border-b bg-background p-2.5 sm:p-3 space-y-2 sm:space-y-2.5 shrink-0 max-h-[48dvh] md:max-h-none overflow-y-auto">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-sm font-semibold">Personnaliser l&apos;en-tête du document</p>
-              <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-semibold">Personnaliser l&apos;en-tête du document</p>
+              <p className="hidden sm:flex text-xs text-muted-foreground items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 Vos informations (professeur, établissement, année, matière) sont mémorisées automatiquement pour tous vos téléchargements.
               </p>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-xs h-7 gap-1 text-muted-foreground"
-              onClick={handleResetProfile}
-            >
-              <RotateCcw className="w-3 h-3" /> Réinitialiser
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="md:hidden text-xs h-7 gap-1"
+                onClick={() => setShowMobileForm((v) => !v)}
+              >
+                <SlidersHorizontal className="w-3 h-3" />
+                {showMobileForm ? "Masquer" : "Modifier"}
+                {showMobileForm ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-xs h-7 gap-1 text-muted-foreground"
+                onClick={handleResetProfile}
+              >
+                <RotateCcw className="w-3 h-3" /> Réinitialiser
+              </Button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+          <div className={`${showMobileForm ? "grid" : "hidden"} md:grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-5 gap-2 sm:gap-2.5`}>
             <div className="space-y-1">
               <Label className="text-xs">Nom du professeur</Label>
               <Input

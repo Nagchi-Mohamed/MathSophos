@@ -43,12 +43,12 @@ export function ClassroomHeader({ classroom }: ClassroomHeaderProps) {
   };
 
   return (
-    <div className="relative h-56 md:h-72 rounded-3xl bg-gradient-to-br from-indigo-700 via-blue-700 to-purple-800 text-white overflow-hidden shadow-2xl animate-in fade-in slide-in-from-top-4 duration-700 border border-white/10">
-      <div className="absolute inset-0 bg-[url('/patterns/grid.svg')] opacity-15 mix-blend-overlay"></div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+    <div className="relative min-h-[14rem] md:min-h-[18rem] rounded-2xl sm:rounded-3xl bg-gradient-to-br from-indigo-700 via-blue-700 to-purple-800 text-white overflow-hidden shadow-2xl animate-in fade-in slide-in-from-top-4 duration-700 border border-white/10 flex flex-col justify-between p-4 sm:p-6 md:p-8 gap-6">
+      <div className="absolute inset-0 bg-[url('/patterns/grid.svg')] opacity-15 mix-blend-overlay pointer-events-none"></div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent pointer-events-none"></div>
 
       {/* Top Action Bar */}
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+      <div className="relative z-20 flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap">
         {/* Quick Code Badge visible to everyone */}
         <button
           onClick={copyCode}
@@ -86,21 +86,21 @@ export function ClassroomHeader({ classroom }: ClassroomHeaderProps) {
               <DialogDescription>Informations et accès rapide.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <span className="text-sm font-medium text-right text-muted-foreground">Classe</span>
-                <span className="col-span-3 font-semibold">{classroom.name}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-4 sm:items-center gap-1 sm:gap-4">
+                <span className="text-sm font-medium sm:text-right text-muted-foreground">Classe</span>
+                <span className="sm:col-span-3 font-semibold">{classroom.name}</span>
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <span className="text-sm font-medium text-right text-muted-foreground">Matière</span>
-                <span className="col-span-3 font-medium">{classroom.subject || "Mathématiques"}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-4 sm:items-center gap-1 sm:gap-4">
+                <span className="text-sm font-medium sm:text-right text-muted-foreground">Matière</span>
+                <span className="sm:col-span-3 font-medium">{classroom.subject || "Mathématiques"}</span>
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <span className="text-sm font-medium text-right text-muted-foreground">Section</span>
-                <span className="col-span-3 font-medium">{classroom.section || "Général"}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-4 sm:items-center gap-1 sm:gap-4">
+                <span className="text-sm font-medium sm:text-right text-muted-foreground">Section</span>
+                <span className="sm:col-span-3 font-medium">{classroom.section || "Général"}</span>
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <span className="text-sm font-medium text-right text-muted-foreground">Code</span>
-                <div className="col-span-3 flex items-center gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-4 sm:items-center gap-1 sm:gap-4">
+                <span className="text-sm font-medium sm:text-right text-muted-foreground">Code</span>
+                <div className="sm:col-span-3 flex items-center gap-2">
                   <code className="bg-muted px-2.5 py-1 rounded-lg font-mono text-sm font-bold text-blue-600 dark:text-blue-400">
                     {classroom.code}
                   </code>
@@ -129,9 +129,9 @@ export function ClassroomHeader({ classroom }: ClassroomHeaderProps) {
       </div>
 
       {/* Main Bottom Banner Content */}
-      <div className="absolute bottom-0 left-0 p-6 md:p-8 w-full z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-2 max-w-2xl">
-          <div className="flex items-center gap-2">
+      <div className="relative w-full z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-2 max-w-2xl min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-blue-100 border border-white/15">
               {classroom.subject || "Mathématiques"}
             </span>
@@ -142,23 +142,23 @@ export function ClassroomHeader({ classroom }: ClassroomHeaderProps) {
             )}
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white drop-shadow-lg">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight text-white drop-shadow-lg break-words">
             {classroom.name}
           </h1>
         </div>
 
         {/* 🎥 Direct Live Shortcut Button */}
-        <Link href={`/classrooms/${classroom.id}/live`}>
+        <Link href={`/classrooms/${classroom.id}/live`} className="w-full md:w-auto shrink-0">
           <Button
             size="lg"
-            className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold shadow-lg shadow-red-950/40 border border-red-400/30 rounded-2xl gap-2 hover:scale-105 transition-all"
+            className="w-full md:w-auto bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold shadow-lg shadow-red-950/40 border border-red-400/30 rounded-2xl gap-2 hover:scale-[1.02] transition-all text-sm sm:text-base"
           >
-            <span className="relative flex h-3 w-3">
+            <span className="relative flex h-3 w-3 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
               <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
             </span>
-            <Video className="w-5 h-5" />
-            <span>Lancer / Rejoindre le Direct HD</span>
+            <Video className="w-5 h-5 shrink-0" />
+            <span>Rejoindre le Direct HD</span>
           </Button>
         </Link>
       </div>

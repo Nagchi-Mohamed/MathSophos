@@ -150,8 +150,8 @@ export function SeriesExercisesView({ series, isAdmin }: SeriesViewProps) {
           : "bg-slate-50/70 dark:bg-background text-foreground"
       }`}
     >
-      {/* Floating Reading Mode Pill */}
-      <div className="fixed bottom-6 right-6 z-40 print:hidden">
+      {/* Floating Reading Mode Pill (bottom-left on phones so it never overlaps FloatingAssistant) */}
+      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 sm:left-auto sm:bottom-6 sm:right-6 z-40 print:hidden">
         <Button
           onClick={togglePaperMode}
           variant="outline"

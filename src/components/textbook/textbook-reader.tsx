@@ -372,18 +372,18 @@ export function TextbookReader({ lesson, isAdmin = false, linkedSeries = [] }: T
         onChange={handleFileInputChange}
       />
 
-      {/* Floating Action Controls */}
-      <div className="fixed bottom-6 right-6 z-50 print:hidden flex flex-col items-end gap-2">
+      {/* Floating Action Controls (bottom-left on phones so it never overlaps FloatingAssistant) */}
+      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 sm:left-6 z-40 print:hidden flex flex-col items-start gap-2">
         <Button
           onClick={togglePaperMode}
           variant="outline"
           size="sm"
-          className="shadow-xl rounded-full bg-card/90 backdrop-blur-md border-border text-xs font-semibold px-4 py-2 flex items-center gap-2 hover:scale-105 transition-transform"
+          className="shadow-xl rounded-full bg-card/95 backdrop-blur-md border-border text-xs font-semibold px-3 sm:px-4 py-2 flex items-center gap-1.5 sm:gap-2 hover:scale-105 transition-transform max-w-[60vw]"
         >
           {paperMode ? (
-            <><Moon className="w-4 h-4 text-indigo-500" /><span>Mode Sombre / Normal</span></>
+            <><Moon className="w-4 h-4 text-indigo-500 shrink-0" /><span className="truncate"><span className="sm:hidden">Normal</span><span className="hidden sm:inline">Mode Sombre / Normal</span></span></>
           ) : (
-            <><Sun className="w-4 h-4 text-amber-500" /><span>Mode Papier Académique</span></>
+            <><Sun className="w-4 h-4 text-amber-500 shrink-0" /><span className="truncate"><span className="sm:hidden">Mode Papier</span><span className="hidden sm:inline">Mode Papier Académique</span></span></>
           )}
         </Button>
 

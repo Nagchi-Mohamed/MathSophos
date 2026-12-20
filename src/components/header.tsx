@@ -148,16 +148,23 @@ export function Header() {
     setMobileOpen(false);
   }, [pathname]);
 
-  /* Close mobile menu on outside click */
+  /* Close mobile menu on outside click & lock body scroll */
   useEffect(() => {
     if (!mobileOpen) return;
-    const handler = (e: MouseEvent) => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handler = (e: MouseEvent | TouchEvent) => {
       if (mobileRef.current && !mobileRef.current.contains(e.target as Node)) {
         setMobileOpen(false);
       }
     };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("touchstart", handler);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("touchstart", handler);
+    };
   }, [mobileOpen]);
 
   if (pathname.startsWith("/print/")) return null;
@@ -166,28 +173,28 @@ export function Header() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-50 print:hidden transition-all duration-300",
+          "sticky top-0 z-50 pt-[env(safe-area-inset-top)] print:hidden transition-all duration-300",
           scrolled
             ? "shadow-lg shadow-black/10 border-b border-border/80"
             : "border-b border-border/40",
         )}
         style={{
-          background: "hsl(var(--background)/0.92)",
+          background: "hsl(var(--background)/0.94)",
           backdropFilter: "blur(20px) saturate(200%)",
           WebkitBackdropFilter: "blur(20px) saturate(200%)",
         }}
       >
-        <div className="container flex h-16 items-center justify-between gap-4">
+        <div className="container flex h-14 sm:h-16 items-center justify-between gap-2 sm:gap-4">
           {/* ── Logo ─────────────────────────────────────────── */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="transition-transform duration-200 group-hover:scale-105">
-              <MathSophosIcon size={40} variant="emblem" />
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0 group">
+            <div className="transition-transform duration-200 group-hover:scale-105 shrink-0">
+              <MathSophosIcon size={36} variant="emblem" />
             </div>
-            <div className="notranslate flex flex-col leading-none">
-              <span className="font-black text-lg tracking-wider text-[#0f213e] dark:text-white group-hover:text-[#1e62b5] dark:group-hover:text-sky-300 transition-colors">
+            <div className="notranslate flex flex-col leading-none min-w-0">
+              <span className="font-black text-base sm:text-lg tracking-wider text-[#0f213e] dark:text-white group-hover:text-[#1e62b5] dark:group-hover:text-sky-300 transition-colors">
                 NAGCHI
               </span>
-              <span className="text-[9.5px] font-bold tracking-[0.2em] text-[#d4a032] dark:text-[#e5b64d] uppercase mt-0.5">
+              <span className="text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.16em] sm:tracking-[0.2em] text-[#d4a032] dark:text-[#e5b64d] uppercase mt-0.5 whitespace-nowrap">
                 Math Academy
               </span>
             </div>
@@ -201,22 +208,23 @@ export function Header() {
           </nav>
 
           {/* ── Right controls ────────────────────────────────── */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <GoogleTranslate />
             <NotificationBell />
             <HeaderAuth />
 
             {/* Mobile burger */}
             <button
-              className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg border border-border/60 bg-muted/40 hover:bg-muted transition-colors"
+              type="button"
+              className="lg:hidden flex items-center justify-center w-10 h-10 rounded-lg border border-border/60 bg-muted/40 hover:bg-muted transition-colors"
               onClick={() => setMobileOpen((o) => !o)}
               aria-label="Menu"
               aria-expanded={mobileOpen}
             >
               {mobileOpen ? (
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               ) : (
-                <Menu className="h-4 w-4" />
+                <Menu className="h-5 w-5" />
               )}
             </button>
           </div>
@@ -224,57 +232,64 @@ export function Header() {
 
         {/* ── Mobile dropdown menu ──────────────────────────── */}
         {mobileOpen && (
-          <div
-            ref={mobileRef}
-            className="lg:hidden border-t border-border/60 animate-in slide-in-from-top-2 duration-200"
-            style={{ background: "hsl(var(--background)/0.98)" }}
-          >
-            <nav className="container py-4 grid grid-cols-2 gap-1.5">
-              {visibleItems.map((item) => {
-                const isActive =
-                  pathname === item.href ||
-                  (item.href !== "/" && pathname.startsWith(item.href));
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "flex items-start gap-3 p-3 rounded-xl transition-all",
-                      isActive
-                        ? "bg-primary/10 text-primary"
-                        : "hover:bg-muted/70 text-foreground/80",
-                    )}
-                  >
-                    <div
+          <>
+            <div
+              className="lg:hidden fixed inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] sm:top-[calc(4rem+env(safe-area-inset-top))] bottom-0 bg-black/50 backdrop-blur-[2px] z-40"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
+            <div
+              ref={mobileRef}
+              className="lg:hidden relative z-50 border-t border-border/60 max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] overflow-y-auto animate-in slide-in-from-top-2 duration-200"
+              style={{ background: "hsl(var(--background)/0.98)" }}
+            >
+              <nav className="container py-3 sm:py-4 grid grid-cols-1 min-[360px]:grid-cols-2 gap-1.5">
+                {visibleItems.map((item) => {
+                  const isActive =
+                    pathname === item.href ||
+                    (item.href !== "/" && pathname.startsWith(item.href));
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
                       className={cn(
-                        "mt-0.5 p-1.5 rounded-lg",
-                        isActive ? "bg-primary/20" : "bg-muted",
+                        "flex items-start gap-2.5 p-3 rounded-xl transition-all active:scale-[0.98]",
+                        isActive
+                          ? "bg-primary/10 text-primary"
+                          : "hover:bg-muted/70 text-foreground/80",
                       )}
                     >
-                      {item.icon}
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold leading-tight">
-                        {item.label}
+                      <div
+                        className={cn(
+                          "mt-0.5 p-1.5 rounded-lg shrink-0",
+                          isActive ? "bg-primary/20" : "bg-muted",
+                        )}
+                      >
+                        {item.icon}
                       </div>
-                      {item.description && (
-                        <div className="text-xs text-muted-foreground mt-0.5">
-                          {item.description}
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold leading-tight">
+                          {item.label}
                         </div>
-                      )}
-                    </div>
-                  </Link>
-                );
-              })}
-            </nav>
+                        {item.description && (
+                          <div className="text-xs text-muted-foreground mt-0.5 leading-snug">
+                            {item.description}
+                          </div>
+                        )}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </nav>
 
-            {/* Mobile bottom bar */}
-            <div className="container pb-4 pt-1 border-t border-border/40">
-              <p className="text-xs text-muted-foreground text-center">
-                Plateforme gratuite — Prof:Mohamed Nagchi
-              </p>
+              {/* Mobile bottom bar */}
+              <div className="container pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 border-t border-border/40">
+                <p className="text-xs text-muted-foreground text-center">
+                  Plateforme gratuite — Prof:Mohamed Nagchi
+                </p>
+              </div>
             </div>
-          </div>
+          </>
         )}
       </header>
     </>

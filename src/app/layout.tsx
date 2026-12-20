@@ -25,12 +25,13 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
+  viewportFit: "cover",
   themeColor: "#0f172a",
   colorScheme: "dark",
 };
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_APP_URL || "https://math-sophos.vercel.app";
+  process.env.NEXT_PUBLIC_APP_URL || "https://nagchimath.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -84,6 +85,11 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "7XFOa_oGsf3lPZA1xbqFA6T3uDheLigUfEaQomxsvIo",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Nagchi Math",
   },
 };
 
