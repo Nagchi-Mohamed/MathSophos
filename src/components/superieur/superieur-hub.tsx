@@ -1007,6 +1007,81 @@ export function SuperieurHub({
                 <p className="text-xs text-slate-300 mt-1">Définitions formelles KaTeX, intuition géométrique et traduction anglaise pour lire Rudin, MIT OCW et la recherche.</p>
               </button>
             </div>
+
+            {/* BibMath+ Spotlight: Mathématicien(ne) du mois & Outils rapides */}
+            {(() => {
+              const bio = SUPERIEUR_BIOGRAPHIES[new Date().getMonth() % SUPERIEUR_BIOGRAPHIES.length];
+              return (
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2">
+                  <div className="lg:col-span-2 rounded-2xl border border-amber-400/30 bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-950 p-6 flex flex-col justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                        <Sparkles className="w-3.5 h-3.5" /> Mathématicien(ne) du mois
+                      </span>
+                      <span className="text-xs text-slate-400">{bio.era} • {bio.origin}</span>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-baseline gap-2.5">
+                        <h3 className="font-serif text-2xl font-bold text-white">{bio.name}</h3>
+                        <span className="text-sm text-indigo-300 font-medium">({bio.years})</span>
+                      </div>
+                      <p className="text-sm text-slate-300 leading-relaxed">
+                        <SuperieurMathText content={bio.contribution} />
+                      </p>
+                      <div className="mt-3 rounded-xl bg-slate-950/80 border border-slate-800 px-4 py-3 overflow-x-auto">
+                        <LatexRenderer formula={bio.keyFormula} displayMode />
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <div className="flex flex-wrap gap-1.5">
+                        {bio.domains.map((dom) => (
+                          <span key={dom} className="px-2 py-0.5 rounded-full bg-slate-800 text-[11px] text-slate-300">
+                            {dom}
+                          </span>
+                        ))}
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-amber-400/40 text-amber-200 hover:bg-amber-500/10 text-xs gap-1"
+                        onClick={() => setActiveTab("histoire")}
+                      >
+                        Explorer l&apos;Histoire &amp; Méthodes <ArrowRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 flex flex-col justify-between gap-3">
+                    <div>
+                      <h3 className="font-serif text-lg font-bold text-white">Écosystème &amp; Concours</h3>
+                      <p className="text-xs text-slate-400 mt-0.5">Tout ce que propose BibMath, réuni avec l&apos;IA et les outils interactifs.</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Link href="/forum" className="flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-indigo-400/50 transition-colors">
+                        <span className="text-sm font-medium text-white">Forum d&apos;entraide</span>
+                        <ArrowRight className="w-4 h-4 text-indigo-300" />
+                      </Link>
+                      <Link href="/calculators" className="flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-emerald-400/50 transition-colors">
+                        <span className="text-sm font-medium text-white">Calculatrices &amp; Tracés</span>
+                        <ArrowRight className="w-4 h-4 text-emerald-300" />
+                      </Link>
+                      <Link href="/" className="flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-amber-400/50 transition-colors">
+                        <span className="text-sm font-medium text-white">Solveur IA (style Nagchi)</span>
+                        <ArrowRight className="w-4 h-4 text-amber-300" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("annales")}
+                        className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-rose-400/50 transition-colors text-left"
+                      >
+                        <span className="text-sm font-medium text-white">Concours CNC • Capes • Agrég</span>
+                        <ArrowRight className="w-4 h-4 text-rose-300" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </TabsContent>
 
           {/* ══ TAB 2: COURS (CATALOGUE DÉDOUBLONNÉ) ══════════════════════ */}

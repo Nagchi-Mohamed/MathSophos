@@ -9,6 +9,7 @@ import { BookOpen, GraduationCap, School, Calculator, FileText, Folder, ArrowRig
 import { getStreamsByLevel, getStreamById } from "@/actions/streams"
 import { getModulesByStream } from "@/actions/modules"
 import { getPaginatedLessons, LessonFilters } from "@/actions/content"
+import { SuperieurStreamCard, SuperieurModuleCard } from "@/components/superieur/superieur-browse-cards"
 
 import type { Metadata } from "next"
 import { getSiteUrl } from "@/lib/site-url"
@@ -254,15 +255,14 @@ export default async function ExamsControlsPage({ searchParams }: PageProps) {
                 </div>
                 <h1 className="text-3xl font-bold mb-8">Choisissez votre filière</h1>
                 {dynamicStreams.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-5">
                     {dynamicStreams.map((st: any) => (
-                      <Link key={st.id} href={`/exams-controls?cycle=SUPERIEUR&streamId=${st.id}`}>
-                        <div className="p-6 h-full flex flex-col items-center justify-center text-center bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border dark:border-gray-700 rounded-xl transition-all hover:shadow-md hover:border-primary/50 dark:hover:border-primary/50 group">
-                          <Folder className="w-10 h-10 text-blue-500 mb-3 group-hover:scale-110 transition-transform" />
-                          <span className="text-lg font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary transition-colors">{st.name}</span>
-                          <span className="text-sm text-gray-600 dark:text-gray-400 mt-1">{st._count?.modules || 0} modules</span>
-                        </div>
-                      </Link>
+                      <SuperieurStreamCard
+                        key={st.id}
+                        stream={st}
+                        href={`/exams-controls?cycle=SUPERIEUR&streamId=${st.id}`}
+                        ctaLabel="Annales"
+                      />
                     ))}
                   </div>
                 ) : (
@@ -285,11 +285,16 @@ export default async function ExamsControlsPage({ searchParams }: PageProps) {
                 ]} />
                 <h1 className="text-3xl font-bold mb-8">Choisissez le module</h1>
                 {modules.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {modules.map((module: any) => (
-                      <SelectionCard
+                      <SuperieurModuleCard
                         key={module.id}
-                        label={module.name}
+                        module={{
+                          id: module.id,
+                          name: module.name,
+                          description: module.description,
+                          _count: { lessons: module.lessons?.length ?? 0 },
+                        }}
                         href={`/exams-controls?cycle=SUPERIEUR&streamId=${streamId}&moduleId=${module.id}`}
                       />
                     ))}

@@ -392,10 +392,59 @@ export function repairCorruptedLatex(input: string): string {
   out = out.replace(/`\s*(?<!\$)\$(?!\$)([^`$\n]{1,120}?)\s*`/g, (_, inner) => `$${inner.trim()}$`);
 
   // 2b. Repair corrupted "\le <French noun>" produced outside math delimiters
+  // (e.g. "Par \le critère", "Calculer \le déterminant", "sur \le degré", "caractérisant \le sous-espace")
   out = out.replace(
-    /(?<![a-zA-Z])\\le\s+(pied|segment|triangle|c[oô]t[eé]|rapport|th[eé]or[eè]me|calcul|point|milieu|cercle|rayon|diam[eè]tre|plan|carr[eé]|produit|syst[eè]me|cas|reste|quotient|graphe|sommet|bord|vecteur|nombre|polyn[oô]me|premier|second|plus|m[eê]me|centre|p[eé]rim[eè]tre|volume|aire)/gi,
+    /(?<![a-zA-Z])\\le\s+(pied|segment|triangle|c[oô]t[eé]|rapport|th[eé]or[eè]me|calcul|point|milieu|cercle|rayon|diam[eè]tre|plan|carr[eé]|produit|syst[eè]me|cas|reste|quotient|graphe|sommet|bord|vecteur|nombre|polyn[oô]me|premier|second|plus|moins|m[eê]me|centre|p[eé]rim[eè]tre|volume|aire|crit[eè]re|d[eé]terminant|degr[eé]|d[eé]veloppement|sous-espace|sous-groupe|r[eé]sultat|module|chapitre|rang|noyau|lemme|corollaire|groupe|corps|anneau|sens|limite|domaine|signe|terme|membre|champ|flux|argument|conjugu[eé]|coefficient|facteur|diviseur|multiple|seuil|voisinage|compact|ferm[eé]|ouvert|fronti[eè]re|proc[eé]d[eé]|principe|passage|changement|mod[eè]le|cadre|format|lien|choix|double|tripl[eé]|sup|inf|max|min)(?![a-zA-ZÀ-ÿ])/gi,
     "le $1"
   );
+
+  // 2c. Repair "_Variables :_ <raw LaTeX>" lines emitted without $...$ delimiters
+  out = out
+    .split("\n")
+    .map((line) => {
+      if (!/^\s*(?:_|__|\*\*|\*)?\s*Variables\s*:\s*(?:_|__|\*\*|\*)?\s*/i.test(line)) {
+        return line;
+      }
+      if (
+        !/\\(?:in|notin|mathcal|mathbb|mathfrak|text|alpha|beta|gamma|delta|epsilon|varepsilon|theta|lambda|mu|sigma|omega|phi|varphi|psi|pi|infty|sqrt|frac|le|ge|leq|geq|neq|subset|subseteq|cup|cap|setminus|times|cdot|sum|int|prod)\b/.test(line) &&
+        !/\b[A-Za-z]_[A-Za-z0-9]+\b/.test(line)
+      ) {
+        return line;
+      }
+      const prefixMatch = line.match(/^(\s*(?:_|__|\*\*|\*)?\s*Variables\s*:\s*(?:_|__|\*\*|\*)?\s*)(.*)$/i);
+      if (!prefixMatch) return line;
+      const [, prefix, rest] = prefixMatch;
+      // If it already contains balanced $...$, only wrap un-delimited LaTeX spans outside $...$
+      const parts = rest.split(/(\$(?:\\.|[^$\\\n])+?\$)/g);
+      const fixedRest = parts
+        .map((part, idx) => {
+          if (idx % 2 === 1) return part;
+          // Normalize \text{ ou } / \text{ et } BEFORE splitting so we never tear inside \text{...}
+          const normalized = part
+            .replace(/\s*\\text\{\s*ou\s*\}\s*/gi, " ou ")
+            .replace(/\s*\\text\{\s*et\s*\}\s*/gi, " et ");
+          // Wrap each "ou" / "et" / "," / ":" separated chunk that contains LaTeX commands or subscripts
+          return normalized
+            .split(/(\s+:\s+|\s+est\s+|\s+sont\s+|\s+ou\s+|\s+et\s+|,\s+)/i)
+            .map((chunk) => {
+              const trimmed = chunk.trim();
+              if (!trimmed) return chunk;
+              if (
+                /\\(?:in|notin|mathcal|mathbb|mathfrak|alpha|beta|gamma|delta|epsilon|varepsilon|theta|lambda|mu|sigma|omega|phi|varphi|psi|pi|infty|sqrt|frac|le|ge|leq|geq|neq|subset|subseteq|cup|cap|setminus|times|cdot|sum|int|prod)\b/.test(trimmed) ||
+                /^[A-Za-z]_[A-Za-z0-9{}\\]+$/.test(trimmed)
+              ) {
+                const lead = chunk.match(/^\s*/)?.[0] || "";
+                const trail = chunk.match(/\s*$/)?.[0] || "";
+                return `${lead}$${trimmed}$${trail}`;
+              }
+              return chunk;
+            })
+            .join("");
+        })
+        .join("");
+      return prefix + fixedRest;
+    })
+    .join("\n");
 
   // 3. Repair raw ASCII control characters anywhere
   out = out
@@ -455,13 +504,31 @@ export function repairCorruptedLatex(input: string): string {
           (_, kw) => `$ ${kw} $`
         );
       }
-      // Wrap bare \mathbb{X} inside Markdown headings so it renders in KaTeX instead of literal \mathbb{R}
-      if (/^#{1,4}\s/.test(fixedLine) && fixedLine.includes("\\mathbb{") && !fixedLine.includes("$")) {
-        fixedLine = fixedLine.replace(/\\mathbb\{([A-Z])\}/g, "$\\mathbb{$1}$");
+      // Wrap bare \mathbb{X} / \mathcal{X} / \setminus / simple "var \in Set" outside $...$
+      if (/^#{1,4}\s/.test(fixedLine) && /\\(?:mathbb|mathcal|setminus)\b/.test(fixedLine) && !fixedLine.includes("$")) {
+        fixedLine = fixedLine
+          .replace(/\\(?:mathbb|mathcal)\{[A-Z]\}'?/g, (m) => `$${m}$`)
+          .replace(/\\setminus\b/g, "$\\setminus$");
       }
-      return fixedLine.replace(/(?<!\$)\$(?!\$)([^$\n]{1,400}?)(?<!\$)\$(?!\$)/g, (_, inner) => {
-        return `$${repairMathSegment(inner, false)}$`;
+      // Clean stray "~(\text{...})" outside math mode
+      if (!fixedLine.includes("$")) {
+        fixedLine = fixedLine.replace(/~\(\\text\{([^}]+)\}\)/g, " ($1)");
+      }
+      // Protect inline math on this line and wrap common bare LaTeX expressions in prose
+      const inlineTokens: string[] = [];
+      fixedLine = fixedLine.replace(/(?<!\$)\$(?!\$)([^$\n]{1,400}?)(?<!\$)\$(?!\$)/g, (m, inner) => {
+        const idx = inlineTokens.length;
+        inlineTokens.push(`$${repairMathSegment(inner, false)}$`);
+        return `__MS_IL_${idx}__`;
       });
+      if (/\\(?:mathbb|mathcal|in|subset|setminus|sqrt|infty|alpha|beta|gamma|delta|theta|lambda|mu|sigma|omega|phi|psi|pi)\b/.test(fixedLine)) {
+        fixedLine = fixedLine
+          .replace(/(?<!\$)(N_\{?\\infty\}?\([a-zA-Z]\)\s*=\s*\\max\([^)]+\)|N_2\([a-zA-Z]\)\s*=\s*\\sqrt\{[^{}]*\})(?!\$)/g, "$$$1$$")
+          .replace(/([A-Za-z0-9_^{}'()\\-]+(?:\s*=\s*\\[a-zA-Z]+(?:\{[^{}]*\})*(?:\([^()]*\))?)?\s*\\(?:in|notin|subset|subseteq)\b\s*(?:\\(?:mathbb|mathcal)\{[A-Za-z]\}|[A-Za-z])(?:\^[*+0-9a-zA-Z])?)/g, "$$$1$$")
+          .replace(/(?<!\$)(\\(?:mathbb|mathcal)\{[A-Za-z]\}'?)(?!\$)/g, "$$$1$$")
+          .replace(/(?<!\$)(\\setminus)(?!\$)/g, "$$$1$$");
+      }
+      return fixedLine.replace(/__MS_IL_(\d+)__/g, (_, idx) => inlineTokens[Number(idx)] || "");
     })
     .join("\n");
 

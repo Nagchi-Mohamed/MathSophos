@@ -11,6 +11,7 @@ import { getStreamsByLevel, getStreamById } from "@/actions/streams";
 import { getModulesByStream } from "@/actions/modules";
 import { getPaginatedLessons, LessonFilters } from "@/actions/content";
 import { T } from "@/components/ui/t";
+import { SuperieurStreamCard, SuperieurModuleCard } from "@/components/superieur/superieur-browse-cards";
 
 import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/site-url";
@@ -256,15 +257,14 @@ export default async function ExercisesPage({ searchParams }: PageProps) {
                 </div>
                 <h1 className="text-3xl font-bold mb-8"><T k="pages.common.chooseStream" fallback="Choisissez votre filière" /></h1>
                 {dynamicStreams.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-5">
                     {dynamicStreams.map((st: any) => (
-                      <Link key={st.id} href={`/exercises?cycle=SUPERIEUR&streamId=${st.id}`}>
-                        <div className="p-6 h-full flex flex-col items-center justify-center text-center bg-card hover:bg-accent/50 border rounded-xl transition-all hover:shadow-md hover:border-primary/50 group">
-                          <Folder className="w-10 h-10 text-blue-500 mb-3 group-hover:scale-110 transition-transform" />
-                          <span className="text-lg font-semibold group-hover:text-primary transition-colors">{st.name}</span>
-                          <span className="text-sm text-muted-foreground mt-1">{st._count?.modules || 0} <T k="common.modules" fallback="modules" /></span>
-                        </div>
-                      </Link>
+                      <SuperieurStreamCard
+                        key={st.id}
+                        stream={st}
+                        href={`/exercises?cycle=SUPERIEUR&streamId=${st.id}`}
+                        ctaLabel="Voir TD"
+                      />
                     ))}
                   </div>
                 ) : (
@@ -287,11 +287,16 @@ export default async function ExercisesPage({ searchParams }: PageProps) {
                 ]} />
                 <h1 className="text-3xl font-bold mb-8"><T k="pages.common.chooseModule" fallback="Choisissez le module" /></h1>
                 {modules.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {modules.map((module: any) => (
-                      <SelectionCard
+                      <SuperieurModuleCard
                         key={module.id}
-                        label={module.name}
+                        module={{
+                          id: module.id,
+                          name: module.name,
+                          description: module.description,
+                          _count: { lessons: module.lessons?.length ?? 0 },
+                        }}
                         href={`/exercises?cycle=SUPERIEUR&streamId=${streamId}&moduleId=${module.id}`}
                       />
                     ))}

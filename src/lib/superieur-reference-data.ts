@@ -509,6 +509,34 @@ export const SUPERIEUR_FORMULAS: FormulaSheet[] = [
       { label: "Inégalité de Hölder", latex: "\\int |fg|\\,d\\mu \\le \\|f\\|_p\\,\\|g\\|_q,\\qquad \\frac{1}{p}+\\frac{1}{q}=1" },
     ],
   },
+  {
+    id: "edo-fourier",
+    title: "Équations différentielles & Séries de Fourier",
+    discipline: "analyse",
+    subtitle: "Cauchy-Lipschitz, systèmes linéaires, Dirichlet & Parseval",
+    items: [
+      { label: "EDO linéaire ordre 1", latex: "y' + a(t)y = b(t) \\implies y(t) = e^{-A(t)}\\!\\left(C + \\int_{t_0}^t b(s)e^{A(s)}\\,ds\\right)" },
+      { label: "EDO linéaire ordre 2 (coeff. const.)", latex: "ar^2 + br + c = 0 :\\quad y_h(t) = (\\lambda + \\mu t)e^{r_0 t} \\text{ si } \\Delta = 0" },
+      { label: "Système différentiel linéaire", latex: "X' = AX + B(t) \\implies X(t) = e^{tA}X_0 + \\int_{t_0}^t e^{(t-s)A}B(s)\\,ds" },
+      { label: "Coefficients de Fourier", latex: "c_n(f) = \\frac{1}{T}\\int_0^T f(t)e^{-in\\omega t}\\,dt,\\qquad \\omega = \\frac{2\\pi}{T}" },
+      { label: "Théorème de Dirichlet", latex: "\\sum_{n=-N}^{N} c_n(f)e^{in\\omega t} \\xrightarrow[N\\to\\infty]{} \\frac{f(t^+)+f(t^-)}{2}" },
+      { label: "Égalité de Parseval", latex: "\\frac{1}{T}\\int_0^T |f(t)|^2\\,dt = \\sum_{n=-\\infty}^{+\\infty} |c_n(f)|^2" },
+    ],
+  },
+  {
+    id: "geometrie-coniques",
+    title: "Géométrie affine, euclidienne & Coniques",
+    discipline: "algebre",
+    subtitle: "Isométries, distances, courbes paramétrées & coniques",
+    items: [
+      { label: "Distance point–hyperplan", latex: "d(M, H) = \\frac{|\\langle a, x_M\\rangle + b|}{\\|a\\|}" },
+      { label: "Projection orthogonale", latex: "p_F(x) = \\sum_{k=1}^r \\langle x, e_k\\rangle e_k,\\qquad d(x, F) = \\|x - p_F(x)\\|" },
+      { label: "Isométrie en dimension 2", latex: "R(\\theta) = \\begin{pmatrix}\\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta\\end{pmatrix},\\quad \\det = 1" },
+      { label: "Ellipse réduite", latex: "\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1,\\qquad c = \\sqrt{a^2 - b^2},\\quad e = \\frac{c}{a} < 1" },
+      { label: "Hyperbole réduite", latex: "\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1,\\qquad c = \\sqrt{a^2 + b^2},\\quad e = \\frac{c}{a} > 1" },
+      { label: "Courbure d'une courbe plane", latex: "\\kappa(t) = \\frac{\\det(\\gamma'(t), \\gamma''(t))}{\\|\\gamma'(t)\\|^3}" },
+    ],
+  },
 ];
 
 /* ═══════════════════════════════════════════════════════════════════════════

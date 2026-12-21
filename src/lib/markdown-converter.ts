@@ -151,7 +151,12 @@ export function convertLessonJsonToMarkdown(lessonData: any, header?: string): s
           markdown += `${normalizeNewlines(formula.explanation)}\n\n`;
         }
         if (formula.variables) {
-          markdown += `_Variables :_ ${normalizeNewlines(formula.variables)}\n\n`;
+          const rawVars = normalizeNewlines(String(formula.variables)).trim();
+          const hasLatex = /\\(?:in|notin|mathcal|mathbb|text|sqrt|frac|alpha|beta|gamma|delta|theta|lambda|mu|sigma|omega|phi|psi|pi|le|ge|leq|geq|neq|subset)\b/.test(rawVars);
+          const safeVars = hasLatex && !rawVars.includes("$")
+            ? `$${rawVars.replace(/\\text\{\s*ou\s*\}/gi, "$ ou $").replace(/\\text\{\s*et\s*\}/gi, "$ et $")}$`.replace(/\$\s*\$/g, "")
+            : rawVars;
+          markdown += `_Variables :_ ${safeVars}\n\n`;
         }
       });
     }
