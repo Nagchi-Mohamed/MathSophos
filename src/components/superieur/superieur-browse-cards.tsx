@@ -7,8 +7,8 @@ import {
   GraduationCap,
   Layers,
   Sigma,
-  Sparkles,
 } from "lucide-react";
+import { NagchiYellowEmblemIcon } from "@/components/ui/math-sophos-logo";
 import { cn } from "@/lib/utils";
 import { classifyDiscipline, getDisciplineMeta } from "@/lib/superieur-catalog";
 
@@ -51,10 +51,12 @@ function getStreamStyle(name: string, slug?: string): StreamStyle {
       tag: "Licence • L3+",
       subtitle: "Mesure & Lebesgue, analyse complexe, groupes, anneaux & corps",
       accent: "from-amber-500 via-orange-500 to-rose-500",
-      iconBg: "bg-amber-500/15 text-amber-300 border-amber-400/30",
+      iconBg: "bg-amber-500/15 text-yellow-400 border-amber-400/30",
       borderHover: "hover:border-amber-400/60",
       badgeClass: "bg-amber-500/15 text-amber-300 border-amber-400/30",
-      Icon: Sparkles,
+      Icon: (({ className }: { className?: string }) => (
+        <NagchiYellowEmblemIcon size={26} className={className} />
+      )) as unknown as typeof GraduationCap,
     };
   }
   return {

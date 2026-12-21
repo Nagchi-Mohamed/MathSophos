@@ -37,6 +37,42 @@ export function NagchiAcademyIcon({
   );
 }
 
+/**
+ * Monochrome tinted silhouette of the official NAGCHI MATH ACADEMY emblem.
+ * Uses CSS mask-image so the exact infinity+compass+MN emblem renders cleanly
+ * in any solid color (defaults to crisp academic yellow #facc15).
+ */
+export function NagchiYellowEmblemIcon({
+  className,
+  size = 16,
+}: {
+  className?: string;
+  size?: number;
+}) {
+  return (
+    <span
+      role="img"
+      aria-label="NAGCHI MATH ACADEMY"
+      className={cn(
+        "inline-block shrink-0 bg-yellow-400 select-none",
+        className,
+      )}
+      style={{
+        width: size,
+        height: size,
+        WebkitMaskImage: "url(/images/nagchi-emblem.png)",
+        maskImage: "url(/images/nagchi-emblem.png)",
+        WebkitMaskSize: "contain",
+        maskSize: "contain",
+        WebkitMaskRepeat: "no-repeat",
+        maskRepeat: "no-repeat",
+        WebkitMaskPosition: "center",
+        maskPosition: "center",
+      }}
+    />
+  );
+}
+
 // ── Badge variant ─────────────────────────────────────────────────────────
 interface BrandAiBadgeProps {
   className?: string;

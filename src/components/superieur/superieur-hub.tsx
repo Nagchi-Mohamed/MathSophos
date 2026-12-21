@@ -30,10 +30,10 @@ import {
   Search,
   Shuffle,
   Sigma,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
+import { NagchiYellowEmblemIcon } from "@/components/ui/math-sophos-logo";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -633,7 +633,7 @@ export function SuperieurHub({
         <div className="container relative z-10 py-10 sm:py-14 md:py-16">
           <div className="max-w-4xl mx-auto text-center space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
-              <Sparkles className="w-3.5 h-3.5" />
+              <NagchiYellowEmblemIcon size={16} className="drop-shadow-[0_0_4px_rgba(250,204,21,0.45)]" />
               <span>Bibliothèque Universitaire • CPGE • Licence • Ingénieur • Recherche</span>
             </div>
 
@@ -1016,7 +1016,7 @@ export function SuperieurHub({
                   <div className="lg:col-span-2 rounded-2xl border border-amber-400/30 bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-950 p-6 flex flex-col justify-between gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                        <Sparkles className="w-3.5 h-3.5" /> Mathématicien(ne) du mois
+                        <NagchiYellowEmblemIcon size={15} className="drop-shadow-[0_0_4px_rgba(250,204,21,0.45)]" /> Mathématicien(ne) du mois
                       </span>
                       <span className="text-xs text-slate-400">{bio.era} • {bio.origin}</span>
                     </div>
@@ -1103,8 +1103,27 @@ export function SuperieurHub({
             </div>
 
             {filteredLessons.length === 0 ? (
-              <Card className="bg-slate-900 border-slate-800 p-10 text-center text-slate-400">
-                Aucun cours ne correspond à vos filtres.
+              <Card className="bg-slate-900 border-slate-800 p-10 text-center space-y-3">
+                <p className="text-slate-300 text-sm">Aucun cours ne correspond à vos filtres actuels.</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {!includeSummaries && (
+                    <Button size="sm" variant="secondary" onClick={() => setIncludeSummaries(true)}>
+                      Inclure les fiches de synthèse
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-slate-700 text-slate-200"
+                    onClick={() => {
+                      setSelectedStream("all");
+                      setSelectedDiscipline("all");
+                      setGlobalQuery("");
+                    }}
+                  >
+                    Réinitialiser les filtres
+                  </Button>
+                </div>
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1291,6 +1310,14 @@ export function SuperieurHub({
               <h3 className="font-serif text-xl sm:text-2xl font-bold text-white">
                 Bibliothèque des séries corrigées ({filteredSeries.length})
               </h3>
+              {filteredSeries.length === 0 ? (
+                <Card className="bg-slate-900/80 border-slate-800 p-8 text-center space-y-3">
+                  <p className="text-sm text-slate-300">Aucune série ne correspond à vos filtres.</p>
+                  <Button size="sm" variant="outline" className="border-slate-700 text-slate-200" onClick={() => { setSelectedStream("all"); setSelectedDiscipline("all"); setGlobalQuery(""); }}>
+                    Voir toutes les séries
+                  </Button>
+                </Card>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredSeries.map((s) => {
                   const disc = getDisciplineMeta(s.discipline);
@@ -1329,12 +1356,21 @@ export function SuperieurHub({
                   );
                 })}
               </div>
+              )}
             </div>
           </TabsContent>
 
           {/* ══ TAB 4: ANNALES & PARTIELS ═══════════════════════════════════ */}
           <TabsContent value="annales" className="space-y-4">
             <h2 className="font-serif text-2xl font-bold text-white">Annales de Concours, Partiels &amp; Devoirs Surveillés ({filteredExams.length})</h2>
+            {filteredExams.length === 0 ? (
+              <Card className="bg-slate-900/80 border-slate-800 p-8 text-center space-y-3">
+                <p className="text-sm text-slate-300">Aucune annale ne correspond à votre filtre.</p>
+                <Button size="sm" variant="outline" className="border-slate-700 text-slate-200" onClick={() => { setSelectedStream("all"); setGlobalQuery(""); }}>
+                  Voir toutes les annales
+                </Button>
+              </Card>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredExams.map((exam) => (
                 <Card key={exam.id} className="bg-slate-900/80 border-slate-800 hover:border-rose-500/40 transition-all flex flex-col">
@@ -1364,6 +1400,7 @@ export function SuperieurHub({
                 </Card>
               ))}
             </div>
+            )}
           </TabsContent>
 
           {/* ══ TAB 5: DICTIONNAIRE & LEXIQUE FR/EN ════════════════════════ */}
@@ -1386,6 +1423,14 @@ export function SuperieurHub({
               ))}
             </div>
 
+            {filteredDictionary.length === 0 ? (
+              <Card className="bg-slate-900/80 border-slate-800 p-8 text-center space-y-3">
+                <p className="text-sm text-slate-300">Aucune entrée du dictionnaire pour cette lettre ou ce filtre.</p>
+                <Button size="sm" variant="outline" className="border-slate-700 text-slate-200" onClick={() => { setDicoLetter("ALL"); setSelectedDiscipline("all"); setGlobalQuery(""); }}>
+                  Afficher tout le dictionnaire
+                </Button>
+              </Card>
+            ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {filteredDictionary.map((entry) => {
                 const disc = getDisciplineMeta(entry.discipline);
@@ -1423,10 +1468,19 @@ export function SuperieurHub({
                 );
               })}
             </div>
+            )}
           </TabsContent>
 
           {/* ══ TAB 6: FORMULAIRES DE RÉFÉRENCE ═════════════════════════════ */}
           <TabsContent value="formulaires" className="space-y-6">
+            {filteredFormulas.length === 0 && (
+              <Card className="bg-slate-900/80 border-slate-800 p-8 text-center space-y-3">
+                <p className="text-sm text-slate-300">Aucun formulaire ne correspond à votre filtre.</p>
+                <Button size="sm" variant="outline" className="border-slate-700 text-slate-200" onClick={() => { setSelectedDiscipline("all"); setGlobalQuery(""); }}>
+                  Afficher tous les formulaires
+                </Button>
+              </Card>
+            )}
             {filteredFormulas.map((sheet) => {
               const disc = getDisciplineMeta(sheet.discipline);
               return (
@@ -1462,6 +1516,11 @@ export function SuperieurHub({
                           <div className="overflow-x-auto no-scrollbar py-1 text-white">
                             <LatexRenderer formula={item.latex} displayMode={true} />
                           </div>
+                          {item.note && (
+                            <p className="text-[11px] text-slate-400 leading-snug pt-0.5">
+                              <SuperieurMathText content={item.note} className="inline" />
+                            </p>
+                          )}
                         </div>
                       );
                     })}
@@ -1473,6 +1532,14 @@ export function SuperieurHub({
 
           {/* ══ TAB 7: CONTRE-EXEMPLES CÉLÈBRES ═════════════════════════════ */}
           <TabsContent value="contre-exemples" className="space-y-4">
+            {filteredCounterExamples.length === 0 && (
+              <Card className="bg-slate-900/80 border-slate-800 p-8 text-center space-y-3">
+                <p className="text-sm text-slate-300">Aucun contre-exemple ne correspond à votre filtre.</p>
+                <Button size="sm" variant="outline" className="border-slate-700 text-slate-200" onClick={() => { setSelectedDiscipline("all"); setGlobalQuery(""); }}>
+                  Afficher tous les contre-exemples
+                </Button>
+              </Card>
+            )}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {filteredCounterExamples.map((ce) => {
                 const disc = getDisciplineMeta(ce.discipline);
@@ -1525,6 +1592,14 @@ export function SuperieurHub({
                 <p className="text-sm text-slate-400">Algorithmes mentaux et réflexes d&apos;examinateur pour les écrits et oraux.</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredMethods.length === 0 && (
+                  <Card className="md:col-span-2 bg-slate-900/80 border-slate-800 p-8 text-center space-y-3">
+                    <p className="text-sm text-slate-300">Aucune fiche méthode ne correspond à votre filtre.</p>
+                    <Button size="sm" variant="outline" className="border-slate-700 text-slate-200" onClick={() => { setSelectedDiscipline("all"); setGlobalQuery(""); }}>
+                      Afficher toutes les fiches méthode
+                    </Button>
+                  </Card>
+                )}
                 {filteredMethods.map((m) => (
                   <Card key={m.id} className="bg-slate-900/85 border-slate-800">
                     <CardHeader className="pb-2">
