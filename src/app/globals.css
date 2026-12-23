@@ -613,6 +613,17 @@ body {
   #goog-gt-tt {
     display: none !important;
   }
+
+  /* Never clip mixed portrait/landscape print pages horizontally to the portrait ICB (210mm) */
+  html,
+  html.dark,
+  html.light,
+  body {
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    max-width: none !important;
+  }
 }
 
 /* 7. Hide the Google "Suggest an edit" popup */

@@ -59,12 +59,20 @@ export default function PrintLayout({
             }
 
             html, body {
-              width: 210mm;
-              min-height: 297mm;
               margin: 0 !important;
               padding: 0 !important;
               background-color: white !important;
               color: #111111 !important;
+              overflow: visible !important;
+              overflow-x: visible !important;
+              overflow-y: visible !important;
+              max-width: none !important;
+            }
+
+            html:not(:has(.fiche-document-root)),
+            body:not(:has(.fiche-document-root)) {
+              width: 210mm;
+              min-height: 297mm;
             }
 
             .fiche-document-root,
@@ -73,9 +81,9 @@ export default function PrintLayout({
               color: #111111 !important;
             }
 
-            /* Content padding: 0.75cm (7.5mm) from edge */
+            /* Content padding: 0.75cm (7.5mm) from edge (non-fiche print views only) */
             /* We use padding on body to push content inside */
-            body {
+            body:not(:has(.fiche-document-root)) {
               padding: 7.5mm !important;
               position: relative;
             }

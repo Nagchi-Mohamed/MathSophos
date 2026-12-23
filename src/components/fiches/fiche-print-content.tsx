@@ -1466,12 +1466,21 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
             display: none !important;
           }
 
+          html:has(.fiche-document-root),
+          body:has(.fiche-document-root) {
+            display: block !important;
+          }
+
           html, html body, body > div, div:has(> .fiche-document-root) {
             width: auto !important;
+            max-width: none !important;
             min-height: 0 !important;
             height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
+            overflow: visible !important;
+            overflow-x: visible !important;
+            overflow-y: visible !important;
             background: #ffffff !important;
             color: #111111 !important;
             -webkit-print-color-adjust: exact !important;
@@ -1481,6 +1490,11 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           .fiche-document-root {
             margin: 0 !important;
             padding: 0 !important;
+            width: auto !important;
+            max-width: none !important;
+            overflow: visible !important;
+            overflow-x: visible !important;
+            overflow-y: visible !important;
           }
 
           .a4-page-sheet {
