@@ -1216,6 +1216,18 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           padding: 7mm 8mm 6mm 8mm;
         }
 
+        @media screen and (max-width: 768px) {
+          .fiche-document-root {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 8px;
+          }
+
+          .a4-page-sheet {
+            margin: 10px 0;
+          }
+        }
+
         .a4-page-sheet.page-landscape .pedabox-container {
           margin: 7px 0 8px 0;
           padding: 10px 8px 6px 8px;

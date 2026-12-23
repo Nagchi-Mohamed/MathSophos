@@ -288,8 +288,11 @@ function FichesListInner({
       const link = document.createElement("a");
       link.href = url;
       link.download = `fiche-${selectedPdfFiche.id}.pdf`;
+      document.body.appendChild(link);
       link.click();
-      URL.revokeObjectURL(url);
+      document.body.removeChild(link);
+      // Delay revoke so iOS Safari / Android PWA standalone apps finish reading the PDF blob
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
       toast.success("PDF téléchargé avec succès");
     } catch (error) {
       if (handlePrintIframe()) {

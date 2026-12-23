@@ -165,8 +165,9 @@ export function TeacherPdfDialog({
       a.download = downloadFilename;
       document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
       document.body.removeChild(a);
+      // Delay revoke so iOS Safari / Android PWA standalone apps finish reading the PDF blob
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
       toast.success("PDF téléchargé avec succès");
     } catch (err) {
       if (handlePrintIframe()) {
