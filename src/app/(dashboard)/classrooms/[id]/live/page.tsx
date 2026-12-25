@@ -1,11 +1,11 @@
 import { getClassroomPublicPreview } from "@/actions/classroom";
 import { auth } from "@/auth";
-import { ClassroomNav } from "@/components/classroom/classroom-nav";
 import { LiveSession } from "@/components/classroom/live-session";
 import { JoinClassroomCard } from "@/components/classroom/join-classroom-card";
 import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Info, Video } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { MathSophosIcon } from "@/components/ui/math-sophos-logo";
 
 interface LivePageProps {
@@ -52,48 +52,49 @@ export default async function LiveClassPage(props: LivePageProps) {
       : "Invité";
 
   return (
-    <div className="max-w-[1600px] mx-auto px-2 sm:px-4 md:px-6 py-2 sm:py-4 md:py-6 space-y-2 sm:space-y-4">
-      {preview.isMember && (
-        <div className="hidden sm:block">
-          <ClassroomNav classroomId={preview.id} />
+    <div className="flex flex-col h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] sm:h-[calc(100dvh-4rem-env(safe-area-inset-top))] w-full max-w-[1800px] mx-auto px-0 sm:px-3 py-0 sm:py-2 gap-1.5 overflow-hidden">
+      {/* Slim single-row desktop context bar so cameras & controls get maximum viewport height */}
+      <div className="hidden sm:flex items-center justify-between gap-3 h-9 shrink-0 px-3 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/90 shadow-xs">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Link
+            href={`/classrooms/${preview.id}`}
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Classe</span>
+          </Link>
+          <span className="h-3.5 w-px bg-zinc-300 dark:bg-zinc-700 shrink-0" />
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          </span>
+          <h1 className="text-xs sm:text-sm font-bold text-foreground truncate">
+            {preview.name}
+          </h1>
+          {preview.subject && (
+            <span className="hidden md:inline text-xs text-muted-foreground truncate">
+              • {preview.subject}
+            </span>
+          )}
+          <span className="hidden md:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-muted-foreground shrink-0">
+            {preview.code}
+          </span>
+          <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[9px] font-extrabold uppercase px-1.5 py-0 shrink-0">
+            En Direct
+          </Badge>
         </div>
-      )}
 
-      {/* Live Session Title Bar (compact on phones so video fills the viewport) */}
-      <div className="hidden sm:flex flex-row items-center justify-between gap-3 bg-white dark:bg-zinc-900 p-3 sm:p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="p-2 sm:p-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200/50 dark:border-red-900/40 flex items-center justify-center shrink-0">
-            <Video className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
-          </div>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base sm:text-xl font-bold text-foreground tracking-tight">
-                Session Visioconférence HD
-              </h1>
-              <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-2 py-0.5 shrink-0">
-                En Direct
-              </Badge>
-            </div>
-            <p className="text-xs text-muted-foreground truncate">
-              <span className="font-semibold text-foreground">{preview.name}</span>
-              {preview.subject && <span className="hidden sm:inline"> • {preview.subject}</span>}
-              <span className="ml-2 font-mono text-[11px] opacity-80">({preview.code})</span>
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs text-muted-foreground bg-zinc-100 dark:bg-zinc-800/60 px-2.5 sm:px-3.5 py-2 rounded-xl border border-zinc-200/60 dark:border-zinc-700/60 shrink-0">
-          <MathSophosIcon size={16} />
+        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground shrink-0">
+          <MathSophosIcon size={14} />
           <span className="truncate max-w-[180px] sm:max-w-none">
             <strong className="text-foreground">{displayName}</strong>
-            <span className="hidden sm:inline"> — {roleLabel}</span>
+            <span className="hidden md:inline"> — {roleLabel}</span>
           </span>
         </div>
       </div>
 
-      {/* Video Canvas */}
-      <div className="rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-zinc-800 bg-black">
+      {/* Full-Height Live Video Studio Canvas */}
+      <div className="flex-1 min-h-0 sm:rounded-2xl overflow-hidden shadow-2xl border-y sm:border border-zinc-800 bg-black">
         <LiveSession
           roomName={preview.id}
           joinCode={preview.code}
@@ -102,14 +103,6 @@ export default async function LiveClassPage(props: LivePageProps) {
           isTeacher={isTeacher}
           classroomTitle={preview.name}
         />
-      </div>
-
-      {/* Permissions Info (desktop/tablet) */}
-      <div className="hidden sm:flex items-center gap-2.5 bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 p-3 sm:p-4 rounded-xl sm:rounded-2xl text-xs text-blue-900 dark:text-blue-200">
-        <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5 sm:mt-0" />
-        <div>
-          <strong>Conseil :</strong> Autorisez l&apos;accès à la caméra et au microphone dans votre navigateur pour participer pleinement à la session.
-        </div>
       </div>
     </div>
   );

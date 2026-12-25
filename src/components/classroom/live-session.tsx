@@ -36,6 +36,7 @@ import {
   X,
   LayoutGrid,
   Maximize2,
+  Minimize2,
   Smile,
   Hand,
   ChevronUp,
@@ -62,6 +63,7 @@ import {
   Search,
   MoreHorizontal,
   FlipHorizontal,
+  SwitchCamera,
   Clock,
   GraduationCap,
   Radio,
@@ -341,7 +343,7 @@ export function LiveSession({
   if (!isMounted) return null;
 
   return (
-    <div className="h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-7.5rem)] md:h-[calc(100vh-7rem)] min-h-[420px] w-full rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-zinc-950 relative select-none">
+    <div className="h-full w-full overflow-hidden bg-zinc-950 relative select-none">
       <style>{`
         @keyframes nagchi-float-up {
           0% {
@@ -358,6 +360,14 @@ export function LiveSession({
           100% {
             transform: translateY(-260px) scale(1.25);
             opacity: 0;
+          }
+        }
+        @keyframes nagchi-eq {
+          0%, 100% {
+            transform: scaleY(0.35);
+          }
+          50% {
+            transform: scaleY(1);
           }
         }
       `}</style>
@@ -646,7 +656,7 @@ function CustomLobby({
               muted
               playsInline
               className={cn(
-                "w-full h-full object-cover",
+                "w-full h-full object-cover object-[center_25%]",
                 mirrorLocal && "-scale-x-100"
               )}
             />
@@ -822,7 +832,7 @@ function LiveConferenceStage({
   joinCode,
   isTeacher,
   userName,
-  mirrorLocal,
+  mirrorLocal: initialMirrorLocal,
   classroomTitle,
 }: {
   roomName: string;
@@ -841,8 +851,15 @@ function LiveConferenceStage({
   const [viewMode, setViewMode] = useState<"gallery" | "speaker">("gallery");
   const [sidebarView, setSidebarView] = useState<"none" | "chat" | "participants">("none");
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isTheater, setIsTheater] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [sessionDuration, setSessionDuration] = useState(0);
+  const [mirrorLocal, setMirrorLocal] = useState(initialMirrorLocal);
+  const [videoQuality, setVideoQuality] = useState<"auto" | "1080p" | "720p" | "360p">("auto");
+  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+  const { devices: videoDevices, activeDeviceId: activeVideoDeviceId, setActiveMediaDevice: setActiveVideoDevice } =
+    useMediaDeviceSelect({ kind: "videoinput" });
+  const canSwitchCamera = videoDevices.length > 1 || isMobile;
 
   // Chat state
   const [chatInput, setChatInput] = useState("");
@@ -943,11 +960,24 @@ function LiveConferenceStage({
   }, []);
 
   const toggleFullscreen = useCallback(() => {
-    if (!document.fullscreenElement) {
+    // Support native fullscreen when available, plus CSS theater overlay fallback (iOS Safari / PWA)
+    if (!document.fullscreenElement && !isTheater) {
+      setIsTheater(true);
       document.documentElement.requestFullscreen?.().catch(() => null);
     } else {
-      document.exitFullscreen?.().catch(() => null);
+      setIsTheater(false);
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => null);
+      }
     }
+  }, [isTheater]);
+
+  useEffect(() => {
+    const onFsSync = () => {
+      if (!document.fullscreenElement) setIsTheater(false);
+    };
+    document.addEventListener("fullscreenchange", onFsSync);
+    return () => document.removeEventListener("fullscreenchange", onFsSync);
   }, []);
 
   const sendData = useCallback(
@@ -1015,6 +1045,67 @@ function LiveConferenceStage({
       toast.error("Impossible de modifier la caméra.");
     }
   }, [localParticipant, isCameraEnabled]);
+
+  const handleToggleMirror = useCallback(() => {
+    setMirrorLocal((prev) => {
+      const next = !prev;
+      toast.info(next ? "Effet miroir activé" : "Effet miroir désactivé");
+      return next;
+    });
+  }, []);
+
+  const handleSwitchCamera = useCallback(async () => {
+    try {
+      if (videoDevices.length > 1) {
+        const curIdx = videoDevices.findIndex((d) => d.deviceId === activeVideoDeviceId);
+        const nextDevice = videoDevices[(curIdx + 1) % videoDevices.length];
+        if (nextDevice) {
+          await setActiveVideoDevice(nextDevice.deviceId);
+          toast.success(`Caméra : ${nextDevice.label || "Caméra suivante"}`);
+          return;
+        }
+      }
+      // Mobile fallback: toggle facingMode (user <-> environment)
+      const nextFacing = facingMode === "user" ? "environment" : "user";
+      const pub = localParticipant.getTrackPublication(Track.Source.Camera);
+      if (pub?.track && "restartTrack" in pub.track) {
+        await (pub.track as LocalVideoTrack).restartTrack({ facingMode: nextFacing });
+        setFacingMode(nextFacing);
+        if (nextFacing === "environment") setMirrorLocal(false);
+        else setMirrorLocal(true);
+        toast.success(nextFacing === "environment" ? "Caméra arrière activée" : "Caméra avant activée");
+      }
+    } catch {
+      toast.error("Impossible de changer de caméra sur cet appareil.");
+    }
+  }, [videoDevices, activeVideoDeviceId, setActiveVideoDevice, facingMode, localParticipant]);
+
+  const handleChangeVideoQuality = useCallback(
+    async (quality: "auto" | "1080p" | "720p" | "360p") => {
+      setVideoQuality(quality);
+      try {
+        const pub = localParticipant.getTrackPublication(Track.Source.Camera);
+        if (!pub?.track || !("restartTrack" in pub.track)) {
+          toast.info(`Qualité ${quality === "auto" ? "Auto" : quality} mémorisée`);
+          return;
+        }
+        const resMap: Record<string, { width: number; height: number; frameRate: number } | undefined> = {
+          auto: undefined,
+          "1080p": { width: 1920, height: 1080, frameRate: 30 },
+          "720p": { width: 1280, height: 720, frameRate: 30 },
+          "360p": { width: 640, height: 360, frameRate: 24 },
+        };
+        const resolution = resMap[quality];
+        await (pub.track as LocalVideoTrack).restartTrack(
+          resolution ? { resolution, facingMode } : { facingMode }
+        );
+        toast.success(`Qualité vidéo : ${quality === "auto" ? "Automatique" : quality}`);
+      } catch {
+        toast.error("Impossible d'appliquer cette résolution sur cette caméra.");
+      }
+    },
+    [localParticipant, facingMode]
+  );
 
   const handleToggleScreenShare = useCallback(async () => {
     if (!isScreenShareEnabled && !isTeacher && !securitySettings.allowShareScreen) {
@@ -1550,7 +1641,12 @@ function LiveConferenceStage({
     localParticipant.getTrackPublication(Track.Source.Camera)?.track?.mediaStreamTrack || null;
 
   return (
-    <div className="flex flex-col h-full w-full bg-zinc-950 text-white relative overflow-hidden">
+    <div
+      className={cn(
+        "flex flex-col bg-zinc-950 text-white overflow-hidden",
+        isTheater ? "fixed inset-0 z-[55] h-[100dvh] w-screen" : "h-full w-full relative"
+      )}
+    >
       {/* Reconnecting Banner */}
       {connectionState === ConnectionState.Reconnecting && (
         <div className="absolute top-14 left-1/2 -translate-x-1/2 z-[65] bg-amber-500 text-black text-xs font-bold px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2">
@@ -1639,19 +1735,6 @@ function LiveConferenceStage({
         </div>
       )}
 
-      {/* Focus Mode */}
-      <FocusMode
-        isActive={focusModeActive}
-        onToggle={() => setFocusModeActive((f) => !f)}
-        onHideParticipants={(hide) => {
-          if (hide) setSidebarView("none");
-        }}
-        onHideChat={(hide) => {
-          if (hide) setSidebarView("none");
-        }}
-        onMuteNotifications={() => null}
-      />
-
       {/* Teacher Waiting Room Floating Queue */}
       {isTeacher && waitingParticipants.length > 0 && (
         <WaitingRoom
@@ -1665,18 +1748,18 @@ function LiveConferenceStage({
 
       {/* Stage + Sidebar */}
       <div className="flex-1 flex overflow-hidden relative min-h-0">
-        <div className="flex-1 relative bg-zinc-950 overflow-hidden">
-          {/* Sleek Top Status Bar */}
-          <div className="absolute top-0 left-0 right-0 z-30 h-14 px-3 sm:px-4 flex items-center justify-between gap-2 bg-gradient-to-b from-black/90 via-black/60 to-transparent">
-            <div className="flex items-center gap-2 min-w-0">
-              <MathSophosIcon size={24} className="shrink-0" />
-              <span className="font-bold text-xs sm:text-sm text-white truncate max-w-[140px] sm:max-w-[260px]">
+        <div className="flex-1 relative bg-zinc-950 overflow-hidden min-w-0 min-h-0">
+          {/* Sleek Compact Top Status Bar (integrates FocusMode cleanly — zero wasted vertical space!) */}
+          <div className="absolute top-0 left-0 right-0 z-30 h-11 px-2.5 sm:px-3 flex items-center justify-between gap-2 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-none">
+            <div className="flex items-center gap-2 min-w-0 pointer-events-auto">
+              <MathSophosIcon size={20} className="shrink-0" />
+              <span className="font-bold text-xs sm:text-sm text-white truncate max-w-[110px] sm:max-w-[220px]">
                 {classroomTitle || "NAGCHI MATH ACADEMY"}
               </span>
-              <Badge className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold px-2 py-0.5 shrink-0">
+              <Badge className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-bold px-1.5 py-0 shrink-0">
                 ● HD
               </Badge>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-zinc-300 bg-black/50 border border-white/10 px-2 py-0.5 rounded-lg">
+              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-zinc-300 bg-black/50 border border-white/10 px-2 py-0.5 rounded-lg">
                 <Clock className="h-3 w-3 text-indigo-400" />
                 {formatTimer(sessionDuration)}
               </span>
@@ -1686,38 +1769,51 @@ function LiveConferenceStage({
                 </Badge>
               )}
               {isRecording && (
-                <div className="flex items-center gap-1.5 bg-red-950/90 border border-red-500/40 px-2.5 py-0.5 rounded-full text-[11px] font-mono">
+                <div className="flex items-center gap-1.5 bg-red-950/90 border border-red-500/40 px-2 py-0.5 rounded-full text-[10px] font-mono">
                   <span className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
                   <span className="text-red-200 font-bold">REC {formatTimer(recordingSeconds)}</span>
                 </div>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 pointer-events-auto">
               {raisedHands.size > 0 && (
                 <Badge className="bg-amber-500 text-black font-bold text-[10px] px-2 py-0.5 gap-1">
                   <Hand className="h-3 w-3" />
                   {raisedHands.size}
                 </Badge>
               )}
+              <div className="hidden sm:block">
+                <FocusMode
+                  isActive={focusModeActive}
+                  onToggle={() => setFocusModeActive((f) => !f)}
+                  onHideParticipants={(hide) => {
+                    if (hide) setSidebarView("none");
+                  }}
+                  onHideChat={(hide) => {
+                    if (hide) setSidebarView("none");
+                  }}
+                  onMuteNotifications={() => null}
+                />
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={copyInviteLink}
-                className="h-8 text-xs bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-xl px-2.5 gap-1.5 hidden sm:inline-flex"
+                className="h-7 text-[11px] bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-lg px-2 gap-1 hidden sm:inline-flex"
                 title="Copier le lien d'invitation"
               >
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-3 w-3" />
                 <span>Inviter</span>
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setViewMode((v) => (v === "gallery" ? "speaker" : "gallery"))}
-                className="h-8 text-xs bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-xl px-2.5 gap-1.5"
-                title="Changer de disposition"
+                className="h-7 text-[11px] bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-lg px-2 gap-1"
+                title="Changer de disposition (Mosaïque / Intervenant)"
               >
-                {viewMode === "gallery" ? <Maximize2 className="h-3.5 w-3.5" /> : <LayoutGrid className="h-3.5 w-3.5" />}
+                {viewMode === "gallery" ? <Maximize2 className="h-3 w-3" /> : <LayoutGrid className="h-3 w-3" />}
                 <span className="hidden md:inline">
                   {viewMode === "gallery" ? "Intervenant" : "Mosaïque"}
                 </span>
@@ -1725,11 +1821,20 @@ function LiveConferenceStage({
               <Button
                 variant="ghost"
                 size="icon"
+                onClick={toggleFullscreen}
+                className="h-7 w-7 bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-lg"
+                title={isTheater || isFullscreen ? "Quitter le mode plein écran" : "Plein écran / Studio"}
+              >
+                {isTheater || isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setShowAudioSettings(true)}
-                className="h-8 w-8 bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-xl"
+                className="h-7 w-7 bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-lg"
                 title="Paramètres audio"
               >
-                <Settings2 className="h-4 w-4" />
+                <Settings2 className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
@@ -1753,10 +1858,10 @@ function LiveConferenceStage({
             ))}
           </div>
 
-          {/* Main Video Grid (with auto screen-share promotion!) */}
+          {/* Main Video Grid (with smart aspect framing, zoomable screen share & side filmstrip!) */}
           <VideoGrid
             viewMode={viewMode}
-            isFullscreen={isFullscreen}
+            isFullscreen={isTheater || isFullscreen}
             onToggleFullscreen={toggleFullscreen}
             isMobile={isMobile}
             raisedHands={raisedHands}
@@ -1764,6 +1869,10 @@ function LiveConferenceStage({
             spotlightedParticipantId={spotlightId}
             onPinChange={setPinnedId}
             mirrorLocal={mirrorLocal}
+            onToggleMirror={handleToggleMirror}
+            onSwitchCamera={() => void handleSwitchCamera()}
+            canSwitchCamera={canSwitchCamera}
+            onStopScreenShare={() => void handleToggleScreenShare()}
           />
         </div>
 
@@ -1967,11 +2076,15 @@ function LiveConferenceStage({
           isAudioEnabled={isMicrophoneEnabled}
           isVideoEnabled={isCameraEnabled}
           isHandRaised={isMyHandRaised}
+          isScreenShareEnabled={isScreenShareEnabled}
+          canSwitchCamera={canSwitchCamera}
           unreadCount={unreadCount}
           participantCount={participants.length}
           onToggleAudio={() => void handleToggleMic()}
           onToggleVideo={() => void handleToggleCamera()}
           onToggleHand={toggleRaiseHand}
+          onSwitchCamera={() => void handleSwitchCamera()}
+          onToggleScreenShare={() => void handleToggleScreenShare()}
           onOpenWhiteboard={() => setShowWhiteboard(true)}
           onLeave={() => void handleLeave()}
           onOpenChat={() => toggleSidebar("chat")}
@@ -1980,8 +2093,8 @@ function LiveConferenceStage({
         />
       )}
 
-      {/* Desktop Bottom Control Bar */}
-      <div className="hidden md:flex items-center justify-between gap-2 px-4 h-[76px] bg-zinc-900/95 backdrop-blur-xl border-t border-zinc-800 shrink-0 z-30">
+      {/* Desktop Bottom Control Bar (compact 64px height so cameras get maximum room!) */}
+      <div className="hidden md:flex items-center justify-between gap-2 px-3 lg:px-4 h-[64px] bg-zinc-900/95 backdrop-blur-xl border-t border-zinc-800 shrink-0 z-30">
         {/* Left: Audio & Video */}
         <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center bg-zinc-800/90 rounded-xl p-0.5 border border-zinc-700/70">
@@ -1989,7 +2102,7 @@ function LiveConferenceStage({
               type="button"
               onClick={() => void handleToggleMic()}
               className={cn(
-                "px-3 h-10 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all",
+                "px-3 h-9 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all",
                 isMicrophoneEnabled
                   ? isSpeaking
                     ? "bg-emerald-500/20 text-emerald-300"
@@ -2009,7 +2122,7 @@ function LiveConferenceStage({
               type="button"
               onClick={() => void handleToggleCamera()}
               className={cn(
-                "px-3 h-10 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all",
+                "px-3 h-9 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all",
                 isCameraEnabled
                   ? "text-white hover:bg-zinc-700/70"
                   : "bg-rose-600/20 text-rose-400 hover:bg-rose-600/30"
@@ -2019,7 +2132,15 @@ function LiveConferenceStage({
               {isCameraEnabled ? <VideoIcon className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
               <span className="hidden xl:inline">{isCameraEnabled ? "Caméra" : "Arrêtée"}</span>
             </button>
-            <MediaDeviceMenu kind="videoinput" />
+            <MediaDeviceMenu
+              kind="videoinput"
+              mirrorLocal={mirrorLocal}
+              onToggleMirror={handleToggleMirror}
+              onOpenEffects={() => setShowBackgroundEffects(true)}
+              onSwitchCamera={canSwitchCamera ? () => void handleSwitchCamera() : undefined}
+              videoQuality={videoQuality}
+              onChangeQuality={(q) => void handleChangeVideoQuality(q)}
+            />
           </div>
         </div>
 
@@ -2512,7 +2633,23 @@ function ParticipantRow({
   );
 }
 
-function MediaDeviceMenu({ kind }: { kind: "audioinput" | "videoinput" }) {
+function MediaDeviceMenu({
+  kind,
+  mirrorLocal,
+  onToggleMirror,
+  onOpenEffects,
+  onSwitchCamera,
+  videoQuality = "auto",
+  onChangeQuality,
+}: {
+  kind: "audioinput" | "videoinput";
+  mirrorLocal?: boolean;
+  onToggleMirror?: () => void;
+  onOpenEffects?: () => void;
+  onSwitchCamera?: () => void;
+  videoQuality?: "auto" | "1080p" | "720p" | "360p";
+  onChangeQuality?: (q: "auto" | "1080p" | "720p" | "360p") => void;
+}) {
   const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({ kind });
   const [open, setOpen] = useState(false);
 
@@ -2521,13 +2658,13 @@ function MediaDeviceMenu({ kind }: { kind: "audioinput" | "videoinput" }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="h-10 w-6 hover:bg-zinc-700/70 rounded-r-lg flex items-center justify-center text-zinc-400 border-l border-zinc-700/70"
-          title={kind === "audioinput" ? "Changer de micro" : "Changer de caméra"}
+          className="h-9 w-6 hover:bg-zinc-700/70 rounded-r-lg flex items-center justify-center text-zinc-400 border-l border-zinc-700/70"
+          title={kind === "audioinput" ? "Changer de micro" : "Paramètres caméra"}
         >
           <ChevronUp className="h-3 w-3" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-zinc-950 text-zinc-200 border-zinc-800 mb-2 min-w-[220px]" side="top" align="start">
+      <DropdownMenuContent className="bg-zinc-950 text-zinc-200 border-zinc-800 mb-2 min-w-[240px]" side="top" align="start">
         <DropdownMenuLabel className="text-[11px] text-zinc-400 uppercase tracking-wider">
           {kind === "audioinput" ? "Microphone" : "Caméra"}
         </DropdownMenuLabel>
@@ -2550,6 +2687,76 @@ function MediaDeviceMenu({ kind }: { kind: "audioinput" | "videoinput" }) {
         ))}
         {devices.length === 0 && (
           <div className="p-2 text-xs text-zinc-500 italic">Aucun périphérique détecté</div>
+        )}
+
+        {kind === "videoinput" && (
+          <>
+            <DropdownMenuSeparator className="bg-zinc-800" />
+            <DropdownMenuLabel className="text-[11px] text-zinc-400 uppercase tracking-wider">
+              Apparence &amp; Qualité
+            </DropdownMenuLabel>
+            {onToggleMirror && (
+              <DropdownMenuCheckboxItem
+                checked={!!mirrorLocal}
+                onCheckedChange={() => {
+                  onToggleMirror();
+                }}
+                className="text-xs cursor-pointer"
+              >
+                <FlipHorizontal className="h-3.5 w-3.5 mr-2 text-indigo-400" />
+                Miroir vidéo
+              </DropdownMenuCheckboxItem>
+            )}
+            {onSwitchCamera && (
+              <DropdownMenuItem
+                onClick={() => {
+                  onSwitchCamera();
+                  setOpen(false);
+                }}
+                className="text-xs cursor-pointer gap-2"
+              >
+                <SwitchCamera className="h-3.5 w-3.5 text-emerald-400" />
+                Basculer la caméra
+              </DropdownMenuItem>
+            )}
+            {onOpenEffects && (
+              <DropdownMenuItem
+                onClick={() => {
+                  onOpenEffects();
+                  setOpen(false);
+                }}
+                className="text-xs cursor-pointer gap-2"
+              >
+                <Palette className="h-3.5 w-3.5 text-violet-400" />
+                Effets d&apos;arrière-plan
+              </DropdownMenuItem>
+            )}
+            {onChangeQuality && (
+              <>
+                <DropdownMenuSeparator className="bg-zinc-800" />
+                <div className="px-2 py-1.5 flex items-center gap-1">
+                  {(["auto", "1080p", "720p", "360p"] as const).map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => {
+                        onChangeQuality(q);
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        "flex-1 text-[10px] font-bold py-1 rounded-md border transition-colors",
+                        videoQuality === q
+                          ? "bg-indigo-600 border-indigo-400 text-white"
+                          : "bg-zinc-900 border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                      )}
+                    >
+                      {q === "auto" ? "Auto" : q}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
