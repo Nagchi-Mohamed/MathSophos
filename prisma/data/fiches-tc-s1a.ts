@@ -41,7 +41,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup:
             "- Rappeler la différence entre nombre entier naturel, entier relatif et décimal\n- Écrire un entier pair et un entier impair quelconques",
@@ -133,7 +133,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Citer la liste des diviseurs de $2, 3, 5, 11, 12$ et $17$",
           tissageEnseignant:
@@ -188,7 +188,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Trouver tous les diviseurs communs de $36$ et $84$ puis les premiers multiples communs de $12$ et $15$",
           tissageEnseignant:
@@ -238,7 +238,27 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
         ],
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 1 : « Arithmétique dans N »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Arithmétique dans N »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Arithmétique dans N »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 (Parité) :** Soit $n \\in \\mathbb{N}$. Étudier la parité de $A = 2n^2 + 6n + 9$, $B = n^2 - 5n + 4$ et $C = (-1)^n + (-1)^{n+1}$.\n" +
             "• **Exercice 2 (Primalité & décomposition) :** Tester si $197$ et $299$ sont premiers. Décomposer $1260$ et $1980$ puis trouver $\\text{PGCD}(1260; 1980)$ et $\\text{PPCM}(1260; 1980)$.",
@@ -248,7 +268,9 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
             "• **Exercice 5 :** Trouver tous les entiers naturels $n$ tels que $n + 3$ divise $2n + 11$ *(écrire $2n+11 = 2(n+3)+5$)*.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 6 :** Un artisan souhaite carreler une terrasse rectangulaire de $4{,}20\\text{ m}$ sur $3{,}30\\text{ m}$ avec des carreaux carrés de côté entier $c$ (en cm) sans aucune découpe. Quelle est la dimension maximale $c$ d'un carreau et combien en faudra-t-il au total ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -261,7 +283,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
     stream: STREAM,
     semester: 1,
     lessonTitle: "Calcul vectoriel dans le plan",
-    duration: "6h",
+    duration: "8h",
     textbook: TEXTBOOK,
     capacities:
       "- Construire et utiliser l'égalité, la somme et la multiplication d'un vecteur par un réel.\n- Exprimer et exploiter la colinéarité de deux vecteurs pour démontrer l'alignement de trois points et le parallélisme de deux droites.\n- Utiliser la caractérisation vectorielle du milieu d'un segment.",
@@ -277,7 +299,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quand deux vecteurs $\\overrightarrow{AB}$ et $\\overrightarrow{CD}$ sont-ils égaux ?",
           tissageEnseignant:
@@ -317,7 +339,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
           `${green("1) Caractérisation et égalité :")}\n` +
             "Un vecteur non nul $\\overrightarrow{AB}$ est défini par sa **direction** (droite $(AB)$), son **sens** (de $A$ vers $B$) et sa **norme** (longueur $AB$).\n" +
             "• $\\overrightarrow{AB} = \\overrightarrow{DC} \\iff ABCD$ est un parallélogramme (éventuellement aplati) $\\iff [AC]$ et $[BD]$ ont le même milieu.\n" +
-            "• **Milieu :** $I$ est le milieu de $[AB] \\iff \\overrightarrow{IA} + \\overrightarrow{IB} = \\vec{0} \\iff \\overrightarrow{AI} = \\frac{1}{2}\\overrightarrow{AB} \\iff \\forall M,\\; \\overrightarrow{MA}+\\overrightarrow{MB} = 2\\overrightarrow{MI}$.",
+            "• **Milieu :** $I$ est le milieu de $[AB] \\iff \\overrightarrow{IA} + \\overrightarrow{IB} = \\vec{0} \\iff \\overrightarrow{AI} = \\frac{1}{2}\\overrightarrow{AB}$, c'est-à-dire pour tout point $M$ : $\\overrightarrow{MA}+\\overrightarrow{MB} = 2\\overrightarrow{MI}$.",
           `${green("2) Somme vectorielle et relation de Chasles :")}\n` +
             "• **Relation de Chasles :** Quels que soient $A, B, C$ : **$\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$**.\n" +
             "• **Règle du parallélogramme :** $\\overrightarrow{AB} + \\overrightarrow{AD} = \\overrightarrow{AC} \\iff ABCD$ parallélogramme.\n" +
@@ -331,7 +353,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment exprimer vectoriellement que $(AB) \\parallel (CD)$ ?",
           tissageEnseignant:
@@ -370,7 +392,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
           `${red("II. Colinéarité de deux vecteurs et applications :")}`,
           `${green("Définition :")} Deux vecteurs $\\vec{u}$ et $\\vec{v}$ sont **colinéaires** s'il existe un réel $k \\in \\mathbb{R}$ tel que **$\\vec{v} = k\\vec{u}$** ou $\\vec{u} = k\\vec{v}$. *(Remarque : le vecteur nul $\\vec{0}$ est colinéaire à tout vecteur.)*`,
           `${green("Théorèmes géométriques fondamentaux :")}\n` +
-            "• **Alignement :** Trois points $A, B, C$ sont **alignés** ssi les vecteurs $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ sont **colinéaires** ($\\exists k\\in\\mathbb{R},\\; \\overrightarrow{AC} = k\\overrightarrow{AB}$).\n" +
+            "• **Alignement :** Trois points $A, B, C$ sont **alignés** ssi les vecteurs $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ sont **colinéaires** (il existe un réel $k$ tel que $\\overrightarrow{AC} = k\\overrightarrow{AB}$).\n" +
             "• **Parallélisme :** Deux droites $(AB)$ et $(CD)$ ($A\\neq B, C\\neq D$) sont **parallèles** ssi $\\overrightarrow{AB}$ et $\\overrightarrow{CD}$ sont **colinéaires**.\n" +
             "• **Centre de gravité d'un triangle $ABC$ :** Si $A', B', C'$ sont les milieux respectifs de $[BC], [AC], [AB]$ et $G$ le centre de gravité, alors **$\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}=\\vec{0}$** et **$\\overrightarrow{AG} = \\frac{2}{3}\\overrightarrow{AA'}$**.\n" +
             `${green("Démonstration (Droite des milieux) :")} Si $I$ milieu de $[AB]$ et $J$ milieu de $[AC]$, alors $\\overrightarrow{IJ} = \\overrightarrow{IA} + \\overrightarrow{AJ} = \\frac{1}{2}\\overrightarrow{BA} + \\frac{1}{2}\\overrightarrow{AC} = \\frac{1}{2}\\overrightarrow{BC}$, donc $(IJ) \\parallel (BC)$ et $IJ = \\frac{1}{2}BC$.`,
@@ -378,7 +400,27 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 2 : « Calcul vectoriel dans le plan »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Calcul vectoriel dans le plan »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Calcul vectoriel dans le plan »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Simplifier à l'aide de la relation de Chasles : $\\vec{u} = \\overrightarrow{AB} - \\overrightarrow{AC} + \\overrightarrow{DC} - \\overrightarrow{DB}$ et $\\vec{v} = 3\\overrightarrow{MA} - 2\\overrightarrow{MB} - \\overrightarrow{MC}$.\n" +
             "• **Exercice 2 :** Soit $ABCD$ un quadrilatère, $I$ et $J$ les milieux respectifs de $[AC]$ et $[BD]$. Démontrer que $\\overrightarrow{AB} + \\overrightarrow{CD} = 2\\overrightarrow{IJ}$.",
@@ -387,7 +429,9 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
             "• **Exercice 4 :** $ABCD$ est un parallélogramme ; $M$ et $N$ vérifient $\\overrightarrow{AM} = 3\\overrightarrow{AD}$ et $\\overrightarrow{BN} = \\frac{3}{2}\\overrightarrow{AB}$. Montrer que $(CM) \\parallel (DN)$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Soit $ABC$ un triangle et $G$ son centre de gravité ($\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}=\\vec{0}$). On définit $P$ et $Q$ par $\\overrightarrow{AP} = 2\\overrightarrow{AB} + \\overrightarrow{AC}$ et $\\overrightarrow{AQ} = \\frac{2}{3}\\overrightarrow{AB} + \\frac{1}{3}\\overrightarrow{AC}$. Montrer que $A, G, Q, P$ sont alignés et préciser la position de $G$ sur $[AP]$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -400,7 +444,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
     stream: STREAM,
     semester: 1,
     lessonTitle: "La projection dans le plan",
-    duration: "4h",
+    duration: "6h",
     textbook: TEXTBOOK,
     capacities:
       "- Construire le projeté d'un point sur une droite $(D)$ parallèlement à une droite $(\\Delta)$ (et le projeté orthogonal).\n- Appliquer la conservation du coefficient de colinéarité, du milieu et du théorème de Thalès par projection.",
@@ -414,9 +458,9 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Que vaut l'image d'un point $M \\in (D)$ par une projection sur $(D)$ ?",
           tissageEnseignant:
@@ -473,10 +517,19 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
             `${green("Remarque :")} Attention, la projection ne conserve pas les longueurs en général.\n` +
             `${green("3) Théorème de Thalès (par projection) :")} Sur deux sécantes $(D_1)$ et $(D_2)$ coupées par trois parallèles passant par $A, B, C$ sur $(D_1)$ et $A', B', C'$ sur $(D_2)$, si $\\overrightarrow{AC} = k\\overrightarrow{AB}$, alors $\\overrightarrow{A'C'} = k\\overrightarrow{A'B'}$ (conservation du rapport $\\frac{A'C'}{A'B'} = \\frac{AC}{AB}$).`,
         ].join("<br><br>"),
-        notes: "",
-        continuations: [
-          {
-            tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 1)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 1 — suite)",
+        }),
+        tissageEvaluation: [
               `${red("Application 2 :")} Soit $ABC$ un triangle, $I$ le milieu de $[AB]$ et $J$ le milieu de $[AC]$.\n` +
                 "Soit $M \\in [BC]$ et $N$ le point d'intersection de $(AM)$ et $(IJ)$.\n" +
                 "À l'aide d'une projection bien choisie, montrer que $N$ est le milieu de $[AM]$.",
@@ -484,7 +537,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
                 "1) Exprimer $\\overrightarrow{BF}$ en fonction de $\\overrightarrow{BC}$ par projection.\n" +
                 "2) En déduire l'expression de $\\overrightarrow{EF}$ en fonction de $\\overrightarrow{AB}$.",
             ].join("<br><br>"),
-            cours: [
+        cours: [
               `${green("Démonstration (Conservation de la colinéarité) :")} Soient $A, B, C, D$ projetés en $A', B', C', D'$ sur $(D)$ parallèlement à $(\\Delta)$ avec $\\overrightarrow{CD} = k\\overrightarrow{AB}$.\n` +
                 "• Si $(AB) \\parallel (\\Delta)$, alors $A'=B'$ et comme $\\overrightarrow{CD}=k\\overrightarrow{AB}$, $(CD)\\parallel(\\Delta)$ d'où $C'=D'$ et $\\overrightarrow{C'D'} = \\vec{0} = k\\overrightarrow{A'B'}$.\n" +
                 "• Sinon, $(AB)$ n'est pas parallèle à $(\\Delta)$ : par le théorème de Thalès sur les vecteurs directeurs, les projetés gardent le même rapport et le même sens : $\\overrightarrow{C'D'} = k\\overrightarrow{A'B'}$.",
@@ -494,12 +547,24 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
                 "2. Identifier le projeté de chaque point concerné.\n" +
                 "3. Appliquer la conservation du milieu ou du coefficient de colinéarité $k$.",
             ].join("<br><br>"),
-            notes: "",
-          },
-        ],
+        notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 3 : « La projection dans le plan »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 3 : « La projection dans le plan » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $ABC$ un triangle et $G$ son centre de gravité. La parallèle à $(BC)$ passant par $G$ coupe $(AB)$ en $E$ et $(AC)$ en $F$. Montrer par projection que $\\overrightarrow{AE} = \\frac{2}{3}\\overrightarrow{AB}$ et $\\overrightarrow{AF} = \\frac{2}{3}\\overrightarrow{AC}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -507,7 +572,9 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
             "• **Exercice 3 :** Dans un triangle $ABC$, $E$ vérifie $\\overrightarrow{BE} = \\frac{1}{4}\\overrightarrow{BC}$. Les parallèles à $(AB)$ et $(AC)$ passant par $E$ coupent $(AC)$ en $P$ et $(AB)$ en $Q$. Exprimer $\\overrightarrow{AQ}$ en fonction de $\\overrightarrow{AB}$ et $\\overrightarrow{AP}$ en fonction de $\\overrightarrow{AC}$, puis montrer que $\\overrightarrow{PQ} = \\frac{3}{4}\\overrightarrow{AB} - \\frac{1}{4}\\overrightarrow{AC}$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** Soient $ABCD$ un parallélogramme, $I$ le milieu de $[CD]$ et $E$ tel que $\\overrightarrow{AE} = \\frac{2}{3}\\overrightarrow{AI}$. En projetant sur $(AD)$ parallèlement à $(AB)$, montrer que $E \\in (BD)$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -520,7 +587,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
     stream: STREAM,
     semester: 1,
     lessonTitle: "Les ensembles de nombres",
-    duration: "6h",
+    duration: "8h",
     textbook: TEXTBOOK,
     capacities:
       "- Distinguer les ensembles $\\mathbb{N}, \\mathbb{Z}, \\mathbb{D}, \\mathbb{Q}, \\mathbb{R}$ et leurs inclusions ($\\subset, \\not\\subset$).\n- Maîtriser le calcul algébrique dans $\\mathbb{R}$ : fractions, puissances à exposants négatifs, écriture scientifique, racines carrées et identités remarquables (y compris degré 3 : $(a\\pm b)^3$, $a^3\\pm b^3$).",
@@ -536,7 +603,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle différence entre $\\frac{3}{4} = 0{,}75$ et $\\frac{1}{3} = 0{,}333\\dots$ ?",
           tissageEnseignant:
@@ -584,9 +651,9 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Que vaut $\\sqrt{(-5)^2}$ et combien vaut $(a+b)^2$ ?",
           tissageEnseignant:
@@ -594,29 +661,57 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
           tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Opérations dans $\\mathbb{R}$, puissances et racines :")}\n${red("III. Identités remarquables (degré 2 et degré 3) :")}`,
           evalEnseignant: "- Proposer des simplifications de puissances/radicaux et des factorisations du 3e degré (Applications 3 et 4)",
         }),
-        tissageEvaluation: [
-          `${red("Application 3 :")} 1) Simplifier $A = \\frac{10^{-4} \\times (2^3)^2 \\times 5^4}{4^2 \\times 10^2}$ et donner son écriture scientifique.\n` +
-            "2) Calculer $B = \\sqrt{(\\sqrt{3} - 2)^2} + \\sqrt{(1 - \\sqrt{3})^2}$ et rendre rationnel le dénominateur de $C = \\frac{2}{\\sqrt{5}-\\sqrt{3}} - \\frac{1}{\\sqrt{3}+\\sqrt{2}}$.",
-          `${red("Application 4 :")} 1) Développer $(2x - 1)^3$ et $(x + 3)^3$.\n` +
-            "2) Factoriser $x^3 - 8$, $8x^3 + 27$ et $a^3 - b^3 - (a - b)$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Puissances, écriture scientifique et racines carrées :")}`,
+        tissageEvaluation: [`${red("Application 3 :")} 1) Simplifier $A = \\frac{10^{-4} \\times (2^3)^2 \\times 5^4}{4^2 \\times 10^2}$ et donner son écriture scientifique.\n` +
+            "2) Calculer $B = \\sqrt{(\\sqrt{3} - 2)^2} + \\sqrt{(1 - \\sqrt{3})^2}$ et rendre rationnel le dénominateur de $C = \\frac{2}{\\sqrt{5}-\\sqrt{3}} - \\frac{1}{\\sqrt{3}+\\sqrt{2}}$."].join("<br><br>"),
+        cours: [`${red("II. Puissances, écriture scientifique et racines carrées :")}`,
           `${green("1) Puissances ($a, b \\in \\mathbb{R}^*;\\; n, m \\in \\mathbb{Z}$) :")}\n` +
             "• $a^n \\cdot a^m = a^{n+m}$ ; $\\frac{a^n}{a^m} = a^{n-m}$ ; $(a^n)^m = a^{nm}$ ; $(ab)^n = a^n b^n$ ; $a^{-n} = \\frac{1}{a^n}$ ; $a^0 = 1$.\n" +
             "• **Écriture scientifique :** tout décimal non nul s'écrit $\\pm a \\times 10^p$ avec $1 \\le a < 10$ et $p \\in \\mathbb{Z}$.\n" +
             `${green("2) Racines carrées ($a, b \\ge 0$) :")} $\\sqrt{a\\cdot b} = \\sqrt{a}\\sqrt{b}$ ; $\\sqrt{\\frac{a}{b}} = \\frac{\\sqrt{a}}{\\sqrt{b}}$ ($b>0$) ; et pour tout $x \\in \\mathbb{R}$, **$\\sqrt{x^2} = |x|$** *(jamais $x$ tout court !)*.\n` +
-            "• Quantité conjuguée : $(\\sqrt{a}-\\sqrt{b})(\\sqrt{a}+\\sqrt{b}) = a - b$.",
-          `${red("III. Identités remarquables (ordres 2 et 3) :")}`,
+            "• Quantité conjuguée : $(\\sqrt{a}-\\sqrt{b})(\\sqrt{a}+\\sqrt{b}) = a - b$."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 4 :")} 1) Développer $(2x - 1)^3$ et $(x + 3)^3$.\n` +
+            "2) Factoriser $x^3 - 8$, $8x^3 + 27$ et $a^3 - b^3 - (a - b)$."].join("<br><br>"),
+        cours: [`${red("III. Identités remarquables (ordres 2 et 3) :")}`,
           `${green("Formules à connaître par cœur ($a, b \\in \\mathbb{R}$) :")}\n` +
             "• $(a \\pm b)^2 = a^2 \\pm 2ab + b^2$ ; $\\qquad a^2 - b^2 = (a - b)(a + b)$.\n" +
             "• **$(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$** ; $\\qquad$ **$(a - b)^3 = a^3 - 3a^2b + 3ab^2 - b^3$**.\n" +
-            "• **$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$** ; $\\qquad$ **$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$**.",
-        ].join("<br><br>"),
+            "• **$a^3 - b^3 = (a - b)(a^2 + ab + b^2)$** ; $\\qquad$ **$a^3 + b^3 = (a + b)(a^2 - ab + b^2)$**."].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 4 : « Les ensembles de nombres »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Les ensembles de nombres »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Les ensembles de nombres »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Trouver le développement fractionnaire irréductible de $x = 1{,}353535\\dots$ et $y = 2{,}1444\\dots$, et dire si $z = \\frac{21}{28}$ appartient à $\\mathbb{D}$.\n" +
             "• **Exercice 2 :** Simplifier $E = \\frac{(-a^2 b)^3 \\times (a^{-1}b^2)^2}{a^3 b^{-2}}$ ($a, b \\in \\mathbb{R}^*$).",
@@ -625,7 +720,9 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
             "• **Exercice 4 :** Calculer $S = \\frac{1}{1+\\sqrt{2}} + \\frac{1}{\\sqrt{2}+\\sqrt{3}} + \\dots + \\frac{1}{\\sqrt{99}+\\sqrt{100}}$ par télescopage.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Soient $a, b \\in \\mathbb{R}$ tels que $a + b = 3$ et $ab = 1$. Calculer $a^2 + b^2$, puis $a^3 + b^3$ et $\\frac{1}{a^3} + \\frac{1}{b^3}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

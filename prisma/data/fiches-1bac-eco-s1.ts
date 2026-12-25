@@ -85,7 +85,7 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Pour montrer que $P \\implies Q$ par contraposition, que démontre-t-on ?",
           tissageEnseignant:
@@ -112,12 +112,28 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 1 : « Notions de logique »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 1 : « Notions de logique » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Écrire la négation de : $\\forall x \\in [0; 10],\\; (f(x) \\ge 0 \\land f(x) \\le 50)$, et montrer par contraposition que $x \\neq 1 \\implies \\frac{x+1}{x-1} \\neq 1$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Montrer par récurrence que $\\forall n \\in \\mathbb{N}^*,\\; \\sum_{k=1}^n 2^{k-1} = 2^n - 1$ et $\\sum_{k=1}^n k^2 = \\frac{n(n+1)(2n+1)}{6}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -144,9 +160,9 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Résoudre $x^2 - 5x + 6 = 0$ et donner le signe de $x^2 - 5x + 6$",
           tissageEnseignant:
@@ -155,27 +171,35 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire résoudre des inéquations rationnelles et un système $3\\times 3$ issu d'un problème de prix/quantités",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} 1) Trouver deux nombres dont la somme vaut $15$ et le produit vaut $56$ (résoudre $x^2 - Sx + P = 0$).\n` +
-            "2) Un client achète $2$ cahiers, $1$ stylo et $3$ gommes pour $47\\text{ DH}$ ; un autre $1$ cahier, $2$ stylos et $1$ gomme pour $34\\text{ DH}$ ; un troisième $3$ cahiers, $1$ stylo et $2$ gommes pour $55\\text{ DH}$. Traduire en système $3\\times 3$.",
-          `${red("Application 1 :")} 1) Résoudre dans $\\mathbb{R}$ : $\\frac{x^2 - 3x - 4}{x - 2} \\le 0$.\n` +
-            "2) Résoudre par pivot de Gauss : $\\begin{cases} x + y + z = 6 \\\\ 2x - y + z = 3 \\\\ x + 2y - z = 2 \\end{cases}$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Second degré : signe, somme et produit :")}`,
+        tissageEvaluation: [`${red("Activité :")} 1) Trouver deux nombres dont la somme vaut $15$ et le produit vaut $56$ (résoudre $x^2 - Sx + P = 0$).\n` +
+            "2) Un client achète $2$ cahiers, $1$ stylo et $3$ gommes pour $47\\text{ DH}$ ; un autre $1$ cahier, $2$ stylos et $1$ gomme pour $34\\text{ DH}$ ; un troisième $3$ cahiers, $1$ stylo et $2$ gommes pour $55\\text{ DH}$. Traduire en système $3\\times 3$."].join("<br><br>"),
+        cours: [`${red("I. Second degré : signe, somme et produit :")}`,
           "• Soit $P(x) = ax^2 + bx + c$ ($a \\neq 0$) de discriminant $\\Delta = b^2 - 4ac$ :\n" +
             "  — Si $\\Delta > 0$ : deux racines $x_1, x_2$, $P(x) = a(x-x_1)(x-x_2)$ ; signe de **$a$ à l'extérieur** et de **$-a$ entre $x_1$ et $x_2$**. De plus : **$S = x_1+x_2 = -\\frac{b}{a}$** et **$P = x_1 x_2 = \\frac{c}{a}$**.\n" +
-            "• Deux réels ont pour somme $S$ et produit $P$ ssi ils sont solutions de **$X^2 - SX + P = 0$**.",
-          `${red("II. Systèmes linéaires $3\\times 3$ (Méthode du pivot de Gauss) :")}`,
-          `${green("Principe :")} On conserve la ligne $L_1$, puis on élimine $x$ dans $L_2$ et $L_3$ par combinaisons ($L_2 \\leftarrow L_2 - \\alpha L_1$, $L_3 \\leftarrow L_3 - \\beta L_1$), puis on élimine $y$ dans $L_3$ pour obtenir un **système triangulaire** facile à remonter.`,
-        ].join("<br><br>"),
+            "• Deux réels ont pour somme $S$ et produit $P$ ssi ils sont solutions de **$X^2 - SX + P = 0$**."].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Résoudre dans $\\mathbb{R}$ : $\\frac{x^2 - 3x - 4}{x - 2} \\le 0$.\n` +
+            "2) Résoudre par pivot de Gauss : $\\begin{cases} x + y + z = 6 \\\\ 2x - y + z = 3 \\\\ x + 2y - z = 2 \\end{cases}$."].join("<br><br>"),
+        cours: [`${red("II. Systèmes linéaires $3\\times 3$ (Méthode du pivot de Gauss) :")}`,
+          `${green("Principe :")} On conserve la ligne $L_1$, puis on élimine $x$ dans $L_2$ et $L_3$ par combinaisons ($L_2 \\leftarrow L_2 - \\alpha L_1$, $L_3 \\leftarrow L_3 - \\beta L_1$), puis on élimine $y$ dans $L_3$ pour obtenir un **système triangulaire** facile à remonter.`].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Quelle région du plan vérifie $x + 2y \\le 6$ (tester le point $O(0;0)$) ?",
           tissageEnseignant:
@@ -226,12 +250,34 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 2 : « Équations, inéquations et systèmes »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Équations, inéquations et systèmes »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Équations, inéquations et systèmes »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Résoudre $2x^2 - 7x + 3 \\ge 0$ et résoudre par pivot de Gauss $\\begin{cases} x - y + 2z = 5 \\\\ 2x + y - z = 4 \\\\ 3x - 2y + z = 7 \\end{cases}$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 (Coût minimal) :** Une usine doit fournir au moins $12$ tonnes de produit $A$ et $10$ tonnes de produit $B$. Le fournisseur $X$ livre $(2\\text{t de } A, 1\\text{t de } B)$ par lot à $4000\\text{ DH}$ ; le fournisseur $Y$ livre $(1\\text{t de } A, 2\\text{t de } B)$ par lot à $5000\\text{ DH}$. Combien de lots commander chez $X$ et $Y$ pour minimiser le coût total ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -260,7 +306,7 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Déterminer $D_f$ de $f(x) = \\frac{\\sqrt{x+2}}{x - 1}$",
           tissageEnseignant:
@@ -288,7 +334,7 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment calcule-t-on le bénéfice lorsqu'on connaît la recette $R(q)$ et le coût total $C(q)$ ?",
           tissageEnseignant:
@@ -325,14 +371,36 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 3 : « Généralités sur les fonctions »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Généralités sur les fonctions »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Généralités sur les fonctions »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Étudier la parité et le sens de variation sur $[0; +\\infty[$ de $f(x) = \\frac{x^2}{x^2 + 2}$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Le coût total de fabrication de $q \\in [1; 50]$ tonnes est $C(q) = q^2 + 40q + 900$ (en milliers de DH).\n" +
             "  1) Montrer que le coût moyen $C_M(q) = q + 40 + \\frac{900}{q}$ atteint son minimum pour $q = 30$ tonnes.\n" +
             "  2) Si le prix de vente est $120\\text{ kDH/t}$, déterminer pour quelles quantités la production est rentable.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -361,7 +429,7 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Un salaire de $6000\\text{ DH}$ augmente de $4\\%$ par an : combien vaut-il au bout d'un an ?",
           tissageEnseignant:
@@ -399,7 +467,7 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle est la somme géométrique $a + a(1+i) + \\dots + a(1+i)^{n-1}$ ?",
           tissageEnseignant:
@@ -429,12 +497,34 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 4 : « Les suites numériques »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Les suites numériques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Les suites numériques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Un capital de $40\\,000\\text{ DH}$ est placé à $5\\%$ intérêts composés pendant $6$ ans. Calculer le capital acquis et l'intérêt total produit.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Une entreprise prévoit d'épargner $25\\,000\\text{ DH}$ par an pendant $8$ ans au taux composé $4\\%$. Quelle somme aura-t-elle au moment du 8e versement ? Quelle annuité constante $a$ faudrait-il verser pour réunir $300\\,000\\text{ DH}$ en $8$ ans ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -463,7 +553,7 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Représenter sous forme de tableau $2\\times 3$ les ventes de 2 magasins sur 3 produits",
           tissageEnseignant:
@@ -490,7 +580,7 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Calculer le déterminant $\\begin{vmatrix} 3 & 4 \\\\ 2 & 5 \\end{vmatrix}$",
           tissageEnseignant:
@@ -518,14 +608,36 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
           "• Écrire $A^{-1} = \\frac{1}{ad-bc}\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ au lieu d'échanger $a,d$ et changer le signe de $b,c$.",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 5 : « Calcul matriciel »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Calcul matriciel »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Calcul matriciel »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer l'inverse de $A = \\begin{pmatrix} 4 & 3 \\\\ 5 & 4 \\end{pmatrix}$ et résoudre $\\begin{cases} 4x + 3y = 11 \\\\ 5x + 4y = 14 \\end{cases}$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Soit $A = \\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & 1 & 2 \\\\ 1 & 1 & 1 \\end{pmatrix}$.\n" +
             "  1) Calculer $\\det(A)$, $A^2$ et vérifier la relation matricielle liant $A^2$, $A$ et $I_3$ pour en déduire $A^{-1}$ (ou utiliser le système $AX=Y$).\n" +
             "  2) Résoudre un problème de mélange économique à 3 produits via $X = A^{-1}B$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

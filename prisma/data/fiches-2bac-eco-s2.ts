@@ -36,9 +36,9 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Si $C_m(q) = C'(q)$, comment retrouver la variation $C(b) - C(a)$ du coût total ?",
           tissageEnseignant:
@@ -47,31 +47,38 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer des primitives avec $\\ln$ et $e^u$, puis $\\int_0^2 x e^{-0{,}5x}\\,dx$ par IPP",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 (Du coût marginal au coût total) :")} Une entreprise a un coût marginal $C_m(q) = 3q^2 - 12q + 20$ (en kDH/tonne) et des coûts fixes $C(0) = 50\\text{ kDH}$.\n` +
+        tissageEvaluation: [`${red("Activité 1 (Du coût marginal au coût total) :")} Une entreprise a un coût marginal $C_m(q) = 3q^2 - 12q + 20$ (en kDH/tonne) et des coûts fixes $C(0) = 50\\text{ kDH}$.\n` +
             "1) Déterminer la primitive $C(q)$ de $C_m(q)$ vérifiant $C(0) = 50$.\n" +
-            "2) Calculer $\\int_2^5 C_m(q)\\,dq$ et vérifier qu'elle est égale au surcoût $C(5) - C(2)$.",
-          `${red("Application 1 :")} Calculer par IPP : $I = \\int_0^2 x e^{-0{,}5x}\\,dx$ et $J = \\int_1^e \\ln x\\,dx$. Calculer aussi $K = \\int_0^1 \\frac{e^x}{e^x + 1}\\,dx$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Primitives usuelles et intégrale définie :")}`,
+            "2) Calculer $\\int_2^5 C_m(q)\\,dq$ et vérifier qu'elle est égale au surcoût $C(5) - C(2)$."].join("<br><br>"),
+        cours: [`${red("I. Primitives usuelles et intégrale définie :")}`,
           '<table border="1" cellpadding="3" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10px;text-align:center;"><tr style="background:#dbeafe;"><th>Forme $f$</th><td>$x^n$ ($n\\neq -1$)</td><td>$u\'u^n$</td><td>$\\frac{u\'}{u}$</td><td>$u\'e^u$</td><td>$\\frac{1}{\\sqrt{x}}$</td></tr><tr><th>Primitive $F$</th><td>$\\frac{x^{n+1}}{n+1}$</td><td>$\\frac{u^{n+1}}{n+1}$</td><td>$\\ln|u|$</td><td>$e^u$</td><td>$2\\sqrt{x}$</td></tr></table>' +
-            "• **Intégrale définie :** pour $f$ continue sur $[a; b]$ et $F$ une primitive de $f$, $\\int_a^b f(x)\\,dx = \\big[F(x)\\big]_a^b = F(b) - F(a)$.",
-          `${red("II. Propriétés et IPP :")}`,
-          "• **Linéarité :** $\\int_a^b (\\alpha f + \\beta g) = \\alpha\\int_a^b f + \\beta\\int_a^b g$ ; **Chasles :** $\\int_a^c f = \\int_a^b f + \\int_b^c f$ ; **Inversion :** $\\int_b^a f = -\\int_a^b f$.\n" +
-            "• **Intégration par parties (IPP) :** $\\int_a^b u'(x)v(x)\\,dx = \\big[u(x)v(x)\\big]_a^b - \\int_a^b u(x)v'(x)\\,dx$.\n" +
-            `${green("Règle ALPES :")} choisir $v(x)$ en priorité comme $\\ln$, puis polynôme, puis $e^x$.`,
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Inverser les bornes $F(a) - F(b)$ au lieu de $F(b) - F(a)$.\n" +
-          "• Oublier le signe « $-$ » devant la deuxième intégrale dans l'IPP (toujours mettre les crochets !).",
+            "• **Intégrale définie :** pour $f$ continue sur $[a; b]$ et $F$ une primitive de $f$, $\\int_a^b f(x)\\,dx = \\big[F(x)\\big]_a^b = F(b) - F(a)$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Calculer par IPP : $I = \\int_0^2 x e^{-0{,}5x}\\,dx$ et $J = \\int_1^e \\ln x\\,dx$. Calculer aussi $K = \\int_0^1 \\frac{e^x}{e^x + 1}\\,dx$.`].join("<br><br>"),
+        cours: [`${red("II. Propriétés et IPP :")}`,
+          "• **Linéarité :** $\\int_a^b (\\alpha f + \\beta g) = \\alpha\\int_a^b f + \\beta\\int_a^b g$ ; **Chasles :** $\\int_a^c f = \\int_a^b f + \\int_b^c f$ ; **Inversion :** $\\int_b^a f = -\\int_a^b f$.\n" +
+            "• **Intégration par parties (IPP) :** $\\int_a^b u'(x)v(x)\\,dx = \\big[u(x)v(x)\\big]_a^b - \\int_a^b u(x)v'(x)\\,dx$.\n" +
+            `${green("Règle ALPES :")} choisir $v(x)$ en priorité comme $\\ln$, puis polynôme, puis $e^x$.`].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Inverser les bornes $F(a) - F(b)$ au lieu de $F(b) - F(a)$.\n" +
+          "• Oublier le signe « $-$ » devant la deuxième intégrale dans l'IPP (toujours mettre les crochets !).",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Quelle est l'aire d'un triangle rectangle de base $20$ et de hauteur $10$ ?",
           tissageEnseignant:
@@ -117,7 +124,27 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
           `${green("Astuce :")} vérifier le signe de $f - g$ sur $[a; b]$ avant de calculer l'aire entre deux courbes.`,
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 6 : « Calcul intégral »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 6 : « Calcul intégral »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 6 : « Calcul intégral »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Calculer $\\int_1^4 \\left(2x - 1 + \\frac{1}{x}\\right)dx$, $\\int_0^1 (x+1)e^{-x}\\,dx$ et la valeur moyenne de $f(x) = \\frac{2x}{x^2+1}$ sur $[0; 2]$.",
           `${red("2. Entraînement :")}\n` +
@@ -125,7 +152,8 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
           `${red("3. Type Examen National Sc. Éco :")}\n` +
             "• **Ex 3 :** Une demande est $D(q) = 50 e^{-0{,}1q}$ et le prix du marché est $p_e = 50 e^{-1}$. Trouver $q_e = 10$ et calculer le surplus du consommateur $SC$.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },
@@ -152,9 +180,9 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle différence entre « $P(A \\cap B)$ » et « $P_A(B)$ » sur un exemple d'enquête clients ?",
           tissageEnseignant:
@@ -163,8 +191,7 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire construire un arbre pondéré complet, calculer $P(D)$ puis $P_D(A)$ sur un contrôle qualité",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 (Contrôle qualité) :")} Une entreprise marocaine achète $60\\%$ de ses composants chez le fournisseur $A$ (taux de défaut $3\\%$) et $40\\%$ chez $B$ (taux de défaut $5\\%$).` +
+        tissageEvaluation: [`${red("Activité 1 (Contrôle qualité) :")} Une entreprise marocaine achète $60\\%$ de ses composants chez le fournisseur $A$ (taux de défaut $3\\%$) et $40\\%$ chez $B$ (taux de défaut $5\\%$).` +
             ggbBlock({
               type: "tree",
               title: "Arbre pondéré — Contrôle qualité (A/B)",
@@ -194,28 +221,36 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
               },
             }) +
             "1) Calculer $P(A \\cap D)$ et $P(D)$.\n" +
-            "2) Un composant prélevé au hasard est défectueux. Quelle est la probabilité qu'il provienne du fournisseur $A$ ($P_D(A)$) ?",
-          `${red("Application 1 :")} Les événements $A$ et $D$ sont-ils indépendants ? Justifier par le calcul.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Probabilité conditionnelle et probabilités totales :")}`,
+            "2) Un composant prélevé au hasard est défectueux. Quelle est la probabilité qu'il provienne du fournisseur $A$ ($P_D(A)$) ?"].join("<br><br>"),
+        cours: [`${red("I. Probabilité conditionnelle et probabilités totales :")}`,
           "• Si $P(A) > 0$ : **$P_A(B) = \\frac{P(A \\cap B)}{P(A)}$**, d'où **$P(A \\cap B) = P(A)\\cdot P_A(B)$**.\n" +
             "• **Arbre pondéré :** la somme des probabilités issues d'un même nœud vaut $1$ ; la probabilité d'un chemin est le **produit** des probabilités rencontrées.\n" +
-            "• **Probabilités totales :** si $\\{A_1, \\dots, A_k\\}$ partitionne $\\Omega$, $P(B) = \\sum_{i=1}^k P(A_i)\\cdot P_{A_i}(B)$.",
-          `${red("II. Formule de Bayes et indépendance :")}`,
-          "• **Bayes :** $P_B(A_1) = \\frac{P(A_1)\\cdot P_{A_1}(B)}{P(B)}$ *(inversion du conditionnement)*.\n" +
-            "• **Indépendance :** $A$ et $B$ sont indépendants ssi **$P(A \\cap B) = P(A)\\cdot P(B)$** *(équivalent à $P_A(B) = P(B)$ si $P(A)>0$)*.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Confondre $P_A(D)$ (donné par l'énoncé : $0{,}03$) et $P_D(A)$ (question inversée par Bayes).\n" +
-          "• Confondre événements **incompatibles** ($A \\cap B = \\emptyset$) et **indépendants** ($P(A\\cap B) = P(A)P(B)$).",
+            "• **Probabilités totales :** si $\\{A_1, \\dots, A_k\\}$ partitionne $\\Omega$, $P(B) = \\sum_{i=1}^k P(A_i)\\cdot P_{A_i}(B)$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Les événements $A$ et $D$ sont-ils indépendants ? Justifier par le calcul.`].join("<br><br>"),
+        cours: [`${red("II. Formule de Bayes et indépendance :")}`,
+          "• **Bayes :** $P_B(A_1) = \\frac{P(A_1)\\cdot P_{A_1}(B)}{P(B)}$ *(inversion du conditionnement)*.\n" +
+            "• **Indépendance :** $A$ et $B$ sont indépendants ssi **$P(A \\cap B) = P(A)\\cdot P(B)$** *(équivalent à $P_A(B) = P(B)$ si $P(A)>0$)*."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Confondre $P_A(D)$ (donné par l'énoncé : $0{,}03$) et $P_D(A)$ (question inversée par Bayes).\n" +
+          "• Confondre événements **incompatibles** ($A \\cap B = \\emptyset$) et **indépendants** ($P(A\\cap B) = P(A)P(B)$).",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- On lance une pièce équilibrée $5$ fois : reconnaître le schéma de Bernoulli.",
           tissageEnseignant:
@@ -247,7 +282,27 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
           "• Oublier le coefficient $C_n^k$ dans la loi binomiale.",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 7 : « Probabilités »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 7 : « Probabilités »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 7 : « Probabilités »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 7 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** $P(A) = 0{,}4$, $P(B) = 0{,}5$ et $P(A \\cap B) = 0{,}2$. Calculer $P_A(B)$, $P(A \\cup B)$ et tester l'indépendance.",
           `${red("2. Entraînement :")}\n` +
@@ -255,7 +310,8 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
           `${red("3. Type Examen National Sc. Éco :")}\n` +
             "• **Ex 3 :** Une banque accorde $70\\%$ de crédits à des salariés ($2\\%$ défauts) et $30\\%$ à des indépendants ($8\\%$ défauts). Calculer $P(D)$, $P_D(S)$, puis la probabilité qu'au moins $1$ dossier sur $5$ tirés avec remise soit en défaut.",
         ].join("<br><br>"),
-        "3 h"
+          }
+        ]
       ),
     ],
   },
@@ -282,9 +338,9 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Comment tracer la droite « la plus proche » d'un ensemble de $5$ points dans un repère ?",
           tissageEnseignant:
@@ -293,8 +349,7 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire remplir le tableau complet de calcul et interpréter la force de la corrélation à partir de $r$",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 (Budget publicitaire et CA) :")} Une entreprise relève son budget publicitaire $x_i$ (en kDH) et son chiffre d'affaires $y_i$ (en MDH) sur $5$ ans :\n` +
+        tissageEvaluation: [`${red("Activité 1 (Budget publicitaire et CA) :")} Une entreprise relève son budget publicitaire $x_i$ (en kDH) et son chiffre d'affaires $y_i$ (en MDH) sur $5$ ans :\n` +
             '<table border="1" cellpadding="3" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10px;text-align:center;"><tr style="background:#dbeafe;"><th>$x_i$</th><td>$2$</td><td>$4$</td><td>$6$</td><td>$8$</td><td>$10$</td></tr><tr><th>$y_i$</th><td>$14$</td><td>$19$</td><td>$25$</td><td>$29$</td><td>$33$</td></tr></table>' +
             ggbBlock({
               type: "plot",
@@ -315,29 +370,37 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
               ],
             }) +
             "1) Calculer $\\bar{x}$, $\\bar{y}$, $V(X)$, $V(Y)$ et $\\text{Cov}(X, Y)$.\n" +
-            "2) Calculer $r$ et dire si un ajustement affine est pertinent.",
-          `${red("Application 1 :")} Si $r = -0{,}94$, comment évoluent $y$ et $x$ l'une par rapport à l'autre ?`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Point moyen et variances :")}`,
+            "2) Calculer $r$ et dire si un ajustement affine est pertinent."].join("<br><br>"),
+        cours: [`${red("I. Point moyen et variances :")}`,
           "Pour une série double $(x_i; y_i)_{1\\le i\\le n}$ :\n" +
             "• $\\bar{x} = \\frac{1}{n}\\sum x_i$, $\\bar{y} = \\frac{1}{n}\\sum y_i$, point moyen **$G(\\bar{x}; \\bar{y})$**.\n" +
-            "• **$V(X) = \\frac{1}{n}\\sum x_i^2 - \\bar{x}^2$** et **$\\sigma_X = \\sqrt{V(X)}$** *(formule identique pour $Y$)*.",
-          `${red("II. Covariance et corrélation linéaire :")}`,
-          "• **Covariance :** $\\text{Cov}(X, Y) = \\frac{1}{n}\\sum x_i y_i - \\bar{x}\\bar{y}$.\n" +
-            "• **Coefficient de corrélation :** **$r = \\frac{\\text{Cov}(X, Y)}{\\sigma_X \\sigma_Y} = \\frac{\\text{Cov}(X, Y)}{\\sqrt{V(X)V(Y)}}$**.\n" +
-            "• Toujours **$-1 \\le r \\le 1$**. Si **$|r| \\ge 0{,}87$**, la corrélation linéaire est **forte** (positive si $r > 0$, négative si $r < 0$).",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Trouver $|r| > 1$ (signe d'une erreur dans $\\bar{x}^2$ ou dans $\\sum x_i y_i$ !).\n" +
-          "• Oublier de diviser $\\sum x_i y_i$ par $n$ avant de soustraire $\\bar{x}\\bar{y}$.",
+            "• **$V(X) = \\frac{1}{n}\\sum x_i^2 - \\bar{x}^2$** et **$\\sigma_X = \\sqrt{V(X)}$** *(formule identique pour $Y$)*."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Si $r = -0{,}94$, comment évoluent $y$ et $x$ l'une par rapport à l'autre ?`].join("<br><br>"),
+        cours: [`${red("II. Covariance et corrélation linéaire :")}`,
+          "• **Covariance :** $\\text{Cov}(X, Y) = \\frac{1}{n}\\sum x_i y_i - \\bar{x}\\bar{y}$.\n" +
+            "• **Coefficient de corrélation :** **$r = \\frac{\\text{Cov}(X, Y)}{\\sigma_X \\sigma_Y} = \\frac{\\text{Cov}(X, Y)}{\\sqrt{V(X)V(Y)}}$**.\n" +
+            "• Toujours **$-1 \\le r \\le 1$**. Si **$|r| \\ge 0{,}87$**, la corrélation linéaire est **forte** (positive si $r > 0$, négative si $r < 0$)."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Trouver $|r| > 1$ (signe d'une erreur dans $\\bar{x}^2$ ou dans $\\sum x_i y_i$ !).\n" +
+          "• Oublier de diviser $\\sum x_i y_i$ par $n$ avant de soustraire $\\bar{x}\\bar{y}$.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Comment déterminer $b$ sachant que $y = ax + b$ passe par $G(6; 24)$ et que $a = 2{,}4$ ?",
           tissageEnseignant:
@@ -366,7 +429,27 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
           "• Vérifier systématiquement $a, b, r$ en mode `STAT -> A+BX` sur Casio fx-991EX/92 pour zéro erreur de calcul !",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 8 : « Statistiques »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 8 : « Statistiques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 8 : « Statistiques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 8 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** On donne $\\bar{x}=5$, $\\bar{y}=20$, $V(X)=4$, $V(Y)=16$ et $\\text{Cov}(X,Y)=7{,}6$. Calculer $r$, $D_{y/x}$ et prévoir $y$ pour $x = 9$.",
           `${red("2. Entraînement :")}\n` +
@@ -374,7 +457,8 @@ export const FICHES_2BAC_ECO_S2: FicheSeedRecord[] = [
           `${red("3. Type Examen National Sc. Éco :")}\n` +
             "• **Ex 3 :** Comparer $D_{y/x}$ et $D_{x/y}$ sur une série de prix/quantités, vérifier $a \\cdot a' = r^2$ et discuter la fiabilité d'une extrapolation lointaine.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },

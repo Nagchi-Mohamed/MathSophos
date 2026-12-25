@@ -40,7 +40,7 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Dire si les phrases suivantes sont vraies ou fausses : « $2+3=5$ », « $x^2 - 1 = 0$ », « $\\sqrt{2} \\in \\mathbb{Q}$ »",
           tissageEnseignant:
@@ -92,7 +92,7 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Donner la négation de « $x \\ge 2$ et $x < 5$ »",
           tissageEnseignant:
@@ -132,7 +132,7 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "3 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle méthode permet de montrer que $(\\forall n \\in \\mathbb{N}),\\; n^2+n+41$ est premier est fausse ?",
           tissageEnseignant:
@@ -181,7 +181,27 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         ],
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 1 : « Notions de logique »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Notions de logique »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Notions de logique »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Donner la valeur de vérité et la négation de :\n" +
             "  $P_1 : (\\forall x \\in \\mathbb{R})(\\exists y \\in \\mathbb{R}),\\; x + y = 0$ ; $P_2 : (\\exists x \\in \\mathbb{R})(\\forall y \\in \\mathbb{R}),\\; y^2 \\ge x$ ; $P_3 : (\\forall n \\in \\mathbb{N}),\\; (n \\text{ premier } \\implies n \\text{ impair})$.",
@@ -194,7 +214,9 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
             "• **Exercice 5 :** Démontrer par récurrence que :\n" +
             "  1) $\\forall n \\in \\mathbb{N}^*,\\; \\sum_{k=1}^n k^2 = \\frac{n(n+1)(2n+1)}{6}$ et $\\sum_{k=1}^n k^3 = \\left(\\frac{n(n+1)}{2}\\right)^2$.\n" +
             "  2) $\\forall n \\ge 4,\\; 2^n \\ge n^2$, et $\\forall n \\in \\mathbb{N},\\; 3^{2n+1} + 2^{n+2}$ est divisible par $7$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -225,7 +247,7 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Écrire en extension $E = \\{n \\in \\mathbb{Z} \\mid n^2 \\le 4\\}$ et comparer $\\in$ et $\\subset$",
           tissageEnseignant:
@@ -278,7 +300,7 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle est la différence entre une fonction $f : \\mathbb{R} \\to \\mathbb{R}$ et une application ?",
           tissageEnseignant:
@@ -327,7 +349,7 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- L'équation $x^2 = 4$ a-t-elle une unique solution dans $\\mathbb{R}$ ? Et dans $\\mathbb{R}^+$ ?",
           tissageEnseignant:
@@ -375,7 +397,27 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         ],
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 2 : « Ensembles et applications »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Ensembles et applications »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Ensembles et applications »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soient $A = \\{x \\in \\mathbb{R} \\mid x^2 - 5x + 6 \\le 0\\}$ et $B = \\{x \\in \\mathbb{R} \\mid |x - 2| < 2\\}$. Déterminer $A \\cap B$, $A \\cup B$, $A \\setminus B$, $B \\setminus A$ et $A \\Delta B$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -387,7 +429,9 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
             "• **Exercice 4 :** Soit $f : E \\to F$. Montrer les équivalences :\n" +
             "  1) $f$ est injective $\\iff \\forall A, B \\subset E,\\; f(A \\cap B) = f(A) \\cap f(B) \\iff \\forall A \\subset E,\\; f^{-1}(f(A)) = A$.\n" +
             "  2) $f$ est surjective $\\iff \\forall B \\subset F,\\; f(f^{-1}(B)) = B$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -418,7 +462,7 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Rappeler la définition du maximum et du minimum d'une fonction sur $I$",
           tissageEnseignant:
@@ -463,7 +507,7 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Rappeler l'axe et le centre de symétrie d'une fonction paire / impaire",
           tissageEnseignant:
@@ -512,7 +556,7 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Donner le domaine de $\\sqrt{2x - 6}$ et les variations de $x \\mapsto x^3$",
           tissageEnseignant:
@@ -549,7 +593,27 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 3 : « Généralités sur les fonctions »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Généralités sur les fonctions »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Généralités sur les fonctions »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $f(x) = \\frac{x^2 + x + 1}{x^2 + 1}$. Montrer que $\\forall x \\in \\mathbb{R},\\; \\frac{1}{2} \\le f(x) \\le \\frac{3}{2}$ et préciser ses extrema.\n" +
             "• **Exercice 2 :** Résoudre dans $\\mathbb{R}$ : $E(3x - 2) = 4$ et $E(x)^2 - 3E(x) + 2 = 0$.",
@@ -562,7 +626,9 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
             "• **Exercice 5 :** Soit $f(x) = x - E(x)$ définie sur $\\mathbb{R}$.\n" +
             "  1) Montrer que $f$ est $1$-périodique et bornée ($0 \\le f(x) < 1$).\n" +
             "  2) Tracer $\\mathcal{C}_f$ sur $[-2; 3]$, puis résoudre l'équation $x - 2E(x) = \\frac{1}{2}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

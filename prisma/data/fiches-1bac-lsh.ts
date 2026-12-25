@@ -94,12 +94,34 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 1 : « Notions de logique »",
+        "2 h",
+        "Séances d’exercices (2 × 1 h)",
         [
+          {
+            etape: "Séance 3 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Notions de logique »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Notions de logique »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Donner la négation et la valeur de vérité de : « $\\forall x \\in \\mathbb{R},\\; x^2 + 3 \\ge 3$ » et « $\\exists x \\in \\mathbb{N},\\; 2x = 7$ ».",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Compléter par $\\implies$ ou $\\iff$ : 1) $x + 3 = 7 \\;\\dots\\; x = 4$ ; 2) $x > 4 \\;\\dots\\; x > 1$ ; 3) $AB = AC \\;\\dots\\; ABC$ isocèle en $A$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -156,7 +178,7 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Un prix de $200\\text{ DH}$ baisse de $10\\%$, puis augmente de $10\\%$ : revient-il à $200\\text{ DH}$ ?",
           tissageEnseignant:
@@ -193,12 +215,34 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 2 : « Calcul numérique et pourcentages »",
+        "2 h",
+        "Séances d’exercices (2 × 1 h)",
         [
+          {
+            etape: "Séance 3 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Calcul numérique et pourcentages »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Calcul numérique et pourcentages »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Un village passe de $4000$ à $4600$ habitants. Calculer le taux d'augmentation en $\\%$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Un article subit deux hausses successives de $10\\%$ et $20\\%$, et coûte finalement $396\\text{ DH}$. Quel était son prix initial ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -227,7 +271,7 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Dresser le tableau de signes de $2x - 6$",
           tissageEnseignant:
@@ -269,7 +313,7 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Trouver $(x, y)$ tel que $x + y = 10$ et $x - y = 2$",
           tissageEnseignant:
@@ -292,12 +336,34 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 3 : « Équations, inéquations et systèmes »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Équations, inéquations et systèmes »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Équations, inéquations et systèmes »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Résoudre $3x^2 + 5x - 2 \\ge 0$ et $\\begin{cases} 2x + 3y = 13 \\\\ x - 2y = -4 \\end{cases}$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Un rectangle a un périmètre de $30\\text{ cm}$ et une aire de $54\\text{ cm}^2$. Trouver ses dimensions $L$ et $\\ell$ (montrer que $L(15 - L) = 54$).",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -326,7 +392,7 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Compléter la liste logique : $3 ; 7 ; 11 ; 15 ; \\dots$ puis $2 ; 6 ; 18 ; 54 ; \\dots$",
           tissageEnseignant:
@@ -352,7 +418,7 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Une ville de $50\\,000$ hab. croît de $4\\%$ par an : par quel nombre multiplie-t-on chaque année ?",
           tissageEnseignant:
@@ -374,12 +440,34 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 4 : « Les suites numériques »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Les suites numériques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Les suites numériques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** $(u_n)$ est arithmétique avec $u_2 = 9$ et $u_6 = 25$. Trouver $r$, $u_0$ et $u_{20}$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Soit $(v_n)$ géométrique de premier terme $v_0 = 5$ et de raison $q = 3$. Calculer $v_4$ et $S = v_0 + v_1 + \\dots + v_5$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -435,7 +523,7 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Choisir $2$ délégués parmi $5$ élèves : l'ordre compte-t-il ?",
           tissageEnseignant:
@@ -474,10 +562,32 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 5 : « Dénombrement »",
+        "2 h",
+        "Séances d’exercices (2 × 1 h)",
         [
+          {
+            etape: "Séance 3 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Dénombrement »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Dénombrement »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Une urne contient $5$ boules blanches et $4$ noires. On tire $3$ boules. Calculer le nombre de tirages contenant $2$ blanches et $1$ noire : a) simultanément ; b) successivement sans remise ; c) successivement avec remise.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -504,9 +614,9 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
         duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Que vaut $\\frac{1}{1000}$, $\\frac{1}{0{,}001}$ ?",
           tissageEnseignant:
@@ -515,8 +625,7 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer les limites aux bornes du domaine de polynômes et de fonctions homographiques",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = \\frac{2x + 1}{x - 3}$ définie sur $\\mathbb{R}\\setminus\\{3\\}$.` +
+        tissageEvaluation: [`${red("Activité :")} Soit $f(x) = \\frac{2x + 1}{x - 3}$ définie sur $\\mathbb{R}\\setminus\\{3\\}$.` +
             ggbBlock({
               type: "plot",
               title: "Hyperbole f(x) = (2x + 1)/(x - 3) et asymptotes",
@@ -536,25 +645,56 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
               ],
             }) +
             "1) Calculer $f(x)$ pour $x = 3{,}01$ et $x = 2{,}99$, puis pour $x = 1000$ et $x = -1000$.\n" +
-            "2) En déduire $\\lim_{x\\to 3^+} f(x)$, $\\lim_{x\\to 3^-} f(x)$ et $\\lim_{x\\to \\pm\\infty} f(x)$.",
-          `${red("Application 1 :")} Calculer les limites aux bornes de : $P(x) = -2x^3 + 5x^2 - 1$ ; $g(x) = \\frac{4x - 5}{2x + 6}$. Préciser les asymptotes de $\\mathcal{C}_g$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Limites des polynômes ($\\deg \\le 3$) :")}`,
+            "2) En déduire $\\lim_{x\\to 3^+} f(x)$, $\\lim_{x\\to 3^-} f(x)$ et $\\lim_{x\\to \\pm\\infty} f(x)$."].join("<br><br>"),
+        cours: [`${red("I. Limites des polynômes ($\\deg \\le 3$) :")}`,
           "• En $x_0 \\in \\mathbb{R}$ : $\\lim_{x\\to x_0} P(x) = P(x_0)$.\n" +
-            "• En $+\\infty$ et $-\\infty$ : la limite d'un polynôme est égale à celle de son **terme de plus haut degré** *(ex : $\\lim_{x\\to -\\infty}(-2x^3+5x) = \\lim_{x\\to -\\infty}(-2x^3) = +\\infty$)*. ",
-          `${red("II. Fonctions homographiques $f(x) = \\frac{ax+b}{cx+d}$ ($c \\neq 0$) :")}`,
+            "• En $+\\infty$ et $-\\infty$ : la limite d'un polynôme est égale à celle de son **terme de plus haut degré** *(ex : $\\lim_{x\\to -\\infty}(-2x^3+5x) = \\lim_{x\\to -\\infty}(-2x^3) = +\\infty$)*. "].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Calculer les limites aux bornes de : $P(x) = -2x^3 + 5x^2 - 1$ ; $g(x) = \\frac{4x - 5}{2x + 6}$. Préciser les asymptotes de $\\mathcal{C}_g$.`].join("<br><br>"),
+        cours: [`${red("II. Fonctions homographiques $f(x) = \\frac{ax+b}{cx+d}$ ($c \\neq 0$) :")}`,
           "• **Asymptote horizontale :** $\\lim_{x\\to +\\infty} f(x) = \\lim_{x\\to -\\infty} f(x) = \\frac{a}{c}$ (droite $y = \\frac{a}{c}$).\n" +
-            "• **Asymptote verticale ($x_0 = -\\frac{d}{c}$) :** $\\lim_{x\\to x_0^+} f(x) = \\pm\\infty$ et $\\lim_{x\\to x_0^-} f(x) = \\mp\\infty$ selon le signe du numérateur en $x_0$ et le signe de $cx+d$ à droite/gauche de $x_0$ *(droite $x = -\\frac{d}{c}$)*.",
-        ].join("<br><br>"),
+            "• **Asymptote verticale ($x_0 = -\\frac{d}{c}$) :** $\\lim_{x\\to x_0^+} f(x) = \\pm\\infty$ et $\\lim_{x\\to x_0^-} f(x) = \\mp\\infty$ selon le signe du numérateur en $x_0$ et le signe de $cx+d$ à droite/gauche de $x_0$ *(droite $x = -\\frac{d}{c}$)*."].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 6 : « Limites des fonctions »",
+        "2 h",
+        "Séances d’exercices (2 × 1 h)",
         [
+          {
+            etape: "Séance 3 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 6 : « Limites des fonctions »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 6 : « Limites des fonctions »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer les limites en $+\\infty$ et $-\\infty$ de $f(x) = x^3 - 4x + 7$, $g(x) = -x^2 + 3x + 2$ et $h(x) = \\frac{3x - 2}{x + 1}$.\n" +
             "• **Exercice 2 :** Déterminer les asymptotes de $u(x) = \\frac{5 - 2x}{x - 2}$ après calcul des $4$ limites aux bornes.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -583,7 +723,7 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Rappeler la formule du coefficient directeur d'une droite",
           tissageEnseignant:
@@ -610,7 +750,7 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Que déduit-on sur $f$ quand $f'(x) > 0$ sur $[1; 4]$ ?",
           tissageEnseignant:
@@ -644,14 +784,42 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 6 h aux exercices de la série N° 7 : « Dérivabilité et étude de fonctions »",
+        "6 h",
+        "Séances d’exercices (3 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 7 : « Dérivabilité et étude de fonctions »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 7 : « Dérivabilité et étude de fonctions »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 7 : « Dérivabilité et étude de fonctions »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 7 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Étudier les variations de $f(x) = -x^3 + 3x^2 - 1$ et tracer $\\mathcal{C}_f$ dans un repère orthonormé.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Soit $g(x) = \\frac{x + 3}{x - 1}$ sur $\\mathbb{R}\\setminus\\{1\\}$.\n" +
             "  1) Calculer les 4 limites aux bornes et en déduire les asymptotes.\n" +
             "  2) Calculer $g'(x)$, dresser le tableau de variations, trouver les intersections avec les axes et tracer $\\mathcal{C}_g$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

@@ -40,7 +40,7 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Calculer $u_0, u_1, u_2, u_3$ pour $u_n = \\frac{n}{n+1}$ puis pour $v_0=2,\\; v_{n+1}=3v_n - 1$",
           tissageEnseignant:
@@ -108,7 +108,7 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Simplifier $\\sum_{k=0}^n 3^k$ pour $n=2$ et $n=3$",
           tissageEnseignant:
@@ -142,7 +142,7 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Résoudre l'équation du point fixe $x = \\frac{1}{2}x + 2$ puis $x = \\frac{4x - 1}{x + 2}$",
           tissageEnseignant:
@@ -173,7 +173,27 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 4 : « Les suites numériques »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Les suites numériques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Les suites numériques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Étudier la monotonie de $u_n = \\frac{3n + 1}{2n + 5}$ et montrer qu'elle est bornée sur $\\mathbb{N}$.\n" +
             "• **Exercice 2 :** Soit $(u_n)$ géométrique telle que $u_3 = 24$ et $u_6 = 192$. Calculer $q$, $u_0$ et $\\sum_{k=3}^{10} u_k$.",
@@ -186,7 +206,9 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
             "• **Exercice 5 :** Soit $u_0 = 2$ et $u_{n+1} = \\frac{3u_n + 2}{u_n + 4}$.\n" +
             "  1) Montrer que $\\forall n \\in \\mathbb{N},\\; u_n > 1$ et que $(u_n)$ est décroissante.\n" +
             "  2) On pose $v_n = \\frac{u_n - 1}{u_n + 2}$. Montrer que $(v_n)$ est géométrique de raison $\\frac{2}{5}$ et en déduire $u_n$ en fonction de $n$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -217,7 +239,7 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Si $I$ est le milieu de $[AB]$, que vaut $\\overrightarrow{IA} + \\overrightarrow{IB}$ ?",
           tissageEnseignant:
@@ -268,9 +290,9 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Exprimer $G = \\text{Bar}\\{(A;1), (B;1), (C;1)\\}$ à l'aide du milieu $I$ de $[BC]$",
           tissageEnseignant:
@@ -295,17 +317,26 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
           `${green("Démonstration :")} $\\forall M,\\; \\beta\\overrightarrow{MB} + \\gamma\\overrightarrow{MC} = (\\beta+\\gamma)\\overrightarrow{MH}$. En posant $M = G$, $\\alpha\\overrightarrow{GA} + (\\beta+\\gamma)\\overrightarrow{GH} = \\alpha\\overrightarrow{GA} + \\beta\\overrightarrow{GB} + \\gamma\\overrightarrow{GC} = \\vec{0}$.`,
           `${green("Remarque (Centre de gravité) :")} L'isobarycentre de $A, B, C$ est le **centre de gravité** de $ABC$ ($\\overrightarrow{AG} = \\frac{2}{3}\\overrightarrow{AA'}$ où $A'$ milieu de $[BC]$).`,
         ].join("<br><br>"),
-        notes: "",
-        continuations: [
-          {
-            tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 2)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 2 — suite)",
+        }),
+        tissageEvaluation: [
               `${red("Application 3 (Coordonnées) :")} Soient $A(-1; 3)$, $B(4; 1)$ et $C(2; -4)$. Déterminer les coordonnées de $G = \\text{Bar}\\{(A; 2), (B; 1), (C; 3)\\}$.`,
               `${red("Application 4 (Ensembles de points) :")} Soient $ABC$ un triangle et $I$ le milieu de $[BC]$. Déterminer l'ensemble des points $M$ du plan vérifiant :\n` +
                 "1) $\\|2\\overrightarrow{MA} + \\overrightarrow{MB} - \\overrightarrow{MC}\\| = \\|\\overrightarrow{MB} + \\overrightarrow{MC}\\|$ ;\n" +
                 "2) $\\|\\overrightarrow{MA} + 2\\overrightarrow{MB} + \\overrightarrow{MC}\\| = 12$ ;\n" +
                 "3) $3\\overrightarrow{MA} - \\overrightarrow{MB} - 2\\overrightarrow{MC}$ et $\\overrightarrow{AB}$ colinéaires *(attention : somme nulle !)*.",
             ].join("<br><br>"),
-            cours: [
+        cours: [
               `${red("III. Coordonnées analytiques et ensembles de points :")}`,
               `${green("Propriété (Coordonnées dans $(O;\\vec{i};\\vec{j})$) :")} Si $G = \\text{Bar}\\{(A_i; \\alpha_i)\\}$ alors :\n` +
                 "$$x_G = \\frac{\\sum \\alpha_i x_{A_i}}{\\sum \\alpha_i} \\qquad \\text{et} \\qquad y_G = \\frac{\\sum \\alpha_i y_{A_i}}{\\sum \\alpha_i}$$",
@@ -315,12 +346,30 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
                 "  — $\\|S\\overrightarrow{MG}\\| = \\|S'\\overrightarrow{MG'}\\|$ (avec $|S|=|S'|$) : **médiatrice** de $[GG']$.\n" +
                 "• **Si $\\sum \\alpha_i = 0$ :** D'après Chasles, $\\vec{u}(M) = \\sum \\alpha_i (\\overrightarrow{MA_1} + \\overrightarrow{A_1A_i}) = \\sum \\alpha_i \\overrightarrow{A_1A_i}$ est un **vecteur constant indépendant de $M$** !",
             ].join("<br><br>"),
-            notes: "",
-          },
-        ],
+        notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 5 : « Le barycentre dans le plan »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Le barycentre dans le plan »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Le barycentre dans le plan »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $ABCD$ un parallélogramme. Montrer que $D = \\text{Bar}\\{(A;1), (B;-1), (C;1)\\}$.\n" +
             "• **Exercice 2 :** Calculer les coordonnées de $G = \\text{Bar}\\{(A;3), (B;-1), (C;2)\\}$ avec $A(1;2), B(-3;4), C(5;0)$.",
@@ -333,7 +382,9 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
             "• **Exercice 5 :** Soit $ABC$ un triangle et $m \\in \\mathbb{R}$. On considère $G_m = \\text{Bar}\\{(A; m^2+1), (B; m), (C; -m)\\}$.\n" +
             "  1) Justifier l'existence de $G_m$ pour tout $m \\in \\mathbb{R}$.\n" +
             "  2) Exprimer $\\overrightarrow{AG_m}$ en fonction de $\\overrightarrow{BC}$, et déterminer le lieu géométrique de $G_m$ lorsque $m$ décrit $\\mathbb{R}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -362,9 +413,9 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Dans une base orthonormée $(\\vec{i}, \\vec{j})$, calculer $\\vec{i}\\cdot\\vec{i}$, $\\vec{j}\\cdot\\vec{j}$ et $\\vec{i}\\cdot\\vec{j}$",
           tissageEnseignant:
@@ -373,34 +424,42 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer des angles de triangles, équations de hauteurs/médiatrices et distances point–droite",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Dans un repère orthonormé direct $(O;\\vec{i};\\vec{j})$, soient $\\vec{u} = x\\vec{i} + y\\vec{j}$ et $\\vec{v} = x'\\vec{i} + y'\\vec{j}$.\n` +
+        tissageEvaluation: [`${red("Activité :")} Dans un repère orthonormé direct $(O;\\vec{i};\\vec{j})$, soient $\\vec{u} = x\\vec{i} + y\\vec{j}$ et $\\vec{v} = x'\\vec{i} + y'\\vec{j}$.\n` +
             "1) Par bilinéarité, développer $(x\\vec{i} + y\\vec{j})\\cdot(x'\\vec{i} + y'\\vec{j})$.\n" +
-            "2) En posant $\\theta_1 = (\\vec{i}, \\vec{u})$ et $\\theta_2 = (\\vec{i}, \\vec{v})$, vérifier que $\\sin(\\vec{u},\\vec{v}) = \\frac{xy' - x'y}{\\|\\vec{u}\\|\\|\\vec{v}\\|}$.",
-          `${red("Application 1 :")} Soient $A(1; 2)$, $B(4; 3)$ et $C(2; 5)$.\n` +
-            "1) Calculer $\\overrightarrow{AB}\\cdot\\overrightarrow{AC}$, $\\det(\\overrightarrow{AB}, \\overrightarrow{AC})$, $\\cos\\widehat{BAC}$, $\\sin\\widehat{BAC}$ et l'aire du triangle $ABC$.\n" +
-            "2) Déterminer l'équation de la hauteur issue de $C$ et calculer $d(C, (AB))$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Produit scalaire analytique, angles et aire :")}`,
+            "2) En posant $\\theta_1 = (\\vec{i}, \\vec{u})$ et $\\theta_2 = (\\vec{i}, \\vec{v})$, vérifier que $\\sin(\\vec{u},\\vec{v}) = \\frac{xy' - x'y}{\\|\\vec{u}\\|\\|\\vec{v}\\|}$."].join("<br><br>"),
+        cours: [`${red("I. Produit scalaire analytique, angles et aire :")}`,
           `${green("Propriété 1 :")} Dans un R.O.N.D $(O;\\vec{i};\\vec{j})$, pour $\\vec{u}(x;y)$ et $\\vec{v}(x';y')$ non nuls :\n` +
             "• $\\vec{u}\\cdot\\vec{v} = xx' + yy'$ ; $\\|\\vec{u}\\| = \\sqrt{x^2 + y^2}$ ; $\\vec{u} \\perp \\vec{v} \\iff xx' + yy' = 0$.\n" +
             "• $\\cos(\\vec{u}, \\vec{v}) = \\frac{xx' + yy'}{\\|\\vec{u}\\|\\|\\vec{v}\\|}$ et **$\\sin(\\vec{u}, \\vec{v}) = \\frac{\\det(\\vec{u},\\vec{v})}{\\|\\vec{u}\\|\\|\\vec{v}\\|} = \\frac{xy' - x'y}{\\|\\vec{u}\\|\\|\\vec{v}\\|}$**.\n" +
-            "• **Aire d'un triangle $ABC$ :** $\\mathcal{A}_{ABC} = \\frac{1}{2}|\\det(\\overrightarrow{AB}, \\overrightarrow{AC})|$.",
-          `${red("II. Droite dans le plan (Vecteur normal et distance) :")}`,
-          `${green("Définition et propriété :")} Un **vecteur normal** à $(D)$ est un vecteur non nul orthogonal à tout vecteur directeur de $(D)$.\n` +
-            "• Si $(D) : ax + by + c = 0$, alors **$\\vec{n}(a; b)$** est normal à $(D)$ et $\\vec{u}(-b; a)$ est directeur.\n" +
-            "• **Distance point–droite :** Pour $A(x_A; y_A)$ et $(D) : ax+by+c=0$ :\n" +
-            "$$d(A, (D)) = \\frac{|ax_A + by_A + c|}{\\sqrt{a^2 + b^2}}$$",
-          `${green("Démonstration (Distance $d(A,(D))$) :")} Soit $H(x_H; y_H)$ le projeté orthogonal de $A$ sur $(D)$. Alors $\\overrightarrow{HA}$ et $\\vec{n}(a;b)$ sont colinéaires, d'où $|\\overrightarrow{HA}\\cdot\\vec{n}| = HA\\cdot\\|\\vec{n}\\|$. Or $\\overrightarrow{HA}\\cdot\\vec{n} = a(x_A - x_H) + b(y_A - y_H) = ax_A + by_A - (ax_H + by_H) = ax_A + by_A + c$ (car $H \\in (D)$), d'où $HA = \\frac{|ax_A + by_A + c|}{\\sqrt{a^2 + b^2}}$.`,
-        ].join("<br><br>"),
+            "• **Aire d'un triangle $ABC$ :** $\\mathcal{A}_{ABC} = \\frac{1}{2}|\\det(\\overrightarrow{AB}, \\overrightarrow{AC})|$."].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Soient $A(1; 2)$, $B(4; 3)$ et $C(2; 5)$.\n` +
+            "1) Calculer $\\overrightarrow{AB}\\cdot\\overrightarrow{AC}$, $\\det(\\overrightarrow{AB}, \\overrightarrow{AC})$, $\\cos\\widehat{BAC}$, $\\sin\\widehat{BAC}$ et l'aire du triangle $ABC$.\n" +
+            "2) Déterminer l'équation de la hauteur issue de $C$ et calculer $d(C, (AB))$."].join("<br><br>"),
+        cours: [`${red("II. Droite dans le plan (Vecteur normal et distance) :")}`,
+          `${green("Définition et propriété :")} Un **vecteur normal** à $(D)$ est un vecteur non nul orthogonal à tout vecteur directeur de $(D)$.\n` +
+            "• Si $(D) : ax + by + c = 0$, alors **$\\vec{n}(a; b)$** est normal à $(D)$ et $\\vec{u}(-b; a)$ est directeur.\n" +
+            "• **Distance point–droite :** Pour $A(x_A; y_A)$ et $(D) : ax+by+c=0$ :\n" +
+            "$$d(A, (D)) = \\frac{|ax_A + by_A + c|}{\\sqrt{a^2 + b^2}}$$",
+          `${green("Démonstration (Distance $d(A,(D))$) :")} Soit $H(x_H; y_H)$ le projeté orthogonal de $A$ sur $(D)$. Alors $\\overrightarrow{HA}$ et $\\vec{n}(a;b)$ sont colinéaires, d'où $|\\overrightarrow{HA}\\cdot\\vec{n}| = HA\\cdot\\|\\vec{n}\\|$. Or $\\overrightarrow{HA}\\cdot\\vec{n} = a(x_A - x_H) + b(y_A - y_H) = ax_A + by_A - (ax_H + by_H) = ax_A + by_A + c$ (car $H \\in (D)$), d'où $HA = \\frac{|ax_A + by_A + c|}{\\sqrt{a^2 + b^2}}$.`].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Mettre $x^2 - 4x + y^2 + 6y - 3 = 0$ sous forme canonique",
           tissageEnseignant:
@@ -468,7 +527,27 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
         ],
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 6 : « Produit scalaire dans le plan »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 6 : « Produit scalaire dans le plan »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 6 : « Produit scalaire dans le plan »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soient $(D) : 2x - 3y + 5 = 0$ et $A(4; -1)$. Calculer $d(A, (D))$ et déterminer les coordonnées du projeté orthogonal $H$ de $A$ sur $(D)$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -481,7 +560,9 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
             "  1) Préciser le centre $\\Omega$ et le rayon $R$ de $(\\mathcal{C})$.\n" +
             "  2) Discuter selon $m \\in \\mathbb{R}$ le nombre de points d'intersection de $(\\mathcal{C})$ et $(D_m)$.\n" +
             "  3) Déterminer les tangentes à $(\\mathcal{C})$ parallèles à $(D_0)$, ainsi que leurs points de contact.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

@@ -38,7 +38,7 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Dans un R.O.N., calculer $\\vec{u}\\cdot\\vec{v}$ pour $\\vec{u}(2;-1;3)$ et $\\vec{v}(1;4;-2)$.",
           tissageEnseignant:
@@ -122,7 +122,21 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
           "• Pour $x^2+y^2+z^2+ax+by+cz+d=0$, vérifier $a^2+b^2+c^2-4d > 0$ avant de donner le centre $\\Omega(-a/2;-b/2;-c/2)$ et $R=\\frac{\\sqrt{a^2+b^2+c^2-4d}}{2}$.",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 11 : « Géométrie dans l'espace (Produit scalaire) »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 11 : « Géométrie dans l'espace (Produit scalaire) » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 11 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Équation de la sphère de diamètre $[AB]$ avec $A(1;2;-1), B(3;0;5)$ et du plan tangent en $A$.",
           `${red("2. Entraînement :")}\n` +
@@ -130,7 +144,8 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
           `${red("3. Type Examen National PC/SVT :")}\n` +
             "• **Ex 3 :** Calculer $d(\\Omega, (P))$ pour $\\Omega(1;0;-2)$ et $(P): 2x-y+2z-7=0$, rayon du cercle d'intersection avec $\\mathcal{S}(\\Omega; 5)$ et coordonnées de $H$.",
         ].join("<br><br>"),
-        "1 h 30"
+          }
+        ]
       ),
     ],
   },
@@ -157,9 +172,9 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Que vaut $\\vec{i} \\wedge \\vec{j}$ et $\\vec{j} \\wedge \\vec{i}$ dans un R.O.N.D. ?",
           tissageEnseignant:
@@ -168,8 +183,7 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire déterminer l'équation de $(ABC)$, l'aire $\\mathcal{A}_{ABC}$ et $d(\\Omega, (D))$",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 :")} On donne $A(1; 0; 2)$, $B(3; -1; 1)$ et $C(2; 2; 0)$.` +
+        tissageEvaluation: [`${red("Activité 1 :")} On donne $A(1; 0; 2)$, $B(3; -1; 1)$ et $C(2; 2; 0)$.` +
             ggbBlock({
               type: "geometry",
               title: "Vecteur normal u ∧ v et aire du parallélogramme",
@@ -194,25 +208,47 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
               rightAngles: [{ a: "N", vertex: "A", c: "B" }],
             }) +
             "1) Calculer $\\overrightarrow{AB} \\wedge \\overrightarrow{AC}$ et montrer que $A, B, C$ ne sont pas alignés.\n" +
-            "2) En déduire une équation cartésienne du plan $(ABC)$ et l'aire du triangle $ABC$.",
-          `${red("Application 1 :")} Calculer $d(\\Omega, (AB))$ pour $\\Omega(1; 2; -1)$ par $\\frac{\\|\\overrightarrow{A\\Omega}\\wedge\\overrightarrow{AB}\\|}{AB}$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Produit vectoriel $\\vec{u} \\wedge \\vec{v}$ :")}`,
+            "2) En déduire une équation cartésienne du plan $(ABC)$ et l'aire du triangle $ABC$."].join("<br><br>"),
+        cours: [`${red("I. Produit vectoriel $\\vec{u} \\wedge \\vec{v}$ :")}`,
           "• $\\vec{u}\\wedge\\vec{v} = \\vec{0} \\iff \\vec{u}$ et $\\vec{v}$ colinéaires ; sinon orthogonal à $\\vec{u}$ et $\\vec{v}$, $(\\vec{u},\\vec{v},\\vec{u}\\wedge\\vec{v})$ direct, et $\\|\\vec{u}\\wedge\\vec{v}\\| = \\|\\vec{u}\\|\\|\\vec{v}\\|\\sin\\theta$.\n" +
-            "• **Formule analytique (R.O.N.D.) :** $\\begin{pmatrix} x \\\\ y \\\\ z \\end{pmatrix} \\wedge \\begin{pmatrix} x' \\\\ y' \\\\ z' \\end{pmatrix} = \\begin{pmatrix} yz' - zy' \\\\ zx' - xz' \\\\ xy' - yx' \\end{pmatrix}$ *(antisymétrique : $\\vec{v}\\wedge\\vec{u} = -\\vec{u}\\wedge\\vec{v}$)*.",
-          `${red("II. Les 4 applications Examen National :")}`,
+            "• **Formule analytique (R.O.N.D.) :** $\\begin{pmatrix} x \\\\ y \\\\ z \\end{pmatrix} \\wedge \\begin{pmatrix} x' \\\\ y' \\\\ z' \\end{pmatrix} = \\begin{pmatrix} yz' - zy' \\\\ zx' - xz' \\\\ xy' - yx' \\end{pmatrix}$ *(antisymétrique : $\\vec{v}\\wedge\\vec{u} = -\\vec{u}\\wedge\\vec{v}$)*."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Calculer $d(\\Omega, (AB))$ pour $\\Omega(1; 2; -1)$ par $\\frac{\\|\\overrightarrow{A\\Omega}\\wedge\\overrightarrow{AB}\\|}{AB}$.`].join("<br><br>"),
+        cours: [`${red("II. Les 4 applications Examen National :")}`,
           "1) **$A, B, C$ non alignés :** $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} \\neq \\vec{0}$.\n" +
             "2) **Vecteur normal à $(ABC)$ :** $\\vec{n} = \\overrightarrow{AB} \\wedge \\overrightarrow{AC}$.\n" +
             "3) **Aire de $ABC$ :** $\\mathcal{A}_{ABC} = \\frac{1}{2}\\|\\overrightarrow{AB} \\wedge \\overrightarrow{AC}\\|$.\n" +
-            "4) **Distance de $M$ à $D(A; \\vec{u})$ :** $d(M, D) = \\frac{\\|\\overrightarrow{AM} \\wedge \\vec{u}\\|}{\\|\\vec{u}\\|}$.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreur n°1 au Bac :")}\n` +
+            "4) **Distance de $M$ à $D(A; \\vec{u})$ :** $d(M, D) = \\frac{\\|\\overrightarrow{AM} \\wedge \\vec{u}\\|}{\\|\\vec{u}\\|}$."].join("<br><br>"),
+        notes: `${red("Erreur n°1 au Bac :")}\n` +
           "• Oublier le signe **MOINS** devant la deuxième composante du produit vectoriel ($-(xz' - zx') = zx' - xz'$). Toujours vérifier $\\vec{n}\\cdot\\vec{u}=0$ et $\\vec{n}\\cdot\\vec{v}=0$ !",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 12 : « Géométrie dans l'espace (Produit vectoriel) »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 12 : « Géométrie dans l'espace (Produit vectoriel) » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 12 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Soient $A(2;1;0), B(0;3;2), C(1;0;-1)$. Calculer $\\overrightarrow{AB}\\wedge\\overrightarrow{AC}$, l'équation de $(ABC)$ et $\\mathcal{A}_{ABC}$.",
           `${red("2. Entraînement :")}\n` +
@@ -220,7 +256,8 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
           `${red("3. Type Examen National PC/SVT :")}\n` +
             "• **Ex 3 :** Montrer que $A, B, C$ définissent un plan $(ABC)$, calculer la distance de $S(1; 4; 3)$ au plan $(ABC)$, puis le volume du tétraèdre $SABC$ : $V = \\frac{1}{3}\\mathcal{A}_{ABC}\\cdot d(S, (ABC))$.",
         ].join("<br><br>"),
-        "3 h"
+          }
+        ]
       ),
     ],
   },
@@ -249,7 +286,7 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle différence entre tirer $3$ boules d'un coup, et $3$ boules l'une après l'autre ?",
           tissageEnseignant:
@@ -308,7 +345,21 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
           "• Confondre $C_n^p$ (simultané) et $A_n^p$ (successif sans remise).",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 13 : « Dénombrement »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 2 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 13 : « Dénombrement » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 13 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Calculer $C_8^3$, $A_8^3$, $5!$ et le nombre de codes de $4$ chiffres possibles avec $\\{0..9\\}$.",
           `${red("2. Entraînement :")}\n` +
@@ -316,7 +367,8 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
           `${red("3. Synthèse :")}\n` +
             "• **Ex 3 :** Une urne contient $6$ boules numérotées $1, 1, 1, 2, 2, 3$. On tire **simultanément** $3$ boules. Dénombrer les tirages de somme $4$, puis de produit pair.",
         ].join("<br><br>"),
-        "1 h 30"
+          }
+        ]
       ),
     ],
   },
@@ -343,9 +395,9 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle relation relie $P_A(B)$, $P(A \\cap B)$ et $P(A)$ ?",
           tissageEnseignant:
@@ -387,23 +439,33 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
             "1) Calculer $P(T^+)$ puis $P_{T^+}(M)$ : pourquoi est-il si surprenant de trouver moins de $30\\%$ ?\n" +
             "2) Tester l'indépendance entre $M$ et $T^+$.",
         ].join("<br><br>"),
-        cours: [
-          `${red("I. Équiprobabilité et conditionnement :")}`,
+        cours: [`${red("I. Équiprobabilité et conditionnement :")}`,
           "• $P(A) = \\frac{\\text{card}(A)}{\\text{card}(\\Omega)}$ ; $P(\\bar{A}) = 1 - P(A)$ ; $P(A\\cup B) = P(A)+P(B)-P(A\\cap B)$.\n" +
             "• **Conditionnement ($P(A) > 0$) :** $P_A(B) = \\frac{P(A \\cap B)}{P(A)}$.\n" +
-            "• **Probabilités totales :** $P(B) = P(A)P_A(B) + P(\\bar{A})P_{\\bar{A}}(B)$.",
-          `${red("II. Indépendance :")}`,
-          "$A$ et $B$ sont **indépendants** ssi **$P(A \\cap B) = P(A) \\times P(B)$** *(à ne pas confondre avec incompatibles : $A \\cap B = \\emptyset$)*.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Écrire $P(A \\cap B) = P(A) \\times P(B)$ sans avoir démontré que $A$ et $B$ sont indépendants.",
+            "• **Probabilités totales :** $P(B) = P(A)P_A(B) + P(\\bar{A})P_{\\bar{A}}(B)$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: "",
+        cours: [`${red("II. Indépendance :")}`,
+          "$A$ et $B$ sont **indépendants** ssi **$P(A \\cap B) = P(A) \\times P(B)$** *(à ne pas confondre avec incompatibles : $A \\cap B = \\emptyset$)*."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Écrire $P(A \\cap B) = P(A) \\times P(B)$ sans avoir démontré que $A$ et $B$ sont indépendants.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Comment vérifier qu'un tableau de loi de probabilité $P(X = x_i)$ est exact ?",
           tissageEnseignant:
@@ -429,7 +491,27 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
           "• Toujours penser à $P(X \\ge 1) = 1 - P(X = 0)$ et simplifier les fractions jusqu'au bout.",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 14 : « Probabilités »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 14 : « Probabilités »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 14 : « Probabilités »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 14 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Une épreuve a $p = 0{,}2$. On la répète $5$ fois indépendamment. Calculer $P(X \\ge 1)$ et $P(X = 2)$.",
           `${red("2. Entraînement :")}\n` +
@@ -440,7 +522,8 @@ export const FICHES_2BAC_EXP_S2B: FicheSeedRecord[] = [
             "  2) Soit $X$ le nombre de rouges : loi de $X$ et $E(X)$.\n" +
             "  3) On répète ce tirage $4$ fois indépendamment : calculer la probabilité de réaliser $A$ au moins deux fois.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },

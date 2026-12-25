@@ -73,22 +73,27 @@ export function makePlanif(opts: {
 
 export function makeExercicesSession(
   enseignant: string,
-  duration = "1 h"
+  duration = "1 h",
+  title = "Séance d’exercices",
+  rows?: FichePlanificationStep[]
 ): FicheSession {
   return {
     id: "session-exercices",
     kind: "exercices",
-    title: "Séance d’exercices",
+    title,
     duration,
-    exercicesRows: [
-      {
-        etape: "évaluation",
-        apprenant:
-          "- Échange et comparaison des réponses avec les apprenants\n- Présenter les difficultés\n- Corriger sur tableau les exercices",
-        methodologie: "Collectif",
-        enseignant,
-      },
-    ],
+    exercicesRows:
+      rows && rows.length > 0
+        ? rows
+        : [
+            {
+              etape: "évaluation",
+              apprenant:
+                "- Échange et comparaison des réponses avec les apprenants\n- Présenter les difficultés\n- Corriger sur tableau les exercices",
+              methodologie: "Collectif",
+              enseignant,
+            },
+          ],
   };
 }
 
@@ -108,7 +113,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
     stream: "3ème Année Collège (3APIC)",
     semester: 1,
     lessonTitle: "Développement, factorisation et identités remarquables",
-    duration: "6h",
+    duration: "8h",
     textbook: "Al Moufid en Mathématiques 3AC",
     capacities:
       "- Maîtriser les techniques de calcul.\n- Utiliser les identités remarquables.\n- Utiliser les identités remarquables dans les différentes situations numériques et géométriques.",
@@ -124,15 +129,15 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer des activités aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger les activités et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("1) Développement :")}\n${green("- Propriété 1 :")}\n${green("- Exemples :")}\n${green("- Propriété 2 :")}\n${green("- Exemples :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner l'exercice 2 page 16",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner un exercice d'application directe de la série d'exercices N° 1",
         }),
         tissageEvaluation: [
           "$a$ et $b$ et $m$ et $n$ des nombres réels",
@@ -211,9 +216,19 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
           `${green("Propriété 1 :")} ${blue("distributivité simple")}\n$a$ et $b$ et $c$ des nombres réels\n$$a \\times (b + c) = a \\times b + a \\times c$$\n$$a \\times (b - c) = a \\times b - a \\times c$$`,
           `${green("Exemples :")}\n* $5 \\times (4 - x) = 5 \\times 4 - 5 \\times x = 20 - 5x$\n* $(-4) \\times (x + 3 - y) = -4x - 12 + 4y$`,
         ].join("<br><br>"),
-        notes: "",
-        continuation: {
-          tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 1)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 1 — suite)",
+        }),
+        tissageEvaluation: [
             `${red("Application :")} Développer et réduire les expressions suivantes :\n` +
               "$A = 3x(2x+1) + (3x+2)(x+7)$\n" +
               "$B = (5+x)(x-1) - 4(2-x)$\n" +
@@ -223,20 +238,19 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
               "$F = \\left(9x^2 - 6x + \\frac{1}{7}\\right)(-2x+7)$\n" +
               "$G = (2x-5)(4-x+x^2)$",
           ].join("<br><br>"),
-          cours: [
+        cours: [
             `${green("Propriété 2 :")} ${blue("distributivité double")}\n$a$ et $b$ et $c$ et $d$ des nombres réels\n$$(a + b)(c + d) = ac + ad + bc + bd$$`,
             `${green("Exemples :")}\n* $(5 + x)(x + 3) = 5 \\times x + 5 \\times 3 + x \\times x + x \\times 3$\n$\\quad = 5x + 15 + x^2 + 3x = x^2 + 8x + 15$\n* $(2 - x)(-7 - x) = (2 + (-x))((-7) + (-x))$\n$\\quad = -14 + (-2x) + 7x + x^2 = x^2 + 5x - 14$`,
           ].join("<br><br>"),
-          notes: "",
-        },
+        notes: "",
       },
       {
-        id: "session-2",
+        id: "session-3",
         kind: "seance",
-        title: "la séance 2",
-        duration: "1 h 30",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
-          warmup: "- Proposer l'exercice 2 page 16",
+          warmup: "- Corriger l'exercice d'application de la séance précédente (Série N° 1)",
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${green("- Propriété 3 :")}\n${green("- Exemples :")}`,
@@ -305,16 +319,16 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         notes: "",
       },
       {
-        id: "session-3",
+        id: "session-4",
         kind: "seance",
-        title: "la séance 3",
-        duration: "2 h",
+        title: "la séance 4",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("2) Factorisation :")}\n${green("- Définition :")}\n${green("- Propriété 1 :")}\n${green("- Exemples :")}\n${green("- Propriété 2 :")}\n${green("- Exemples :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner l'exercice 6 page 16 et l'exercice 41 page 21",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Préparer la série d'exercices N° 1 : « Développement, factorisation et identités remarquables »",
         }),
         tissageEvaluation: [
           `${red("Activité :")}\n` +
@@ -344,8 +358,40 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 1 : « Développement, factorisation et identités remarquables »",
+        "4 h",
+        "Séances d’exercices (4 × 1 h)",
         [
-          "- Proposer une série d'exercices ou des exercices du manuel scolaire",
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Développement, factorisation et identités remarquables »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 1 : « Développement, factorisation et identités remarquables »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 1 : « Développement, factorisation et identités remarquables »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Développement, factorisation et identités remarquables »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
+          "- Exercices types complémentaires de la série N° 1 : « Développement, factorisation et identités remarquables »",
           `• ${red("Exercice 1 :")} Factoriser ce qui suit :\n` +
             "$A = -3x(2x - 5) + 2(2x - 5)$\n" +
             "$B = (x - 3)(x + 1) + x^2 - 6x + 9$\n" +
@@ -356,7 +402,9 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
             "2— Factoriser $A$\n" +
             "3— Calculer $A$ lorsque $x = \\frac{-2}{3}$",
           "- Donner des recommandations aux apprenants",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -387,7 +435,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -447,7 +495,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -470,7 +518,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
           `${red("Application 2 :")} Déterminer le nombre naturel $n$ tel que :\n$$9^n \\times 3^{2n+8} = 81^2$$`,
         ].join("<br><br>"),
         cours: [
-          `${green("Propriété :")} $a$ et $b$ deux nombres réels non nuls, $m$ et $n$ deux nombres entiers relatifs non nuls\n` +
+          `${green("Propriété :")} $a$ et $b$ deux nombres réels non nuls, $m$ et $n$ deux nombres entiers relatifs\n` +
             "-- Produit de deux puissances de mêmes base : $a^{m+n} = a^n \\times a^m$\n" +
             `* ${green("exemple :")} $5^{-3} \\times 5^8 = 5^{-3+8} = 5^5$\n` +
             "-- Produit de deux puissances de mêmes exposant : $a^n \\times b^n = (ab)^n$\n" +
@@ -488,13 +536,13 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("2) les puissances de 10 :")}\n${green("- Propriété :")}\n${green("- Exemples :")}\n${red("3) l'écriture scientifique :")}\n${green("- Définition :")}\n${green("- Exemples :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner l'exercice 4 et 10 et 13 page 28\nEt l'exercice 14 page 29\nEt l'exercice 50 et 54 page 33",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Préparer la série d'exercices N° 2 : « Les puissances »",
         }),
         tissageEvaluation: [
           `${red("Activité 1 :")} Calculer ce qui suit :\n` +
@@ -526,11 +574,29 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 2 : « Les puissances »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
-          "- Proposer une série d'exercices ou des exercices du manuel scolaire",
-          "-- correction d'exercice 4 et 10 et 13 page 28\n-- correction d'exercice 14 page 29\n-- correction d'exercice 50 et 54 page 33",
-          "- Donner des recommandations aux apprenants",
-        ].join("<br><br>")
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Les puissances »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 2 : « Les puissances »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Les puissances »\n- Préparer les apprenants à l'évaluation sommative",
+          }
+        ]
       ),
     ],
   },
@@ -562,7 +628,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 40",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -586,18 +652,47 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
           `${green("Définition :")} La racine carrée d'un nombre positif $a$ est le nombre positif dont le carré est égal à $a$. On le note $\\sqrt{a}$.`,
           `* ${green("Autrement dit :")}\n$a$ et $b$ deux nombres réels positifs :\n$$a = b^2 \\text{ donc on a } b = \\sqrt{a}$$` +
             ggbBlock({
-              type: "plot",
-              caption: "Fonction racine carrée y = √x (définie pour x ≥ 0)",
-              xMin: -0.5,
-              xMax: 9.5,
-              yMin: -0.5,
-              yMax: 3.5,
-              grid: true,
-              functions: [{ expr: "sqrt(x)", label: "√x", color: "#2563eb", domain: [0, 9.5] }],
-              points: [
-                { x: 1, y: 1, label: "(1;1)", color: "#dc2626" },
-                { x: 4, y: 2, label: "(4;2)", color: "#dc2626" },
-                { x: 9, y: 3, label: "(9;3)", color: "#dc2626" },
+              type: "geometry",
+              caption: "Interprétation géométrique : aire d'un carré de côté √a",
+              xRange: [-0.8, 7.6],
+              yRange: [-0.9, 3.8],
+              ggbCommands: [
+                "A=(0,0)",
+                "B=(2.4,0)",
+                "C=(2.4,2.4)",
+                "D=(0,2.4)",
+                "E=(4.0,0)",
+                "F=(6.6,0)",
+                "G=(6.6,2.6)",
+                "H=(4.0,2.6)",
+                "Polygon(A,B,C,D)",
+                "Polygon(E,F,G,H)",
+              ],
+              points: {
+                A: { x: 0, y: 0, hidden: true, label: "" },
+                B: { x: 2.4, y: 0, hidden: true, label: "" },
+                C: { x: 2.4, y: 2.4, hidden: true, label: "" },
+                D: { x: 0, y: 2.4, hidden: true, label: "" },
+                E: { x: 4.0, y: 0, hidden: true, label: "" },
+                F: { x: 6.6, y: 0, hidden: true, label: "" },
+                G: { x: 6.6, y: 2.6, hidden: true, label: "" },
+                H: { x: 4.0, y: 2.6, hidden: true, label: "" },
+              },
+              polygons: [
+                { points: ["A", "B", "C", "D"], fill: "#bfdbfe", fillOpacity: 0.45, stroke: "#1d4ed8" },
+                { points: ["E", "F", "G", "H"], fill: "#bbf7d0", fillOpacity: 0.45, stroke: "#15803d" },
+              ],
+              segments: [
+                { from: [0, -0.35], to: [2.4, -0.35], arrowBoth: true, label: "3 = √9" },
+                { from: [4.0, -0.35], to: [6.6, -0.35], arrowBoth: true, label: "√a" },
+              ],
+              rightAngles: [
+                { a: "B", vertex: "A", c: "D", color: "#1d4ed8" },
+                { a: "F", vertex: "E", c: "H", color: "#15803d" },
+              ],
+              labels: [
+                { x: 1.2, y: 1.2, text: "Aire = 9", color: "#1e3a8a" },
+                { x: 5.3, y: 1.3, text: "Aire = a", color: "#14532d" },
               ],
             }),
         ].join("<br><br>"),
@@ -610,7 +705,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
               "$c = (\\sqrt{\\sqrt{2}+9})^2$\n" +
               "$d = \\sqrt{(-11)^2} + (\\sqrt{11})^2$\n" +
               "$e = \\frac{(2\\sqrt{2})^2}{\\sqrt{3}+1} + \\frac{(\\sqrt{3})^4}{\\sqrt{3}+1}$\n" +
-              "$f = \\sqrt{a^2 + 2a + 1}$\n" +
+              "$f = \\sqrt{a^2 + 2a + 1}$ (avec $a \\ge 0$)\n" +
               "2-- A— Calculer : $(1 + \\sqrt{2})^2$\n" +
               "B— Déduire la simplification de : $\\sqrt{3 + 2\\sqrt{2}}$",
           ].join("<br><br>"),
@@ -628,13 +723,13 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 40",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("II. Opérations sur les racines carrées :")}\n${red("1) Racine carrée et le produit :")}\n${green("- Propriété :")}\n${green("- Résultat :")}\n${green("- Exemples :")}\n${green("- Remarque :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner l'exercice 19 page 42",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner un exercice de simplification de la série d'exercices N° 3",
         }),
         tissageEvaluation: [
           `${red("Activité :")}\n` +
@@ -668,9 +763,9 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "1 h 40",
+        duration: "1 h",
         planification: makePlanif({
-          warmup: "- Proposer l'exercice 19 page 42",
+          warmup: "- Corriger l'exercice de simplification de la séance précédente (Série N° 3)",
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("2) Racine carrée et le quotient :")}\n${green("- Propriété :")}\n${green("- Exemples :")}`,
@@ -700,13 +795,13 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-4",
         kind: "seance",
         title: "la séance 4",
-        duration: "1 h 40",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Éliminer la racine carrée au dénominateur :")}\n${green("- Propriété :")}\n${green("- Exemples :")}\n${green("- Définition :")}\n${green("- Exemples :")}\n${green("- Propriété :")}\n${green("- Exemple :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner l'exercice 11 page 40",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner un exercice de rationalisation de la série d'exercices N° 3",
         }),
         tissageEvaluation: [
           `${red("Activité :")} $a$ et $b$ deux nombres réels positifs tels que $a \\neq 0$ et $b \\neq a$\n` +
@@ -736,14 +831,14 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-5",
         kind: "seance",
         title: "la séance 5",
-        duration: "1 h 40",
+        duration: "1 h",
         planification: makePlanif({
-          warmup: "- Proposer l'exercice 11 page 40",
+          warmup: "- Corriger l'exercice de rationalisation de la séance précédente (Série N° 3)",
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("IV. Résoudre l'équation $x^2 = a$ :")}\n${green("- Propriété :")}\n${green("- Exemples :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner la série d'exercices : page 42 et 44 et 45 (Sauf la question 2 d'exercice 48 et la question 2 d'exercice 49)",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Préparer la série d'exercices N° 3 : « Les racines carrées »",
         }),
         tissageEvaluation: [
           `${red("Activité :")} Résoudre les équations suivantes :\n` +
@@ -769,7 +864,41 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
-        "- Proposer une série d'exercices ou des exercices du manuel scolaire\n\n- Donner des recommandations aux apprenants"
+        "- Consacrer 5 h aux exercices de la série N° 3 : « Les racines carrées »",
+        "5 h",
+        "Séances d’exercices (5 × 1 h)",
+        [
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Les racines carrées »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 3 : « Les racines carrées »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Chercher les exercices de raisonnement et de démonstration\n- Rédiger des solutions structurées et rigoureuses",
+            methodologie: "Groupe / Collectif",
+            enseignant: "- Travailler les exercices d'approfondissement de la série N° 3 : « Les racines carrées »\n- Insister sur la rigueur de rédaction et la justification des hypothèses",
+          },
+          {
+            etape: "Séance 9 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 3 : « Les racines carrées »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 10 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Les racines carrées »\n- Préparer les apprenants à l'évaluation sommative",
+          }
+        ]
       ),
     ],
   },
@@ -782,7 +911,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
     stream: "3ème Année Collège (3APIC)",
     semester: 1,
     lessonTitle: "Théorème de Thalès",
-    duration: "12h",
+    duration: "8h",
     textbook: "Al Moufid en Mathématiques 3AC",
     capacities:
       "- Connaître le théorème de Thalès direct.\n- Connaître le théorème réciproque de Thalès.\n- Savoir utiliser le théorème de Thalès et sa réciproque pour résoudre des problèmes.",
@@ -799,9 +928,9 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "4 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -906,9 +1035,19 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
             `</div>` +
             "On aura dans tous les cas :\n$$\\frac{AM}{AB} = \\frac{AN}{AC} = \\frac{MN}{BC}$$",
         ].join("<br><br>"),
-        notes: "",
-        continuation: {
-          tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 1)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 1 — suite)",
+        }),
+        tissageEvaluation: [
             `${red("Application :")}\n` +
               "Dans la figure ci-dessous on a : $(AB) // (CD)$ et $OB = 6$, $OA = 5$ et $OC = x$ et $OD = x + 2$.\nCalculer $x$ ?" +
               ggbBlock({
@@ -933,7 +1072,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
                 ],
               }),
           ].join("<br><br>"),
-          cours: [
+        cours: [
             `${green("Exemple :")}\n` +
               "La figure ci-dessous est composée de quatre droites. Les droites $(CD)$ et $(HT)$ sont parallèles.\n" +
               "$DG = 25\\text{ mm}$ ; $GH = 45\\text{ mm}$ ; $CG = 20\\text{ mm}$ et $HT = 27\\text{ mm}$. Calculer $GT$ et $CD$ ?" +
@@ -958,20 +1097,19 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
               }),
             `${green("Remarque :")} Le théorème de Thalès permet de calculer les longueurs.`,
           ].join("<br><br>"),
-          notes: "",
-        },
+        notes: "",
       },
       {
-        id: "session-2",
+        id: "session-3",
         kind: "seance",
-        title: "la séance 2",
-        duration: "4 h",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("2) Réciproque du Théorème de Thalès :")}\n${green("- Théorème :")}\n${green("- Exemple :")}\n${green("- Remarque :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner la série d'exercices : page 52 et 54 et 56 et 57",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Préparer la série d'exercices N° 5 : « Théorème de Thalès »",
         }),
         tissageEvaluation: [
           `${red("Activité :")}\n` +
@@ -993,8 +1131,8 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
           `${red("2) Réciproque du Théorème de Thalès :")}`,
           `${green("Théorème :")}\n` +
             "Soient deux droites $(D)$ et $(\\Delta)$ sécantes en $A$.\n" +
-            "$B$ et $M$ sont deux points de $(d)$ distincts de $A$.\n" +
-            "$C$ et $N$ sont deux points de $(d')$ distincts de $A$.\n" +
+            "$B$ et $M$ sont deux points de $(D)$ distincts de $A$.\n" +
+            "$C$ et $N$ sont deux points de $(\\Delta)$ distincts de $A$.\n" +
             "Si les points $A, B, M$ d'une part et les points $A, C, N$ d'autre part sont alignés dans le même ordre et si $\\frac{AM}{AB} = \\frac{AN}{AC}$, alors les droites " +
             `${red("$(BC)$ et $(MN)$ sont parallèles.")}`,
           `${green("Exemple :")}\n` +
@@ -1017,7 +1155,41 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
-        "- Proposer une série d'exercices ou des exercices du manuel scolaire\n\n- Donner des recommandations aux apprenants"
+        "- Consacrer 5 h aux exercices de la série N° 5 : « Théorème de Thalès »",
+        "5 h",
+        "Séances d’exercices (5 × 1 h)",
+        [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Théorème de Thalès »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 5 : « Théorème de Thalès »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Chercher les exercices de raisonnement et de démonstration\n- Rédiger des solutions structurées et rigoureuses",
+            methodologie: "Groupe / Collectif",
+            enseignant: "- Travailler les exercices d'approfondissement de la série N° 5 : « Théorème de Thalès »\n- Insister sur la rigueur de rédaction et la justification des hypothèses",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 5 : « Théorème de Thalès »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Théorème de Thalès »\n- Préparer les apprenants à l'évaluation sommative",
+          }
+        ]
       ),
     ],
   },
@@ -1030,7 +1202,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
     stream: "3ème Année Collège (3APIC)",
     semester: 1,
     lessonTitle: "Ordre et opérations",
-    duration: "12h",
+    duration: "10h",
     textbook: "Al Moufid en Mathématiques 3AC",
     capacities:
       "- Savoir comparer deux nombres réels.\n- Comparer deux expressions en utilisant les propriétés de l'ordre et des opérations.\n- Déterminer des valeurs approchées.\n- Résoudre des problèmes en utilisant l'ordre et les opérations.\n- Savoir encadrer une expression.",
@@ -1048,13 +1220,13 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("1) Comparaison de deux nombres réels :")}\n${green("- Propriété :")}\n${green("- Exemples :")}`,
           evalEnseignant:
-            "- Proposer l'application et l'exercice 1 page 88 aux apprenants\n- Donner des recommandations aux apprenants",
+            "- Proposer l'application et un exercice de comparaison de la série N° 4 aux apprenants\n- Donner des recommandations aux apprenants",
         }),
         tissageEvaluation: [
           `${red("Activité :")} Comparer les nombres suivants puis calculer la différence de $a$ et $b$ dans les cas suivants :\n` +
@@ -1088,7 +1260,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -1120,7 +1292,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -1155,7 +1327,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-4",
         kind: "seance",
         title: "la séance 4",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -1183,7 +1355,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         id: "session-5",
         kind: "seance",
         title: "la séance 5",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -1217,9 +1389,9 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
       },
       {
         id: "session-6",
-        kind: "seance",
         title: "la séance 6",
-        duration: "1 h 30",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -1242,7 +1414,9 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         cours: [
           `${red("7) Encadrer l'opposé d'un nombre réel :")}\n` +
             `${green("Propriété :")} $a$ un nombre réel tel que : $x \\le a \\le y$\nDonc : $-y \\le -a \\le -x$\n` +
-            `${green("Exemple :")} $x$ et $y$ deux nombres réels tels que $3 \\le x \\le 8$ et $-4 \\le y \\le 2$. Encadrer $-x$ et $-y$ ?`,
+            `${green("Exemple :")} $x$ et $y$ deux nombres réels tels que $3 \\le x \\le 8$ et $-4 \\le y \\le 2$.\n` +
+            "• De $3 \\le x \\le 8$, on déduit : $-8 \\le -x \\le -3$.\n" +
+            "• De $-4 \\le y \\le 2$, on déduit : $-2 \\le -y \\le 4$.",
           `${red("8) Encadrement et addition :")}\n` +
             `${green("Propriété :")} $a, b, x, y, z$ et $t$ des nombres réels tels que : $x \\le a \\le y$ et $z \\le b \\le t$\nDonc : $x + z \\le a + b \\le y + t$\n` +
             `${green("Exemple :")} Si on a $-5 \\le x \\le -2$ et $-1 \\le y \\le 3$\nDonc $-5 + (-1) \\le x + y \\le -2 + 3$\nD'où $-6 \\le x + y \\le 1$\n` +
@@ -1261,20 +1435,8 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         ].join("<br><br>"),
         notes:
           "Piège absolu : ne jamais soustraire ni diviser deux encadrements membre à membre. Encadrer d'abord $-y$ (ou $\\frac{1}{y}$ avec bornes positives) puis combiner.",
-      },
-      {
-        id: "session-7",
-        kind: "seance",
-        title: "la séance 7",
-        duration: "2 h",
-        planification: makePlanif({
-          tissageEnseignant:
-            "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
-          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("9) Encadrement et multiplication :")}\n${green("- Propriété :")}\n${green("- Exemple :")}\n${green("- Résultat :")}\n${green("- Exemple :")}`,
-          evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner la série d'exercices : page 88 et 89 et 92 et 93",
-        }),
-        tissageEvaluation: [
+        continuation: {
+          tissageEvaluation: [
           `${red("Activité :")} $a, b, x, y, z$ et $t$ des nombres réels positifs non nuls tels que : $x \\le a \\le y$ et $z \\le b \\le t$\n` +
             "1— Montrer que $a \\times b \\le y \\times t$ et $x \\times z \\le a \\times b$. Déduire l'encadrement de $a \\times b$.\n" +
             "2— Montrer que $\\frac{1}{y} \\le \\frac{1}{a}$ et $\\frac{1}{a} \\le \\frac{1}{x}$. Déduire l'encadrement de $\\frac{1}{a}$.\n" +
@@ -1284,17 +1446,46 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
             "2)— Donner l'encadrement de chacun des nombres suivants :\n" +
             "$\\frac{1}{xy}$ ; $xy$ ; $\\frac{y+7}{x}$ ; $\\frac{y}{x}$ ; $\\frac{x}{y}$",
         ].join("<br><br>"),
-        cours: [
+          cours: [
           `${red("9) Encadrement et multiplication :")}\n` +
             `${green("Propriété :")} $a, b, x, y, z$ et $t$ des nombres réels positifs tels que : $x \\le a \\le y$ et $z \\le b \\le t$\nDonc : $x \\times z \\le a \\times b \\le y \\times t$\n` +
             `${green("Exemple :")} Si on a $1 \\le x \\le 3$ et $2 \\le y \\le 5$\nDonc $1 \\times 2 \\le x \\times y \\le 3 \\times 5$\nD'où $2 \\le x \\times y \\le 15$\n` +
             `${green("Résultat :")} $a$ et $b$ deux nombres réels positifs tels que $b \\neq 0$. Pour encadrer le quotient $\\frac{a}{b}$ nous encadrons le produit $a \\times \\frac{1}{b}$.\n` +
             `${green("Exemple :")} Si on a $7 \\le x \\le 10$ et $2 \\le y \\le 3$\nOr $\\frac{1}{3} \\le \\frac{1}{y} \\le \\frac{1}{2}$\nDonc $7 \\times \\frac{1}{3} \\le x \\times \\frac{1}{y} \\le 10 \\times \\frac{1}{2}$\nD'où $\\frac{7}{3} \\le \\frac{x}{y} \\le 5$`,
         ].join("<br><br>"),
-        notes: "",
+          notes: "",
+        },
       },
       makeExercicesSession(
-        "- Proposer une série d'exercices ou des exercices du manuel scolaire\n\n- Donner des recommandations aux apprenants"
+        "- Consacrer 4 h aux exercices de la série N° 4 : « Ordre et opérations »",
+        "4 h",
+        "Séances d’exercices (4 × 1 h)",
+        [
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Ordre et opérations »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 4 : « Ordre et opérations »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 9 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 4 : « Ordre et opérations »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 10 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Ordre et opérations »\n- Préparer les apprenants à l'évaluation sommative",
+          }
+        ]
       ),
     ],
   },

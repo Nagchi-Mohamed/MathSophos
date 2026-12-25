@@ -36,9 +36,9 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Comment passer d'un terme au suivant dans une suite arithmétique ? Et dans une suite géométrique ?",
           tissageEnseignant:
@@ -47,29 +47,36 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire reconnaître la nature d'une suite, calculer une somme et trouver des limites simples",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 (Épargne) :")} Ali dépose $500\\text{ DH}$ le premier mois, puis augmente son dépôt de $50\\text{ DH}$ chaque mois ($u_n$). Sarah dépose $500\\text{ DH}$ placés à $5\\%$ par mois ($w_n$).\n` +
+        tissageEvaluation: [`${red("Activité 1 (Épargne) :")} Ali dépose $500\\text{ DH}$ le premier mois, puis augmente son dépôt de $50\\text{ DH}$ chaque mois ($u_n$). Sarah dépose $500\\text{ DH}$ placés à $5\\%$ par mois ($w_n$).\n` +
             "1) Identifier la nature de $(u_n)$ et $(w_n)$, puis calculer $u_{10}$ et $w_{10}$.\n" +
-            "2) Quelle somme totale Ali aura-t-il économisée après $12$ mois ?",
-          `${red("Application 1 :")} Calculer $\\lim_{n\\to+\\infty}(3n+1)$, $\\lim_{n\\to+\\infty}\\frac{4n-1}{2n+5}$, $\\lim_{n\\to+\\infty}\\left(\\frac{1}{3}\\right)^n$ et $\\lim_{n\\to+\\infty}(1{,}2)^n$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Suites arithmétiques et géométriques :")}`,
-          '<table border="1" cellpadding="3" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10px;text-align:center;"><tr style="background:#dbeafe;"><th>Type</th><th>Relation</th><th>Terme général</th><th>Somme $u_0+\\dots+u_n$</th></tr><tr><td>Arithmétique (raison $r$)</td><td>$u_{n+1}=u_n+r$</td><td>$u_n=u_0+nr$</td><td>$(n+1)\\frac{u_0+u_n}{2}$</td></tr><tr><td>Géométrique (raison $q$)</td><td>$u_{n+1}=q\\cdot u_n$</td><td>$u_n=u_0\\cdot q^n$</td><td>$u_0\\frac{1-q^{n+1}}{1-q}$ ($q\\neq 1$)</td></tr></table>',
-          `${red("II. Limites usuelles ($n \\to +\\infty$) :")}`,
-          "• $\\lim n = +\\infty$, $\\lim n^2 = +\\infty$, $\\lim \\sqrt{n} = +\\infty$, $\\lim \\frac{1}{n} = 0$, $\\lim \\frac{1}{n^2} = 0$.\n" +
-            "• **Pour $q^n$ :** si **$q > 1$**, $\\lim q^n = +\\infty$ ; si **$-1 < q < 1$**, **$\\lim q^n = 0$** ; si $q = 1$, $\\lim q^n = 1$.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Confondre $\\lim \\left(\\frac{1}{2}\\right)^n = 0$ et $\\lim 2^n = +\\infty$.\n" +
-          "• Oublier la formule $u_n = u_p + (n-p)r$ quand la suite commence à $u_1$ au lieu de $u_0$.",
+            "2) Quelle somme totale Ali aura-t-il économisée après $12$ mois ?"].join("<br><br>"),
+        cours: [`${red("I. Suites arithmétiques et géométriques :")}`,
+          '<table border="1" cellpadding="3" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10px;text-align:center;"><tr style="background:#dbeafe;"><th>Type</th><th>Relation</th><th>Terme général</th><th>Somme $u_0+\\dots+u_n$</th></tr><tr><td>Arithmétique (raison $r$)</td><td>$u_{n+1}=u_n+r$</td><td>$u_n=u_0+nr$</td><td>$(n+1)\\frac{u_0+u_n}{2}$</td></tr><tr><td>Géométrique (raison $q$)</td><td>$u_{n+1}=q\\cdot u_n$</td><td>$u_n=u_0\\cdot q^n$</td><td>$u_0\\frac{1-q^{n+1}}{1-q}$ ($q\\neq 1$)</td></tr></table>'].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Calculer $\\lim_{n\\to+\\infty}(3n+1)$, $\\lim_{n\\to+\\infty}\\frac{4n-1}{2n+5}$, $\\lim_{n\\to+\\infty}\\left(\\frac{1}{3}\\right)^n$ et $\\lim_{n\\to+\\infty}(1{,}2)^n$.`].join("<br><br>"),
+        cours: [`${red("II. Limites usuelles ($n \\to +\\infty$) :")}`,
+          "• $\\lim n = +\\infty$, $\\lim n^2 = +\\infty$, $\\lim \\sqrt{n} = +\\infty$, $\\lim \\frac{1}{n} = 0$, $\\lim \\frac{1}{n^2} = 0$.\n" +
+            "• **Pour $q^n$ :** si **$q > 1$**, $\\lim q^n = +\\infty$ ; si **$-1 < q < 1$**, **$\\lim q^n = 0$** ; si $q = 1$, $\\lim q^n = 1$."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Confondre $\\lim \\left(\\frac{1}{2}\\right)^n = 0$ et $\\lim 2^n = +\\infty$.\n" +
+          "• Oublier la formule $u_n = u_p + (n-p)r$ quand la suite commence à $u_1$ au lieu de $u_0$.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Si $v_n = 4 \\times \\left(\\frac{1}{2}\\right)^n$, que vaut $\\lim_{n\\to+\\infty} v_n$ ?",
           tissageEnseignant:
@@ -115,7 +122,27 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           "• Insister sur le signe négatif de $v_0$ quand $u_0 < \\ell$ : écrire $-4\\left(\\frac{1}{2}\\right)^n$ et non $(-2)^n$ !",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 1 : « Les suites numériques »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Les suites numériques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Les suites numériques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Soit $(u_n)$ arithmétique telle que $u_0 = 3$ et $r = 4$. Calculer $u_{15}$ et $S = u_0 + u_1 + \\dots + u_{15}$.",
           `${red("2. Entraînement :")}\n` +
@@ -123,7 +150,8 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           `${red("3. Type Examen National Lettres :")}\n` +
             "• **Ex 3 :** Soit $u_0 = 1$ et $u_{n+1} = \\frac{1}{3}u_n + 4$. Poser $v_n = u_n - 6$. Montrer que $(v_n)$ est géométrique, trouver $u_n$, $\\lim u_n$ et $\\sum_{k=0}^n v_k$.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },
@@ -150,9 +178,9 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Comment factoriser $f'(x) = 3x^2 - 6x$ et dresser son tableau de signes ?",
           tissageEnseignant:
@@ -183,25 +211,35 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
             "1) Calculer $\\lim_{\\pm\\infty} g(x)$ et $g'(x) = 3x(x - 2)$.\n" +
             "2) Dresser le tableau de variations, déterminer le point d'inflexion ($g''(x)=0$) et tracer $\\mathcal{C}_g$.",
         ].join("<br><br>"),
-        cours: [
-          `${red("I. Limites et asymptotes :")}`,
+        cours: [`${red("I. Limites et asymptotes :")}`,
           "• En $\\pm\\infty$, un polynôme a même limite que son **terme de plus haut degré** ; une fraction rationnelle a même limite que le **quotient des termes de plus haut degré**.\n" +
             "• $\\lim_{x\\to a^\\pm} f(x) = \\pm\\infty \\implies$ **asymptote verticale** $x = a$.\n" +
-            "• $\\lim_{x\\to\\pm\\infty} f(x) = b \\implies$ **asymptote horizontale** $y = b$.",
-          `${red("II. Dérivation, tangente et inflexion :")}`,
-          "• $(x^n)' = nx^{n-1}$ ; $f' \\ge 0 \\implies f$ croissante ; $f' \\le 0 \\implies f$ décroissante.\n" +
-            "• **Tangente en $x_0$ :** $y = f'(x_0)(x - x_0) + f(x_0)$.\n" +
-            "• **Point d'inflexion :** $f''$ s'annule en $x_0$ en changeant de signe *(la courbe traverse sa tangente)*.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Se tromper dans les racines de $ax^2 + bx + c$ ou le signe de $a$ à l'extérieur des racines.",
+            "• $\\lim_{x\\to\\pm\\infty} f(x) = b \\implies$ **asymptote horizontale** $y = b$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: "",
+        cours: [`${red("II. Dérivation, tangente et inflexion :")}`,
+          "• $(x^n)' = nx^{n-1}$ ; $f' \\ge 0 \\implies f$ croissante ; $f' \\le 0 \\implies f$ décroissante.\n" +
+            "• **Tangente en $x_0$ :** $y = f'(x_0)(x - x_0) + f(x_0)$.\n" +
+            "• **Point d'inflexion :** $f''$ s'annule en $x_0$ en changeant de signe *(la courbe traverse sa tangente)*."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Se tromper dans les racines de $ax^2 + bx + c$ ou le signe de $a$ à l'extérieur des racines.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle est la valeur interdite de $f(x) = \\frac{2x + 3}{x - 1}$ ?",
           tissageEnseignant:
@@ -249,7 +287,27 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           "• Relier les deux branches de l'hyperbole à travers l'asymptote verticale !",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 2 : « Les fonctions numériques »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Les fonctions numériques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Les fonctions numériques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Donner le domaine, les asymptotes et la dérivée de $f(x) = \\frac{3x - 1}{x + 2}$.",
           `${red("2. Entraînement :")}\n` +
@@ -257,7 +315,8 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           `${red("3. Type Examen National Lettres :")}\n` +
             "• **Ex 3 :** Soit $h(x) = \\frac{x + 1}{x - 2}$. Calculer les 4 limites, dresser le tableau de variations, trouver l'équation de la tangente en $x = 3$ et tracer $\\mathcal{C}_h$.",
         ].join("<br><br>"),
-        "3 h"
+          }
+        ]
       ),
     ],
   },
@@ -284,9 +343,9 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle est la valeur de $\\ln 1$ et $\\ln e$ ? Peut-on calculer $\\ln(-2)$ ?",
           tissageEnseignant:
@@ -295,29 +354,36 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire résoudre $\\ln(2x-4)=0$, $\\ln x + \\ln(x-1) = \\ln 2$ et $(\\ln x)^2 - 3\\ln x + 2 = 0$",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 :")} 1) À la calculatrice, comparer $\\ln(2) + \\ln(3)$ et $\\ln(6)$, puis $\\ln(8)$ et $3\\ln(2)$.\n` +
-            "2) Résoudre dans $\\mathbb{R}$ (en commençant par le domaine $D_E$) : $\\ln(2x - 4) = 0$ et $\\ln x + \\ln(x - 1) = \\ln 2$.",
-          `${red("Application 1 :")} Résoudre $\\ln(3x - 5) \\le \\ln(x + 1)$ et simplifier $A = \\ln(e^3) + \\ln\\left(\\frac{1}{e}\\right) - 2\\ln 1$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Définition, signe et propriétés :")}`,
+        tissageEvaluation: [`${red("Activité 1 :")} 1) À la calculatrice, comparer $\\ln(2) + \\ln(3)$ et $\\ln(6)$, puis $\\ln(8)$ et $3\\ln(2)$.\n` +
+            "2) Résoudre dans $\\mathbb{R}$ (en commençant par le domaine $D_E$) : $\\ln(2x - 4) = 0$ et $\\ln x + \\ln(x - 1) = \\ln 2$."].join("<br><br>"),
+        cours: [`${red("I. Définition, signe et propriétés :")}`,
           "• $D_{\\ln} = ]0; +\\infty[$ ; $\\ln 1 = 0$ ; $\\ln e = 1$ ($e \\approx 2{,}72$).\n" +
             "• **Signe :** $\\ln x < 0$ sur $]0; 1[$ ; $\\ln 1 = 0$ ; $\\ln x > 0$ sur $]1; +\\infty[$.\n" +
-            "• **Algèbre ($a, b > 0, n \\in \\mathbb{Z}$) :** $\\ln(ab) = \\ln a + \\ln b$ ; $\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$ ; $\\ln\\left(\\frac{1}{a}\\right) = -\\ln a$ ; $\\ln(a^n) = n\\ln a$.",
-          `${red("II. Équations et inéquations :")}`,
-          "Pour $u(x) > 0$ et $v(x) > 0$ :\n" +
-            "• $\\ln u = \\ln v \\iff u = v$ ; $\\ln u < \\ln v \\iff u < v$ ; $\\ln u = k \\iff u = e^k$.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Accepter $x = -1$ comme solution de $\\ln x + \\ln(x-1) = \\ln 2$ alors que $x$ doit être $> 1$ !",
+            "• **Algèbre ($a, b > 0, n \\in \\mathbb{Z}$) :** $\\ln(ab) = \\ln a + \\ln b$ ; $\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$ ; $\\ln\\left(\\frac{1}{a}\\right) = -\\ln a$ ; $\\ln(a^n) = n\\ln a$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Résoudre $\\ln(3x - 5) \\le \\ln(x + 1)$ et simplifier $A = \\ln(e^3) + \\ln\\left(\\frac{1}{e}\\right) - 2\\ln 1$.`].join("<br><br>"),
+        cours: [`${red("II. Équations et inéquations :")}`,
+          "Pour $u(x) > 0$ et $v(x) > 0$ :\n" +
+            "• $\\ln u = \\ln v \\iff u = v$ ; $\\ln u < \\ln v \\iff u < v$ ; $\\ln u = k \\iff u = e^k$."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Accepter $x = -1$ comme solution de $\\ln x + \\ln(x-1) = \\ln 2$ alors que $x$ doit être $> 1$ !",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Quelle est la dérivée de $x \\mapsto \\ln x$ ?",
           tissageEnseignant:
@@ -355,7 +421,27 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           "• Pour $f'(x) = 1 - \\frac{2}{x}$, toujours mettre au même dénominateur $\\frac{x-2}{x}$ afin de lire le signe sur $]0;+\\infty[$ immédiatement.",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 3 : « Fonctions logarithmes »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Fonctions logarithmes »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Fonctions logarithmes »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Résoudre $\\ln(3x - 5) = \\ln(x + 1)$ et $\\ln x = 2$.",
           `${red("2. Entraînement :")}\n` +
@@ -363,7 +449,8 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           `${red("3. Type Examen National Lettres :")}\n` +
             "• **Ex 3 :** Soit $g(x) = 2x - 1 + \\ln x$ sur $]0; +\\infty[$. Étudier limites, sens de variation et équation de la tangente au point d'abscisse $x = 1$.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },
@@ -390,9 +477,9 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quel est le signe de $e^x$ ? Que vaut $e^0$, $e^1$ et $e^{\\ln 5}$ ?",
           tissageEnseignant:
@@ -405,23 +492,33 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           `${red("Activité 1 :")} 1) Résoudre dans $\\mathbb{R}$ : $e^x = 3$, $e^x = -2$ *(attention !)* et $e^x - 1 \\ge 0$.\n` +
             "2) En posant $X = e^x$, résoudre $e^{2x} - 5e^x + 6 = 0$ et $e^{2x} - e^x - 2 = 0$ *(penser à écarter $X < 0$)*.",
         ].join("<br><br>"),
-        cours: [
-          `${red("I. Propriétés fondamentales de $e^x$ :")}`,
+        cours: [`${red("I. Propriétés fondamentales de $e^x$ :")}`,
           "• $D_{\\exp} = \\mathbb{R}$ ; **$\\forall x \\in \\mathbb{R},\\; e^x > 0$** ; $e^0 = 1$, $e^1 = e \\approx 2{,}72$.\n" +
             "• **Lien avec $\\ln$ :** $\\ln(e^x) = x$ ($x \\in \\mathbb{R}$) et $e^{\\ln y} = y$ ($y > 0$).\n" +
-            "• **Algèbre :** $e^{a+b} = e^a e^b$, $e^{a-b} = \\frac{e^a}{e^b}$, $e^{-a} = \\frac{1}{e^a}$, $(e^a)^n = e^{na}$.",
-          `${red("II. Équations et inéquations :")}`,
-          "• $e^a = e^b \\iff a = b$ ; $e^a < e^b \\iff a < b$ ; $e^x = k$ ($k > 0$) $\\iff x = \\ln k$.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Écrire $x = \\ln(-1)$ alors que $e^x = -1$ n'a **aucune solution**.",
+            "• **Algèbre :** $e^{a+b} = e^a e^b$, $e^{a-b} = \\frac{e^a}{e^b}$, $e^{-a} = \\frac{1}{e^a}$, $(e^a)^n = e^{na}$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: "",
+        cours: [`${red("II. Équations et inéquations :")}`,
+          "• $e^a = e^b \\iff a = b$ ; $e^a < e^b \\iff a < b$ ; $e^x = k$ ($k > 0$) $\\iff x = \\ln k$."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Écrire $x = \\ln(-1)$ alors que $e^x = -1$ n'a **aucune solution**.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Quelle est la dérivée du produit $(x - 1)e^x$ ?",
           tissageEnseignant:
@@ -461,7 +558,27 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           `${green("GeoGebra :")} tracer $y = \\ln x$, $y = e^x$ et $y = x$ sur le même repère pour relier les deux chapitres du semestre !`,
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 4 : « Fonctions exponentielles »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Fonctions exponentielles »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Fonctions exponentielles »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Résoudre $e^{2x-1} = e^{x+3}$ et simplifier $\\frac{e^{3x}\\cdot e^{-x}}{(e^x)^2}$.",
           `${red("2. Entraînement :")}\n` +
@@ -469,7 +586,8 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           `${red("3. Type Examen National Lettres :")}\n` +
             "• **Ex 3 :** Soit $g(x) = 2x - e^x$ sur $\\mathbb{R}$. Calculer $g'(x)$, déterminer le maximum de $g$ (en $x = \\ln 2$) et l'équation de la tangente en $x = 0$.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },
@@ -498,7 +616,7 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- On lance un dé équilibré à $6$ faces : quelle est la probabilité d'obtenir un nombre pair ? Un $7$ ?",
           tissageEnseignant:
@@ -554,7 +672,7 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle est la différence entre un tirage simultané et un tirage successif sans remise ?",
           tissageEnseignant:
@@ -579,7 +697,27 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           "• Pour « tirer $1$ blanche et $1$ rouge » en successif, NE PAS oublier de multiplier par le nombre d'ordres ($2$ : $(B,R)$ ou $(R,B)$) !",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 5 : « Probabilités »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Probabilités »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Probabilités »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Calculer $C_8^2$, $A_6^2$ et $5^2$. Donner $P(\\bar{A})$ si $P(A) = \\frac{3}{7}$.",
           `${red("2. Entraînement :")}\n` +
@@ -587,7 +725,8 @@ export const FICHES_2BAC_LSH: FicheSeedRecord[] = [
           `${red("3. Type Examen National Lettres :")}\n` +
             "• **Ex 3 :** Une boîte contient $5$ boules rouges et $3$ vertes. On tire **simultanément** $3$ boules. Calculer la probabilité d'obtenir : 1) $3$ rouges ; 2) $2$ rouges et $1$ verte ; 3) au moins une boule verte.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },

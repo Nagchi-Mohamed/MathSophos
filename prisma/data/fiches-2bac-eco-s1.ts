@@ -36,9 +36,9 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup:
             "- Quand dit-on graphiquement qu'une courbe est tracée « sans lever le crayon » ? Quelle est l'égalité correspondante en $x_0$ ?",
@@ -48,8 +48,7 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire vérifier la continuité en un point de raccordement et encadrer un seuil de rentabilité par dichotomie à $0{,}25$ près",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 (Marché marocain) :")} Sur un marché local, l'offre et la demande d'huile d'olive (en tonnes) selon le prix $p \\in [1; 5]$ (en dizaines de DH/L) sont modélisées par $O(p) = p^3 - 1$ et $D(p) = \\frac{120}{p}$.` +
+        tissageEvaluation: [`${red("Activité 1 (Marché marocain) :")} Sur un marché local, l'offre et la demande d'huile d'olive (en tonnes) selon le prix $p \\in [1; 5]$ (en dizaines de DH/L) sont modélisées par $O(p) = p^3 - 1$ et $D(p) = \\frac{120}{p}$.` +
             ggbBlock({
               type: "plot",
               title: "Équilibre Offre-Demande et TVI",
@@ -75,33 +74,41 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
               points: [{ x: 3.34, y: 36.2, label: "Equilibre", color: "#059669" }],
             }) +
             "1) Poser $f(p) = O(p) - D(p)$. Justifier la continuité et la stricte monotonie de $f$ sur $[1; 5]$.\n" +
-            "2) Calculer $f(3)$ et $f(4)$, puis prouver qu'il existe un unique prix d'équilibre $p^* \\in ]3; 4[$.",
-          `${red("Application 1 :")} 1) Soit $h(x) = \\begin{cases} \\frac{x^2 - 4}{x - 2} & \\text{si } x \\neq 2 \\\\ a & \\text{si } x = 2 \\end{cases}$. Déterminer $a$ pour que $h$ soit continue en $2$.\n` +
-            "2) Soit $g(x) = x^3 + x - 5$. Montrer que $g(x) = 0$ admet une unique solution $\\alpha \\in ]1; 2[$ et l'encadrer à $0{,}25$ près par dichotomie.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Continuité en un point et sur un intervalle :")}`,
+            "2) Calculer $f(3)$ et $f(4)$, puis prouver qu'il existe un unique prix d'équilibre $p^* \\in ]3; 4[$."].join("<br><br>"),
+        cours: [`${red("I. Continuité en un point et sur un intervalle :")}`,
           "• $f$ est **continue en $x_0$** ssi $\\lim_{x\\to x_0} f(x) = f(x_0)$, ce qui équivaut à : $\\lim_{x\\to x_0^+} f(x) = \\lim_{x\\to x_0^-} f(x) = f(x_0)$.\n" +
-            "• **Fonctions continues usuelles :** polynômes sur $\\mathbb{R}$ ; fonctions rationnelles sur leur domaine $D_f$ ; $x \\mapsto \\sqrt{u(x)}$ sur $\\{x : u(x) \\ge 0\\}$ (si $u$ continue) ; somme, produit, quotient ($v \\neq 0$) et composée $g \\circ f$ de fonctions continues.",
-          `${red("II. Image d'un intervalle et TVI :")}`,
+            "• **Fonctions continues usuelles :** polynômes sur $\\mathbb{R}$ ; fonctions rationnelles sur leur domaine $D_f$ ; $x \\mapsto \\sqrt{u(x)}$ sur $\\{x : u(x) \\ge 0\\}$ (si $u$ continue) ; somme, produit, quotient ($v \\neq 0$) et composée $g \\circ f$ de fonctions continues."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Soit $h(x) = \\begin{cases} \\frac{x^2 - 4}{x - 2} & \\text{si } x \\neq 2 \\\\ a & \\text{si } x = 2 \\end{cases}$. Déterminer $a$ pour que $h$ soit continue en $2$.\n` +
+            "2) Soit $g(x) = x^3 + x - 5$. Montrer que $g(x) = 0$ admet une unique solution $\\alpha \\in ]1; 2[$ et l'encadrer à $0{,}25$ près par dichotomie."].join("<br><br>"),
+        cours: [`${red("II. Image d'un intervalle et TVI :")}`,
           "• **Image d'un segment $[a; b]$ :** si $f$ est continue sur $[a; b]$, alors $f([a; b]) = [m; M]$ (où $m = \\min$ et $M = \\max$). Si $f$ est strictement croissante, $f([a; b]) = [f(a); f(b)]$ ; si strictement décroissante, $f([a; b]) = [f(b); f(a)]$.\n" +
             "• **Théorème des Valeurs Intermédiaires (TVI) :** si $f$ est **continue** sur $[a; b]$ et $f(a)\\cdot f(b) \\le 0$, alors $f(x) = 0$ admet **au moins** une solution dans $[a; b]$.\n" +
             "• **Corollaire d'unicité :** si $f$ est **continue et strictement monotone** sur $I$ et $0 \\in f(I)$ *(en pratique $f(a)\\cdot f(b) < 0$)*, alors $f(x) = 0$ admet une **unique** solution $\\alpha \\in ]a; b[$.\n" +
             `${green("Méthode (Dichotomie) :")} pour encadrer $\\alpha \\in ]a; b[$, on teste le signe de $f\\left(\\frac{a+b}{2}\\right)$ : on conserve le sous-intervalle où $f$ change de signe. Après $n$ étapes, la précision est $\\frac{b - a}{2^n}$.`,
-          `${green("Exemple rédigé :")} Pour $g(x) = x^3 + x - 5$ sur $[1; 2]$ : $g(1) = -3 < 0$, $g(2) = 5 > 0$, $g'(x) = 3x^2 + 1 > 0$. On teste $g(1{,}5) = -0{,}125 < 0 \\implies \\alpha \\in ]1{,}5; 2[$, puis $g(1{,}75) = 2{,}11 > 0 \\implies \\alpha \\in ]1{,}5; 1{,}75[$ (amplitude $0{,}25$).`,
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
+          `${green("Exemple rédigé :")} Pour $g(x) = x^3 + x - 5$ sur $[1; 2]$ : $g(1) = -3 < 0$, $g(2) = 5 > 0$, $g'(x) = 3x^2 + 1 > 0$. On teste $g(1{,}5) = -0{,}125 < 0 \\implies \\alpha \\in ]1{,}5; 2[$, puis $g(1{,}75) = 2{,}11 > 0 \\implies \\alpha \\in ]1{,}5; 1{,}75[$ (amplitude $0{,}25$).`].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
           "• Oublier de vérifier la **continuité** avant d'appliquer le TVI.\n" +
           "• Confondre « au moins une solution » (TVI simple) et « une unique solution » (nécessite la stricte monotonie).\n" +
           "• Se tromper dans les crochets ouverts/fermés de l'image $f(]a; b])$.\n" +
           `${green("Conseil :")} faire vérifier les valeurs de $f$ à la calculatrice (mode TABLE) pour accélérer la dichotomie.`,
       },
       {
-        id: "session-2",
+        id: "session-3",
         kind: "seance",
-        title: "la séance 2",
-        duration: "3 h",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Pour $x \\ge 0$, si $y = x^2 + 3$, comment exprimer $x$ en fonction de $y$ ?",
           tissageEnseignant:
@@ -151,7 +158,27 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           `${green("Astuce GeoGebra :")} utiliser la commande Symétrie(f, y = x) pour visualiser $\\mathcal{C}_{f^{-1}}$ en direct.`,
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 1 : « Limites et continuité »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Limites et continuité »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Limites et continuité »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Étudier la continuité en $x_0 = 1$ de $f(x) = \\begin{cases} \\frac{\\sqrt{x+3}-2}{x-1} & x > 1 \\\\ \\frac{1}{4}x^2 & x \\le 1 \\end{cases}$.\n" +
             "• **Ex 2 :** Calculer un TCAM si le PIB passe de $1000$ à $1216{,}7$ milliards DH en $3$ ans, puis résoudre $\\sqrt[3]{2x + 1} = 3$.",
@@ -160,7 +187,8 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           `${red("3. Type Examen National Sc. Éco :")}\n` +
             "• **Ex 4 :** Soit $f(x) = x^2 - 4x + 5$ sur $I = [2; +\\infty[$. Justifier l'existence de $f^{-1}$ sur $J$ à préciser, calculer $f^{-1}(x)$ et vérifier le signe de $f(x) - 2$.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },
@@ -187,9 +215,9 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Rappeler les dérivées de $u^n$, $\\sqrt{u}$ et la formule de la tangente en $x_0$.",
           tissageEnseignant:
@@ -198,33 +226,40 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer $(f^{-1})'(y_0)$ sans expliciter $f^{-1}$ et dériver des fonctions composées issues de coûts",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 :")} Soit $f(x) = x^3 + 2x + 1$ sur $\\mathbb{R}$.\n` +
+        tissageEvaluation: [`${red("Activité 1 :")} Soit $f(x) = x^3 + 2x + 1$ sur $\\mathbb{R}$.\n` +
             "1) Montrer que $f$ réalise une bijection de $\\mathbb{R}$ sur $\\mathbb{R}$, puis calculer $f(1)$ et $f'(1)$.\n" +
             "2) En déduire que $f^{-1}$ est dérivable en $4$ et calculer $(f^{-1})'(4)$ sans chercher l'expression de $f^{-1}$.\n" +
-            "3) Écrire l'équation de la tangente à $\\mathcal{C}_{f^{-1}}$ au point d'abscisse $4$.",
-          `${red("Application 1 :")} Calculer la dérivée de $h_1(x) = (2x^2 - 3x + 1)^4$ et de $h_2(x) = \\sqrt[3]{x^2 + 7}$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Dérivée d'une fonction composée :")}`,
+            "3) Écrire l'équation de la tangente à $\\mathcal{C}_{f^{-1}}$ au point d'abscisse $4$."].join("<br><br>"),
+        cours: [`${red("I. Dérivée d'une fonction composée :")}`,
           "• Si $f$ est dérivable en $x$ et $g$ dérivable en $f(x)$, alors **$(g \\circ f)'(x) = f'(x) \\cdot g'(f(x))$**.\n" +
             "• **Conséquences ($u$ dérivable) :** $(u^n)' = n u' u^{n-1}$ ; $(\\sqrt{u})' = \\frac{u'}{2\\sqrt{u}}$ ($u > 0$) ; **$(\\sqrt[n]{u})' = \\frac{u'}{n\\sqrt[n]{u^{n-1}}}$** ($u > 0$).\n" +
-            "• **Tangente en $x_0$ :** $y = f'(x_0)(x - x_0) + f(x_0)$.",
-          `${red("II. Dérivée de la fonction réciproque :")}`,
-          "Soit $f$ continue strictement monotone sur $I$ et $y_0 = f(x_0)$. Si $f$ est dérivable en $x_0$ et **$f'(x_0) \\neq 0$**, alors $f^{-1}$ est dérivable en $y_0$ et :\n" +
-            "$$(f^{-1})'(y_0) = \\frac{1}{f'(x_0)} = \\frac{1}{f'(f^{-1}(y_0))}$$\n" +
-            `${green("Exemple rédigé :")} Pour $f(x)=x^3+2x+1$, $f(1)=4$ et $f'(x)=3x^2+2$, d'où $f'(1)=5 \\neq 0$ et $(f^{-1})'(4) = \\frac{1}{5}$.`,
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Écrire $(f^{-1})'(4) = \\frac{1}{f'(4)}$ au lieu de $\\frac{1}{f'(f^{-1}(4))} = \\frac{1}{f'(1)}$.\n" +
-          "• Oublier la condition $f'(x_0) \\neq 0$ (sinon la tangente à $\\mathcal{C}_{f^{-1}}$ est verticale).",
+            "• **Tangente en $x_0$ :** $y = f'(x_0)(x - x_0) + f(x_0)$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Calculer la dérivée de $h_1(x) = (2x^2 - 3x + 1)^4$ et de $h_2(x) = \\sqrt[3]{x^2 + 7}$.`].join("<br><br>"),
+        cours: [`${red("II. Dérivée de la fonction réciproque :")}`,
+          "Soit $f$ continue strictement monotone sur $I$ et $y_0 = f(x_0)$. Si $f$ est dérivable en $x_0$ et **$f'(x_0) \\neq 0$**, alors $f^{-1}$ est dérivable en $y_0$ et :\n" +
+            "$$(f^{-1})'(y_0) = \\frac{1}{f'(x_0)} = \\frac{1}{f'(f^{-1}(y_0))}$$\n" +
+            `${green("Exemple rédigé :")} Pour $f(x)=x^3+2x+1$, $f(1)=4$ et $f'(x)=3x^2+2$, d'où $f'(1)=5 \\neq 0$ et $(f^{-1})'(4) = \\frac{1}{5}$.`].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Écrire $(f^{-1})'(4) = \\frac{1}{f'(4)}$ au lieu de $\\frac{1}{f'(f^{-1}(4))} = \\frac{1}{f'(1)}$.\n" +
+          "• Oublier la condition $f'(x_0) \\neq 0$ (sinon la tangente à $\\mathcal{C}_{f^{-1}}$ est verticale).",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Que signifie graphiquement une tangente située sous la courbe ?",
           tissageEnseignant:
@@ -278,7 +313,27 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           `${green("GeoGebra :")} afficher la tangente glissante pour faire constater visuellement qu'elle traverse $\\mathcal{C}_C$ au point d'inflexion.`,
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 2 : « Dérivation et applications économiques »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Dérivation et applications économiques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Dérivation et applications économiques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Soit $f(x) = x^3 - 6x^2 + 9x + 2$. Déterminer les intervalles de convexité/concavité et le point d'inflexion.\n" +
             "• **Ex 2 :** Soit $g(x) = 2x + x^3$ sur $\\mathbb{R}$. Calculer $(g^{-1})'(3)$.",
@@ -287,7 +342,8 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           `${red("3. Type Examen National Sc. Éco :")}\n` +
             "• **Ex 4 :** Une demande est $D(p) = \\frac{100}{p+2}$ ($p \\ge 1$). Calculer l'élasticité $e(p)$ et interpréter une hausse de $1\\%$ du prix quand $p = 3$.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },
@@ -314,9 +370,9 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle est la limite de $(0{,}85)^n$ quand $n \\to +\\infty$ ? Et celle de $(1{,}05)^n$ ?",
           tissageEnseignant:
@@ -325,8 +381,7 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer des limites de suites géométriques/rationnelles et montrer qu'une suite est convergente sans calculer sa limite d'abord",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 (Convergence vers un équilibre) :")} Observer les premiers termes de $u_0 = 200$ et $u_{n+1} = 0{,}85u_n + 60$ (en milliers d'abonnés d'un opérateur marocain).` +
+        tissageEvaluation: [`${red("Activité 1 (Convergence vers un équilibre) :")} Observer les premiers termes de $u_0 = 200$ et $u_{n+1} = 0{,}85u_n + 60$ (en milliers d'abonnés d'un opérateur marocain).` +
             ggbBlock({
               type: "plot",
               title: "Suite récurrente u_{n+1} = 0.85 u_n + 60",
@@ -346,28 +401,36 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
               ],
             }) +
             "1) Calculer $u_1, u_2, u_3$ : la suite semble-t-elle croissante ? Vers quelle valeur se stabilise-t-elle ?\n" +
-            "2) Résoudre $f(x) = x$ et vérifier par récurrence que $\\forall n \\in \\mathbb{N},\\; u_n < 400$.",
-          `${red("Application 1 :")} Calculer $\\lim_{n\\to+\\infty} \\frac{4^n - 2^n}{4^n + 3^n}$, $\\lim_{n\\to+\\infty} \\frac{3n^2 - 1}{2n^2 + 5}$ et $\\lim_{n\\to+\\infty} \\frac{(-1)^n}{n + 1}$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Limites de référence et critères de convergence :")}`,
+            "2) Résoudre $f(x) = x$ et vérifier par récurrence que $\\forall n \\in \\mathbb{N},\\; u_n < 400$."].join("<br><br>"),
+        cours: [`${red("I. Limites de référence et critères de convergence :")}`,
           "• **Limites usuelles ($n\\to+\\infty$) :** $\\lim n^p = +\\infty$, $\\lim \\frac{1}{n^p} = 0$ ($p \\ge 1$), $\\lim \\sqrt{n} = +\\infty$.\n" +
             "• **Suite géométrique $q^n$ :** $\\lim q^n = 0$ si **$|q| < 1$** ; $\\lim q^n = +\\infty$ si $q > 1$ ; $\\lim q^n = 1$ si $q = 1$ ; pas de limite si $q \\le -1$.\n" +
             "• **Théorème des gendarmes :** si $v_n \\le u_n \\le w_n$ et $\\lim v_n = \\lim w_n = \\ell$, alors $\\lim u_n = \\ell$.\n" +
-            "• **Convergence monotone :** toute suite **croissante et majorée** (ou **décroissante et minorée**) est **convergente**.",
-          `${red("II. Théorème du point fixe :")}`,
-          "Si $u_{n+1} = f(u_n)$ converge vers $\\ell \\in I$ et si $f$ est **continue en $\\ell$**, alors $\\ell$ vérifie **$f(\\ell) = \\ell$** *(l'abscisse de l'intersection de $\\mathcal{C}_f$ et de $y = x$)*.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Confondre « croissante et majorée par $M$ » avec « converge vers $M$ » (elle converge vers $\\ell \\le M$ !).\n" +
-          "• Oublier de mettre en facteur le terme de base la plus grande dans $\\frac{4^n - 2^n}{4^n + 3^n}$.",
+            "• **Convergence monotone :** toute suite **croissante et majorée** (ou **décroissante et minorée**) est **convergente**."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Calculer $\\lim_{n\\to+\\infty} \\frac{4^n - 2^n}{4^n + 3^n}$, $\\lim_{n\\to+\\infty} \\frac{3n^2 - 1}{2n^2 + 5}$ et $\\lim_{n\\to+\\infty} \\frac{(-1)^n}{n + 1}$.`].join("<br><br>"),
+        cours: [`${red("II. Théorème du point fixe :")}`,
+          "Si $u_{n+1} = f(u_n)$ converge vers $\\ell \\in I$ et si $f$ est **continue en $\\ell$**, alors $\\ell$ vérifie **$f(\\ell) = \\ell$** *(l'abscisse de l'intersection de $\\mathcal{C}_f$ et de $y = x$)*."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Confondre « croissante et majorée par $M$ » avec « converge vers $M$ » (elle converge vers $\\ell \\le M$ !).\n" +
+          "• Oublier de mettre en facteur le terme de base la plus grande dans $\\frac{4^n - 2^n}{4^n + 3^n}$.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment montrer qu'une suite $(v_n)$ est géométrique de raison $q$ ?",
           tissageEnseignant:
@@ -399,7 +462,27 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           "• Calculer $v_{n+1}/v_n$ quand $v_n$ peut s'annuler (préférer exprimer $v_{n+1} = q v_n$ directement !).",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 3 : « Les suites numériques »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Les suites numériques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Les suites numériques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Soit $u_0 = 5$ et $u_{n+1} = \\frac{3}{4}u_n + 2$. Montrer que $u_n < 8$, que $(u_n)$ est croissante, exprimer $u_n$ via $v_n = u_n - 8$ et calculer $\\lim u_n$.",
           `${red("2. Entraînement :")}\n` +
@@ -407,7 +490,8 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           `${red("3. Type Examen National Sc. Éco :")}\n` +
             "• **Ex 3 :** Soit $u_0 = 2$ et $u_{n+1} = \\frac{5u_n - 1}{u_n + 3}$. Montrer par récurrence que $u_n > 1$, étudier la monotonie, poser $v_n = \\frac{1}{u_n - 1}$ (arithmétique) et calculer $\\lim u_n$.",
         ].join("<br><br>"),
-        "3 h"
+          }
+        ]
       ),
     ],
   },
@@ -434,9 +518,9 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Comment déterminer $n$ tel que $(1{,}06)^n = 2$ (temps de doublement d'un capital) ?",
           tissageEnseignant:
@@ -445,8 +529,7 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire résoudre des équations $\\ln u = \\ln v$ et calculer un temps de doublement de capital",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 (Placement bancaire) :")} Un capital $C_0 = 50\\,000\\text{ DH}$ est placé à $6\\%$ l'an à intérêts composés : $C_n = C_0(1{,}06)^n$.` +
+        tissageEvaluation: [`${red("Activité 1 (Placement bancaire) :")} Un capital $C_0 = 50\\,000\\text{ DH}$ est placé à $6\\%$ l'an à intérêts composés : $C_n = C_0(1{,}06)^n$.` +
             ggbBlock({
               type: "plot",
               title: "Courbe de ln(x) et tangente en x = 1",
@@ -464,28 +547,36 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
               ],
             }) +
             "1) Résoudre $C_n \\ge 2 C_0$ à l'aide de $\\ln$ et conclure en années entières.\n" +
-            "2) Vérifier la formule rapide des banquiers : « règle de 72 », $n \\approx \\frac{72}{6} = 12$ ans.",
-          `${red("Application 1 :")} Résoudre dans $\\mathbb{R}$ : 1) $\\ln(2x - 3) = \\ln(x + 1)$ ; 2) $(\\ln x)^2 - 3\\ln x + 2 \\le 0$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Propriétés algébriques et signe de $\\ln$ :")}`,
+            "2) Vérifier la formule rapide des banquiers : « règle de 72 », $n \\approx \\frac{72}{6} = 12$ ans."].join("<br><br>"),
+        cours: [`${red("I. Propriétés algébriques et signe de $\\ln$ :")}`,
           "• $D_{\\ln} = ]0; +\\infty[$ ; $\\ln 1 = 0$ ; $\\ln e = 1$ ($e \\approx 2{,}718$) ; $\\ln x > 0 \\iff x > 1$.\n" +
             "• Pour $a, b > 0$ et $r \\in \\mathbb{Q}$ : $\\ln(ab) = \\ln a + \\ln b$ ; $\\ln\\frac{a}{b} = \\ln a - \\ln b$ ; $\\ln\\frac{1}{a} = -\\ln a$ ; $\\ln(a^r) = r\\ln a$.\n" +
             "• **Bijection :** $\\ln a = \\ln b \\iff a = b$ et $\\ln a < \\ln b \\iff a < b$.\n" +
-            "• **Logarithme décimal :** $\\log(x) = \\frac{\\ln x}{\\ln 10}$ (avec $\\log(10^n) = n$).",
-          `${red("II. Application financière (Intérêts composés) :")}`,
-          "Pour $i > 0$ et $K > 1$ : $(1 + i)^n \\ge K \\iff n\\ln(1 + i) \\ge \\ln K \\iff n \\ge \\frac{\\ln K}{\\ln(1 + i)}$.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Oublier le domaine d'existence $u(x) > 0$ avant de simplifier $\\ln(u) + \\ln(v) = \\ln(uv)$.\n" +
-          "• Écrire $\\ln(a + b) = \\ln a + \\ln b$ (faux !).",
+            "• **Logarithme décimal :** $\\log(x) = \\frac{\\ln x}{\\ln 10}$ (avec $\\log(10^n) = n$)."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Résoudre dans $\\mathbb{R}$ : 1) $\\ln(2x - 3) = \\ln(x + 1)$ ; 2) $(\\ln x)^2 - 3\\ln x + 2 \\le 0$.`].join("<br><br>"),
+        cours: [`${red("II. Application financière (Intérêts composés) :")}`,
+          "Pour $i > 0$ et $K > 1$ : $(1 + i)^n \\ge K \\iff n\\ln(1 + i) \\ge \\ln K \\iff n \\ge \\frac{\\ln K}{\\ln(1 + i)}$."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Oublier le domaine d'existence $u(x) > 0$ avant de simplifier $\\ln(u) + \\ln(v) = \\ln(uv)$.\n" +
+          "• Écrire $\\ln(a + b) = \\ln a + \\ln b$ (faux !).",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Quelle est la dérivée de $x \\mapsto \\ln(x^2 + 1)$ ?",
           tissageEnseignant:
@@ -516,7 +607,27 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           "• Sur la fiche élève, rappeler la distinction entre $\\ln$ (base $e$) et $\\log$ (base $10$, utilisé en pH, échelle de Richter, indices).",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 4 : « Fonctions logarithmes »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Fonctions logarithmes »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Fonctions logarithmes »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Résoudre $2\\ln x - \\ln(x + 2) = 0$ et $\\ln(x - 1) + \\ln(x + 1) \\ge \\ln 3$.\n" +
             "• **Ex 2 :** Calculer la dérivée de $f(x) = x\\ln x - x$ et $g(x) = \\ln\\left(\\frac{x+1}{x}\\right)$.",
@@ -525,7 +636,8 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           `${red("3. Type Examen National Sc. Éco :")}\n` +
             "• **Ex 4 :** Une PME investit $120\\text{ kDH}$ à $5{,}5\\%$ par an. Déterminer la durée minimale pour dépasser $200\\text{ kDH}$. Puis étudier $B(q) = 20 - q + 4\\ln q$ sur $[1; 15]$ et son maximum.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },
@@ -552,9 +664,9 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle est la fonction réciproque de $\\ln$ ? Quel est son signe sur $\\mathbb{R}$ ?",
           tissageEnseignant:
@@ -563,31 +675,38 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire résoudre des équations $e^{2x} - 4e^x + 3 = 0$ et lever des F.I. avec $e^x$ et $e^{-x}$",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 :")} 1) Résoudre dans $\\mathbb{R}$ : $e^{2x} - 4e^x + 3 = 0$ (poser $X = e^x > 0$) et $e^{1 - 2x} \\le 1$.\n` +
-            "2) Vérifier sur la calculatrice que $\\frac{e^x}{x}$ devient très grand pour $x = 5, 10, 20$, et que $x e^{-x} \\to 0$.",
-          `${red("Application 1 :")} Calculer $\\lim_{x\\to+\\infty}(2x + 1)e^{-x}$, $\\lim_{x\\to-\\infty} x e^{2x}$, et dériver $f(x) = (4x - 2)e^{-0{,}5x}$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Propriétés de $e^x$ et exponentielle de base $a > 0$ :")}`,
+        tissageEvaluation: [`${red("Activité 1 :")} 1) Résoudre dans $\\mathbb{R}$ : $e^{2x} - 4e^x + 3 = 0$ (poser $X = e^x > 0$) et $e^{1 - 2x} \\le 1$.\n` +
+            "2) Vérifier sur la calculatrice que $\\frac{e^x}{x}$ devient très grand pour $x = 5, 10, 20$, et que $x e^{-x} \\to 0$."].join("<br><br>"),
+        cours: [`${red("I. Propriétés de $e^x$ et exponentielle de base $a > 0$ :")}`,
           "• $D_{\\exp} = \\mathbb{R}$ ; **$\\forall x \\in \\mathbb{R},\\; e^x > 0$** ; $e^0 = 1$ ; $\\ln(e^x) = x$ et $e^{\\ln y} = y$ ($y > 0$).\n" +
             "• **Algèbre :** $e^{a+b} = e^a e^b$ ; $e^{a-b} = \\frac{e^a}{e^b}$ ; $e^{-a} = \\frac{1}{e^a}$ ; $(e^a)^r = e^{ra}$.\n" +
             "• **Équations :** $e^a = e^b \\iff a = b$ ; $e^a < e^b \\iff a < b$.\n" +
-            "• **Base $a > 0$ :** $a^x = e^{x\\ln a}$ et $(a^x)' = (\\ln a)\\,a^x$.",
-          `${red("II. Limites usuelles et dérivées :")}`,
-          "• $\\lim_{-\\infty} e^x = 0$ ; $\\lim_{+\\infty} e^x = +\\infty$ ; $\\lim_{+\\infty} \\frac{e^x}{x^n} = +\\infty$ ; $\\lim_{-\\infty} x^n e^x = 0$ ; $\\lim_{+\\infty} x^n e^{-x} = 0$ ; $\\lim_0 \\frac{e^x - 1}{x} = 1$.\n" +
-            "• **Dérivée :** $(e^x)' = e^x$ et **$(e^u)' = u' e^u$**.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Garder une racine négative $X < 0$ après le changement de variable $X = e^x$.\n" +
-          "• Oublier le facteur $-0{,}5$ en dérivant $e^{-0{,}5x}$.",
+            "• **Base $a > 0$ :** $a^x = e^{x\\ln a}$ et $(a^x)' = (\\ln a)\\,a^x$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Calculer $\\lim_{x\\to+\\infty}(2x + 1)e^{-x}$, $\\lim_{x\\to-\\infty} x e^{2x}$, et dériver $f(x) = (4x - 2)e^{-0{,}5x}$.`].join("<br><br>"),
+        cours: [`${red("II. Limites usuelles et dérivées :")}`,
+          "• $\\lim_{-\\infty} e^x = 0$ ; $\\lim_{+\\infty} e^x = +\\infty$ ; $\\lim_{+\\infty} \\frac{e^x}{x^n} = +\\infty$ ; $\\lim_{-\\infty} x^n e^x = 0$ ; $\\lim_{+\\infty} x^n e^{-x} = 0$ ; $\\lim_0 \\frac{e^x - 1}{x} = 1$.\n" +
+            "• **Dérivée :** $(e^x)' = e^x$ et **$(e^u)' = u' e^u$**."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Garder une racine négative $X < 0$ après le changement de variable $X = e^x$.\n" +
+          "• Oublier le facteur $-0{,}5$ en dérivant $e^{-0{,}5x}$.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Que signifie une asymptote horizontale $y = 120$ pour l'évolution d'un chiffre d'affaires ?",
           tissageEnseignant:
@@ -630,7 +749,27 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           "• Pour factoriser $f'(x)$ avec $e^{-x}$, toujours mettre $e^{-x} > 0$ en facteur : le signe de $f'(x)$ se réduit immédiatement à un polynôme !",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 5 : « Fonctions exponentielles »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Fonctions exponentielles »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Fonctions exponentielles »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Résoudre $e^{2x} - 5e^x + 6 = 0$, $e^x > 4$, et calculer $\\lim_{x\\to+\\infty}(3x - 2)e^{-x}$.",
           `${red("2. Entraînement :")}\n` +
@@ -638,7 +777,8 @@ export const FICHES_2BAC_ECO_S1: FicheSeedRecord[] = [
           `${red("3. Type Examen National Sc. Éco :")}\n` +
             "• **Ex 3 :** Soit $f(x) = x - 1 + (2x - 1)e^{-x}$ sur $[0; +\\infty[$. Montrer que $y = x - 1$ est asymptote oblique en $+\\infty$, étudier la position relative, calculer $f'(x)$ et dresser le tableau de variations.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },

@@ -26,9 +26,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Connaître la définition d'un nombre rationnel $\\frac{a}{b}$ ($a\\in\\mathbb{Z}$, $b\\in\\mathbb{Z}^*$) et reconnaître que tout entier ou décimal relatif est un rationnel.\n- Déterminer le signe d'un nombre rationnel et écrire tout rationnel avec un dénominateur positif.\n- Utiliser la propriété fondamentale d'égalité $\\frac{a}{b}=\\frac{c}{d} \\iff ad=bc$ pour trouver une inconnue ou vérifier une égalité.\n- Simplifier un nombre rationnel pour obtenir sa forme irréductible.\n- Réduire deux nombres rationnels au même dénominateur et les comparer.",
+      "- Connaître la définition d'un nombre rationnel $\\frac{a}{b}$ ($a\\in\\mathbb{Z}$, $b\\in\\mathbb{Z}^*$) et reconnaître que tout entier ou décimal relatif est un rationnel.\n- Déterminer le signe d'un nombre rationnel et écrire tout rationnel avec un dénominateur positif.\n- Utiliser la propriété fondamentale d'égalité $\\frac{a}{b}=\\frac{c}{d} \\text{ équivaut à } ad=bc$ pour trouver une inconnue ou vérifier une égalité.\n- Simplifier un nombre rationnel pour obtenir sa forme irréductible.\n- Réduire deux nombres rationnels au même dénominateur et les comparer.",
     programContents:
-      "- Introduction et définition d'un nombre rationnel ($\\frac{a}{b}$, $a \\in \\mathbb{Z}, b \\in \\mathbb{Z}^*$).\n- Signe d'un nombre rationnel et nombres rationnels opposés.\n- Égalité de deux nombres rationnels ($\\frac{a}{b}=\\frac{c}{d} \\iff ad=bc$) et simplification.\n- Réduction au même dénominateur positif et comparaison.",
+      "- Introduction et définition d'un nombre rationnel ($\\frac{a}{b}$, $a \\in \\mathbb{Z}, b \\in \\mathbb{Z}^*$).\n- Signe d'un nombre rationnel et nombres rationnels opposés.\n- Égalité de deux nombres rationnels ($\\frac{a}{b}=\\frac{c}{d} \\text{ équivaut à } ad=bc$) et simplification.\n- Réduction au même dénominateur positif et comparaison.",
     pedagogicalGuidelines:
       "Conformément aux Orientations Pédagogiques de la 2AC, motiver l'extension des fractions positives aux nombres rationnels à l'aide de quotients d'entiers relatifs et de la résolution de $b \\cdot x = a$. Montrer que tout entier relatif et tout décimal relatif est un rationnel. Respecter strictement la limite du programme : les nombres irrationnels ($\\sqrt{2}$, $\\pi$) relèvent de la 3AC.",
     prerequisites:
@@ -41,7 +41,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer : $\\frac{-12}{4}$ ; $\\frac{-15}{-3}$ ; écrire $0{,}25$ sous forme de fraction",
           tissageEnseignant:
@@ -78,12 +78,12 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Simplifier $\\frac{24}{36}$ et réécrire $\\frac{5}{-8}$ avec dénominateur positif",
           tissageEnseignant:
             "- Faire conjecturer la propriété d'égalité par produits en croix ($ad = bc$)\n- Formaliser la simplification par un diviseur commun non nul $k$ jusqu'à la forme irréductible",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("III. Égalité et simplification de deux rationnels :")}\n${green("- Propriété fondamentale ($\\frac{a}{b}=\\frac{c}{d} \\iff ad=bc$) :")}\n${green("- Règle de simplification et exemples :")}`,
+          tracesEnseignant: `- Présenter la suite du cours :\n${red("III. Égalité et simplification de deux rationnels :")}\n${green("- Propriété fondamentale ($\\frac{a}{b}=\\frac{c}{d} \\text{ équivaut à } ad=bc$) :")}\n${green("- Règle de simplification et exemples :")}`,
           evalEnseignant:
             "- Proposer des recherches d'inconnue $x$ par produit en croix et des simplifications complètes",
         }),
@@ -96,7 +96,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         cours: [
           `${red("III. Égalité et simplification :")}`,
           `${green("Propriété fondamentale (Produit en croix) :")} Pour tous entiers $a, c \\in \\mathbb{Z}$ et $b, d \\in \\mathbb{Z}^*$ :\n` +
-            "$$\\frac{a}{b} = \\frac{c}{d} \\iff a \\times d = b \\times c$$\n" +
+            "$$\\frac{a}{b} = \\frac{c}{d} \\text{ équivaut à } a \\times d = b \\times c$$\n" +
             `${green("Exemple :")} Si $\\frac{x}{12} = \\frac{-5}{4}$, alors $4 \\times x = 12 \\times (-5) = -60$, donc $x = \\frac{-60}{4} = -15$.`,
           `${green("Règle de simplification :")} Un nombre rationnel ne change pas si on multiplie ou divise son numérateur et son dénominateur par un **même nombre entier relatif non nul $k$** :\n` +
             "$$\\frac{a}{b} = \\frac{a \\times k}{b \\times k} = \\frac{a \\div k}{b \\div k}$$\n" +
@@ -108,7 +108,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Placer $\\frac{-3}{2}$ et $\\frac{1}{2}$ sur une droite graduée",
           tissageEnseignant:
@@ -149,7 +149,33 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 1 : « Les nombres rationnels (Présentation) »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Les nombres rationnels (Présentation) »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 1 : « Les nombres rationnels (Présentation) »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Les nombres rationnels (Présentation) »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Simplifier au maximum : $A = \\frac{-54}{72}$ ; $B = \\frac{-84}{-126}$ ; $C = \\frac{125}{-200}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -157,7 +183,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
             "• **Exercice 3 :** Ranger dans l'ordre croissant : $\\frac{-5}{4}$ ; $\\frac{7}{-6}$ ; $\\frac{-13}{12}$ ; $\\frac{2}{-3}$ ; $0$ ; $-\\frac{4}{3}$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** Trouver une fraction égale à $\\frac{-3}{5}$ dont la somme du numérateur et du dénominateur vaut $14$. *(Indice : poser $\\frac{-3k}{5k}$.)*",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -188,7 +216,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer : $\\frac{3}{5} + \\frac{4}{5}$ ; $\\frac{5}{6} - \\frac{1}{3}$ ; $-7 + 12$",
           tissageEnseignant:
@@ -219,7 +247,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Donner l'opposé de $\\frac{-3}{7}$ et calculer $\\frac{5}{4} + \\left(-\\frac{5}{4}\\right)$",
           tissageEnseignant:
@@ -262,7 +290,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Réduire : $-(x - 3) + (2x - 5)$",
           tissageEnseignant:
@@ -287,7 +315,33 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 2 : « Les nombres rationnels (Somme/Différence) »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Les nombres rationnels (Somme/Différence) »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 2 : « Les nombres rationnels (Somme/Différence) »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Les nombres rationnels (Somme/Différence) »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer : $A = \\frac{-3}{8} + \\frac{5}{12}$ ; $B = \\frac{7}{15} - \\frac{4}{5}$ ; $C = -\\frac{5}{9} - \\frac{7}{6}$ ; $D = 3 - \\frac{7}{4}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -297,7 +351,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
             "• **Exercice 4 :** Un réservoir contient de l'eau : on en retire $\\frac{1}{3}$ le matin puis $\\frac{2}{5}$ l'après-midi.\n" +
             "  $1)$ Quelle fraction de la capacité totale a été retirée ?\n" +
             "  $2)$ Quelle fraction reste-t-il le soir ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -328,7 +384,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Simplifier : $\\frac{14}{21}$ ; donner le signe de $(-3)\\times 5 \\times (-2)$",
           tissageEnseignant:
@@ -376,7 +432,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Compléter : $4 \\times \\dots = 1$ ; $\\frac{-2}{5} \\times \\dots = 1$",
           tissageEnseignant:
@@ -404,7 +460,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Donner l'ordre de priorité dans $\\frac{1}{2} + \\frac{3}{4} \\times \\frac{2}{9}$",
           tissageEnseignant:
@@ -430,7 +486,33 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 3 : « Les nombres rationnels (Produit/Quotient) »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Les nombres rationnels (Produit/Quotient) »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 3 : « Les nombres rationnels (Produit/Quotient) »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Les nombres rationnels (Produit/Quotient) »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer : $A = \\frac{-9}{14} \\times \\frac{21}{-12}$ ; $B = \\frac{-5}{6} \\div \\frac{15}{4}$ ; $C = (-12) \\div \\frac{-8}{3}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -438,7 +520,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
             "  $D = \\frac{2}{5} + \\frac{3}{5} \\times \\left(-\\frac{10}{9}\\right)$ ; $E = \\left(\\frac{3}{4} - \\frac{5}{6}\\right) \\times \\left(\\frac{2}{5} + \\frac{3}{2}\\right)$ ; $F = \\frac{1 - \\frac{2}{3}}{1 + \\frac{2}{3}}$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 3 :** Un terrain a une superficie de $1200\\text{ m}^2$. On cède les $\\frac{2}{5}$ à un acheteur, puis les $\\frac{3}{4}$ du **reste** à un second. Calculer l'aire de chaque parcelle et la fraction restante.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -469,7 +553,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer $(-3)^2$ ; $-3^2$ ; $\\left(\\frac{2}{5}\\right)^2$ ; $2025^0$",
           tissageEnseignant:
@@ -508,9 +592,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Calculer $3^{-2}$ et $\\left(\\frac{5}{2}\\right)^{-2}$",
           tissageEnseignant:
@@ -532,28 +616,37 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
             "4) **Produit de même exposant :** $a^n \\times b^n = (a \\times b)^n$\n" +
             "5) **Quotient de même exposant :** $\\frac{a^n}{b^n} = \\left(\\frac{a}{b}\\right)^n$",
         ].join("<br><br>"),
-        notes: "",
-        continuation: {
-          tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 2)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 2 — suite)",
+        }),
+        tissageEvaluation: [
             `${red("Application :")} Simplifier sous forme d'une puissance ou d'un produit de puissances ($a, b \\neq 0$) :\n` +
               "$A = (-7)^5 \\times (-7)^{-8}$ ; $B = \\frac{x^{-4} \\times x^7}{x^{-2}}$ ; $C = (a^{-3})^2 \\times a^8$ ;\n" +
               "$D = \\frac{12^4}{4^4}$ ; $E = \\frac{(a^2 b^{-3})^2 \\times a^{-1}}{a^5 b^{-4}}$.",
           ].join("<br><br>"),
-          cours: [
+        cours: [
             `${green("Exemples résolus :")}\n` +
               "* $A = (-7)^{5 + (-8)} = (-7)^{-3}$.\n" +
               "* $B = \\frac{x^{-4+7}}{x^{-2}} = \\frac{x^3}{x^{-2}} = x^{3 - (-2)} = x^5$.\n" +
               "* $E = \\frac{a^4 b^{-6} \\times a^{-1}}{a^5 b^{-4}} = a^{4 - 1 - 5} b^{-6 - (-4)} = a^{-2} b^{-2} = (ab)^{-2}$.",
             `${green("Mise en garde :")} Il n'existe **aucune règle** similaire pour la somme : $a^n + a^m \\neq a^{n+m}$ (ex : $2^2 + 2^3 = 4 + 8 = 12 \\neq 2^5 = 32$).`,
           ].join("<br><br>"),
-          notes: "",
-        },
+        notes: "",
       },
       {
-        id: "session-3",
+        id: "session-4",
         kind: "seance",
-        title: "la séance 3",
-        duration: "2 h",
+        title: "la séance 4",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer $10^4 \\times 10^{-7}$ et $3{,}45 \\times 10^{-3}$",
           tissageEnseignant:
@@ -580,7 +673,39 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 4 : « Les puissances »",
+        "4 h",
+        "Séances d’exercices (4 × 1 h)",
         [
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Les puissances »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 4 : « Les puissances »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 4 : « Les puissances »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Les puissances »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer : $(-3)^{-2}$ ; $\\left(-\\frac{2}{3}\\right)^{-3}$ ; $\\left(\\frac{1}{4}\\right)^{-2} + (-2)^3$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -588,7 +713,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
             "• **Exercice 3 :** Donner l'écriture scientifique de $H = \\frac{0{,}0045 \\times 80\\,000}{0{,}012 \\times 10^3}$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** La vitesse de la lumière est $3 \\times 10^8\\text{ m/s}$ et la distance Soleil–Terre est $1{,}5 \\times 10^{11}\\text{ m}$. Calculer en secondes (puis en minutes) la durée mise par la lumière pour parcourir cette distance.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -617,9 +744,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Rappeler la propriété d'équidistance d'un point sur la médiatrice d'un segment",
           tissageEnseignant:
@@ -658,26 +785,35 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
           `${green("Propriété caractéristique :")} $M$ appartient à la médiatrice de $[AB]$ si et seulement si $MA = MB$.`,
           `${green("Théorème :")} Les trois médiatrices des côtés d'un triangle $ABC$ sont **concourantes** en un point $O$ qui est le **centre du cercle circonscrit** au triangle (cercle passant par $A, B, C$).`,
         ].join("<br><br>"),
-        notes: "",
-        continuation: {
-          tissageEvaluation: [
-            `${red("Application :")} Construire un triangle $EFG$ avec $EF = 6\\text{ cm}$, $EG = 5\\text{ cm}$, $FG = 4{,}5\\text{ cm}$.\n` +
-              "1) Tracer ses bissectrices au compas et placer le centre $I$ du cercle inscrit.\n" +
-              "2) Tracer le projeté orthogonal $H$ de $I$ sur $(EF)$, puis tracer le cercle inscrit.",
-          ].join("<br><br>"),
-          cours: [
-            `${red("II. Bissectrices et cercle inscrit :")}`,
-            `${green("Propriété caractéristique :")} Tout point de la bissectrice d'un angle est équidistant des deux côtés de cet angle.`,
-            `${green("Théorème :")} Les trois bissectrices des angles d'un triangle sont **concourantes** en un point $I$ intérieur au triangle, qui est le **centre du cercle inscrit** dans le triangle (tangent aux trois côtés).`,
-          ].join("<br><br>"),
-          notes: "",
-        },
+        notes: ""
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 1)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 1 — suite)",
+        }),
+        tissageEvaluation: [
+            `${red("Application :")} Construire un triangle $EFG$ avec $EF = 6\\text{ cm}$, $EG = 5\\text{ cm}$, $FG = 4{,}5\\text{ cm}$.\n` +
+              "1) Tracer ses bissectrices au compas et placer le centre $I$ du cercle inscrit.\n" +
+              "2) Tracer le projeté orthogonal $H$ de $I$ sur $(EF)$, puis tracer le cercle inscrit.",
+          ].join("<br><br>"),
+        cours: [
+            `${red("II. Bissectrices et cercle inscrit :")}`,
+            `${green("Propriété caractéristique :")} Tout point de la bissectrice d'un angle est équidistant des deux côtés de cet angle.`,
+            `${green("Théorème :")} Les trois bissectrices des angles d'un triangle sont **concourantes** en un point $I$ intérieur au triangle, qui est le **centre du cercle inscrit** dans le triangle (tangent aux trois côtés).`,
+          ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Tracer la hauteur issue de $A$ dans un triangle ayant un angle obtus en $B$",
           tissageEnseignant:
@@ -705,10 +841,10 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       {
-        id: "session-3",
+        id: "session-4",
         kind: "seance",
-        title: "la séance 3",
-        duration: "2 h",
+        title: "la séance 4",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Placer le milieu de chaque côté d'un triangle $ABC$",
           tissageEnseignant:
@@ -754,7 +890,39 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 5 : « Droites remarquables dans un triangle »",
+        "4 h",
+        "Séances d’exercices (4 × 1 h)",
         [
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Droites remarquables dans un triangle »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 5 : « Droites remarquables dans un triangle »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 5 : « Droites remarquables dans un triangle »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Droites remarquables dans un triangle »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** $ABC$ est un triangle tel que $BC = 6\\text{ cm}$. $M$ est le milieu de $[BC]$, $G$ est le centre de gravité et $AG = 5\\text{ cm}$. Calculer $AM$ et $GM$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -764,7 +932,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
             "• **Exercice 4 :** Soit $ABC$ un triangle, $I$ le centre de son cercle inscrit et $O$ le centre de son cercle circonscrit.\n" +
             "  $1)$ Montrer que si $O = I$, alors $(AO)$ est à la fois médiatrice et bissectrice, donc $AB = AC$.\n" +
             "  $2)$ En déduire la nature du triangle $ABC$ lorsque $O$ et $I$ sont confondus.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -780,9 +950,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Connaître et démontrer le théorème de la droite passant par les milieux de deux côtés d'un triangle (parallélisme et longueur moitié).\n- Utiliser le théorème réciproque partiel (milieu d'un côté + parallèle à un deuxième côté $\\implies$ milieu du troisième côté).\n- Utiliser la proportionnalité des longueurs pour une parallèle à un côté dans un triangle ($\\frac{AM}{AB} = \\frac{AN}{AC} = \\frac{MN}{BC}$).\n- Démontrer qu'un quadrilatère est un parallélogramme ou calculer une longueur inconnue.",
+      "- Connaître et démontrer le théorème de la droite passant par les milieux de deux côtés d'un triangle (parallélisme et longueur moitié).\n- Utiliser le théorème réciproque partiel (milieu d'un côté + parallèle à un deuxième côté $ \\text{ donc } $ milieu du troisième côté).\n- Utiliser la proportionnalité des longueurs pour une parallèle à un côté dans un triangle ($\\frac{AM}{AB} = \\frac{AN}{AC} = \\frac{MN}{BC}$).\n- Démontrer qu'un quadrilatère est un parallélogramme ou calculer une longueur inconnue.",
     programContents:
-      "- Droite passant par les milieux de deux côtés d'un triangle (Théorème 1 : parallélisme, Théorème 2 : longueur moitié).\n- Démonstration par la symétrie centrale et le parallélogramme.\n- Droite passant par le milieu d'un côté parallèlement à un autre (Théorème 3).\n- Droite parallèle à un côté d'un triangle (initiation au théorème de Thalès).",
+      "- Droite passant par les milieux de deux côtés d'un triangle (Théorème 1 : parallélisme, Théorème 2 : longueur moitié).\n- Démonstration par la symétrie centrale et le parallélogramme.\n- Droite passant par le milieu d'un côté parallèlement à un autre (Théorème 3).\n- Droite parallèle à un côté d'un triangle (proportionnalité des longueurs dans un triangle).",
     pedagogicalGuidelines:
       "Démontrer rigoureusement les théorèmes 1 et 2 en construisant le symétrique $K$ de $I$ par rapport à $J$ pour former les parallélogrammes $AKCI$ et $IBCK$. Respecter les limites du programme : la configuration papillon et la réciproque complète de Thalès relèvent de la 3AC.",
     prerequisites:
@@ -793,9 +963,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Citer deux critères pour montrer qu'un quadrilatère est un parallélogramme",
           tissageEnseignant:
@@ -841,31 +1011,40 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
             "*Autrement dit :* dans $ABC$, si $I$ est milieu de $[AB]$ et $J$ milieu de $[AC]$, alors **$(IJ) // (BC)$**.",
           `${green("Théorème 2 (Longueur) :")} Dans un triangle, la longueur du segment joignant les milieux de deux côtés est égale à la **moitié** de la longueur du troisième côté : **$IJ = \\frac{1}{2} BC$**.`,
         ].join("<br><br>"),
-        notes: "",
-        continuation: {
-          tissageEvaluation: [
-            `${red("Application :")} Dans un triangle $EFG$, $M$ est le milieu de $[EF]$, $N$ est le milieu de $[EG]$ et $FG = 7{,}6\\text{ cm}$, $EM = 3\\text{ cm}$.\n` +
-              "1) Montrer que $(MN) // (FG)$ et calculer $MN$.\n" +
-              "2) Soit $P$ le milieu de $[FG]$. Montrer que $MNPE$ est un parallélogramme et calculer son périmètre si $EG = 8\\text{ cm}$.",
-          ].join("<br><br>"),
-          cours: [
-            `${green("Démonstration (à retenir) :")} Soit $K$ le symétrique de $I$ par rapport à $J$.\n` +
-              "• $J$ est le milieu commun des diagonales $[AC]$ et $[IK]$, donc $AKCI$ est un parallélogramme ; par suite $(AI)//(CK)$ et $KC = AI$.\n" +
-              "• Comme $I$ est le milieu de $[AB]$, on a $IB = AI = KC$ et $(IB)//(KC)$ ; donc $IBCK$ est un parallélogramme.\n" +
-              "• D'où $(IK)//(BC)$, soit $(IJ)//(BC)$, et $IK = BC$, soit $IJ = \\frac{1}{2}IK = \\frac{1}{2}BC$.",
-          ].join("<br><br>"),
-          notes: "",
-        },
+        notes: ""
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 1)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 1 — suite)",
+        }),
+        tissageEvaluation: [
+            `${red("Application :")} Dans un triangle $EFG$, $M$ est le milieu de $[EF]$, $N$ est le milieu de $[EG]$ et $FG = 7{,}6\\text{ cm}$, $EM = 3\\text{ cm}$.\n` +
+              "1) Montrer que $(MN) // (FG)$ et calculer $MN$.\n" +
+              "2) Soit $P$ le milieu de $[FG]$. Montrer que $MNPE$ est un parallélogramme et calculer son périmètre si $EG = 8\\text{ cm}$.",
+          ].join("<br><br>"),
+        cours: [
+            `${green("Démonstration (à retenir) :")} Soit $K$ le symétrique de $I$ par rapport à $J$.\n` +
+              "• $J$ est le milieu commun des diagonales $[AC]$ et $[IK]$, donc $AKCI$ est un parallélogramme ; par suite $(AI)//(CK)$ et $KC = AI$.\n" +
+              "• Comme $I$ est le milieu de $[AB]$, on a $IB = AI = KC$ et $(IB)//(KC)$ ; donc $IBCK$ est un parallélogramme.\n" +
+              "• D'où $(IK)//(BC)$, soit $(IJ)//(BC)$, et $IK = BC$, soit $IJ = \\frac{1}{2}IK = \\frac{1}{2}BC$.",
+          ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Dans $ABC$, $I$ milieu de $[AB]$, $J$ milieu de $[AC]$, $BC = 11\\text{ cm}$. Trouver $IJ$",
           tissageEnseignant:
-            "- Établir le théorème 3 (milieu d'un côté + parallèle à un 2e côté $\\implies$ milieu du 3e côté)\n- Montrer comment enchaîner les théorèmes 1 et 3 dans une figure",
+            "- Établir le théorème 3 (milieu d'un côté + parallèle à un 2e côté $ \\text{ donc } $ milieu du 3e côté)\n- Montrer comment enchaîner les théorèmes 1 et 3 dans une figure",
           tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Milieu d'un côté et parallèle à un deuxième côté :")}\n${green("- Théorème 3 :")}\n${green("- Exemple rédigé :")}`,
           evalEnseignant:
             "- Proposer des démonstrations où l'on prouve qu'un point est milieu d'un segment",
@@ -887,15 +1066,15 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       {
-        id: "session-3",
+        id: "session-4",
         kind: "seance",
-        title: "la séance 3",
-        duration: "2 h",
+        title: "la séance 4",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Résoudre $\\frac{3}{9} = \\frac{x}{12}$",
           tissageEnseignant:
-            "- Généraliser à un point $M \\in [AB]$ quelconque (autre que le milieu) avec $(MN)//(BC)$\n- Énoncer la propriété de proportionnalité dans le triangle (petit Thalès)",
-          tracesEnseignant: `- Présenter la fin du cours :\n${red("III. Droite parallèle à un côté dans un triangle (Thalès dans le triangle) :")}\n${green("- Propriété :")}\n${green("- Méthode et exemple de calcul de longueurs :")}`,
+            "- Généraliser à un point $M \\in [AB]$ quelconque (autre que le milieu) avec $(MN)//(BC)$\n- Énoncer la propriété de proportionnalité des longueurs dans un triangle",
+          tracesEnseignant: `- Présenter la fin du cours :\n${red("III. Droite parallèle à un côté dans un triangle (proportionnalité) :")}\n${green("- Propriété :")}\n${green("- Méthode et exemple de calcul de longueurs :")}`,
           evalEnseignant:
             "- Proposer des calculs de longueurs à l'aide de l'égalité des trois quotients",
         }),
@@ -907,7 +1086,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         ].join("<br><br>"),
         cours: [
           `${red("III. Parallèle à un côté d'un triangle :")}`,
-          `${green("Propriété (Thalès dans le triangle) :")} Dans un triangle $ABC$, si $M \\in [AB]$, $N \\in [AC]$ (ou sur les demi-droites $[AB)$ et $[AC)$) et **$(MN) // (BC)$**, alors les longueurs des côtés des triangles $AMN$ et $ABC$ sont **proportionnelles** :\n` +
+          `${green("Propriété (Proportionnalité dans le triangle) :")} Dans un triangle $ABC$, si $M \\in [AB]$, $N \\in [AC]$ (ou sur les demi-droites $[AB)$ et $[AC)$) et **$(MN) // (BC)$**, alors les longueurs des côtés des triangles $AMN$ et $ABC$ sont **proportionnelles** :\n` +
             "$$\\frac{AM}{AB} = \\frac{AN}{AC} = \\frac{MN}{BC}$$",
           `${green("Exemple résolu (sur l'application) :")} Dans $EFG$, $R \\in [EF]$, $S \\in [EG]$ et $(RS)//(FG)$, donc $\\frac{ER}{EF} = \\frac{ES}{EG} = \\frac{RS}{FG}$, soit $\\frac{2}{8} = \\frac{ES}{10} = \\frac{RS}{6}$.\n` +
             "D'où $ES = \\frac{2 \\times 10}{8} = 2{,}5\\text{ cm}$ et $RS = \\frac{2 \\times 6}{8} = 1{,}5\\text{ cm}$.",
@@ -915,7 +1094,39 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 6 : « Théorème de la droite des milieux »",
+        "4 h",
+        "Séances d’exercices (4 × 1 h)",
         [
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 6 : « Théorème de la droite des milieux »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 6 : « Théorème de la droite des milieux »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 6 : « Théorème de la droite des milieux »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 6 : « Théorème de la droite des milieux »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** $ABC$ est un triangle tel que $AB = 5\\text{ cm}$, $AC = 7\\text{ cm}$, $BC = 8\\text{ cm}$. $I, J, K$ sont les milieux respectifs de $[AB]$, $[AC]$ et $[BC]$. Calculer le périmètre du triangle $IJK$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -923,7 +1134,9 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
             "• **Exercice 3 :** Dans un triangle $MNP$, $A \\in [MN]$ avec $MA = 3\\text{ cm}$, $MN = 9\\text{ cm}$ et $MP = 12\\text{ cm}$. La parallèle à $(NP)$ passant par $A$ coupe $[MP]$ en $B$. Calculer $MB$ et $BP$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** Soit $ABC$ un triangle, $I$ le milieu de $[AB]$ et $D$ le symétrique de $B$ par rapport à $C$. La droite $(DI)$ coupe $[AC]$ en $M$. Tracer la parallèle à $(AB)$ passant par $C$ coupant $(DI)$ en $N$ et montrer que $MC = MN$ puis relier $AI$ et $CN$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

@@ -48,7 +48,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup:
             "- Rappel rapide de calcul mental : $12 \\times 5$ ; $45 \\div 9$ ; $13{,}5 + 6{,}5$ ; $20 - 7{,}5$.",
@@ -56,7 +56,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "- Proposer les deux activités de découverte aux apprenants\n- Observer les productions et repérer l'erreur classique ($4 + 3 \\times 8{,}5$ calculé de gauche à droite)\n- Corriger collectivement et dégager les règles de priorité",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("I. Suite d'opérations sans parenthèses :")}\n${green("- Règle 1 (additions et soustractions) :")}\n${green("- Règle 2 (multiplications et divisions) :")}\n${green("- Règle 3 (priorités opératoires) :")}\n${green("- Exemples et tableau récapitulatif :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Vérifier la disposition verticale des calculs\n- Donner des exercices d'application du manuel scolaire",
+            "- Proposer l'application aux apprenants\n- Vérifier la disposition verticale des calculs\n- Donner des exercices d'application de la série N° 1",
         }),
         tissageEvaluation: [
           `${red("Activité 1 :")} Dans une papeterie à Fès, Salma achète un stylo à $4\\text{ DH}$ et $3$ cahiers à $8{,}5\\text{ DH}$ l'unité.\n` +
@@ -106,7 +106,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Corriger l'exercice de priorité opératoire donné à la séance 1",
           tissageEnseignant:
@@ -142,7 +142,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer mentalement : $17 \\times 10 + 17 \\times 2$ et $17 \\times 12$",
           tissageEnseignant:
@@ -221,7 +221,33 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         },
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 1 : « Opérations sur les nombres entiers et décimaux »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Opérations sur les nombres entiers et décimaux »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 1 : « Opérations sur les nombres entiers et décimaux »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Opérations sur les nombres entiers et décimaux »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           "- Proposer une série progressive d'exercices :",
           `• ${red("Exercice 1 (Application directe) :")} Calculer en respectant les priorités opératoires :\n` +
             "$A = 45 - 5 \\times 6 + 4$ ; $B = 56 \\div 7 \\times 2 + 12$ ; $C = (15 + 9) \\div (10 - 4)$ ; $D = 100 - [3 \\times (12 - 5) + 9]$.",
@@ -233,7 +259,9 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "1) Écrire une seule expression numérique donnant le montant net à payer.\n" +
             "2) Calculer ce montant de deux façons différentes en utilisant la distributivité.",
           "- Donner des recommandations méthodologiques aux apprenants",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -264,7 +292,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Placer $0$, $2{,}5$ et $4$ sur une demi-droite graduée",
           tissageEnseignant:
@@ -297,7 +325,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Citer un nombre négatif non entier et un entier relatif positif",
           tissageEnseignant:
@@ -345,7 +373,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Donner l'opposé de $-7{,}2$ et la distance à zéro de $-12{,}4$",
           tissageEnseignant:
@@ -394,7 +422,33 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 2 : « Nombres décimaux relatifs »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Nombres décimaux relatifs »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 2 : « Nombres décimaux relatifs »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Nombres décimaux relatifs »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           "- Proposer une série progressive d'exercices :",
           `• ${red("Exercice 1 (Application directe) :")} Tracer une droite graduée (unité $1\\text{ cm}$) et placer les points $A(-3)$, $B(+2{,}5)$, $C(-1{,}5)$, puis placer le point $D$ dont l'abscisse est l'opposé de celle de $B$ et le point $E$ symétrique de $A$ par rapport à $O$.`,
           `• ${red("Exercice 2 (Entraînement — Comparaison) :")} Ranger dans l'ordre décroissant :\n` +
@@ -405,7 +459,9 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "1) Karim est au niveau $-2$ et Salma au niveau $+3$. Qui est le plus bas ? De combien d'étages sont-ils séparés ?\n" +
             "2) Un visiteur monte de $4$ étages depuis le niveau $-3$. À quel niveau arrive-t-il ?",
           "- Donner des recommandations aux apprenants",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -436,7 +492,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Donner l'opposé et la distance à zéro de $-6{,}5$ et $+4{,}2$",
           tissageEnseignant:
@@ -486,7 +542,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer : $(-8) + (+3)$ ; $(-4{,}5) + (-2{,}5)$ ; $(+12) + (-12)$",
           tissageEnseignant:
@@ -523,7 +579,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Transformer en addition : $(-8) - (-13)$ et $(+4) - (+11)$",
           tissageEnseignant:
@@ -559,7 +615,33 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 3 : « Opérations sur les relatifs (+ et -) »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Opérations sur les relatifs (+ et -) »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 3 : « Opérations sur les relatifs (+ et -) »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Opérations sur les relatifs (+ et -) »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           "- Proposer une série progressive d'exercices :",
           `• ${red("Exercice 1 (Application directe) :")} Calculer :\n` +
             "$A = (-15) + (-7)$ ; $B = (+24) + (-31)$ ; $C = (-14) - (-20)$ ; $D = (+9{,}5) - (+13{,}5)$.",
@@ -572,7 +654,9 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "1) Écrire la somme algébrique donnant le nouveau solde.\n" +
             "2) Calculer ce solde et dire s'il est créditeur (positif) ou débiteur (négatif).",
           "- Donner des recommandations aux apprenants",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -603,7 +687,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer : $(-5) + (-5) + (-5)$ et en déduire $3 \\times (-5)$",
           tissageEnseignant:
@@ -658,7 +742,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer : $(-4) \\times (-7)$ ; $(-1) \\times 13$ ; $6 \\times (-0{,}5)$",
           tissageEnseignant:
@@ -728,7 +812,27 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 4 : « Opérations sur les relatifs (x et /) »",
+        "2 h",
+        "Séances d’exercices (2 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Opérations sur les relatifs (x et /) »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Opérations sur les relatifs (x et /) »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           "- Proposer une série progressive d'exercices :",
           `• ${red("Exercice 1 (Application directe) :")} Calculer :\n` +
             "$A = (-8) \\times (+5)$ ; $B = (-9) \\times (-4)$ ; $C = (-48) \\div (+6)$ ; $D = (-3{,}6) \\div (-0{,}9)$.",
@@ -743,7 +847,9 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "2) À quelle profondeur se trouve-t-il après $7$ minutes ?\n" +
             "3) Au bout de combien de minutes atteint-il l'altitude $-36\\text{ m}$ ?",
           "- Donner des recommandations aux apprenants",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -774,7 +880,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Rappeler les critères de divisibilité par $2$, $3$, $5$ et $9$ sur $18$, $45$ et $70$",
           tissageEnseignant:
@@ -845,7 +951,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Simplifier au maximum : $\\frac{18}{27}$ et $\\frac{35}{50}$",
           tissageEnseignant:
@@ -880,7 +986,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Réduire au même dénominateur : $\\frac{2}{3}$ et $\\frac{5}{6}$, puis $\\frac{3}{4}$ et $\\frac{2}{5}$",
           tissageEnseignant:
@@ -912,9 +1018,9 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
       },
       {
         id: "session-4",
-        kind: "seance",
         title: "la séance 4",
-        duration: "2 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Calculer : $\\frac{3}{4} + \\frac{1}{6}$ et $1 - \\frac{5}{8}$",
           tissageEnseignant:
@@ -936,14 +1042,24 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             `${green("Conseil :")} Simplifier avant de multiplier lorsque c'est possible !\n` +
             `${green("Exemples :")} $\\frac{2}{5} \\times \\frac{3}{4} = \\frac{2 \\times 3}{5 \\times 4} = \\frac{6}{20} = \\frac{3}{10}$ ; $7 \\times \\frac{2}{5} = \\frac{7 \\times 2}{5} = \\frac{14}{5}$.`,
         ].join("<br><br>"),
-        notes: "",
-        continuation: {
-          tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-5",
+        kind: "seance",
+        title: "la séance 5",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 4)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 4 — suite)",
+        }),
+        tissageEvaluation: [
             `${red("Application :")} Calculer et donner le résultat sous forme irréductible :\n` +
               "$A = \\frac{14}{15} \\times \\frac{25}{21}$ ; $B = \\frac{5}{6} \\div \\frac{10}{9}$ ; $C = \\frac{4}{7} \\div 8$ ;\n" +
               "$D = \\frac{2}{3} + \\frac{1}{3} \\times \\frac{6}{5}$ ; $E = \\left(\\frac{3}{4} - \\frac{1}{2}\\right) \\div \\frac{5}{8}$.",
           ].join("<br><br>"),
-          cours: [
+        cours: [
             `${green("Définition (Inverse) :")} Deux nombres positifs non nuls sont **inverses** l'un de l'autre lorsque leur produit est égal à **$1$**. L'inverse de $\\frac{a}{b}$ ($a \\neq 0, b \\neq 0$) est $\\frac{b}{a}$.`,
             `${green("Règle 2 (Division) :")} Diviser par une fraction non nulle revient à **multiplier par son inverse** :\n` +
               "$$\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c} \\quad (b \\neq 0, c \\neq 0, d \\neq 0)$$\n" +
@@ -951,11 +1067,48 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
               "* $\\frac{3}{4} \\div \\frac{9}{8} = \\frac{3}{4} \\times \\frac{8}{9} = \\frac{24}{36} = \\frac{2}{3}$\n" +
               "* $\\frac{2}{3} \\div 5 = \\frac{2}{3} \\times \\frac{1}{5} = \\frac{2}{15}$.",
           ].join("<br><br>"),
-          notes: "",
-        },
+        notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 5 h aux exercices de la série N° 5 : « Nombres fractionnaires »",
+        "5 h",
+        "Séances d’exercices (5 × 1 h)",
         [
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Nombres fractionnaires »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 5 : « Nombres fractionnaires »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Chercher les exercices de raisonnement et de démonstration\n- Rédiger des solutions structurées et rigoureuses",
+            methodologie: "Groupe / Collectif",
+            enseignant: "- Travailler les exercices d'approfondissement de la série N° 5 : « Nombres fractionnaires »\n- Insister sur la rigueur de rédaction et la justification des hypothèses",
+          },
+          {
+            etape: "Séance 9 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 5 : « Nombres fractionnaires »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 10 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Nombres fractionnaires »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           "- Proposer une série progressive d'exercices :",
           `• ${red("Exercice 1 (Application directe) :")} Simplifier : $\\frac{36}{54}$ ; $\\frac{105}{70}$ ; $\\frac{3{,}6}{0{,}9}$. Puis ranger dans l'ordre décroissant : $\\frac{5}{4}$ ; $\\frac{7}{6}$ ; $\\frac{11}{12}$ ; $\\frac{2}{3}$.`,
           `• ${red("Exercice 2 (Entraînement — Opérations) :")} Calculer et simplifier :\n` +
@@ -967,7 +1120,9 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "2) Quelle quantité d'eau est utilisée l'après-midi ?\n" +
             "3) Quelle quantité d'eau reste-t-il le soir, et quelle fraction du réservoir cela représente-t-il ?",
           "- Donner des recommandations aux apprenants",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -983,7 +1138,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Connaître et calculer la puissance d'exposant entier naturel ($n \\ge 0$) d'un nombre décimal relatif.\n- Déterminer le signe d'une puissance selon le signe de la base et la parité de l'exposant, et distinguer $(-a)^n$ de $-a^n$.\n- Utiliser les propriétés des puissances : $a^n \\times a^m = a^{n+m}$, $(a^n)^m = a^{n \\times m}$, $(a \\times b)^n = a^n \\times b^n$, $\\left(\\frac{a}{b}\\right)^n = \\frac{a^n}{b^n}$ et $\\frac{a^n}{a^m} = a^{n-m}$ ($n \\ge m$).\n- Utiliser les puissances de $10$ et exprimer de grands nombres sous la forme $a \\times 10^n$ ($n \\in \\mathbb{N}$).",
+      "- Connaître et calculer la puissance d'exposant entier naturel ($n \\ge 0$) d'un nombre décimal relatif.\n- Déterminer le signe d'une puissance selon le signe de la base et la parité de l'exposant, et distinguer $(-a)^n$ de $-a^n$.\n- Utiliser les propriétés des puissances : $a^n \\times a^m = a^{n+m}$, $(a^n)^m = a^{n \\times m}$, $(a \\times b)^n = a^n \\times b^n$, $\\left(\\frac{a}{b}\\right)^n = \\frac{a^n}{b^n}$ et $\\frac{a^n}{a^m} = a^{n-m}$ ($n \\ge m$).\n- Utiliser les puissances de $10$ et exprimer de grands nombres sous la forme $a \\times 10^n$ ($n$ entier naturel).",
     programContents:
       "- Puissance d'un nombre relatif d'exposant entier naturel ($a^n$, $a^1 = a$, $a^0 = 1$ pour $a \\neq 0$).\n- Signe d'une puissance (parité de l'exposant) et distinction entre $(-a)^n$ et $-a^n$.\n- Propriétés opératoires des puissances (produit de même base, puissance d'une puissance, puissance d'un produit/quotient, quotient de même base avec $n \\ge m$).\n- Puissances de $10$ et écriture scientifique des grands nombres ($n$ entier naturel).",
     pedagogicalGuidelines:
@@ -998,7 +1153,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer : $2 \\times 2 \\times 2$ ; $(-3) \\times (-3)$ ; $(-1) \\times (-1) \\times (-1)$",
           tissageEnseignant:
@@ -1060,7 +1215,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer : $(-4)^2$ ; $-4^2$ ; $(-1)^9$ ; $15^0$",
           tissageEnseignant:
@@ -1108,12 +1263,12 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer : $10^2$ ; $10^3$ ; $10^4$ ; $2{,}5 \\times 1000$",
           tissageEnseignant:
-            "- Proposer l'activité sur les puissances de $10$ et les grandes distances astronomiques\n- Introduire l'écriture $a \\times 10^n$ avec $1 \\le a < 10$ et $n \\in \\mathbb{N}$\n- Corriger collectivement",
-          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Puissances de 10 et écriture des grands nombres :")}\n${green("- Propriété ($10^n$) :")}\n${green("- Écriture scientifique d'un grand nombre ($a \\times 10^n$, $n \\in \\mathbb{N}$) :")}`,
+            "- Proposer l'application sur les puissances de $10$ et les grandes distances astronomiques\n- Introduire l'écriture $a \\times 10^n$ avec $1 \\le a < 10$ et $n$ entier naturel\n- Corriger collectivement",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("III. Puissances de 10 et écriture des grands nombres :")}\n${green("- Propriété ($10^n$) :")}\n${green("- Écriture scientifique d'un grand nombre ($a \\times 10^n$, $n$ entier naturel) :")}`,
           evalEnseignant:
             "- Proposer l'application sur les puissances de $10$\n- Préparer la séance d'exercices",
         }),
@@ -1138,7 +1293,33 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
           "Pièges fréquents : $(-5)^2 = +25$ mais $-5^2 = -25$ ; $a^3$ signifie $a\\times a\\times a$ (et non $3a$).",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 6 : « Puissances »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 6 : « Puissances »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 6 : « Puissances »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 6 : « Puissances »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           "- Proposer une série progressive d'exercices :",
           `• ${red("Exercice 1 (Application directe) :")} Calculer :\n` +
             "$A = (-2)^4$ ; $B = -2^4$ ; $C = (-5)^3$ ; $D = \\left(\\frac{3}{4}\\right)^2$ ; $E = (-1)^{2025} + (-1)^{2026}$.",
@@ -1150,7 +1331,9 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "1) Exprimer sous forme d'une puissance de $10$ son volume en $\\text{cm}^3$.\n" +
             "2) On partage une feuille d'épaisseur $1\\text{ mm}$ en deux chaque étape, en empilant les morceaux. Après $n$ étapes, l'épaisseur est $2^n\\text{ mm}$. Calculer cette épaisseur après $10$ étapes.",
           "- Donner des recommandations aux apprenants",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -1181,7 +1364,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Rappeler les mesures d'un angle droit, plat, aigu et obtus",
           tissageEnseignant:
@@ -1244,7 +1427,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Donner la mesure du supplémentaire d'un angle de $72^\\circ$",
           tissageEnseignant:
@@ -1291,7 +1474,7 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Dans un triangle $ABC$, $\\widehat{A} = 40^\\circ$ et $\\widehat{B} = 85^\\circ$. Calculer $\\widehat{C}$",
           tissageEnseignant:
@@ -1352,7 +1535,33 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         },
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 7 : « Les angles »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 7 : « Les angles »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 7 : « Les angles »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 7 : « Les angles »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 7 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           "- Proposer une série progressive d'exercices :",
           `• ${red("Exercice 1 (Application directe) :")} Deux droites $(AB)$ et $(CD)$ sont sécantes en $O$ telles que $\\widehat{AOC} = 42^\\circ$. Calculer les mesures de $\\widehat{BOD}$, $\\widehat{BOC}$ et $\\widehat{AOD}$.`,
           `• ${red("Exercice 2 (Entraînement — Triangles particuliers) :")} 1) Calculer les angles d'un triangle $EFG$ isocèle en $E$ sachant que $\\widehat{E} = 110^\\circ$.\n` +
@@ -1362,7 +1571,9 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "1) Calculer $\\widehat{BAC}$, puis $\\widehat{BAD}$ et $\\widehat{DAC}$.\n" +
             "2) Calculer $\\widehat{ADB}$ et $\\widehat{ADC}$. Vérifier que $\\widehat{ADB} + \\widehat{ADC} = 180^\\circ$.",
           "- Donner des recommandations aux apprenants",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

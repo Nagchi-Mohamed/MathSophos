@@ -38,9 +38,9 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Dans le plan, quel vecteur est normal à $2x - 3y + 5 = 0$ ? Qu'en déduit-on dans l'espace ?",
           tissageEnseignant:
@@ -49,32 +49,40 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire déterminer des équations de plans médiateurs/perpendiculaires et des projetés orthogonaux $H$",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Dans un R.O.N. $(O;\\vec{i};\\vec{j};\\vec{k})$, soit $(P)$ passant par $A(x_A; y_A; z_A)$ de vecteur normal $\\vec{n}(a; b; c)$.\n` +
+        tissageEvaluation: [`${red("Activité :")} Dans un R.O.N. $(O;\\vec{i};\\vec{j};\\vec{k})$, soit $(P)$ passant par $A(x_A; y_A; z_A)$ de vecteur normal $\\vec{n}(a; b; c)$.\n` +
             "1) Traduire $\\overrightarrow{AM}\\cdot\\vec{n} = 0$ en coordonnées.\n" +
-            "2) En considérant le projeté orthogonal $H$ de $M_0$ sur $(P)$, démontrer que $M_0H = \\frac{|ax_0+by_0+cz_0+d|}{\\sqrt{a^2+b^2+c^2}}$.",
-          `${red("Application 1 :")} 1) Donner l'équation du plan $(P)$ passant par $A(1; -2; 3)$ et normal à $\\vec{n}(2; -1; 4)$.\n` +
-            "2) Calculer $d(B, (P))$ pour $B(4; 0; -1)$, puis déterminer les coordonnées du projeté orthogonal $H$ de $B$ sur $(P)$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Produit scalaire dans l'espace :")}`,
+            "2) En considérant le projeté orthogonal $H$ de $M_0$ sur $(P)$, démontrer que $M_0H = \\frac{|ax_0+by_0+cz_0+d|}{\\sqrt{a^2+b^2+c^2}}$."].join("<br><br>"),
+        cours: [`${red("I. Produit scalaire dans l'espace :")}`,
           `${green("Définition & Expression analytique :")} Dans un R.O.N. $(O;\\vec{i};\\vec{j};\\vec{k})$, pour $\\vec{u}(x;y;z)$ et $\\vec{v}(x';y';z')$ :\n` +
             "• $\\vec{u}\\cdot\\vec{v} = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos(\\vec{u},\\vec{v}) = xx' + yy' + zz'$ ;\n" +
-            "• $\\|\\vec{u}\\| = \\sqrt{x^2 + y^2 + z^2}$ et $\\vec{u} \\perp \\vec{v} \\iff xx' + yy' + zz' = 0$.",
-          `${red("II. Vecteur normal à un plan et distance :")}`,
-          `${green("Propriétés :")} • Le plan $(P) : ax + by + cz + d = 0$ admet pour **vecteur normal** $\\vec{n}(a; b; c)$ *(orthogonal à tout vecteur du plan)*.\n` +
-            "• $(P) \\perp (P') \\iff \\vec{n}\\cdot\\vec{n'} = 0$ ; $(P) // (P') \\iff \\vec{n}$ et $\\vec{n'}$ sont colinéaires.\n" +
-            "• **Distance d'un point $A(x_A; y_A; z_A)$ à $(P)$ :**\n" +
-            "$$d(A, (P)) = \\frac{|ax_A + by_A + cz_A + d|}{\\sqrt{a^2 + b^2 + c^2}}$$",
-          `${green("Démonstration (Distance) :")} La droite $(AH)$ est dirigée par $\\vec{n}$, donc $\\overrightarrow{HA} = t\\vec{n}$ et $d(A,(P)) = |t|\\|\\vec{n}\\|$. Or $\\overrightarrow{HA}\\cdot\\vec{n} = t\\|\\vec{n}\\|^2 = ax_A+by_A+cz_A - (ax_H+by_H+cz_H) = ax_A+by_A+cz_A+d$, d'où $|t| = \\frac{|ax_A+by_A+cz_A+d|}{\\|\\vec{n}\\|^2}$ et le résultat.`,
-        ].join("<br><br>"),
+            "• $\\|\\vec{u}\\| = \\sqrt{x^2 + y^2 + z^2}$ et $\\vec{u} \\perp \\vec{v} \\iff xx' + yy' + zz' = 0$."].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Donner l'équation du plan $(P)$ passant par $A(1; -2; 3)$ et normal à $\\vec{n}(2; -1; 4)$.\n` +
+            "2) Calculer $d(B, (P))$ pour $B(4; 0; -1)$, puis déterminer les coordonnées du projeté orthogonal $H$ de $B$ sur $(P)$."].join("<br><br>"),
+        cours: [`${red("II. Vecteur normal à un plan et distance :")}`,
+          `${green("Propriétés :")} • Le plan $(P) : ax + by + cz + d = 0$ admet pour **vecteur normal** $\\vec{n}(a; b; c)$ *(orthogonal à tout vecteur du plan)*.\n` +
+            "• $(P) \\perp (P') \\iff \\vec{n}\\cdot\\vec{n'} = 0$ ; $(P) // (P') \\iff \\vec{n}$ et $\\vec{n'}$ sont colinéaires.\n" +
+            "• **Distance d'un point $A(x_A; y_A; z_A)$ à $(P)$ :**\n" +
+            "$$d(A, (P)) = \\frac{|ax_A + by_A + cz_A + d|}{\\sqrt{a^2 + b^2 + c^2}}$$",
+          `${green("Démonstration (Distance) :")} La droite $(AH)$ est dirigée par $\\vec{n}$, donc $\\overrightarrow{HA} = t\\vec{n}$ et $d(A,(P)) = |t|\\|\\vec{n}\\|$. Or $\\overrightarrow{HA}\\cdot\\vec{n} = t\\|\\vec{n}\\|^2 = ax_A+by_A+cz_A - (ax_H+by_H+cz_H) = ax_A+by_A+cz_A+d$, d'où $|t| = \\frac{|ax_A+by_A+cz_A+d|}{\\|\\vec{n}\\|^2}$ et le résultat.`].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Rappeler l'équation d'un cercle de diamètre $[AB]$ et de centre $\\Omega(a;b)$",
           tissageEnseignant:
@@ -133,7 +141,27 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 16 : « Produit scalaire dans l'espace »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 16 : « Produit scalaire dans l'espace »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 16 : « Produit scalaire dans l'espace »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 16 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Déterminer l'équation de la sphère de diamètre $[AB]$ avec $A(1; -2; 3)$ et $B(5; 4; -1)$, puis vérifier si $O(0;0;0)$ est à l'intérieur ou à l'extérieur de la sphère.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -145,7 +173,9 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
             "• **Exercice 4 :** Pour tout $m \\in \\mathbb{R}$, on considère $(\\mathcal{S}_m) : x^2+y^2+z^2 - 2mx + 2(m-1)y - 4z + 2m^2 - 2m = 0$.\n" +
             "  1) Discuter selon $m$ la nature de $(\\mathcal{S}_m)$. 2) Quel est le lieu géométrique des centres $\\Omega_m$ ?\n" +
             "  3) Montrer que lorsque $(\\mathcal{S}_m)$ est une sphère, elle coupe le plan $z = 2$ selon un cercle de rayon constant (ou déterminer $m$ pour qu'elle soit tangente au plan $xOy$).",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -176,7 +206,7 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment orienter un repère $(O; \\vec{i}; \\vec{j}; \\vec{k})$ à l'aide de la main droite ?",
           tissageEnseignant:
@@ -214,7 +244,7 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle relation géométrique relie $\\|\\overrightarrow{AB} \\wedge \\overrightarrow{AC}\\|$ à l'aire du triangle $ABC$ ?",
           tissageEnseignant:
@@ -270,7 +300,21 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 17 : « Produit vectoriel »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 17 : « Produit vectoriel » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 17 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer $\\overrightarrow{AB} \\wedge \\overrightarrow{AC}$ pour $A(1;2;-1), B(3;0;2), C(2;1;1)$, en déduire l'aire de $ABC$ et la hauteur issue de $C$ dans $ABC$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -280,7 +324,9 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
             "  1) Déterminer $\\overrightarrow{AB} \\wedge \\overrightarrow{AC}$ et une équation cartésienne du plan $(ABC)$.\n" +
             "  2) Étudier la position relative de $(ABC)$ et $(\\mathcal{S})$ (centre et rayon du cercle d'intersection éventuel).\n" +
             "  3) Calculer la distance du centre $\\Omega$ de $(\\mathcal{S})$ à la droite $(AB)$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

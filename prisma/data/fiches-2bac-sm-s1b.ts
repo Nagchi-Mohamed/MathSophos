@@ -38,7 +38,7 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Existe-t-il un monôme $x^n$ dont la dérivée soit $\\frac{1}{x}$ ?",
           tissageEnseignant:
@@ -69,9 +69,9 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Calculer $\\ln(10^6)$ comparé à $10^6$ pour conjecturer $\\lim_{x\\to+\\infty}\\frac{\\ln x}{x}$",
           tissageEnseignant:
@@ -80,8 +80,7 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer des limites par changement de variable, étudier une fonction avec fonction auxiliaire et résoudre avec $\\log_{10}$",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Observer la courbe de $\\ln$ et sa tangente en $(1; 0)$ d'équation $y = x - 1$.` +
+        tissageEvaluation: [`${red("Activité :")} Observer la courbe de $\\ln$ et sa tangente en $(1; 0)$ d'équation $y = x - 1$.` +
             ggbBlock({
               type: "plot",
               caption: "Courbe de y = ln(x) concave et située sous sa tangente y = x - 1",
@@ -105,29 +104,60 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
               ],
             }) +
             "1) Étudier le signe de $\\varphi(x) = \\ln x - (x - 1)$ sur $]0; +\\infty[$ pour montrer que $\\forall x > 0,\\; \\ln x \\le x - 1$.\n" +
-            "2) En remplaçant $x$ par $\\sqrt{x}$, montrer $\\ln x \\le 2\\sqrt{x}$ et en déduire $\\lim_{x\\to +\\infty} \\frac{\\ln x}{x} = 0$.",
-          `${red("Application 2 :")} 1) Calculer : $\\lim_{x\\to +\\infty} \\frac{\\ln(x^2+1)}{x}$ ; $\\lim_{x\\to 0^+} \\sqrt{x}\\ln x$ ; $\\lim_{x\\to 1} \\frac{\\ln x}{x^2 - 1}$ ; $\\lim_{x\\to +\\infty} x\\ln\\left(1 + \\frac{2}{x}\\right)$.\n` +
-            "2) Étudier $x \\mapsto \\log_2(x)$ et résoudre $\\log(x) + \\log(x+3) = 1$ *(où $\\log = \\log_{10}$)*.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Limites usuelles et croissances comparées :")}`,
+            "2) En remplaçant $x$ par $\\sqrt{x}$, montrer $\\ln x \\le 2\\sqrt{x}$ et en déduire $\\lim_{x\\to +\\infty} \\frac{\\ln x}{x} = 0$."].join("<br><br>"),
+        cours: [`${red("II. Limites usuelles et croissances comparées :")}`,
           "• $\\lim_{x\\to 0^+} \\ln x = -\\infty$ $\\quad$;$\\quad$ $\\lim_{x\\to +\\infty} \\ln x = +\\infty$ $\\quad$;$\\quad$ **$\\lim_{x\\to 0} \\frac{\\ln(1+x)}{x} = \\lim_{t\\to 1} \\frac{\\ln t}{t - 1} = 1$** *(nombre dérivé en $1$)*.\n" +
             "• **Croissances comparées ($r \\in \\mathbb{Q}^+$) :** **$\\lim_{x\\to +\\infty} \\frac{\\ln x}{x^r} = 0$** $\\quad$;$\\quad$ **$\\lim_{x\\to 0^+} x^r \\ln x = 0$**.\n" +
-            "• **Branche parabolique :** $\\mathcal{C}_{\\ln}$ admet une branche parabolique de direction $(Ox)$ en $+\\infty$ et est **concave** ($\\ln''(x) = -\\frac{1}{x^2} < 0$).",
-          `${red("III. Logarithme de base $a$ ($a > 0, a \\neq 1$) :")}`,
-          "• **Définition :** $\\log_a(x) = \\frac{\\ln x}{\\ln a}$. Elle vérifie $\\log_a(a) = 1$, $\\log_a(xy) = \\log_a x + \\log_a y$, et $(\\log_a x)' = \\frac{1}{x\\ln a}$ (croissante si $a > 1$, décroissante si $0 < a < 1$).",
-        ].join("<br><br>"),
+            "• **Branche parabolique :** $\\mathcal{C}_{\\ln}$ admet une branche parabolique de direction $(Ox)$ en $+\\infty$ et est **concave** ($\\ln''(x) = -\\frac{1}{x^2} < 0$)."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 2 :")} 1) Calculer : $\\lim_{x\\to +\\infty} \\frac{\\ln(x^2+1)}{x}$ ; $\\lim_{x\\to 0^+} \\sqrt{x}\\ln x$ ; $\\lim_{x\\to 1} \\frac{\\ln x}{x^2 - 1}$ ; $\\lim_{x\\to +\\infty} x\\ln\\left(1 + \\frac{2}{x}\\right)$.\n` +
+            "2) Étudier $x \\mapsto \\log_2(x)$ et résoudre $\\log(x) + \\log(x+3) = 1$ *(où $\\log = \\log_{10}$)*."].join("<br><br>"),
+        cours: [`${red("III. Logarithme de base $a$ ($a > 0, a \\neq 1$) :")}`,
+          "• **Définition :** $\\log_a(x) = \\frac{\\ln x}{\\ln a}$. Elle vérifie $\\log_a(a) = 1$, $\\log_a(xy) = \\log_a x + \\log_a y$, et $(\\log_a x)' = \\frac{1}{x\\ln a}$ (croissante si $a > 1$, décroissante si $0 < a < 1$)."].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 4 : « Fonctions logarithmes »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Fonctions logarithmes »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Fonctions logarithmes »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer $\\lim_{x\\to +\\infty} (x - \\ln(x^2+1))$, $\\lim_{x\\to 0^+} x(\\ln x)^2$ et dériver $f(x) = \\ln|\\tan x|$.",
           `${red("2. Exercices d'entraînement & Synthèse (Type National SM) :")}\n` +
             "• **Exercice 2 :** Soit $g(x) = x - 1 - \\ln x$ puis $f(x) = \\frac{\\ln x}{x - 1}$ si $x \\notin \\{0; 1\\}$ et $f(1) = 1$.\n" +
             "  1) Étudier la continuité et la dérivabilité de $f$ en $1$ (encadrer ou étudier $\\ln(1+h)-h$).\n" +
             "  2) Étudier $f$ sur $]0; +\\infty[$, montrer que l'équation $f(x) = \\frac{1}{2}$ admet une unique solution $\\alpha > 1$ et tracer $\\mathcal{C}_f$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -156,7 +186,7 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle est la réciproque d'une bijection continue strictement croissante de $]0;+\\infty[$ sur $\\mathbb{R}$ ?",
           tissageEnseignant:
@@ -186,7 +216,7 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment exprimer $2^x$ avec l'exponentielle népérienne ?",
           tissageEnseignant:
@@ -222,14 +252,36 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 5 : « Fonctions exponentielles »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Fonctions exponentielles »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Fonctions exponentielles »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer $\\lim_{x\\to 0} \\frac{2^x - 1}{x}$, $\\lim_{x\\to +\\infty} x^3 e^{-\\sqrt{x}}$ et $\\lim_{x\\to 0^+} x^x$.",
           `${red("2. Exercices d'entraînement & Synthèse (Type National SM) :")}\n` +
             "• **Exercice 2 :** Pour $n \\in \\mathbb{N}^*$, on considère $f_n(x) = x + e^{-x} - n$ sur $\\mathbb{R}$ (ou $g_n(x) = x e^x - n$ sur $[0; +\\infty[$).\n" +
             "  1) Étudier $g_n$ sur $[0; +\\infty[$ et montrer que $g_n(x) = 0$ admet une unique solution $\\alpha_n \\in ]0; +\\infty[$.\n" +
             "  2) Montrer que $(\\alpha_n)$ est strictement croissante et déterminer $\\lim_{n\\to+\\infty} \\alpha_n$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -256,9 +308,9 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Calculer $(2 + 3i)(2 - 3i)$ sachant que $i^2 = -1$",
           tissageEnseignant:
@@ -267,29 +319,37 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire mettre des quotients sous forme algébrique, résoudre des équations linéaires en $z, \\bar{z}$ et trouver des lieux",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Soit $z = x + iy$ ($x,y \\in \\mathbb{R}$).\n` +
+        tissageEvaluation: [`${red("Activité :")} Soit $z = x + iy$ ($x,y \\in \\mathbb{R}$).\n` +
             "1) Calculer $z + \\bar{z}$, $z - \\bar{z}$ et $z\\bar{z}$ en fonction de $x$ et $y$.\n" +
-            "2) En déduire une CNS sur $\\bar{z}$ pour que $z \\in \\mathbb{R}$, puis pour que $z \\in i\\mathbb{R}$.",
-          `${red("Application 1 :")} 1) Écrire sous forme algébrique $Z = \\frac{3 + 2i}{1 - 2i}$ et résoudre $2z + i\\bar{z} = 5 - i$.\n` +
-            "2) Déterminer l'ensemble des points $M(z)$ tels que $|z - 2 + i| = 3$, puis $|z - 1| = |\\bar{z} + i|$ *(rappel : $|\\bar{u}| = |u|$)*.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Forme algébrique, conjugué et module :")}`,
+            "2) En déduire une CNS sur $\\bar{z}$ pour que $z \\in \\mathbb{R}$, puis pour que $z \\in i\\mathbb{R}$."].join("<br><br>"),
+        cours: [`${red("I. Forme algébrique, conjugué et module :")}`,
           "• $z = a + ib$ ($a, b \\in \\mathbb{R}$, $i^2 = -1$). Conjugué : $\\bar{z} = a - ib$.\n" +
             "• **Critères :** $z \\in \\mathbb{R} \\iff \\text{Im}(z) = 0 \\iff \\bar{z} = z$ ; $z \\in i\\mathbb{R} \\iff \\text{Re}(z) = 0 \\iff \\bar{z} = -z$.\n" +
             "• **Opérations :** $\\overline{z+z'} = \\bar{z}+\\bar{z'}$ ; $\\overline{zz'} = \\bar{z}\\bar{z'}$ ; $\\overline{\\left(\\frac{z}{z'}\\right)} = \\frac{\\bar{z}}{\\bar{z'}}$.\n" +
-            "• **Module :** $|z| = \\sqrt{a^2 + b^2} = \\sqrt{z\\bar{z}}$. Il vérifie $|zz'| = |z||z'|$, $|\\frac{z}{z'}| = \\frac{|z|}{|z'|}$, $|z+z'| \\le |z|+|z'|$ *(inégalité triangulaire)*.",
-          `${red("II. Plan complexe :")}`,
-          "• $M(a; b)$ a pour affixe $z_M = a + ib$ ; $\\overrightarrow{AB}$ a pour affixe $z_B - z_A$ ; distance $AB = |z_B - z_A|$ ; milieu $I$ a pour affixe $\\frac{z_A + z_B}{2}$ ; barycentre $G$ : $z_G = \\frac{\\sum \\alpha_i z_{A_i}}{\\sum \\alpha_i}$.",
-        ].join("<br><br>"),
+            "• **Module :** $|z| = \\sqrt{a^2 + b^2} = \\sqrt{z\\bar{z}}$. Il vérifie $|zz'| = |z||z'|$, $|\\frac{z}{z'}| = \\frac{|z|}{|z'|}$, $|z+z'| \\le |z|+|z'|$ *(inégalité triangulaire)*."].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Écrire sous forme algébrique $Z = \\frac{3 + 2i}{1 - 2i}$ et résoudre $2z + i\\bar{z} = 5 - i$.\n` +
+            "2) Déterminer l'ensemble des points $M(z)$ tels que $|z - 2 + i| = 3$, puis $|z - 1| = |\\bar{z} + i|$ *(rappel : $|\\bar{u}| = |u|$)*."].join("<br><br>"),
+        cours: [`${red("II. Plan complexe :")}`,
+          "• $M(a; b)$ a pour affixe $z_M = a + ib$ ; $\\overrightarrow{AB}$ a pour affixe $z_B - z_A$ ; distance $AB = |z_B - z_A|$ ; milieu $I$ a pour affixe $\\frac{z_A + z_B}{2}$ ; barycentre $G$ : $z_G = \\frac{\\sum \\alpha_i z_{A_i}}{\\sum \\alpha_i}$."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Écrire $1 + i$ sous la forme $r(\\cos\\theta + i\\sin\\theta)$",
           tissageEnseignant:
@@ -345,13 +405,35 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 6 : « Nombres complexes (Partie 1) »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 6 : « Nombres complexes (Partie 1) »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 6 : « Nombres complexes (Partie 1) »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Donner la forme exponentielle de $z_1 = -\\sqrt{3} + i$, $z_2 = 1 - i$ et $\\frac{z_1^4}{z_2^3}$, puis déduire $\\cos\\frac{\\pi}{12}$ et $\\sin\\frac{\\pi}{12}$ via $\\frac{z_1}{z_2}$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Calculer $S = \\sum_{k=0}^n \\cos(k\\theta)$ et $T = \\sum_{k=0}^n \\sin(k\\theta)$ pour $\\theta \\not\\equiv 0\\,[2\\pi]$ à l'aide de $\\sum_{k=0}^n e^{ik\\theta}$.\n" +
             "• **Exercice 3 :** Pour $z \\neq i$, on pose $Z = \\frac{z - 2}{z - i}$. Déterminer l'ensemble des points $M(z)$ tels que : a) $|Z| = 1$ ; b) $Z \\in \\mathbb{R}$ ; c) $Z \\in i\\mathbb{R}^*$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

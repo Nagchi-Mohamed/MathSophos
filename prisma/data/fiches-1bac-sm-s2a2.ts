@@ -40,7 +40,7 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Rappeler l'équation d'une droite passant par $A(x_0; y_0)$ et de coefficient directeur $m$",
           tissageEnseignant:
@@ -80,9 +80,9 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Rappeler les formules de dérivées vues en dérivant $x^3 + 2x$ et $\\sqrt{x}$",
           tissageEnseignant:
@@ -91,14 +91,9 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire dériver des fonctions composées, utiliser la dérivée pour calculer des limites de forme $0/0$ et étudier des extrema",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} 1) Pour tout $x_0 \\in \\mathbb{R}$, écrire $\\frac{\\sin(x_0+h) - \\sin x_0}{h}$ à l'aide de $\\sin(p)-\\sin(q)$ (ou $\\sin(x_0+h)$) et passer à la limite quand $h\\to 0$ pour trouver $(\\sin)'(x_0)$.\n` +
-            "2) Vérifier la règle de la dérivée composée sur $f(x) = (2x+1)^2$.",
-          `${red("Application 2 :")} 1) Calculer $f'(x)$ pour : $a)\\; \\frac{x^2+1}{x^2-x+1}$ ; $b)\\; \\sqrt{x^2 + 3x}$ ; $c)\\; \\cos^3(2x - \\frac{\\pi}{4})$ ; $d)\\; (x+1)\\sqrt{2x-1}$.\n` +
-            "2) Étudier les variations et extrema de $g(x) = x + \\frac{4}{x}$ sur $\\mathbb{R}^*$ et $h(x) = \\sin x + \\cos x$ sur $[0; 2\\pi]$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Fonctions dérivées et opérations :")}`,
+        tissageEvaluation: [`${red("Activité :")} 1) Pour tout $x_0 \\in \\mathbb{R}$, écrire $\\frac{\\sin(x_0+h) - \\sin x_0}{h}$ à l'aide de $\\sin(p)-\\sin(q)$ (ou $\\sin(x_0+h)$) et passer à la limite quand $h\\to 0$ pour trouver $(\\sin)'(x_0)$.\n` +
+            "2) Vérifier la règle de la dérivée composée sur $f(x) = (2x+1)^2$."].join("<br><br>"),
+        cours: [`${red("II. Fonctions dérivées et opérations :")}`,
           '<table border="1" cellpadding="3" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10px;text-align:center;">' +
             '<tr style="background:#dbeafe;"><th>Fonction</th><th>Dérivée</th><th>Domaine de dérivabilité</th><th>Règle composée ($u$ dérivable)</th></tr>' +
             "<tr><td>$x^n$ ($n \\in \\mathbb{Z}^*$)</td><td>$n x^{n-1}$</td><td>$\\mathbb{R}$ ($n>0$) ; $\\mathbb{R}^*$ ($n<0$)</td><td>$(u^n)' = n\\,u'\\,u^{n-1}$</td></tr>" +
@@ -107,18 +102,51 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
             "<tr><td>$\\tan x$</td><td>$1+\\tan^2 x = \\frac{1}{\\cos^2 x}$</td><td>$\\mathbb{R} \\setminus \\{\\frac{\\pi}{2}+k\\pi\\}$</td><td>$(g \\circ f)'(x) = f'(x)\\cdot g'(f(x))$</td></tr>" +
             "</table>",
           `${green("Opérations :")} $(u + v)' = u' + v'$ ; $(ku)' = ku'$ ; $(uv)' = u'v + uv'$ ; $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$ ($v \\neq 0$).`,
-          `${green("Démonstration ($(\\sin x)' = \\cos x$) :")} $\\frac{\\sin(x_0+h)-\\sin x_0}{h} = \\frac{2\\sin(h/2)\\cos(x_0+h/2)}{h} = \\frac{\\sin(h/2)}{h/2}\\cos\\left(x_0+\\frac{h}{2}\\right) \\xrightarrow[h\\to 0]{} 1\\cdot\\cos x_0$.`,
-          `${red("III. Monotonie et extrema locaux :")}`,
+          `${green("Démonstration ($(\\sin x)' = \\cos x$) :")} $\\frac{\\sin(x_0+h)-\\sin x_0}{h} = \\frac{2\\sin(h/2)\\cos(x_0+h/2)}{h} = \\frac{\\sin(h/2)}{h/2}\\cos\\left(x_0+\\frac{h}{2}\\right) \\xrightarrow[h\\to 0]{} 1\\cdot\\cos x_0$.`].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 2 :")} 1) Calculer $f'(x)$ pour : $a)\\; \\frac{x^2+1}{x^2-x+1}$ ; $b)\\; \\sqrt{x^2 + 3x}$ ; $c)\\; \\cos^3(2x - \\frac{\\pi}{4})$ ; $d)\\; (x+1)\\sqrt{2x-1}$.\n` +
+            "2) Étudier les variations et extrema de $g(x) = x + \\frac{4}{x}$ sur $\\mathbb{R}^*$ et $h(x) = \\sin x + \\cos x$ sur $[0; 2\\pi]$."].join("<br><br>"),
+        cours: [`${red("III. Monotonie et extrema locaux :")}`,
           `${green("Théorème :")} Soit $f$ dérivable sur un intervalle $I$ :\n` +
             "• $f$ est constante sur $I \\iff \\forall x \\in I,\\; f'(x) = 0$.\n" +
             "• $f$ est croissante (resp. décroissante) sur $I \\iff \\forall x \\in I,\\; f'(x) \\ge 0$ (resp. $f'(x) \\le 0$).\n" +
             "• Si $f'$ est $> 0$ sur $I$ (sauf éventuellement en des points isolés), $f$ est **strictement croissante** sur $I$.\n" +
-            "• **Extremum local :** Si $f$ dérivable sur $]a; b[$ admet un extremum local en $x_0 \\in ]a; b[$, alors **$f'(x_0) = 0$**. *(Réciproque : $f'$ s'annule en $x_0$ **en changeant de signe**.)*",
-        ].join("<br><br>"),
+            "• **Extremum local :** Si $f$ dérivable sur $]a; b[$ admet un extremum local en $x_0 \\in ]a; b[$, alors **$f'(x_0) = 0$**. *(Réciproque : $f'$ s'annule en $x_0$ **en changeant de signe**.)*"].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 10 : « Dérivabilité »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 10 : « Dérivabilité »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 10 : « Dérivabilité »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 10 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** À l'aide du nombre dérivé, calculer les limites : $\\lim_{x\\to 0} \\frac{\\sqrt{1+3x}-1}{x}$ et $\\lim_{x\\to \\frac{\\pi}{6}} \\frac{2\\sin x - 1}{x - \\frac{\\pi}{6}}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -126,7 +154,9 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
             "• **Exercice 3 :** Déterminer les variations de $f(x) = \\frac{x^2 - 3x + 3}{x - 2}$ et montrer que $\\forall x > 2,\\; f(x) \\ge 3$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** On veut construire une boîte sans couvercle de base carrée de côté $x$ et de volume fixé $V = 32\\text{ cm}^3$. Exprimer l'aire totale de carton $S(x)$ en fonction de $x > 0$, et déterminer $x$ pour que $S(x)$ soit minimale.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -155,9 +185,9 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Si $\\lim_{x\\to +\\infty} [f(x) - (2x - 1)] = 0$, que représente la droite $y = 2x - 1$ pour $\\mathcal{C}_f$ ?",
           tissageEnseignant:
@@ -166,13 +196,8 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire déterminer les branches infinies et points d'inflexion de fonctions rationnelles et irrationnelles",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Comparer le comportement en $+\\infty$ de $f(x) = \\sqrt{x}$, $g(x) = x^2$ et $h(x) = x + \\frac{1}{x}$ en calculant $\\lim_{x\\to +\\infty} \\frac{\\varphi(x)}{x}$ puis $\\lim_{x\\to +\\infty}[h(x) - x]$.`,
-          `${red("Application 1 :")} 1) Étudier toutes les branches infinies de : $a)\\; f(x) = \\frac{x^2 + 3}{x - 1}$ ; $b)\\; g(x) = \\sqrt{x^2 + 2x}$ en $+\\infty$ et $-\\infty$ ; $c)\\; h(x) = x - 2\\sqrt{x}$.\n` +
-            "2) Étudier la convexité et les points d'inflexion de $u(x) = x^3 - 3x^2 + 2$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Organigramme des branches infinies :")}`,
+        tissageEvaluation: [`${red("Activité :")} Comparer le comportement en $+\\infty$ de $f(x) = \\sqrt{x}$, $g(x) = x^2$ et $h(x) = x + \\frac{1}{x}$ en calculant $\\lim_{x\\to +\\infty} \\frac{\\varphi(x)}{x}$ puis $\\lim_{x\\to +\\infty}[h(x) - x]$.`].join("<br><br>"),
+        cours: [`${red("I. Organigramme des branches infinies :")}`,
           '<table border="1" cellpadding="3" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10px;text-align:left;">' +
             '<tr style="background:#dbeafe;"><th>Limite connue</th><th>Sous-cas / Calcul suivant</th><th>Conclusion géométrique pour $\\mathcal{C}_f$</th></tr>' +
             "<tr><td>$\\lim_{x\\to x_0^\\pm} f(x) = \\pm\\infty$</td><td>—</td><td><b>Asymptote verticale</b> d'équation $x = x_0$</td></tr>" +
@@ -181,20 +206,33 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
             "<tr><td>$\\lim \\frac{f(x)}{x} = \\pm\\infty$</td><td><b>Branche parabolique de direction $(Oy)$</b></td></tr>" +
             "<tr><td>$\\lim \\frac{f(x)}{x} = a \\neq 0$ et $\\lim [f(x)-ax] = b \\in \\mathbb{R}$</td><td><b>Asymptote oblique</b> d'équation $y = ax + b$</td></tr>" +
             "<tr><td>$\\lim \\frac{f(x)}{x} = a \\neq 0$ et $\\lim [f(x)-ax] = \\pm\\infty$</td><td><b>Branche parabolique de direction $y = ax$</b></td></tr>" +
-            "</table>",
-          `${red("II. Concavité, convexité et points d'inflexion :")}`,
-          `${green("Théorème (Signe de $f''$) :")} Soit $f$ deux fois dérivable sur un intervalle $I$ :\n` +
-            "• Si $\\forall x \\in I,\\; f''(x) \\ge 0$, alors $\\mathcal{C}_f$ est **convexe** sur $I$ ($\\cup$, située au-dessus de ses tangentes).\n" +
-            "• Si $\\forall x \\in I,\\; f''(x) \\le 0$, alors $\\mathcal{C}_f$ est **concave** sur $I$ ($\\cap$, située au-dessous de ses tangentes).\n" +
-            "• Si $f''$ s'annule en $x_0 \\in I$ **en changeant de signe**, alors $I(x_0; f(x_0))$ est un **point d'inflexion** (la courbe traverse sa tangente en $x_0$).",
-        ].join("<br><br>"),
+            "</table>"].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Étudier toutes les branches infinies de : $a)\\; f(x) = \\frac{x^2 + 3}{x - 1}$ ; $b)\\; g(x) = \\sqrt{x^2 + 2x}$ en $+\\infty$ et $-\\infty$ ; $c)\\; h(x) = x - 2\\sqrt{x}$.\n` +
+            "2) Étudier la convexité et les points d'inflexion de $u(x) = x^3 - 3x^2 + 2$."].join("<br><br>"),
+        cours: [`${red("II. Concavité, convexité et points d'inflexion :")}`,
+          `${green("Théorème (Signe de $f''$) :")} Soit $f$ deux fois dérivable sur un intervalle $I$ :\n` +
+            "• Si $\\forall x \\in I,\\; f''(x) \\ge 0$, alors $\\mathcal{C}_f$ est **convexe** sur $I$ ($\\cup$, située au-dessus de ses tangentes).\n" +
+            "• Si $\\forall x \\in I,\\; f''(x) \\le 0$, alors $\\mathcal{C}_f$ est **concave** sur $I$ ($\\cap$, située au-dessous de ses tangentes).\n" +
+            "• Si $f''$ s'annule en $x_0 \\in I$ **en changeant de signe**, alors $I(x_0; f(x_0))$ est un **point d'inflexion** (la courbe traverse sa tangente en $x_0$)."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Citer dans l'ordre les 6 étapes d'un plan complet d'étude d'une fonction",
           tissageEnseignant:
@@ -238,7 +276,27 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 11 : « Étude des fonctions »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 11 : « Étude des fonctions »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 11 : « Étude des fonctions »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 11 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Déterminer les branches infinies des fonctions : $f(x) = x\\sqrt{\\frac{x}{x-1}}$ et $g(x) = \\frac{2x^2 - x + 1}{x + 1}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -248,7 +306,9 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
             "• **Exercice 4 :** Soit $f(x) = \\frac{x^3}{(x - 1)^2}$ sur $\\mathbb{R}\\setminus\\{1\\}$.\n" +
             "  1) Vérifier que $f(x) = x + 2 + \\frac{3x - 2}{(x-1)^2}$, en déduire l'asymptote oblique $(\\Delta)$ et la position de $\\mathcal{C}_f$ par rapport à $(\\Delta)$.\n" +
             "  2) Calculer $f'(x)$ et $f''(x)$, montrer l'existence d'un point d'inflexion en $x = 0$, tracer $\\mathcal{C}_f$ et discuter le nombre de solutions de $x^3 = m(x-1)^2$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -277,9 +337,9 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Combien de nombres entiers à 2 chiffres peut-on former avec $\\{1; 2; 3\\}$ ?",
           tissageEnseignant:
@@ -288,8 +348,7 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire dénombrer des codes, anagrammes, tirages successifs avec/sans remise et applications/injections",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Dans une classe de $35$ élèves, $22$ pratiquent le football, $18$ le basket et $7$ les deux sports.` +
+        tissageEvaluation: [`${red("Activité :")} Dans une classe de $35$ élèves, $22$ pratiquent le football, $18$ le basket et $7$ les deux sports.` +
             ggbBlock({
               type: "tree",
               title: "Arbre de choix — Principe multiplicatif",
@@ -303,28 +362,37 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
               },
             }) +
             "1) Combien d'élèves pratiquent au moins un des deux sports ? Aucun des deux ?\n" +
-            "2) On veut élire un bureau (Président, Secrétaire, Trésorier) pris parmi $10$ candidats (sans cumul). De combien de manières ?",
-          `${red("Application 1 :")} 1) Combien y a-t-il d'applications de $E$ ($4$ éléments) vers $F$ ($6$ éléments) ? Combien sont injectives ?\n` +
-            "2) Combien de codes à $4$ chiffres pairs distincts ? Combien d'anagrammes du mot « MAROC » et du mot « MATHÉMATIQUE » ?",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Cardinal et principe fondamental du dénombrement :")}`,
+            "2) On veut élire un bureau (Président, Secrétaire, Trésorier) pris parmi $10$ candidats (sans cumul). De combien de manières ?"].join("<br><br>"),
+        cours: [`${red("I. Cardinal et principe fondamental du dénombrement :")}`,
           `${green("Propriétés des ensembles finis :")} Soient $A, B \\subset E$ finis :\n` +
             "• $\\text{card}(A \\cup B) = \\text{card}(A) + \\text{card}(B) - \\text{card}(A \\cap B)$ ; $\\text{card}(\\bar{A}) = \\text{card}(E) - \\text{card}(A)$.\n" +
             "• $\\text{card}(A \\times B) = \\text{card}(A) \\times \\text{card}(B)$ ; $\\text{card}(\\mathcal{P}(E)) = 2^{\\text{card}(E)}$.\n" +
-            "• **Principe multiplicatif :** Si un choix comporte $p$ étapes ayant respectivement $n_1, n_2, \\dots, n_p$ issues indépendantes, le nombre total d'issues est $n_1 \\times n_2 \\times \\dots \\times n_p$.",
-          `${red("II. $p$-listes, arrangements et permutations ($n \\ge 1$) :")}`,
-          "• **$p$-liste ($p$-uplet, ordre + répétition) :** $n^p$ *(nombre d'applications d'un ensemble à $p$ éléments vers un ensemble à $n$ éléments ; tirages successifs **avec remise**)*.\n" +
-            "• **Arrangement sans répétition ($p \\le n$, ordre + sans répétition) :** $A_n^p = n(n-1)\\cdots(n-p+1) = \\frac{n!}{(n-p)!}$ *(nombre d'**injections** ; tirages successifs **sans remise**)*.\n" +
-            "• **Permutation ($p = n$) :** $n! = n(n-1)\\cdots 2 \\cdot 1$, avec $0! = 1$ *(nombre de **bijections** d'un ensemble de cardinal $n$ dans lui-même)*.",
-        ].join("<br><br>"),
+            "• **Principe multiplicatif :** Si un choix comporte $p$ étapes ayant respectivement $n_1, n_2, \\dots, n_p$ issues indépendantes, le nombre total d'issues est $n_1 \\times n_2 \\times \\dots \\times n_p$."].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Combien y a-t-il d'applications de $E$ ($4$ éléments) vers $F$ ($6$ éléments) ? Combien sont injectives ?\n` +
+            "2) Combien de codes à $4$ chiffres pairs distincts ? Combien d'anagrammes du mot « MAROC » et du mot « MATHÉMATIQUE » ?"].join("<br><br>"),
+        cours: [`${red("II. $p$-listes, arrangements et permutations ($n \\ge 1$) :")}`,
+          "• **$p$-liste ($p$-uplet, ordre + répétition) :** $n^p$ *(nombre d'applications d'un ensemble à $p$ éléments vers un ensemble à $n$ éléments ; tirages successifs **avec remise**)*.\n" +
+            "• **Arrangement sans répétition ($p \\le n$, ordre + sans répétition) :** $A_n^p = n(n-1)\\cdots(n-p+1) = \\frac{n!}{(n-p)!}$ *(nombre d'**injections** ; tirages successifs **sans remise**)*.\n" +
+            "• **Permutation ($p = n$) :** $n! = n(n-1)\\cdots 2 \\cdot 1$, avec $0! = 1$ *(nombre de **bijections** d'un ensemble de cardinal $n$ dans lui-même)*."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Combien de sous-ensembles à $2$ éléments possède $E = \\{a, b, c, d\\}$ ?",
           tissageEnseignant:
@@ -358,7 +426,27 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 12 : « Dénombrement »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 12 : « Dénombrement »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 12 : « Dénombrement »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 12 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Résoudre dans $\\mathbb{N}$ : $A_n^2 = 72$ et $C_n^2 + C_n^3 = 10n$.\n" +
             "• **Exercice 2 :** Développer $(2x - 1)^5$ et trouver le coefficient de $x^3$ dans $(x + \\frac{2}{x})^7$.",
@@ -368,7 +456,9 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** 1) Montrer par récurrence que $\\forall n \\ge 1$, $\\sum_{k=0}^n (-1)^k C_n^k = 0$ et en déduire la somme des $C_n^k$ d'indices pairs.\n" +
             "  2) Soit $E$ de cardinal $n$. Dénombrer les couples $(A; B) \\in \\mathcal{P}(E)^2$ tels que $A \\subset B$ (réponse : $3^n$).",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

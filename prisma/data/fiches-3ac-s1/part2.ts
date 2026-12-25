@@ -21,7 +21,7 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
     stream: "3ème Année Collège (3APIC)",
     semester: 1,
     lessonTitle: "Théorème de Pythagore",
-    duration: "4h",
+    duration: "8h",
     textbook: "Al Moufid en Mathématiques 3AC",
     capacities:
       "- Connaître et utiliser le théorème direct de Pythagore.\n- Connaître et utiliser le théorème réciproque de Pythagore.\n- Savoir utiliser le théorème direct et réciproque de Pythagore pour résoudre des problèmes.",
@@ -40,7 +40,7 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -75,13 +75,13 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 30",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
-            "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
-          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("2) Réciproque du Théorème de Pythagore :")}\n${green("- Théorème :")}\n${green("- Exemple :")}\n${green("- Remarque :")}\n${red("3) Les relations métriques dans le triangle rectangle :")}`,
+            "- Proposer les activités aux apprenants\n- Donner des recommandations aux apprenants\n- Corriger les activités et dégager la réciproque du théorème de Pythagore",
+          tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("2) Réciproque du Théorème de Pythagore :")}\n${green("- Théorème :")}\n${green("- Exemple :")}\n${green("- Remarque :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner la série d'exercices : page 64 et 66 et 68 et 69",
+            "- Proposer l'application 1 aux apprenants\n- Vérifier la rigueur de rédaction de la réciproque",
         }),
         tissageEvaluation: [
           `${red("Activité 1 :")} $ABC$ est un triangle tel que $AB = 3\\text{ cm}$ et $AC = 4\\text{ cm}$ et $BC = 5\\text{ cm}$.\n` +
@@ -89,9 +89,6 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
           `${red("Activité 2 :")} $MNP$ est un triangle tel que $PN = 6\\text{ cm}$ et $MP = 4\\text{ cm}$ et $MN = 5\\text{ cm}$.\n` +
             "1. Comparer $PN^2$ et $MP^2 + MN^2$\n2. Construire le triangle $MNP$\n3. $MNP$ est-il un triangle rectangle ? Justifier.",
           `${red("Application 1 :")} Soit $MNP$ un triangle tel que $NP = 16\\text{ cm}$ et $MP = 12\\text{ cm}$ et $MN = 20\\text{ cm}$.\n$MNP$ est-il un triangle rectangle ? Justifier.`,
-          `${red("Application 2 :")} Soit $ABC$ un triangle tel que $AB = 2\\sqrt{3}$ et $BC = 4$ et $AC = 2$.\n` +
-            "1. Montrer que $ABC$ est un triangle rectangle en $A$ ?\n" +
-            "2. $H$ est la projection orthogonale de $A$ sur $(BC)$. Calculer $AH$ puis $CH$.",
         ].join("<br><br>"),
         cours: [
           `${red("2) Réciproque du Théorème de Pythagore :")}\n` +
@@ -99,13 +96,32 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
             `${red("Autrement dit :")} $ABC$ est un triangle. Si $BC^2 = AB^2 + AC^2$, alors le triangle $ABC$ est rectangle en $A$.\n` +
             `${green("Exemple :")} $EFG$ est un triangle tel que $EF = 3$, $EG = 5$ et $FG = 4$. Montrer que $EFG$ est un triangle rectangle ?\n` +
             `${green("Remarque :")} La réciproque du théorème de Pythagore est très pratique pour montrer qu'un triangle est rectangle (perpendicularité).`,
-          `${red("3) Les relations métriques dans le triangle rectangle :")}\n` +
+        ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          warmup: "- Rappeler l'énoncé direct et la réciproque du théorème de Pythagore",
+          tissageEnseignant:
+            "- Faire exprimer l'aire d'un triangle rectangle de deux manières différentes\n- Guider les élèves vers l'égalité $AB \\times AC = AH \\times BC$ sans introduire de relations métriques hors programme",
+          tracesEnseignant: `- Présenter la remarque de synthèse :\n${green("- Application des aires dans un triangle rectangle ($AB \\times AC = AH \\times BC$) :")}`,
+          evalEnseignant:
+            "- Proposer l'application 2 aux apprenants\n- Préparer la série d'exercices N° 6 : « Théorème de Pythagore »",
+        }),
+        tissageEvaluation: [
+          `${red("Application 2 :")} Soit $ABC$ un triangle tel que $AB = 2\\sqrt{3}$ et $BC = 4$ et $AC = 2$.\n` +
+            "1. Montrer que $ABC$ est un triangle rectangle en $A$ ?\n" +
+            "2. $H$ est la projection orthogonale de $A$ sur $(BC)$. En calculant l'aire de $ABC$ de deux façons, calculer $AH$, puis calculer $CH$ avec le théorème de Pythagore.",
+        ].join("<br><br>"),
+        cours: [
+          `${green("Application des aires (Remarque) :")}\n` +
             "$ABC$ est un triangle rectangle en $A$ et $H$ est la projection orthogonale de $A$ sur $(BC)$.\n" +
-            "Donc on a :\n" +
-            "$AB \\times AC = AH \\times BC$\n" +
-            "$AH^2 = HB \\times HC$\n" +
-            "$AB^2 = BH \\times BC$\n" +
-            "$AC^2 = CH \\times CB$" +
+            "En calculant l'aire du triangle $ABC$ de deux façons différentes :\n" +
+            "$$\\mathcal{A}_{ABC} = \\frac{AB \\times AC}{2} = \\frac{AH \\times BC}{2} \\quad \\text{donc} \\quad AB \\times AC = AH \\times BC$$" +
             ggbBlock({
               type: "geometry",
               caption: "Triangle ABC rectangle en A avec hauteur [AH]",
@@ -125,13 +141,46 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
                 { a: "B", vertex: "A", c: "C", color: "#15803d" },
                 { a: "A", vertex: "H", c: "C", color: "#dc2626" },
               ],
-            }) +
-            `On les appelle ${red("Les relations métriques dans le triangle rectangle")}.`,
+            }),
         ].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
-        "- Proposer une série d'exercices ou des exercices du manuel scolaire\n\n- Donner des recommandations aux apprenants"
+        "- Consacrer 5 h aux exercices de la série N° 6 : « Théorème de Pythagore »",
+        "5 h",
+        "Séances d’exercices (5 × 1 h)",
+        [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 6 : « Théorème de Pythagore »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 6 : « Théorème de Pythagore »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Chercher les exercices de raisonnement et de démonstration\n- Rédiger des solutions structurées et rigoureuses",
+            methodologie: "Groupe / Collectif",
+            enseignant: "- Travailler les exercices d'approfondissement de la série N° 6 : « Théorème de Pythagore »\n- Insister sur la rigueur de rédaction et la justification des hypothèses",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 6 : « Théorème de Pythagore »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 6 : « Théorème de Pythagore »\n- Préparer les apprenants à l'évaluation sommative",
+          }
+        ]
       ),
     ],
   },
@@ -144,7 +193,7 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
     stream: "3ème Année Collège (3APIC)",
     semester: 1,
     lessonTitle: "Trigonométrie",
-    duration: "4h",
+    duration: "8h",
     textbook: "Al Moufid en Mathématiques 3AC",
     capacities:
       "- Connaître et utiliser les relations entre le cosinus, le sinus et la tangente, d'un angle aigu et les longueurs des côtés d'un triangle rectangle.\n- Utiliser la calculatrice pour déterminer des valeurs approchées des rapports trigonométriques d'un angle aigu et réciproquement.\n- Savoir et utiliser la relation : $\\cos^2(x) + \\sin^2(x) = 1$ pour calculer $\\sin(x)$ ou $\\cos(x)$ connaissant la valeur de l'un d'eux.\n- Utiliser la relation entre les rapports trigonométriques de deux angles complémentaires.\n- Utiliser la trigonométrie pour résoudre des problèmes.",
@@ -304,7 +353,7 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("5) Tableau trigonométrique des angles usuels :")}\n${red("6) Application sur Calculatrice :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner la série d'exercices : page 80 et 81",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Préparer la série d'exercices N° 7 : « Trigonométrie »",
         }),
         tissageEvaluation: [
           `${blue("Activité 1 : Calculer le cosinus, le sinus ou la tangente d'un angle")}\n` +
@@ -328,7 +377,35 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
           "Piège classique : une calculatrice réglée en RAD ou GRAD donne des valeurs fausses. Toujours vérifier `DEG` avant un contrôle.",
       },
       makeExercicesSession(
-        "- Proposer une série d'exercices ou des exercices du manuel scolaire\n\n- Donner des recommandations aux apprenants"
+        "- Consacrer 4 h aux exercices de la série N° 7 : « Trigonométrie »",
+        "4 h",
+        "Séances d’exercices (4 × 1 h)",
+        [
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 7 : « Trigonométrie »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 7 : « Trigonométrie »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 7 : « Trigonométrie »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 7 : « Trigonométrie »\n- Préparer les apprenants à l'évaluation sommative",
+          }
+        ]
       ),
     ],
   },
@@ -341,7 +418,7 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
     stream: "3ème Année Collège (3APIC)",
     semester: 1,
     lessonTitle: "Angle inscrit et angle au centre",
-    duration: "4h",
+    duration: "6h",
     textbook: "Al Moufid en Mathématiques 3AC",
     capacities:
       "- Reconnaître les angles au centre.\n- Reconnaître les angles inscrits.\n- Reconnaître les angles inscrits dans un cercle et les angles au centre qui interceptent le même arc.\n- Déterminer la relation entre les angles inscrits et angles au centre qui interceptent le même arc.\n- Utiliser des angles au centre et inscrits dans la résolution des problèmes géométriques.",
@@ -358,9 +435,9 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer des activités aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger les activités et expliquer certaines difficultés",
@@ -505,8 +582,19 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
               angles: [{ a: "A", vertex: "M", c: "B", color: "#15803d" }],
             }),
         ].join("<br><br>"),
-        continuation: {
-          tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 1)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 1 — suite)",
+        }),
+        tissageEvaluation: [
             "Sur les **figures 1 et 3**, l'angle $\\widehat{BAC}$ est un angle inscrit dans le cercle. Ce n'est pas le cas sur les figures 2 et 4.\n**Quelles semblent être les caractéristiques d'un angle inscrit ?**",
             `${red("Application :")} Dans la figure ci-dessous, la droite $(BF)$ est la tangente au cercle en point $B$.` +
               ggbBlock({
@@ -541,11 +629,11 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
               "2- Extraire les angles inscrits, en déterminant l'arc qu'ils interceptent ?\n" +
               "3- Extraire les angles inscrits associés à l'angle $\\widehat{EOC}$",
           ].join("<br><br>"),
-          cours: [
-            `${green("Cas particulier :")} $(AM)$ est la tangente au cercle en point $A$. $\\widehat{MAB}$ est appelé aussi ${red("un angle inscrit")} qui intercepte l'arc $\\overset{\\frown}{AB}$.` +
+        cours: [
+            `${green("Cas particulier (Remarque) :")} Lorsque $(AM)$ est la tangente au cercle en $A$ et $[AB]$ est une corde du cercle, l'angle $\\widehat{MAB}$ formé par la tangente et la corde intercepte également l'arc $\\overset{\\frown}{AB}$ et vérifie la même relation.` +
               ggbBlock({
                 type: "geometry",
-                caption: "Angle tangentiel MAB",
+                caption: "Cas particulier : tangente (AM) en A et corde [AB]",
                 ggbCommands: [
                   "O=(0,0)",
                   "c=Circle(O,2)",
@@ -580,21 +668,19 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
                 arcs: [{ center: "O", from: "F", to: "G", color: "#dc2626" }],
               }),
           ].join("<br><br>"),
-          notes: "",
-        },
         notes: "",
       },
       {
-        id: "session-2",
+        id: "session-3",
         kind: "seance",
-        title: "la séance 2",
-        duration: "2 h",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${green("- Propriété :")}\n${green("- Exemple :")}\n${red("4) Deux angles inscrits interceptent le même arc de cercle :")}\n${green("- Propriété :")}\n${green("- Exemple :")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner la série d'exercices : page 100 et 102 et 104 et 105",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Préparer la série d'exercices N° 8 : « Angles au centre et inscrits »",
         }),
         tissageEvaluation: [
           `${red("Activité 1 :")} la figure ci-contre :` +
@@ -717,7 +803,29 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
-        "- Proposer la série d'exercices\n\n- Donner des recommandations aux apprenants"
+        "- Consacrer 3 h aux exercices de la série N° 8 : « Angles au centre et inscrits »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
+        [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 8 : « Angles au centre et inscrits »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 8 : « Angles au centre et inscrits »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 8 : « Angles au centre et inscrits »\n- Préparer les apprenants à l'évaluation sommative",
+          }
+        ]
       ),
     ],
   },
@@ -748,7 +856,7 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -817,15 +925,15 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("2) Cas d'isométrie :")}\n${green("- 1er cas d'isométrie : Exemple, Propriété")}\n${green("- 2e cas d'isométrie : Exemple, Propriété")}\n${green("- 3e cas d'isométrie : Exemple, Propriété")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner la série d'exercices : page 116 et 117",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Préparer la série d'exercices N° 9 : « Triangles isométriques et semblables »",
         }),
         tissageEvaluation: [
           `${red("Activité 1 :")} $ABC$ est triangle.\n1. Construire un triangle $MNP$ tel que : $AB = MN$ et $AC = MP$ et $BC = NP$\n2. Vérifier que les triangles $ABC$ et $MNP$ sont isométriques`,
@@ -888,9 +996,20 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
               ],
             }),
         ].join("<br><br>"),
-        continuation: {
-          tissageEvaluation: "",
-          cours: [
+        notes: ""
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 2)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 2 — suite)",
+        }),
+        tissageEvaluation: "",
+        cours: [
             "Donc les triangles $ABC$ et $EFG$ sont isométriques.\n" +
               `${green("Propriété :")} Si deux triangles ont un angle de même mesure compris entre deux côtés deux à deux de même longueur, alors ces deux triangles sont isométriques.`,
             `${green("3e cas d'isométrie :")}\n* ${blue("Exemple :")} Soient $ABC$ et $EFG$ deux triangles tels que : $BC = FG$ et $\\widehat{ACB} = \\widehat{EGF}$ et $\\widehat{ABC} = \\widehat{EFG}$.` +
@@ -921,12 +1040,32 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
               "Donc les triangles $ABC$ et $EFG$ sont isométriques.\n" +
               `${green("Propriété :")} Si deux triangles ont un côté de même longueur et les angles adjacents à ce côté deux à deux de mêmes mesures, alors ces deux triangles sont isométriques.`,
           ].join("<br><br>"),
-          notes: "",
-        },
         notes: "",
       },
       makeExercicesSession(
-        "- Proposer une série d'exercices ou des exercices du manuel scolaire\n\n- Donner des recommandations aux apprenants"
+        "- Consacrer 3 h aux exercices de la série N° 9 : « Triangles isométriques et semblables »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
+        [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 9 : « Triangles isométriques et semblables »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 9 : « Triangles isométriques et semblables »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 9 : « Triangles isométriques et semblables »\n- Préparer les apprenants à l'évaluation sommative",
+          }
+        ]
       ),
     ],
   },
@@ -957,7 +1096,7 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
@@ -983,7 +1122,9 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
                 "Segment(B,C)",
               ],
             }),
-          `${red("Application :")} ${blue("Exercice 1 page 124")}`,
+          `${red("Application :")} Soit $ABC$ un triangle tel que $AB = 4\\text{ cm}$, $AC = 6\\text{ cm}$ et $BC = 5\\text{ cm}$. On place $M \\in [AB]$ tel que $AM = 2\\text{ cm}$. La parallèle à $(BC)$ passant par $M$ coupe $[AC]$ en $N$.\n` +
+            "1) Montrer que les triangles $AMN$ et $ABC$ sont semblables.\n" +
+            "2) Calculer le rapport de similitude puis les longueurs $AN$ et $MN$.",
         ].join("<br><br>"),
         cours: [
           `${red("1) Triangles Semblables :")}\n` +
@@ -1021,22 +1162,25 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           tissageEnseignant:
             "- Proposer une activité aux apprenants\n- Donner des recommandations aux apprenants\n- Poser quelques questions à titre privatif\n- Corriger l'activité et expliquer certaines difficultés",
           tracesEnseignant: `- Présenter la partie concernée du cours :\n${red("2) Cas de Similitude :")}\n${green("- Propriété 1 : Exemple")}\n${green("- Propriété 2 : Exemple")}\n${green("- Propriété 3 : Exemple")}`,
           evalEnseignant:
-            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Donner la série d'exercices : page 128 et 129",
+            "- Proposer l'application aux apprenants\n- Donner des recommandations aux apprenants\n- Préparer la série d'exercices N° 9 : « Triangles isométriques et semblables »",
         }),
         tissageEvaluation: [
           `${red("Activité 1 :")} $RIT$ est triangle.\n1— Construire un triangle $SOL$ tel que : $\\widehat{SOL} = \\widehat{RIT}$ et $\\widehat{OSL} = \\widehat{RTI}$\n2— Montrer que les triangles $RIT$ et $SOL$ sont semblables`,
           `${red("Activité 2 :")} $ABC$ est triangle.\n1— Construire un triangle $MNP$ tel que : $\\widehat{BAC} = \\widehat{NMP}$ et $\\frac{MN}{AB} = \\frac{MP}{AC}$\n2— $D$ un point de $[AB]$ tel que $AD = MN$, la parallèle à $(BC)$ passant par $D$ coupe $[AC]$ en $F$\na— Montrer que les triangles $ADF$ et $MNP$ sont isométriques\nb— Déduire que les triangles $ABC$ et $MNP$ sont semblables`,
           `${red("Activité 3 :")} $EFG$ est triangle.\n1— Construire un triangle $MNP$ tel que : $\\frac{EF}{MN} = \\frac{EG}{MP} = \\frac{FG}{NP}$\n2— Montrer que les triangles $EFG$ et $MNP$ sont semblables`,
-          `${red("Application 1 :")} ${blue("Exercice 2 page 124")}`,
-          `${red("Application 2 :")} ${blue("Exercice 3 page 124")}`,
+          `${red("Application 1 :")} Soit $ABCD$ un trapèze de bases $[AB]$ et $[CD]$ dont les diagonales $[AC]$ et $[BD]$ se coupent en $O$.\n` +
+            "Montrer que les triangles $OAB$ et $OCD$ sont semblables, puis écrire les rapports de proportionnalité entre leurs côtés homologues.",
+          `${red("Application 2 :")} Soient $ABC$ et $EFG$ deux triangles tels que $\\widehat{BAC} = \\widehat{FEG} = 50^\\circ$, $AB = 4\\text{ cm}$, $AC = 6\\text{ cm}$, $EF = 6\\text{ cm}$ et $EG = 9\\text{ cm}$.\n` +
+            "1) Comparer les rapports $\\frac{EF}{AB}$ et $\\frac{EG}{AC}$.\n" +
+            "2) Montrer que les triangles $ABC$ et $EFG$ sont semblables.",
           `${red("Application 3 :")} $ABC$ et $EFG$ deux triangles tels que : $EF = 1\\text{ cm}$ et $FG = 2\\text{ cm}$ et $EG = 3\\text{ cm}$ ; $AB = 2\\text{ cm}$ et $BC = 4\\text{ cm}$ et $AC = 6\\text{ cm}$.\nMontrer que les triangles $ABC$ et $EFG$ sont semblables.`,
         ].join("<br><br>"),
         cours: [
@@ -1069,9 +1213,20 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
             "✓ Que les côtés qui limitent l'un de ces angles sont proportionnels aux côtés qui limitent l'autre angle, ces triangles sont semblables.\n" +
             `* ${blue("Exemple :")} Si : $\\begin{cases} \\widehat{ABC} = \\widehat{EFG} \\\\ \\frac{BA}{FE} = \\frac{BC}{FG} \\end{cases}$ alors les triangles $ABC$ et $EFG$ sont semblables.`,
         ].join("<br><br>"),
-        continuation: {
-          tissageEvaluation: "",
-          cours: [
+        notes: ""
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 2)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 2 — suite)",
+        }),
+        tissageEvaluation: "",
+        cours: [
             ggbBlock({
               type: "geometry",
               caption: "2e cas de similitude (CAC)",
@@ -1122,12 +1277,32 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
                 ],
               }),
           ].join("<br><br>"),
-          notes: "",
-        },
         notes: "",
       },
       makeExercicesSession(
-        "- Proposer une série d'exercices ou des exercices du manuel scolaire\n\n- Donner des recommandations aux apprenants"
+        "- Consacrer 3 h aux exercices de la série N° 9 : « Triangles isométriques et semblables »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
+        [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 9 : « Triangles isométriques et semblables »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 9 : « Triangles isométriques et semblables »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 9 : « Triangles isométriques et semblables »\n- Préparer les apprenants à l'évaluation sommative",
+          }
+        ]
       ),
     ],
   },

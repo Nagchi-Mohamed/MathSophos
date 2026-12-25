@@ -36,9 +36,9 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle est la primitive de $\\frac{1}{x}$ sur $]0; +\\infty[$ qui s'annule en $1$ ?",
           tissageEnseignant:
@@ -47,32 +47,39 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire résoudre des équations/inéquations avec $\\ln$ et dériver des fonctions logarithmiques composées",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 :")} 1) Simplifier $\\ln(e^3) - \\ln\\left(\\frac{1}{e^2}\\right) + \\ln(\\sqrt{e})$.\n` +
-            "2) Déterminer le domaine puis résoudre $\\ln(x + 3) + \\ln(x - 1) = \\ln(x + 7)$.",
-          `${red("Application 1 :")} 1) Résoudre : $(\\ln x)^2 - 4\\ln x + 3 \\le 0$ et $\\ln(2x - 1) > 1$.\n` +
-            "2) Dériver : $f(x) = x\\ln x - x$ ($x > 0$) et $g(x) = \\ln(x^2 + x + 1)$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Définition, algèbre et signe de $\\ln$ :")}`,
+        tissageEvaluation: [`${red("Activité 1 :")} 1) Simplifier $\\ln(e^3) - \\ln\\left(\\frac{1}{e^2}\\right) + \\ln(\\sqrt{e})$.\n` +
+            "2) Déterminer le domaine puis résoudre $\\ln(x + 3) + \\ln(x - 1) = \\ln(x + 7)$."].join("<br><br>"),
+        cours: [`${red("I. Définition, algèbre et signe de $\\ln$ :")}`,
           "• $\\ln$ est l'unique primitive de $\\frac{1}{x}$ sur $]0; +\\infty[$ vérifiant $\\ln(1) = 0$. $\\ln(e) = 1$ ($e \\approx 2{,}718$).\n" +
             "• **Signe :** $\\ln x > 0 \\iff x > 1$ ; $\\ln x < 0 \\iff 0 < x < 1$.\n" +
             "• **Algèbre ($a,b > 0$) :** $\\ln(ab) = \\ln a + \\ln b$ ; $\\ln\\frac{a}{b} = \\ln a - \\ln b$ ; $\\ln(a^r) = r\\ln a$ ($r \\in \\mathbb{Q}$).\n" +
-            "• **Bijection :** $\\ln a = \\ln b \\iff a = b$ et $\\ln a < \\ln b \\iff a < b$.",
-          `${red("II. Dérivation :")}`,
-          "• $(\\ln u(x))' = \\frac{u'(x)}{u(x)}$ ($u > 0$) et $(\\ln|u(x)|)' = \\frac{u'(x)}{u(x)}$ ($u \\neq 0$).\n" +
-            "• **Inégalité classique :** $\\forall x > 0,\\; \\ln x \\le x - 1$ (la courbe est sous sa tangente en $x=1$).",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Résoudre $\\ln(x+3)+\\ln(x-1)=\\ln(x+7)$ sans poser $x > 1$ avant de regrouper $\\ln((x+3)(x-1))$.\n" +
-          "• Oublier la valeur absolue dans le domaine de $\\ln|u(x)|$.",
+            "• **Bijection :** $\\ln a = \\ln b \\iff a = b$ et $\\ln a < \\ln b \\iff a < b$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "4 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Résoudre : $(\\ln x)^2 - 4\\ln x + 3 \\le 0$ et $\\ln(2x - 1) > 1$.\n` +
+            "2) Dériver : $f(x) = x\\ln x - x$ ($x > 0$) et $g(x) = \\ln(x^2 + x + 1)$."].join("<br><br>"),
+        cours: [`${red("II. Dérivation :")}`,
+          "• $(\\ln u(x))' = \\frac{u'(x)}{u(x)}$ ($u > 0$) et $(\\ln|u(x)|)' = \\frac{u'(x)}{u(x)}$ ($u \\neq 0$).\n" +
+            "• **Inégalité classique :** $\\forall x > 0,\\; \\ln x \\le x - 1$ (la courbe est sous sa tangente en $x=1$)."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Résoudre $\\ln(x+3)+\\ln(x-1)=\\ln(x+7)$ sans poser $x > 1$ avant de regrouper $\\ln((x+3)(x-1))$.\n" +
+          "• Oublier la valeur absolue dans le domaine de $\\ln|u(x)|$.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Que vaut $\\lim_{x\\to +\\infty} \\frac{\\ln x}{x}$ et $\\lim_{x\\to 0^+} x\\ln x$ ?",
           tissageEnseignant:
@@ -117,7 +124,27 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
           "• Correction de typographie fréquente : toujours écrire $\\log$ avec une barre oblique inverse en LaTeX.",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 4 : « Fonctions logarithmes »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Fonctions logarithmes »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Fonctions logarithmes »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Résoudre $\\ln(x^2 - 4) = \\ln(3x)$ et calculer $\\lim_{x\\to +\\infty} (x - \\ln x)$.",
           `${red("2. Entraînement :")}\n` +
@@ -125,7 +152,8 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
           `${red("3. Type Examen National PC/SVT :")}\n` +
             "• **Ex 3 :** Soit $f(x) = (x - 1)\\ln x$ sur $]0; +\\infty[$. Étudier limites aux bornes, calculer $f'(x) = \\ln x + 1 - \\frac{1}{x}$, vérifier $f'(1) = 0$ et montrer que $f'(x)$ a le signe de $x - 1$, dresser le tableau et tracer $\\mathcal{C}_f$.",
         ].join("<br><br>"),
-        "3 h"
+          }
+        ]
       ),
     ],
   },
@@ -152,9 +180,9 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Résoudre $\\ln y = 2$ et $\\ln y = -1$.",
           tissageEnseignant:
@@ -163,29 +191,36 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire résoudre $e^{2x} - 5e^x + 4 = 0$ et $e^x + 2e^{-x} = 3$",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 :")} Simplifier $e^{2\\ln 3} - e^{-\\ln 2}$ et résoudre $e^{2x} - 5e^x + 4 = 0$ en posant $X = e^x > 0$.`,
-          `${red("Application 1 :")} Résoudre dans $\\mathbb{R}$ : $e^{x^2-3} = e^{2x}$ ; $(e^x - 2)(e^{-x} + 1) \\ge 0$ ; $e^x + 2e^{-x} = 3$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Fonction exponentielle népérienne $e^x$ :")}`,
+        tissageEvaluation: [`${red("Activité 1 :")} Simplifier $e^{2\\ln 3} - e^{-\\ln 2}$ et résoudre $e^{2x} - 5e^x + 4 = 0$ en posant $X = e^x > 0$.`].join("<br><br>"),
+        cours: [`${red("I. Fonction exponentielle népérienne $e^x$ :")}`,
           "• **Définition :** $\\exp$ est la bijection réciproque de $\\ln$ : **$\\forall x \\in \\mathbb{R},\\; e^x > 0$** et $y = e^x \\iff x = \\ln y$ ($y > 0$).\n" +
             "• **Algèbre :** $e^{a+b} = e^a e^b$, $e^{-a} = \\frac{1}{e^a}$, $e^{a-b} = \\frac{e^a}{e^b}$, $(e^a)^r = e^{ra}$, $\\ln(e^x)=x$, $e^{\\ln y}=y$.\n" +
-            "• **Base $a > 0$ :** $a^x = e^{x\\ln a}$ et $(a^x)' = (\\ln a)a^x$.",
-          `${red("II. Équations et inéquations :")}`,
-          "• $e^a = e^b \\iff a = b$ ; $e^a < e^b \\iff a < b$.\n" +
-            "• Pour $e^x + 2e^{-x} = 3$, multiplier par $e^x > 0$ pour obtenir $(e^x)^2 - 3e^x + 2 = 0$.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Écrire $e^{-\\ln 2} = -2$ au lieu de $\\frac{1}{2}$ !\n" +
-          "• Diviser ou multiplier par $e^x$ en oubliant son signe strictement positif.",
+            "• **Base $a > 0$ :** $a^x = e^{x\\ln a}$ et $(a^x)' = (\\ln a)a^x$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Résoudre dans $\\mathbb{R}$ : $e^{x^2-3} = e^{2x}$ ; $(e^x - 2)(e^{-x} + 1) \\ge 0$ ; $e^x + 2e^{-x} = 3$.`].join("<br><br>"),
+        cours: [`${red("II. Équations et inéquations :")}`,
+          "• $e^a = e^b \\iff a = b$ ; $e^a < e^b \\iff a < b$.\n" +
+            "• Pour $e^x + 2e^{-x} = 3$, multiplier par $e^x > 0$ pour obtenir $(e^x)^2 - 3e^x + 2 = 0$."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Écrire $e^{-\\ln 2} = -2$ au lieu de $\\frac{1}{2}$ !\n" +
+          "• Diviser ou multiplier par $e^x$ en oubliant son signe strictement positif.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer la dérivée de $e^{-2x}$ et de $(x-1)e^x$.",
           tissageEnseignant:
@@ -227,7 +262,27 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
           "• Pour $\\lim_{+\\infty} \\frac{e^x - x^3}{e^x + 1}$, factoriser par $e^x$ au numérateur et au dénominateur.",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 5 : « Fonctions exponentielles »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Fonctions exponentielles »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Fonctions exponentielles »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Calculer $\\lim_{x\\to +\\infty} (x - e^x)$ et dériver $f(x) = \\frac{e^x - 1}{e^x + 1}$.",
           `${red("2. Entraînement :")}\n` +
@@ -235,7 +290,8 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
           `${red("3. Type Examen National PC/SVT :")}\n` +
             "• **Ex 3 :** Soit $f(x) = (x+1)e^{-x} + x$. Étudier les limites en $\\pm\\infty$, montrer que $y = x$ est asymptote oblique en $+\\infty$, calculer $f'(x)$ et $f''(x)$, et tracer $\\mathcal{C}_f$.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },
@@ -264,7 +320,7 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle est la dérivée de $F(x) = (x^2 + 1)^4$ ? Qu'en déduit-on pour une primitive de $x(x^2+1)^3$ ?",
           tissageEnseignant:
@@ -325,7 +381,7 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "1 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment réécrire $\\cos^2 x$ grâce à la duplication pour trouver sa primitive ?",
           tissageEnseignant:
@@ -349,7 +405,21 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
           "• Sur $]-\\infty; 0[$, une primitive de $\\frac{1}{x}$ est $\\ln(-x)$ (et non $\\ln x$ !).",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 6 : « Fonctions primitives »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 6 : « Fonctions primitives » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Application directe :")}\n` +
             "• **Ex 1 :** Primitives de $f(x) = \\frac{e^x}{e^x + 2}$, $g(x) = \\frac{x}{\\sqrt{x^2 + 4}}$ et $h(x) = (2x-1)^5$.",
           `${red("2. Entraînement :")}\n` +
@@ -357,7 +427,8 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
           `${red("3. Type Examen National PC/SVT :")}\n` +
             "• **Ex 3 :** Soit $f(x) = \\frac{x^2 + 2x + 3}{x + 1}$ sur $]-1;+\\infty[$. Déterminer $a,b,c$ tels que $f(x)=ax+b+\\frac{c}{x+1}$, puis l'unique primitive $F$ vérifiant $F(0)=2$.",
         ].join("<br><br>"),
-        "2 h"
+          }
+        ]
       ),
     ],
   },

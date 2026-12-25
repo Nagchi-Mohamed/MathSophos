@@ -39,7 +39,7 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelles transformations géométriques conservent exactement toutes les distances ?",
           tissageEnseignant:
@@ -69,7 +69,7 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Que se passe-t-il si l'on applique $\\overrightarrow{\\Omega M'} = 2\\overrightarrow{\\Omega M}$ à tous les sommets d'un triangle ?",
           tissageEnseignant:
@@ -130,7 +130,27 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
           "Pièges fréquents : une homothétie de rapport $k$ multiplie les **longueurs par $|k|$** (jamais $k$ négatif !) et les **aires par $k^2$**. Si $k = -1$, c'est la symétrie centrale $S_\\Omega$.",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 12 : « Transformations du plan »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 12 : « Transformations du plan »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 12 : « Transformations du plan »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 12 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $ABC$ un triangle et $I$ le milieu de $[BC]$. Caractériser l'homothétie de centre $A$ transformant le milieu $J$ de $[AB]$ en $B$.\n" +
             "• **Exercice 2 :** Soit $\\mathcal{C}(O; 4)$ et $A \\in \\mathcal{C}$. Quel est le rayon de l'image de $\\mathcal{C}$ par $h(A; \\frac{3}{2})$ ?",
@@ -139,7 +159,9 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
             "• **Exercice 4 :** Dans un triangle $ABC$, $G$ est le centre de gravité et $A'$ le milieu de $[BC]$. Donner le rapport de l'homothétie de centre $G$ qui transforme $A$ en $A'$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Soit $\\mathcal{C}(O; R)$ un cercle, $A$ un point fixe de $\\mathcal{C}$ et $M$ un point variable de $\\mathcal{C}$. Quel est l'ensemble décrit par le milieu $I$ de $[AM]$ et par le point $N$ tel que $\\overrightarrow{AN} = 3\\overrightarrow{AM}$ ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -168,7 +190,7 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Rappeler le travail d'une force $\\vec{F}$ sur un déplacement $\\overrightarrow{AB}$ en physique",
           tissageEnseignant:
@@ -200,7 +222,7 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment exprimer $\\overrightarrow{BC} = \\overrightarrow{AC} - \\overrightarrow{AB}$ pour généraliser le théorème de Pythagore ?",
           tissageEnseignant:
@@ -245,7 +267,33 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 6 h aux exercices de la série N° 13 : « Le produit scalaire (plan) »",
+        "6 h",
+        "Séances d’exercices (3 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 13 : « Le produit scalaire (plan) »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 13 : « Le produit scalaire (plan) »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 13 : « Le produit scalaire (plan) »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 13 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Dans un triangle équilatéral $ABC$ de côté $4$, calculer $\\overrightarrow{AB}\\cdot\\overrightarrow{AC}$ et $\\overrightarrow{AB}\\cdot\\overrightarrow{BC}$.\n" +
             "• **Exercice 2 :** Calculer les trois angles (au degré près ou leurs cosinus) d'un triangle de côtés $a=7, b=5, c=8$.",
@@ -254,7 +302,9 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
             "• **Exercice 4 :** Dans $ABC$, calculer les 3 médianes sachant que $a=6, b=8, c=10$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Soit $ABC$ un triangle rectangle en $A$, $H$ le projeté orthogonal de $A$ sur $(BC)$. En calculant $\\overrightarrow{BA}\\cdot\\overrightarrow{BC}$ et $\\overrightarrow{CA}\\cdot\\overrightarrow{CB}$ de deux façons, démontrer les relations métriques : $AB^2 = BH\\cdot BC$, $AC^2 = CH\\cdot BC$, $AH^2 = HB\\cdot HC$ et $AB\\cdot AC = AH\\cdot BC$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -283,7 +333,7 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Deux droites de l'espace qui ne se coupent pas sont-elles forcément parallèles ?",
           tissageEnseignant:
@@ -354,7 +404,7 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Suffit-il qu'une droite soit perpendiculaire à UNE droite d'un plan pour être orthogonale à tout le plan ?",
           tissageEnseignant:
@@ -380,7 +430,27 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
           "Piège majeur : pour prouver $(D) \\perp (P)$, il faut deux droites **sécantes** de $(P)$ orthogonales à $(D)$ (deux parallèles ne suffisent jamais !).",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 14 : « Géométrie dans l'espace »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 14 : « Géométrie dans l'espace »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 14 : « Géométrie dans l'espace »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 14 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Dans un cube $ABCDEFGH$, montrer que $(AE) \\perp (EFG)$ et en déduire $(AE) \\perp (FH)$.\n" +
             "• **Exercice 2 :** Construire l'intersection du plan $(EBC)$ avec le cube $ABCDEFGH$.",
@@ -389,7 +459,9 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
             "• **Exercice 4 :** Dans un cube $ABCDEFGH$, montrer que $(EB) \\parallel (HFC)$ et que $(ACH) \\parallel (EGB)$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Soit $ABCD$ un tétraèdre régulier (toutes les arêtes $= a$) et $I$ le milieu de $[CD]$. Montrer que $(CD) \\perp (AIB)$ et en déduire que deux arêtes opposées $(AB)$ et $(CD)$ sont orthogonales.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -418,7 +490,7 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment calcule-t-on la moyenne pondérée d'une série de notes avec coefficients ?",
           tissageEnseignant:
@@ -460,7 +532,7 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Deux élèves ont tous deux $12$ de moyenne : l'un a $(11;12;13)$, l'autre $(4;12;20)$. Lequel est le plus régulier ?",
           tissageEnseignant:
@@ -485,7 +557,21 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
           "Astuce : ajouter une constante $b$ à toutes les données décale la moyenne de $+b$ mais ne change ni la variance $V$ ni l'écart-type $\\sigma$.",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 15 : « Statistiques »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 15 : « Statistiques » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 15 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Pour la série $(2; 5; 6; 9; 13)$ d'effectifs $(1; 3; 4; 2; 2)$, calculer $\\bar{x}$, $Me$, $e$, $V$ et $\\sigma$.\n" +
             "• **Exercice 2 :** La taille moyenne de $10$ garçons est $1{,}72\\text{ m}$ et celle de $15$ filles est $1{,}62\\text{ m}$. Quelle est la taille moyenne globale ?",
@@ -493,7 +579,9 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
             "• **Exercice 3 :** Une série de $50$ durées d'attente en classes $[0;5[, [5;10[, [10;15[, [15;25[$ a pour effectifs $(12, 18, 14, 6)$. Tracer l'histogramme (attention aux amplitudes inégales !) et calculer $\\bar{x}$, $Me$ et $\\sigma$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** Un ensemble de salaires a pour moyenne $6000\\text{ DH}$ et écart-type $1200\\text{ DH}$. On accorde une prime de $500\\text{ DH}$ ou une hausse de $8\\%$ : comparer la nouvelle moyenne et le nouvel écart-type dans les deux cas.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

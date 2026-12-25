@@ -36,9 +36,9 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle asymptote traduit $\\lim_{x\\to 2^+} f(x) = +\\infty$ ? Et $\\lim_{x\\to +\\infty} f(x) = -3$ ?",
           tissageEnseignant:
@@ -47,14 +47,9 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire identifier toutes les branches infinies et points d'inflexion sur polynômes, rationnelles et $\\sqrt{x^2+bx+c}$",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Comparer le comportement en $+\\infty$ de $f(x) = x + 1 + \\frac{2}{x-1}$, $g(x) = \\sqrt{x+2}$ et $h(x) = x^2 - 3x$.\n` +
-            "Calculer $\\lim_{+\\infty}\\frac{\\varphi(x)}{x}$ puis, si cette limite vaut $a\\neq 0$, calculer $\\lim_{+\\infty}[\\varphi(x) - ax]$.",
-          `${red("Application 1 :")} 1) Déterminer les branches infinies de : $a)\\; f(x) = \\frac{2x^2 - x + 3}{x - 1}$ ; $b)\\; g(x) = x - 2\\sqrt{x}$ ;\n` +
-            "2) Étudier la convexité et les points d'inflexion de $u(x) = x^3 - 6x^2 + 9x + 1$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Organigramme des branches infinies :")}`,
+        tissageEvaluation: [`${red("Activité :")} Comparer le comportement en $+\\infty$ de $f(x) = x + 1 + \\frac{2}{x-1}$, $g(x) = \\sqrt{x+2}$ et $h(x) = x^2 - 3x$.\n` +
+            "Calculer $\\lim_{+\\infty}\\frac{\\varphi(x)}{x}$ puis, si cette limite vaut $a\\neq 0$, calculer $\\lim_{+\\infty}[\\varphi(x) - ax]$."].join("<br><br>"),
+        cours: [`${red("I. Organigramme des branches infinies :")}`,
           '<table border="1" cellpadding="3" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10px;text-align:left;">' +
             '<tr style="background:#dbeafe;"><th>Cas</th><th>Calcul complémentaire</th><th>Interprétation graphique</th></tr>' +
             "<tr><td>$\\lim_{x\\to x_0^\\pm} f(x) = \\pm\\infty$</td><td>—</td><td><b>Asymptote verticale</b> $x = x_0$</td></tr>" +
@@ -63,18 +58,31 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
             "<tr><td>$\\lim \\frac{f(x)}{x} = \\pm\\infty$</td><td><b>Branche parabolique de direction $(Oy)$</b></td></tr>" +
             "<tr><td>$\\lim \\frac{f(x)}{x} = a\\neq 0$ et $\\lim[f(x)-ax] = b\\in\\mathbb{R}$</td><td><b>Asymptote oblique</b> $y = ax + b$</td></tr>" +
             "<tr><td>$\\lim \\frac{f(x)}{x} = a\\neq 0$ et $\\lim[f(x)-ax] = \\pm\\infty$</td><td><b>Branche parabolique de direction $y = ax$</b></td></tr>" +
-            "</table>",
-          `${red("II. Concavité ($f''$) et éléments de symétrie :")}`,
-          "• $f''(x) \\ge 0$ sur $I \\implies \\mathcal{C}_f$ **convexe** ($\\cup$) ; $f''(x) \\le 0 \\implies \\mathcal{C}_f$ **concave** ($\\cap$). Si $f''$ change de signe en $x_0$, $I(x_0; f(x_0))$ est un **point d'inflexion**.\n" +
-            "• **Axe $x = a$ :** $(2a-x)\\in D_f$ et $f(2a-x)=f(x)$. **Centre $\\Omega(a;b)$ :** $(2a-x)\\in D_f$ et $f(2a-x)+f(x)=2b$.",
-        ].join("<br><br>"),
+            "</table>"].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Déterminer les branches infinies de : $a)\\; f(x) = \\frac{2x^2 - x + 3}{x - 1}$ ; $b)\\; g(x) = x - 2\\sqrt{x}$ ;\n` +
+            "2) Étudier la convexité et les points d'inflexion de $u(x) = x^3 - 6x^2 + 9x + 1$."].join("<br><br>"),
+        cours: [`${red("II. Concavité ($f''$) et éléments de symétrie :")}`,
+          "• $f''(x) \\ge 0$ sur $I \\implies \\mathcal{C}_f$ **convexe** ($\\cup$) ; $f''(x) \\le 0 \\implies \\mathcal{C}_f$ **concave** ($\\cap$). Si $f''$ change de signe en $x_0$, $I(x_0; f(x_0))$ est un **point d'inflexion**.\n" +
+            "• **Axe $x = a$ :** $(2a-x)\\in D_f$ et $f(2a-x)=f(x)$. **Centre $\\Omega(a;b)$ :** $(2a-x)\\in D_f$ et $f(2a-x)+f(x)=2b$."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Vérifier si $\\Omega(1; 2)$ est centre de symétrie de $f(x) = 2x + \\frac{1}{x - 1}$",
           tissageEnseignant:
@@ -115,7 +123,27 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 10 : « Représentation graphique »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 10 : « Représentation graphique »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 10 : « Représentation graphique »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 10 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Étudier les branches infinies et la concavité de $f(x) = x^3 - 3x + 2$ puis tracer $\\mathcal{C}_f$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -124,7 +152,9 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
             "• **Exercice 3 :** Soit $f(x) = x - \\sqrt{x^2 - 4}$.\n" +
             "  1) Déterminer $D_f$, les limites en $\\pm\\infty$ (asymptotes $y = 0$ en $+\\infty$ et $y = 2x$ en $-\\infty$) et la dérivabilité à droite en $2$ et à gauche en $-2$ (demi-tangentes verticales).\n" +
             "  2) Dresser le tableau de variations et tracer $\\mathcal{C}_f$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -201,14 +231,30 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 11 : « Vecteurs de l'espace »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 2 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 11 : « Vecteurs de l'espace » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 11 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $ABCDEFGH$ un prisme droit à base triangulaire $ABC$. Montrer que $\\overrightarrow{AG}$, $\\overrightarrow{BE}$ et $\\overrightarrow{CF}$ vérifient $\\overrightarrow{AG} = \\overrightarrow{AC} + \\overrightarrow{CF}$, et en déduire la coplanarité de points bien choisis.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 2 :** Soit $ABCD$ un tétraèdre, $I$ le milieu de $[AB]$, $J$ celui de $[AC]$, $K$ tel que $\\overrightarrow{CK} = \\frac{1}{4}\\overrightarrow{CD}$ et $L$ tel que $\\overrightarrow{BL} = \\frac{1}{4}\\overrightarrow{BD}$. Montrer que $(IJ) // (KL)$ et que $I, J, K, L$ sont coplanaires.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 3 :** Dans un cube $ABCDEFGH$, on place $P$ sur $[AB]$ et $Q$ sur $[CG]$ tels que $\\overrightarrow{AP} = \\frac{1}{3}\\overrightarrow{AB}$ et $\\overrightarrow{CQ} = \\frac{2}{3}\\overrightarrow{CG}$, et $R$ milieu de $[EH]$. Décomposer $\\overrightarrow{PQ}$ et $\\overrightarrow{PR}$ dans $(\\overrightarrow{AB}, \\overrightarrow{AD}, \\overrightarrow{AE})$ et étudier si $(PQ)$ et $(EFH)$ sont parallèles.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -237,7 +283,7 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Rappeler la formule des coordonnées du milieu de $[AB]$ et de $\\overrightarrow{AB}$ dans le plan",
           tissageEnseignant:
@@ -289,7 +335,7 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment éliminer $t$ et $t'$ dans un système paramétrique de plan ?",
           tissageEnseignant:
@@ -319,7 +365,21 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
           "• Prendre le même paramètre $t$ pour deux droites différentes lors de l'étude de leur intersection (utiliser $t$ et $t'$ !).",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 12 : « Géométrie analytique de l'espace »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 12 : « Géométrie analytique de l'espace » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 12 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Déterminer une équation cartésienne du plan passant par $A(2;0;1)$, $B(1;3;2)$ et $C(-1;1;0)$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -328,7 +388,9 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
             "• **Exercice 3 :** On donne $(P) : 2x - y + 3z - 5 = 0$ et $(D) : \\begin{cases} x = 1 + t \\\\ y = 2 + 2t \\\\ z = -1 + kt \\end{cases}$.\n" +
             "  1) Pour quelle valeur de $k$ la droite $(D)$ est-elle parallèle à $(P)$ ? Est-elle incluse dans $(P)$ ?\n" +
             "  2) Pour $k = 1$, déterminer le point d'intersection de $(D)$ et $(P)$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

@@ -37,9 +37,9 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Simplifier $\\frac{3}{4} + \\frac{5}{6}$ et calculer $(-3)^2$, $-3^2$, $10^{-2}$",
           tissageEnseignant:
@@ -47,22 +47,31 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
           tracesEnseignant: `- Présenter le cours :\n${red("I. Ensembles de nombres et opérations dans $\\mathbb{R}$ :")}\n${red("II. Puissances, écriture scientifique et racines carrées :")}`,
           evalEnseignant: "- Proposer les Applications 1, 2 et 3 (classement dans les ensembles, puissances, écriture scientifique et radicaux)",
         }),
-        tissageEvaluation: [
-          `${red("Activité 1 :")} Classer les nombres suivants dans les ensembles $\\mathbb{N}, \\mathbb{Z}, \\mathbb{D}, \\mathbb{Q}, \\mathbb{R}$ :\n` +
+        tissageEvaluation: [`${red("Activité 1 :")} Classer les nombres suivants dans les ensembles $\\mathbb{N}, \\mathbb{Z}, \\mathbb{D}, \\mathbb{Q}, \\mathbb{R}$ :\n` +
             "$7 \\quad;\\quad -5 \\quad;\\quad \\frac{12}{4} \\quad;\\quad \\frac{3}{8} \\quad;\\quad \\frac{2}{3} \\quad;\\quad \\sqrt{16} \\quad;\\quad \\sqrt{5} \\quad;\\quad \\pi$.",
           `${red("Application 1 :")} Compléter par $\\in$ ou $\\notin$ :\n` +
-            "$-8 \\dots \\mathbb{N} \\quad;\\quad \\frac{1}{4} \\dots \\mathbb{D} \\quad;\\quad \\frac{5}{3} \\dots \\mathbb{D} \\quad;\\quad \\sqrt{7} \\dots \\mathbb{Q} \\quad;\\quad \\frac{-18}{6} \\dots \\mathbb{Z}$.",
-          `${red("Application 2 :")} 1) Calculer et simplifier : $A = \\frac{\\frac{2}{3} - \\frac{1}{4}}{1 + \\frac{5}{6}}$ et $B = \\frac{4 \\times 10^{-3} \\times 15 \\times 10^5}{12 \\times (10^2)^3}$ (donner l'écriture scientifique de $B$).\n` +
-            "2) Simplifier $C = \\sqrt{50} - 3\\sqrt{18} + 2\\sqrt{8}$ et rendre rationnel $D = \\frac{6}{\\sqrt{5} - \\sqrt{2}}$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Les ensembles de nombres :")}`,
+            "$-8 \\dots \\mathbb{N} \\quad;\\quad \\frac{1}{4} \\dots \\mathbb{D} \\quad;\\quad \\frac{5}{3} \\dots \\mathbb{D} \\quad;\\quad \\sqrt{7} \\dots \\mathbb{Q} \\quad;\\quad \\frac{-18}{6} \\dots \\mathbb{Z}$."].join("<br><br>"),
+        cours: [`${red("I. Les ensembles de nombres :")}`,
           `${green("Définitions et chaîne d'inclusion :")}\n` +
             "• **$\\mathbb{N} = \\{0; 1; 2; \\dots\\}$** (entiers naturels) ; **$\\mathbb{Z} = \\{\\dots; -2; -1; 0; 1; 2; \\dots\\}$** (entiers relatifs).\n" +
             "• **$\\mathbb{D}$** (décimaux : nombres à partie décimale finie, ex. $0{,}375 = \\frac{3}{8}$).\n" +
             "• **$\\mathbb{Q}$** (rationnels : quotients $\\frac{a}{b}$ avec $a\\in\\mathbb{Z}, b\\in\\mathbb{Z}^*$) ; **$\\mathbb{R}$** (réels : rationnels + irrationnels comme $\\sqrt{2}, \\pi$).\n" +
-            "• **Inclusion :** $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{D} \\subset \\mathbb{Q} \\subset \\mathbb{R}$.",
-          `${red("II. Puissances, écriture scientifique et racines carrées :")}`,
+            "• **Inclusion :** $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{D} \\subset \\mathbb{Q} \\subset \\mathbb{R}$."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 2 :")} 1) Calculer et simplifier : $A = \\frac{\\frac{2}{3} - \\frac{1}{4}}{1 + \\frac{5}{6}}$ et $B = \\frac{4 \\times 10^{-3} \\times 15 \\times 10^5}{12 \\times (10^2)^3}$ (donner l'écriture scientifique de $B$).\n` +
+            "2) Simplifier $C = \\sqrt{50} - 3\\sqrt{18} + 2\\sqrt{8}$ et rendre rationnel $D = \\frac{6}{\\sqrt{5} - \\sqrt{2}}$."].join("<br><br>"),
+        cours: [`${red("II. Puissances, écriture scientifique et racines carrées :")}`,
           `${green("1) Puissances et écriture scientifique :")}\n` +
             "• $a^n \\cdot a^m = a^{n+m}$ ; $\\frac{a^n}{a^m} = a^{n-m}$ ; $(a^n)^m = a^{nm}$ ; $a^{-n} = \\frac{1}{a^n}$.\n" +
             "• **Écriture scientifique :** $\\pm a \\times 10^p$ avec $1 \\le a < 10$ et $p \\in \\mathbb{Z}$ *(ex. $0{,}0045 = 4{,}5 \\times 10^{-3}$)*.\n" +
@@ -80,15 +89,14 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
                 { value: 1.414, label: "√2 (R\\Q)", color: "#ea580c" },
                 { value: 3.142, label: "π (R\\Q)", color: "#ea580c" },
               ],
-            }),
-        ].join("<br><br>"),
+            })].join("<br><br>"),
         notes: "",
       },
       {
-        id: "session-2",
+        id: "session-3",
         kind: "seance",
-        title: "la séance 2",
-        duration: "2 h 30",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Un pull de $200\\text{ DH}$ augmente de $15\\%$. Quel est son nouveau prix ?",
           tissageEnseignant:
@@ -117,7 +125,27 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
           "Piège classique : une baisse de $10\\%$ suivie d'une hausse de $10\\%$ ne redonne pas le prix initial ($0{,}9 \\times 1{,}1 = 0{,}99$, soit $-1\\%$).",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 1 : « Calcul numérique dans R »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Calcul numérique dans R »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Calcul numérique dans R »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Simplifier $(3x - 2)^2 - (x + 4)^2$ puis factoriser $9x^2 - 16$.\n" +
             "• **Exercice 2 :** Donner l'écriture scientifique de $A = 0{,}00072 \\times 5\\times 10^7$.",
@@ -126,7 +154,9 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
             "• **Exercice 4 :** Un vélo baisse de $10\\%$ puis encore de $10\\%$. Le prix initial était $1200\\text{ DH}$. Quel est le prix final ?",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Dans un lycée de $800$ élèves, $45\\%$ sont en Lettres et parmi eux $60\\%$ sont des filles. Combien y a-t-il de filles en section Lettres ? Quel pourcentage du lycée représentent-elles ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -182,7 +212,7 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Représenter les réels compris entre $-1$ inclus et $4$ exclu sur une droite graduée",
           tissageEnseignant:
@@ -215,14 +245,36 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 2 : « L'ordre dans R »",
+        "2 h",
+        "Séances d’exercices (2 × 1 h)",
         [
+          {
+            etape: "Séance 3 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « L'ordre dans R »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « L'ordre dans R »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Comparer $4\\sqrt{3}$ et $7$, puis $2x + 1$ et $2x - 3$.\n" +
             "• **Exercice 2 :** Déterminer $I \\cap J$ et $I \\cup J$ pour $I = ]-\\infty; 3]$ et $J = [-1; +\\infty[$.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 3 :** Sachant que $3{,}14 < \\pi < 3{,}15$, encadrer $2\\pi + 1$ et $10 - 2\\pi$.\n" +
             "• **Exercice 4 :** Écrire sous forme d'intervalle l'ensemble des réels $x$ vérifiant $|x + 2| \\le 3$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -251,7 +303,7 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Résoudre $5x - 3 = 2x + 9$ et $2(x-1)(x+3) = 0$",
           tissageEnseignant:
@@ -293,7 +345,7 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment résoudre $\\begin{cases} x + y = 12 \\\\ x - y = 4 \\end{cases}$ ?",
           tissageEnseignant:
@@ -313,14 +365,42 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 6 h aux exercices de la série N° 3 : « Équations, inéquations et systèmes »",
+        "6 h",
+        "Séances d’exercices (3 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Équations, inéquations et systèmes »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 3 : « Équations, inéquations et systèmes »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Équations, inéquations et systèmes »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Résoudre $2x^2 - 7x + 3 = 0$ et $x^2 + 6x + 9 = 0$.\n" +
             "• **Exercice 2 :** Résoudre $\\begin{cases} 3x + 2y = 16 \\\\ x - 4y = -4 \\end{cases}$.",
           `${red("2. Exercices d'entraînement & Problème :")}\n` +
             "• **Exercice 3 :** Dresser le tableau de signes de $\\frac{x^2 - 9}{x + 1}$ et résoudre $\\frac{x^2 - 9}{x + 1} \\le 0$.\n" +
             "• **Exercice 4 :** Un cinéma vend $200$ billets (adulte $50\\text{ DH}$, enfant $30\\text{ DH}$) pour une recette de $8\\,400\\text{ DH}$. Trouver le nombre de billets de chaque type.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -349,7 +429,7 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle différence entre caractère qualitatif (mention au Bac) et quantitatif (âge) ?",
           tissageEnseignant:
@@ -386,7 +466,7 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment trouve-t-on la médiane d'une liste ordonnée de 7 notes ?",
           tissageEnseignant:
@@ -407,13 +487,35 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 4 : « Statistiques »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 4 : « Statistiques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 4 : « Statistiques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Compléter un tableau de $40$ notes $(8, 10, 12, 14, 17)$ avec effectifs $(4, 9, 13, 10, 4)$ et calculer $\\bar{x}$, mode et $Me$.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 2 :** La moyenne de $20$ notes de français est $11{,}5$. On ajoute deux copies notées $14$ et $16$ : quelle devient la nouvelle moyenne ?\n" +
             "• **Exercice 3 :** Représenter en histogramme la répartition de $100$ familles selon la consommation d'eau et calculer la consommation moyenne.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -442,7 +544,7 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Pour quelle valeur de $x$ l'expression $\\frac{3}{x - 2}$ n'est-elle pas calculable ?",
           tissageEnseignant:
@@ -469,7 +571,7 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Compléter un tableau de valeurs de $f(x) = x^2 - 2x$ pour $x \\in \\{-1, 0, 1, 2, 3\\}$",
           tissageEnseignant:
@@ -503,13 +605,41 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 6 h aux exercices de la série N° 5 : « Généralités sur les fonctions numériques »",
+        "6 h",
+        "Séances d’exercices (3 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Généralités sur les fonctions numériques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 5 : « Généralités sur les fonctions numériques »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Généralités sur les fonctions numériques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Donner le domaine et la parité de $f(x) = \\frac{x}{x^2 + 4}$ et $g(x) = -2x^2 + 5$.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 2 :** Étudier les variations et tracer $f(x) = -x^2 + 2x + 3$ sur $[-2; 4]$.\n" +
             "• **Exercice 3 :** Compléter un tableau de valeurs et tracer l'hyperbole $h(x) = \\frac{2x + 1}{x - 1}$ sur $\\mathbb{R}\\setminus\\{1\\}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -563,7 +693,7 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quand deux droites $y = mx + p$ et $y = m'x + p'$ sont-elles parallèles ?",
           tissageEnseignant:
@@ -599,13 +729,35 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
           "Vérifier systématiquement si les droites sont strictement parallèles ($m = m'$ et $p \\neq p'$) ou confondues ($m = m'$ et $p = p'$).",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 6 : « La droite dans le plan »",
+        "2 h",
+        "Séances d’exercices (2 × 1 h)",
         [
+          {
+            etape: "Séance 3 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 6 : « La droite dans le plan »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 6 : « La droite dans le plan »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Tracer dans un même repère $(D_1): y = -2x + 4$, $(D_2): y = 3$ et $(D_3): x + y - 2 = 0$.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 2 :** Trouver l'équation de la droite passant par $A(-2; 5)$ et parallèle à $y = 3x - 7$.\n" +
             "• **Exercice 3 :** Trouver les coordonnées d'intersection de $2x - y = 1$ et $x + 2y = 8$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

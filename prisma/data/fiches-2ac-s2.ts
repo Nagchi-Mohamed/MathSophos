@@ -41,7 +41,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Réduire : $5x - 3x^2 + 7 - 2x + 4x^2 - 1$",
           tissageEnseignant:
@@ -93,7 +93,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Développer $(a + b)(a + b)$, $(a - b)(a - b)$ et $(a + b)(a - b)$",
           tissageEnseignant:
@@ -126,7 +126,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Compléter : $9x^2 - 16 = (\\dots)^2 - (\\dots)^2$",
           tissageEnseignant:
@@ -156,7 +156,45 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 5 h aux exercices de la série N° 7 : « Calcul littéral »",
+        "5 h",
+        "Séances d’exercices (5 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 7 : « Calcul littéral »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 7 : « Calcul littéral »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Chercher les exercices de raisonnement et de démonstration\n- Rédiger des solutions structurées et rigoureuses",
+            methodologie: "Groupe / Collectif",
+            enseignant: "- Travailler les exercices d'approfondissement de la série N° 7 : « Calcul littéral »\n- Insister sur la rigueur de rédaction et la justification des hypothèses",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 7 : « Calcul littéral »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 7 : « Calcul littéral »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 7 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer sans calculatrice : $102^2$ ; $99^2$ ; $1004 \\times 996$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -165,7 +203,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** Soit $F = (3x - 2)^2 - (2x + 1)(3x - 2)$.\n" +
             "  $1)$ Développer et réduire $F$. $2)$ Factoriser $F$. $3)$ Calculer $F$ pour $x = \\frac{2}{3}$ puis pour $x = 0$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -181,7 +221,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Comparer deux nombres rationnels en étudiant le signe de leur différence $a - b$.\n- Utiliser les propriétés reliant l'ordre à l'addition et à la soustraction ($a \\le b \\implies a+c \\le b+c$ et addition membre à membre).\n- Utiliser les propriétés reliant l'ordre à la multiplication par un nombre positif (conservation) ou strictement négatif (changement de sens).\n- Encadrer une somme, une différence ou un multiple d'expressions littérales simples.",
+      "- Comparer deux nombres rationnels en étudiant le signe de leur différence $a - b$.\n- Utiliser les propriétés reliant l'ordre à l'addition et à la soustraction ($a \\le b \\text{ donc } a+c \\le b+c$ et addition membre à membre).\n- Utiliser les propriétés reliant l'ordre à la multiplication par un nombre positif (conservation) ou strictement négatif (changement de sens).\n- Encadrer une somme, une différence ou un multiple d'expressions littérales simples.",
     programContents:
       "- Comparaison de deux rationnels et étude du signe de $a - b$.\n- Ordre et addition / soustraction (et addition membre à membre).\n- Ordre et multiplication (signe du facteur $k$).\n- Encadrement d'un nombre rationnel et opérations sur les encadrements.",
     pedagogicalGuidelines:
@@ -196,7 +236,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Comparer $\\frac{5}{6}$ et $\\frac{7}{8}$ puis calculer $\\frac{5}{6} - \\frac{7}{8}$",
           tissageEnseignant:
@@ -214,8 +254,8 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         cours: [
           `${red("I. Comparaison par le signe de la différence :")}`,
           `${green("Propriété :")} Soient $a$ et $b$ deux nombres rationnels :\n` +
-            "• $a - b \\ge 0 \\iff a \\ge b$ (et $a - b > 0 \\iff a > b$).\n" +
-            "• $a - b \\le 0 \\iff a \\le b$ (et $a - b < 0 \\iff a < b$).\n" +
+            "• $a - b \\ge 0 \\text{ équivaut à } a \\ge b$ (et $a - b > 0 \\text{ équivaut à } a > b$).\n" +
+            "• $a - b \\le 0 \\text{ équivaut à } a \\le b$ (et $a - b < 0 \\text{ équivaut à } a < b$).\n" +
             `${green("Exemple :")} $(x^2 + 9) - 6x = (x - 3)^2 \\ge 0$, donc pour tout $x$, $x^2 + 9 \\ge 6x$.`,
           `${red("II. Ordre et addition / soustraction :")}`,
           `${green("Propriétés :")} • Si $a \\le b$, alors pour tout rationnel $c$ : **$a + c \\le b + c$** et **$a - c \\le b - c$**.\n` +
@@ -227,7 +267,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Compléter par $<$ ou $>$ : $-3 < 4$, donc $(-2)\\times(-3) \\dots (-2)\\times 4$",
           tissageEnseignant:
@@ -258,9 +298,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
       },
       {
         id: "session-3",
-        kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Si $1 < y < 4$, encadrer $-y$",
           tissageEnseignant:
@@ -295,23 +335,64 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             }),
         ].join("<br><br>"),
         notes:
-          "Piège absolu : ne jamais soustraire deux encadrements terme à terme ; toujours encadrer $-y$ d'abord puis additionner.",
-        continuation: {
-          tissageEvaluation: [
+          "Piège absolu : ne jamais soustraire deux encadrements terme à terme ; toujours encadrer $-y$ d'abord puis additionner."
+      },
+      {
+        id: "session-4",
+        kind: "seance",
+        title: "la séance 4",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 3)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 3 — suite)",
+        }),
+        tissageEvaluation: [
             `${red("Application 2 :")} Encadrer $3x - 2y$ sachant que $-2 \\le x \\le 4$ et $-5 \\le y \\le -1$.`,
             `${red("Application 3 :")} Donner les valeurs approchées par défaut et par excès à $0{,}1$ près de $\\frac{22}{7}$, puis un encadrement d'amplitude $0{,}01$.`,
           ].join("<br><br>"),
-          cours: [
+        cours: [
             `${green("Propriété (Addition d'encadrements et encadrement d'un opposé) :")}\n` +
               "• Si $a \\le x \\le b$ et $c \\le y \\le d$, alors **$a + c \\le x + y \\le b + d$**.\n" +
               "• Si $c \\le y \\le d$, alors **$-d \\le -y \\le -c$**, puis **$a - d \\le x - y \\le b - c$**.",
             `${green("Remarque :")} Lorsque l'une des inégalités est stricte ($<$) et l'autre large ($\\le$), la somme donne une inégalité **stricte** ($<$).`,
           ].join("<br><br>"),
-          notes: "",
-        },
+        notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 8 : « Ordre et opérations »",
+        "4 h",
+        "Séances d’exercices (4 × 1 h)",
         [
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 8 : « Ordre et opérations »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 8 : « Ordre et opérations »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 8 : « Ordre et opérations »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 8 : « Ordre et opérations »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 8 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Comparer $a = \\frac{3n + 1}{3}$ et $b = \\frac{3n + 2}{3}$, puis $x^2 + 1$ et $2x$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -319,7 +400,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "• **Exercice 3 :** Sachant que $\\frac{2x - 3}{5} \\le 1$, en déduire un majorant de $x$, puis de $-3x + 4$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** La longueur $L$ et la largeur $\\ell$ d'un jardin rectangulaire vérifient $12{,}4 \\le L \\le 12{,}6$ et $8{,}2 \\le \\ell \\le 8{,}4$ (en mètres). Encadrer son demi-périmètre $L + \\ell$, son périmètre $2(L+\\ell)$ et la différence $L - \\ell$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -335,7 +418,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Résoudre une équation du 1er degré à une inconnue à coefficients rationnels (y compris avec parenthèses et dénominateurs).\n- Reconnaître les cas particuliers ($0\\cdot x = b$ impossible et $0\\cdot x = 0$ tout rationnel solution).\n- Factoriser puis résoudre une équation se ramenant au produit nul : $A \\times B = 0 \\iff A = 0 \\text{ ou } B = 0$.\n- Modéliser et résoudre un problème par mise en équation en 4 étapes rigoureuses.",
+      "- Résoudre une équation du 1er degré à une inconnue à coefficients rationnels (y compris avec parenthèses et dénominateurs).\n- Reconnaître les cas particuliers ($0\\cdot x = b$ impossible et $0\\cdot x = 0$ tout rationnel solution).\n- Factoriser puis résoudre une équation se ramenant au produit nul : $A \\times B = 0 \\text{ équivaut à } A = 0 \\text{ ou } B = 0$.\n- Modéliser et résoudre un problème par mise en équation en 4 étapes rigoureuses.",
     programContents:
       "- Équations du 1er degré à une inconnue dans $\\mathbb{Q}$ ($ax+b=cx+d$).\n- Équations à coefficients fractionnaires et cas particuliers.\n- Équations produit nul $(ax+b)(cx+d)=0$ après factorisation.\n- Mise en équation de problèmes.",
     pedagogicalGuidelines:
@@ -350,7 +433,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Résoudre : $3x - 5 = 10$ et $-4x = 12$",
           tissageEnseignant:
@@ -372,7 +455,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "• Si $a = 0$ et $b \\neq 0$ : **aucune solution** ($S = \\emptyset$).\n" +
             "• Si $a = 0$ et $b = 0$ : **tout nombre rationnel est solution**.",
           `${green("Méthode avec fractions :")} On réduit tous les termes au **même dénominateur commun**, puis on multiplie les deux membres par ce dénominateur pour obtenir des coefficients entiers.`,
-          `${green("Exemple résolu ($c$) :")} Dénominateur commun $6$ : $\\frac{2(2x - 1) - 3(x + 4)}{6} = \\frac{1}{6} \\iff 4x - 2 - 3x - 12 = 1 \\iff x - 14 = 1 \\iff x = 15$.`,
+          `${green("Exemple résolu ($c$) :")} Dénominateur commun $6$ : $\\frac{2(2x - 1) - 3(x + 4)}{6} = \\frac{1}{6} \\text{ équivaut à } 4x - 2 - 3x - 12 = 1 \\text{ équivaut à } x - 14 = 1 \\text{ équivaut à } x = 15$.`,
         ].join("<br><br>"),
         notes: "",
       },
@@ -380,11 +463,11 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Factoriser $4x^2 - 25$ et $(2x - 1)(x + 3) - 4(2x - 1)$",
           tissageEnseignant:
-            "- Énoncer la propriété du produit nul $A \\times B = 0 \\iff A = 0 \\text{ ou } B = 0$\n- Montrer comment factoriser d'abord une équation de degré 2 pour la résoudre",
+            "- Énoncer la propriété du produit nul $A \\times B = 0 \\text{ équivaut à } A = 0 \\text{ ou } B = 0$\n- Montrer comment factoriser d'abord une équation de degré 2 pour la résoudre",
           tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Équations se ramenant au produit nul :")}\n${green("- Propriété du produit nul :")}\n${green("- Méthode après factorisation et exemples :")}`,
           evalEnseignant:
             "- Proposer des équations produit nul directes puis nécessitant une factorisation préalable",
@@ -398,11 +481,11 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         cours: [
           `${red("II. Équation produit nul :")}`,
           `${green("Propriété fondamentale :")} Un produit de facteurs est nul **si et seulement si** au moins l'un de ses facteurs est nul :\n` +
-            "$$A \\times B = 0 \\iff A = 0 \\text{ ou } B = 0$$",
+            "$$A \\times B = 0 \\text{ équivaut à } A = 0 \\text{ ou } B = 0$$",
           `${green("Exemples résolus :")}\n` +
-            "• $(3x + 2)(5x - 10) = 0 \\iff 3x + 2 = 0 \\text{ ou } 5x - 10 = 0 \\iff x = -\\frac{2}{3} \\text{ ou } x = 2$.\n" +
-            "• $4x^2 - 25 = 0 \\iff (2x - 5)(2x + 5) = 0 \\iff x = \\frac{5}{2} \\text{ ou } x = -\\frac{5}{2}$.\n" +
-            "• $5x^2 + 3x = 0 \\iff x(5x + 3) = 0 \\iff x = 0 \\text{ ou } x = -\\frac{3}{5}$." +
+            "• $(3x + 2)(5x - 10) = 0 \\text{ équivaut à } 3x + 2 = 0 \\text{ ou } 5x - 10 = 0 \\text{ équivaut à } x = -\\frac{2}{3} \\text{ ou } x = 2$.\n" +
+            "• $4x^2 - 25 = 0 \\text{ équivaut à } (2x - 5)(2x + 5) = 0 \\text{ équivaut à } x = \\frac{5}{2} \\text{ ou } x = -\\frac{5}{2}$.\n" +
+            "• $5x^2 + 3x = 0 \\text{ équivaut à } x(5x + 3) = 0 \\text{ équivaut à } x = 0 \\text{ ou } x = -\\frac{3}{5}$." +
             ggbBlock({
               type: "numberline",
               title: "Solutions de 4x² - 25 = 0 sur la droite graduée",
@@ -421,9 +504,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
       },
       {
         id: "session-3",
-        kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Exprimer $\\frac{2}{5}$ d'un budget $x$ augmenté de $150\\text{ DH}$",
           tissageEnseignant:
@@ -444,28 +527,69 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "3) **Résolution** de l'équation.\n" +
             "4) **Vérification** et **réponse rédigée** dans le contexte du problème.",
           `${green("Exemple résolu (sur l'activité) :")} Soit $x$ la part du premier. Le deuxième a $2x$ et le troisième $x + 60$.\n` +
-            "On obtient $x + 2x + (x + 60) = 540 \\iff 4x + 60 = 540 \\iff 4x = 480 \\iff x = 120$.\n" +
+            "On obtient $x + 2x + (x + 60) = 540 \\text{ équivaut à } 4x + 60 = 540 \\text{ équivaut à } 4x = 480 \\text{ équivaut à } x = 120$.\n" +
             "Les parts sont donc **$120\\text{ DH}$**, **$240\\text{ DH}$** et **$180\\text{ DH}$** ($120 + 240 + 180 = 540$).",
         ].join("<br><br>"),
-        notes: "",
-        continuation: {
-          tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-4",
+        kind: "seance",
+        title: "la séance 4",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 3)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 3 — suite)",
+        }),
+        tissageEvaluation: [
             `${red("Application 2 :")} Résoudre dans $\\mathbb{Q}$ : $(3x - 1)^2 - (x + 2)^2 = 0$ et $\\frac{x - 1}{2} + \\frac{2x + 3}{5} = \\frac{x}{10}$.`,
           ].join("<br><br>"),
-          cours: [
+        cours: [
             `${green("Remarque (Équations et géométrie) :")} En géométrie, après avoir résolu l'équation donnant $x$, on vérifie toujours que chaque longueur est **strictement positive** et respecte l'inégalité triangulaire.`,
             '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10.5px;text-align:center;">' +
               '<tr style="background:#dbeafe;"><th>Type d\'équation</th><th>Méthode clé</th><th>Exemple</th></tr>' +
-              "<tr><td>$ax + b = cx + d$</td><td>Regrouper $x$ et constantes</td><td>$5x - 2 = 3x + 8 \\implies x = 5$</td></tr>" +
-              "<tr><td>Fractions</td><td>Dénominateur commun</td><td>$\\frac{x}{2} + \\frac{x}{3} = 5 \\implies 3x + 2x = 30 \\implies x = 6$</td></tr>" +
-              "<tr><td>Degré 2 factorisable</td><td>Factoriser puis produit nul</td><td>$x^2 - 9 = 0 \\implies (x-3)(x+3) = 0$</td></tr>" +
+              "<tr><td>$ax + b = cx + d$</td><td>Regrouper $x$ et constantes</td><td>$5x - 2 = 3x + 8 \\text{ donc } x = 5$</td></tr>" +
+              "<tr><td>Fractions</td><td>Dénominateur commun</td><td>$\\frac{x}{2} + \\frac{x}{3} = 5 \\text{ donc } 3x + 2x = 30 \\text{ donc } x = 6$</td></tr>" +
+              "<tr><td>Degré 2 factorisable</td><td>Factoriser puis produit nul</td><td>$x^2 - 9 = 0 \\text{ donc } (x-3)(x+3) = 0$</td></tr>" +
               "</table>",
           ].join("<br><br>"),
-          notes: "",
-        },
+        notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 9 : « Les équations »",
+        "4 h",
+        "Séances d’exercices (4 × 1 h)",
         [
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 9 : « Les équations »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 9 : « Les équations »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 9 : « Les équations »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 9 : « Les équations »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 9 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Résoudre : $7x - 3 = 4x + 12$ ; $\\frac{3x - 2}{4} = \\frac{x + 5}{2}$ ; $(4x - 8)(3x + 9) = 0$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -474,7 +598,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "• **Exercice 3 :** Un rectangle a pour longueur $x + 5$ et pour largeur $x - 2$ (avec $x > 2$).\n" +
             "  $1)$ Pour quelle valeur de $x$ ce rectangle a-t-il le même périmètre qu'un carré de côté $x + 1$ ?\n" +
             "  $2)$ Pour quelle valeur de $x$ son aire est-elle égale à $30$ (on vérifie $(x+8)(x-5) = x^2+3x-40$) ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -505,7 +631,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Construire le symétrique $D$ de $A$ par rapport au milieu $O$ de $[BC]$ dans un triangle rectangle en $A$",
           tissageEnseignant:
@@ -563,7 +689,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer $3^2 + 4^2$, $6^2 + 8^2$ et $13^2 - 5^2$",
           tissageEnseignant:
@@ -585,8 +711,8 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
           `${green("Théorème :")} Si un triangle $ABC$ est **rectangle en $A$**, alors le carré de la longueur de l'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés :\n` +
             "$$BC^2 = AB^2 + AC^2$$",
           `${green("Exemples résolus :")}\n` +
-            "• **Calculer l'hypoténuse ($FG$) :** $EFG$ rectangle en $E \\implies FG^2 = EF^2 + EG^2 = 36 + 64 = 100$, d'où $FG = 10\\text{ cm}$.\n" +
-            "• **Calculer un côté de l'angle droit ($MP$) :** $MNP$ rectangle en $M \\implies NP^2 = MN^2 + MP^2 \\implies MP^2 = 13^2 - 5^2 = 169 - 25 = 144$, d'où $MP = 12\\text{ cm}$.",
+            "• **Calculer l'hypoténuse ($FG$) :** $EFG$ rectangle en $E \\text{ donc } FG^2 = EF^2 + EG^2 = 36 + 64 = 100$, d'où $FG = 10\\text{ cm}$.\n" +
+            "• **Calculer un côté de l'angle droit ($MP$) :** $MNP$ rectangle en $M \\text{ donc } NP^2 = MN^2 + MP^2 \\text{ donc } MP^2 = 13^2 - 5^2 = 169 - 25 = 144$, d'où $MP = 12\\text{ cm}$.",
         ].join("<br><br>"),
         notes: "",
       },
@@ -594,7 +720,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "3 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Dans deux triangles emboîtés $(MB)//(NC)$ avec $A,M,N$ et $A,B,C$ alignés, écrire l'égalité de proportionnalité",
           tissageEnseignant:
@@ -620,7 +746,57 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 7 h aux exercices de la série N° 10 : « Triangle rectangle et cercle circonscrit »",
+        "7 h",
+        "Séances d’exercices (7 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 10 : « Triangle rectangle et cercle circonscrit »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 10 : « Triangle rectangle et cercle circonscrit »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Chercher les exercices de raisonnement et de démonstration\n- Rédiger des solutions structurées et rigoureuses",
+            methodologie: "Groupe / Collectif",
+            enseignant: "- Travailler les exercices d'approfondissement de la série N° 10 : « Triangle rectangle et cercle circonscrit »\n- Insister sur la rigueur de rédaction et la justification des hypothèses",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 10 : « Triangle rectangle et cercle circonscrit »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Chercher les exercices de raisonnement et de démonstration\n- Rédiger des solutions structurées et rigoureuses",
+            methodologie: "Groupe / Collectif",
+            enseignant: "- Travailler les exercices d'approfondissement de la série N° 10 : « Triangle rectangle et cercle circonscrit »\n- Insister sur la rigueur de rédaction et la justification des hypothèses",
+          },
+          {
+            etape: "Séance 9 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 10 : « Triangle rectangle et cercle circonscrit »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 10 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 10 : « Triangle rectangle et cercle circonscrit »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 10 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** $IJK$ est rectangle en $I$ tel que $IJ = 9\\text{ cm}$ et $JK = 15\\text{ cm}$. Calculer $IK$, le rayon du cercle circonscrit à $IJK$ et $\\cos(\\widehat{IJK})$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -629,7 +805,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 3 :** Une échelle de longueur $5\\text{ m}$ est appuyée contre un mur vertical ; son pied est situé à $3\\text{ m}$ du mur.\n" +
             "  $1)$ À quelle hauteur du mur s'appuie-t-elle ? $2)$ Quel angle (à $1^\\circ$ près) fait-elle avec le sol horizontal ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -645,7 +823,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Déterminer les trois éléments caractéristiques d'un vecteur (direction, sens, norme/longueur).\n- Utiliser l'égalité vectorielle $\\overrightarrow{AB} = \\overrightarrow{DC} \\iff ABCD$ parallélogramme, et la caractérisation du milieu ($\\overrightarrow{AI} = \\overrightarrow{IB}$).\n- Construire et calculer la somme de deux vecteurs via la règle du parallélogramme et la relation de Chasles ($\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$).\n- Construire l'image d'un point, d'un segment, d'une droite ou d'un cercle par une translation et utiliser ses propriétés de conservation.",
+      "- Déterminer les trois éléments caractéristiques d'un vecteur (direction, sens, norme/longueur).\n- Utiliser l'égalité vectorielle $\\overrightarrow{AB} = \\overrightarrow{DC} \\text{ équivaut à } ABCD$ parallélogramme, et la caractérisation du milieu ($\\overrightarrow{AI} = \\overrightarrow{IB}$).\n- Construire et calculer la somme de deux vecteurs via la règle du parallélogramme et la relation de Chasles ($\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$).\n- Construire l'image d'un point, d'un segment, d'une droite ou d'un cercle par une translation et utiliser ses propriétés de conservation.",
     programContents:
       "- Éléments caractéristiques d'un vecteur ; vecteur nul et vecteur opposé.\n- Égalité de deux vecteurs et caractérisation du parallélogramme et du milieu.\n- Somme de deux vecteurs : relation de Chasles et règle du parallélogramme.\n- Translation et propriétés de conservation (longueurs, alignement, parallélisme, angles, aires).",
     pedagogicalGuidelines:
@@ -660,11 +838,11 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Construire le 4e sommet $D$ d'un parallélogramme $ABCD$ connaissant $A, B, C$",
           tissageEnseignant:
-            "- Introduire le glissement rectiligne (translation) et dégager les 3 caractéristiques d'un vecteur\n- Établir l'équivalence fondamentale $\\overrightarrow{AB} = \\overrightarrow{DC} \\iff ABCD$ parallélogramme",
+            "- Introduire le glissement rectiligne (translation) et dégager les 3 caractéristiques d'un vecteur\n- Établir l'équivalence fondamentale $\\overrightarrow{AB} = \\overrightarrow{DC} \\text{ équivaut à } ABCD$ parallélogramme",
           tracesEnseignant: `- Présenter le cours :\n${red("I. Notion de vecteur et égalité vectorielle :")}\n${green("- Éléments caractéristiques, vecteur nul et opposé :")}\n${green("- Égalité et parallélogramme ; milieu d'un segment :")}`,
           evalEnseignant:
             "- Proposer des reconnaissances de vecteurs égaux et constructions de points",
@@ -702,8 +880,8 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "• sa **norme** (longueur) : la distance $AB$.\n" +
             "*(Vecteur nul : $\\overrightarrow{AA} = \\vec{0}$ ; vecteur opposé : $\\overrightarrow{BA} = -\\overrightarrow{AB}$.)*",
           `${green("Propriétés fondamentales :")}\n` +
-            "• **Parallélogramme :** $\\overrightarrow{AB} = \\overrightarrow{DC} \\iff ABCD$ est un parallélogramme (éventuellement aplati).\n" +
-            "• **Milieu d'un segment :** $I$ est le milieu de $[AB] \\iff \\overrightarrow{AI} = \\overrightarrow{IB} \\iff \\overrightarrow{IA} + \\overrightarrow{IB} = \\vec{0}$.",
+            "• **Parallélogramme :** $\\overrightarrow{AB} = \\overrightarrow{DC} \\text{ équivaut à } ABCD$ est un parallélogramme (éventuellement aplati).\n" +
+            "• **Milieu d'un segment :** $I$ est le milieu de $[AB] \\text{ équivaut à } \\overrightarrow{AI} = \\overrightarrow{IB} \\text{ équivaut à } \\overrightarrow{IA} + \\overrightarrow{IB} = \\vec{0}$.",
         ].join("<br><br>"),
         notes: "",
       },
@@ -711,7 +889,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Tracer un parallélogramme $ABCD$ et comparer $\\overrightarrow{AB} + \\overrightarrow{BC}$ avec $\\overrightarrow{AC}$",
           tissageEnseignant:
@@ -742,7 +920,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Construire $M'$ tel que $\\overrightarrow{MM'} = \\overrightarrow{AB}$",
           tissageEnseignant:
@@ -764,7 +942,45 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 5 h aux exercices de la série N° 11 : « Vecteurs et translation »",
+        "5 h",
+        "Séances d’exercices (5 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 11 : « Vecteurs et translation »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre les exercices d'entraînement en autonomie ou en binôme\n- Comparer les démarches et justifier chaque étape de calcul ou de démonstration",
+            methodologie: "Binôme / Collectif",
+            enseignant: "- Exploiter les exercices d'entraînement et de consolidation de la série N° 11 : « Vecteurs et translation »\n- Repérer les blocages fréquents et guider les élèves",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Chercher les exercices de raisonnement et de démonstration\n- Rédiger des solutions structurées et rigoureuses",
+            methodologie: "Groupe / Collectif",
+            enseignant: "- Travailler les exercices d'approfondissement de la série N° 11 : « Vecteurs et translation »\n- Insister sur la rigueur de rédaction et la justification des hypothèses",
+          },
+          {
+            etape: "Séance 7 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 11 : « Vecteurs et translation »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 8 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 11 : « Vecteurs et translation »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 11 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Placer trois points non alignés $A, B, C$, puis construire $D$ tel que $\\overrightarrow{AD} = \\overrightarrow{AB} + \\overrightarrow{AC}$ et $E$ tel que $\\overrightarrow{AE} = \\overrightarrow{BC}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -772,7 +988,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "• **Exercice 3 :** Soit $ABCD$ un parallélogramme. Construire $E$ l'image de $C$ par la translation de vecteur $\\overrightarrow{AB}$, puis montrer que $C$ est le milieu du segment $[DE]$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** Soit $ABC$ un triangle, $I$ le milieu de $[BC]$. On construit $D$ tel que $\\overrightarrow{AD} = \\overrightarrow{AB} + \\overrightarrow{AC}$. Montrer que $I$ est le milieu de $[AD]$ et que $\\overrightarrow{BD} = \\overrightarrow{AC}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -803,7 +1021,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Dans un triangle $SOA$ rectangle en $O$ ($OA=3$, $SO=4$), calculer $SA$",
           tissageEnseignant:
@@ -853,9 +1071,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Calculer l'aire et le périmètre d'un disque de rayon $R = 3\\text{ cm}$",
           tissageEnseignant:
@@ -882,30 +1100,67 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
           `${green("Exemple résolu (Pyramide) :")} Base carrée $\\mathcal{B} = 6^2 = 36\\text{ cm}^2$, $h = 4\\text{ cm}$, apothème $a = 5\\text{ cm}$ :\n` +
             "$V = \\frac{1}{3} \\times 36 \\times 4 = 48\\text{ cm}^3$ et $\\mathcal{A}_L = 4 \\times \\frac{6 \\times 5}{2} = 60\\text{ cm}^2$.",
         ].join("<br><br>"),
-        notes: "",
-        continuation: {
-          tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 2)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 2 — suite)",
+        }),
+        tissageEvaluation: [
             `${red("Application 2 :")} Un patron de cône de révolution est un secteur circulaire de rayon $g = 12\\text{ cm}$ et d'angle $\\alpha = 90^\\circ$.\n` +
               "1) Calculer le rayon $R$ de la base de ce cône.\n" +
               "2) En déduire sa hauteur $h$ (arrondie au mm) puis son aire latérale.",
           ].join("<br><br>"),
-          cours: [
+        cours: [
             `${green("Démonstration (Angle $\\alpha$ du patron du cône) :")} Le secteur circulaire fait partie d'un disque complet de rayon $g$ dont le périmètre est $2\\pi g$ (pour $360^\\circ$). L'arc du secteur doit épouser le disque de base de périmètre $2\\pi R$. Par proportionnalité :\n` +
-              "$$\\frac{\\alpha}{360^\\circ} = \\frac{2\\pi R}{2\\pi g} = \\frac{R}{g} \\implies \\alpha = \\frac{360 \\times R}{g}$$",
+              "$$\\frac{\\alpha}{360^\\circ} = \\frac{2\\pi R}{2\\pi g} = \\frac{R}{g} \\text{ donc } \\alpha = \\frac{360 \\times R}{g}$$",
             `${green("Remarque :")} La hauteur d'une pyramide régulière à base carrée de côté $c$ et d'arête latérale $a$ vérifie deux triangles rectangles utiles en 2AC : $SO^2 + OM^2 = SM^2$ ($OM = \\frac{c}{2}$) et $SO^2 + OA^2 = SA^2$ ($OA = \\frac{c\\sqrt{2}}{2}$).`,
           ].join("<br><br>"),
-          notes: "",
-        },
+        notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 12 : « Pyramide et cône de révolution »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 12 : « Pyramide et cône de révolution »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 12 : « Pyramide et cône de révolution »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 12 : « Pyramide et cône de révolution »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 12 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Un cône a un rayon $R = 4\\text{ cm}$ et une génératrice $g = 12\\text{ cm}$. Calculer l'angle $\\alpha$ de son patron et son aire latérale exacte.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 2 :** Une pyramide régulière a pour base un carré $ABCD$ de côté $8\\text{ cm}$ et une hauteur $SO = 6\\text{ cm}$. Calculer son volume, son apothème $SM$ et son aire totale.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 3 :** Un silo agricole est formé d'un cylindre de rayon $3\\text{ m}$ et de hauteur $7\\text{ m}$, surmonté d'un cône de même rayon et de hauteur $4\\text{ m}$. Calculer le volume total du silo (arrondi au $\\text{m}^3$) et l'aire latérale extérieure.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -936,7 +1191,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Exprimer $\\frac{8}{40}$ sous forme décimale puis en pourcentage",
           tissageEnseignant:
@@ -974,9 +1229,9 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "1 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Calculer la moyenne de $10, 12, 12, 16$",
           tissageEnseignant:
@@ -1010,14 +1265,24 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "• **Diagramme circulaire :** l'angle au centre du secteur est proportionnel à l'effectif :\n" +
             "$$\\alpha_i = \\frac{n_i}{N} \\times 360^\\circ = f_i \\times 360^\\circ$$",
         ].join("<br><br>"),
-        notes: "",
-        continuation: {
-          tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 2)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 2 — suite)",
+        }),
+        tissageEvaluation: [
             `${red("Application 2 (Regroupement en classes) :")} Dans un contrôle, les $40$ notes sont réparties ainsi : $[0;5[$ ($4$), $[5;10[$ ($10$), $[10;15[$ ($18$), $[15;20]$ ($8$).\n` +
               "1) Calculer les centres de classes et estimer la moyenne de la classe.\n" +
               "2) Calculer l'effectif cumulé des élèves ayant moins de $10$, puis le pourcentage de ceux ayant au moins $10$.",
           ].join("<br><br>"),
-          cours: [
+        cours: [
             `${green("Exemple résolu (Diagramme circulaire et classes) :")} Pour le club de $40$ élèves :\n` +
               "• $12$ ans ($10$) : $\\alpha_1 = \\frac{10}{40}\\times 360^\\circ = 90^\\circ$ ; $13$ ans ($16$) : $\\alpha_2 = 144^\\circ$ ;\n" +
               "• $14$ ans ($8$) : $\\alpha_3 = 72^\\circ$ ; $15$ ans ($6$) : $\\alpha_4 = 54^\\circ$ (Total : $90+144+72+54 = 360^\\circ$).",
@@ -1025,18 +1290,45 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
               "• La somme de toutes les fréquences vaut toujours **$1$** (ou **$100\\%$**) et la somme des angles d'un diagramme circulaire vaut **$360^\\circ$** (ou $180^\\circ$ pour un semi-circulaire).\n" +
               "• Pour une série continue en classes de même amplitude, la hauteur des rectangles de l'histogramme est proportionnelle à l'effectif.",
           ].join("<br><br>"),
-          notes: "",
-        },
+        notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 13 : « Statistique »",
+        "3 h",
+        "Séances d’exercices (3 × 1 h)",
         [
+          {
+            etape: "Séance 4 (1 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 13 : « Statistique »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 13 : « Statistique »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 6 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 13 : « Statistique »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 13 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Compléter un tableau de $25$ notes ($8$: $3$, $10$: $7$, $12$: $8$, $15$: $5$, $18$: $2$) avec ECC, fréquences en $\\%$ et calculer la moyenne.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 2 :** Un sondage sur le moyen de transport de $120$ élèves donne : à pied ($45$), bus ($30$), vélo ($15$), voiture ($30$). Calculer les fréquences en $\\%$ et les angles pour tracer le diagramme circulaire.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 3 :** Une classe de $20$ élèves a obtenu une moyenne de $11{,}5$ en mathématiques. Un élève a été oublié, et avec sa note la nouvelle moyenne devient $12$. Quelle note a obtenue ce $21^{\\text{e}}$ élève ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

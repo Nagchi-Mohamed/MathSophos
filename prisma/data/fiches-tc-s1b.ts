@@ -39,7 +39,7 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comparer $\\frac{4}{7}$ et $\\frac{5}{9}$, puis $2\\sqrt{5}$ et $3\\sqrt{2}$",
           tissageEnseignant:
@@ -88,7 +88,7 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Représenter sur la droite graduée les réels $x$ tels que $-2 < x \\le 3$",
           tissageEnseignant:
@@ -133,7 +133,7 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Calculer $|5|$, $|-7|$ et $|1 - \\sqrt{2}|$",
           tissageEnseignant:
@@ -164,7 +164,27 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
           "Piège : $|x - a| = r$ donne deux solutions ($a-r$ et $a+r$) si $r > 0$, une seule ($a$) si $r = 0$, et aucune si $r < 0$.",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 5 : « L'ordre dans R »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « L'ordre dans R »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « L'ordre dans R »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Comparer $5\\sqrt{2}$ et $3\\sqrt{5}$, puis $\\sqrt{6} + \\sqrt{2}$ et $\\sqrt{5} + \\sqrt{3}$.\n" +
             "• **Exercice 2 :** Calculer $I \\cap J$ et $I \\cup J$ pour $I = ]-4; 3]$ et $J = [0; +\\infty[$ ; puis $I = ]-\\infty; -1[$ et $J = [2; 5]$.",
@@ -173,7 +193,9 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             "• **Exercice 4 :** Résoudre dans $\\mathbb{R}$ : $|3x - 6| \\le 9$ et $|x - 1| + |x + 2| = 5$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Soient $x, y \\in \\mathbb{R}$ tels que $|x - 2| < \\frac{1}{2}$ et $|y + 1| < \\frac{1}{3}$. Montrer que $|2x + 3y - 1| < 2$ et en déduire un encadrement de $2x + 3y$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -233,7 +255,7 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Calculer $P(2)$ pour $P(x) = x^3 - 4x^2 + x + 6$",
           tissageEnseignant:
@@ -277,7 +299,21 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
           "Astuce : le reste de la division euclidienne de $P(x)$ par $(x - a)$ vaut toujours $P(a)$. Ainsi, $a$ est racine ssi le reste est nul.",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 6 : « Les polynômes »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 6 : « Les polynômes » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $P(x) = (2x-1)^3 - (x+2)^2$. Développer $P(x)$, donner son degré et ses coefficients.\n" +
             "• **Exercice 2 :** Déterminer $a$ et $b$ pour que $P(x) = (a-2)x^3 + (b+1)x^2 + 3x$ soit égal à $Q(x) = 3x$.",
@@ -286,7 +322,9 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             "• **Exercice 4 :** Soit $R(x) = x^4 - 5x^2 + 4$. Calculer $R(1)$ et $R(-1)$, puis factoriser complètement $R(x)$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Soit $P(x) = x^3 - (m+2)x^2 + (2m+1)x - m$ ($m\\in\\mathbb{R}$). Vérifier que $1$ est racine de $P(x)$ pour tout $m$, puis factoriser $P(x)$ et résoudre $P(x) = 0$ selon les valeurs de $m$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -315,7 +353,7 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Résoudre $3x - 7 = x + 5$ et dresser le tableau de signes de $-2x + 6$",
           tissageEnseignant:
@@ -343,9 +381,9 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Mettre $x^2 - 6x + 5$ sous forme canonique $(x - 3)^2 - \\dots$",
           tissageEnseignant:
@@ -386,28 +424,35 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             }),
         ].join("<br><br>"),
         notes:
-          "Astuce : si $a + b + c = 0$, alors $1$ est racine évidente et l'autre vaut $\\frac{c}{a}$. Si $a - b + c = 0$, $-1$ est racine évidente.",
-        continuations: [
-          {
-            tissageEvaluation: [
-              `${red("Application 3 :")} 1) Sachant que $2$ est racine de $x^2 - 7x + c = 0$, trouver $c$ et l'autre racine sans calculer $\\Delta$.\n` +
-                "2) Déterminer deux réels dont la somme vaut $11$ et le produit vaut $28$.\n" +
-                "3) Résoudre dans $\\mathbb{R}$ : $\\sqrt{x + 6} = x$ *(rappel : $\\sqrt{A} = B \\iff B \\ge 0 \\text{ et } A = B^2$)*. ",
-            ].join("<br><br>"),
-            cours: [
-              `${green("3) Équations se ramenant au 2nd degré :")}\n` +
-                "• **Équation bicarrée** $ax^4 + bx^2 + c = 0$ : poser $X = x^2 \\ge 0$, résoudre $aX^2 + bX + c = 0$, ne garder que $X \\ge 0$ puis résoudre $x = \\pm\\sqrt{X}$.\n" +
-                "• **Équation irrationnelle** $\\sqrt{A(x)} = B(x)$ : résoudre sous la condition **$B(x) \\ge 0$** puis élever au carré $A(x) = (B(x))^2$.",
-            ].join("<br><br>"),
-            notes: "",
-          },
-        ],
+          "Astuce : si $a + b + c = 0$, alors $1$ est racine évidente et l'autre vaut $\\frac{c}{a}$. Si $a - b + c = 0$, $-1$ est racine évidente."
       },
       {
         id: "session-3",
         kind: "seance",
         title: "la séance 3",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 2)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 2 — suite)",
+        }),
+        tissageEvaluation: [
+              `${red("Application 3 :")} 1) Sachant que $2$ est racine de $x^2 - 7x + c = 0$, trouver $c$ et l'autre racine sans calculer $\\Delta$.\n` +
+                "2) Déterminer deux réels dont la somme vaut $11$ et le produit vaut $28$.\n" +
+                "3) Résoudre dans $\\mathbb{R}$ : $\\sqrt{x + 6} = x$ *(rappel : $\\sqrt{A} = B \\iff B \\ge 0 \\text{ et } A = B^2$)*. ",
+            ].join("<br><br>"),
+        cours: [
+              `${green("3) Équations se ramenant au 2nd degré :")}\n` +
+                "• **Équation bicarrée** $ax^4 + bx^2 + c = 0$ : poser $X = x^2 \\ge 0$, résoudre $aX^2 + bX + c = 0$, ne garder que $X \\ge 0$ puis résoudre $x = \\pm\\sqrt{X}$.\n" +
+                "• **Équation irrationnelle** $\\sqrt{A(x)} = B(x)$ : résoudre sous la condition **$B(x) \\ge 0$** puis élever au carré $A(x) = (B(x))^2$.",
+            ].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-4",
+        kind: "seance",
+        title: "la séance 4",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment tester si le point $O(0;0)$ vérifie l'inéquation $2x - y + 3 \\ge 0$ ?",
           tissageEnseignant:
@@ -448,7 +493,27 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
           "Piège : ne pas tester $O(0;0)$ si la droite passe par l'origine ($c = 0$) ; choisir alors un autre point comme $A(1;0)$.",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 7 : « Équations, inéquations et systèmes »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 7 : « Équations, inéquations et systèmes »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 7 : « Équations, inéquations et systèmes »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 7 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Résoudre dans $\\mathbb{R}$ : $3x^2 + 5x - 2 = 0$, $-2x^2 + 4x - 5 > 0$ et $(x^2 - 9)(2x^2 - x - 1) \\le 0$.\n" +
             "• **Exercice 2 :** Résoudre par déterminant le système $\\begin{cases} 4x + 3y = 1 \\\\ 2x - 5y = 7 \\end{cases}$.",
@@ -457,7 +522,9 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             "• **Exercice 4 :** Représenter graphiquement les solutions du système d'inéquations $\\begin{cases} 2x + y - 6 \\le 0 \\\\ x - y + 1 \\ge 0 \\\\ y \\ge 0 \\end{cases}$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Un jardin rectangulaire a une aire de $84\\text{ m}^2$ et un périmètre de $38\\text{ m}$. En posant un système avec somme et produit, déterminer la longueur et la largeur du jardin.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

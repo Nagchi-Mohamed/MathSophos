@@ -39,7 +39,7 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Dire si « $x^2 + 1 > 0$ » (pour $x \\in \\mathbb{R}$) et « $2x - 6 = 0$ » sont toujours vraies",
           tissageEnseignant:
@@ -78,7 +78,7 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Donner un contre-exemple montrant que « $\\forall x \\in \\mathbb{R}, x^2 \\ge x$ » est fausse",
           tissageEnseignant:
@@ -112,7 +112,27 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 1 : « Notions de logique »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 1 : « Notions de logique »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 1 : « Notions de logique »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 1 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Donner la valeur de vérité et la négation de : $\\forall x \\in \\mathbb{R},\\; x^2 + x + 1 > 0$ ; $\\exists x \\in \\mathbb{R},\\; 2x^2 - 3x + 2 = 0$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -120,7 +140,9 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
             "• **Exercice 3 (Disjonction des cas & Contraposition) :** Montrer que $\\forall n \\in \\mathbb{N}$, $n(n+1)(n+2)$ est pair et multiple de $3$, et que $(x \\neq y \\text{ et } xy \\neq 1) \\implies \\frac{x}{x^2+x+1} \\neq \\frac{y}{y^2+y+1}$.",
           `${red("3. Problème de synthèse (Récurrence) :")}\n` +
             "• **Exercice 4 :** Démontrer par récurrence que $\\forall n \\in \\mathbb{N}^*,\\; \\sum_{k=1}^n k(k+1) = \\frac{n(n+1)(n+2)}{3}$ et que $\\forall n \\ge 5,\\; 2^n > n^2$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -149,7 +171,7 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Résoudre $f(x) = g(x)$ et $f(x) \\ge g(x)$ à partir de deux courbes tracées au tableau",
           tissageEnseignant:
@@ -195,9 +217,9 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Rappeler comment on obtient la courbe de $f(x - a)$ à partir de celle de $f(x)$",
           tissageEnseignant:
@@ -206,8 +228,7 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire décomposer des fonctions en $g \\circ f$ pour en déduire les variations, et tracer $\\sqrt{x+a}$ et $ax^3$",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} On donne $f(x) = x^2 - 4x + 5$ et $g(x) = \\sqrt{x}$.` +
+        tissageEvaluation: [`${red("Activité :")} On donne $f(x) = x^2 - 4x + 5$ et $g(x) = \\sqrt{x}$.` +
             ggbBlock({
               type: "plot",
               caption: "Courbes de u(x) = sqrt(x+2) et v(x) = 0.5*x^3",
@@ -222,25 +243,54 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
               ],
             }) +
             "1) Écrire $h(x) = (g \\circ f)(x)$ et vérifier que $D_h = \\mathbb{R}$.\n" +
-            "2) En utilisant les variations de $f$ sur $]-\\infty; 2]$ et $[2; +\\infty[$ et la croissance de $g$ sur $\\mathbb{R}^+$, déduire les variations de $h$.",
-          `${red("Application 2 :")} 1) Montrer que $x \\mapsto \\cos(3x)$ est $\\frac{2\\pi}{3}$-périodique.\n` +
-            "2) Dresser le tableau de variations et tracer les courbes de $u(x) = \\sqrt{x + 2}$ sur $[-2; +\\infty[$ et $v(x) = -x^3$ sur $\\mathbb{R}$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Composée $g \\circ f$ et monotonie :")}`,
+            "2) En utilisant les variations de $f$ sur $]-\\infty; 2]$ et $[2; +\\infty[$ et la croissance de $g$ sur $\\mathbb{R}^+$, déduire les variations de $h$."].join("<br><br>"),
+        cours: [`${red("II. Composée $g \\circ f$ et monotonie :")}`,
           `${green("Définition :")} $(g \\circ f)(x) = g(f(x))$ définie sur $D_{g \\circ f} = \\{x \\in D_f \\mid f(x) \\in D_g\\}$.`,
           `${green("Théorème (Monotonie) :")} Soient $f$ monotone sur $I$ ($f(I) \\subset J$) et $g$ monotone sur $J$ :\n` +
             "• Si $f$ et $g$ ont le **même sens de variation**, alors **$g \\circ f$ est croissante sur $I$**.\n" +
-            "• Si $f$ et $g$ ont des **sens de variation contraires**, alors **$g \\circ f$ est décroissante sur $I$**.",
-          `${red("III. Périodicité et fonctions de référence :")}`,
+            "• Si $f$ et $g$ ont des **sens de variation contraires**, alors **$g \\circ f$ est décroissante sur $I$**."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 2 :")} 1) Montrer que $x \\mapsto \\cos(3x)$ est $\\frac{2\\pi}{3}$-périodique.\n` +
+            "2) Dresser le tableau de variations et tracer les courbes de $u(x) = \\sqrt{x + 2}$ sur $[-2; +\\infty[$ et $v(x) = -x^3$ sur $\\mathbb{R}$."].join("<br><br>"),
+        cours: [`${red("III. Périodicité et fonctions de référence :")}`,
           "• **$T$-périodicité ($T > 0$) :** $\\forall x \\in D_f,\\; (x \\pm T) \\in D_f$ et $f(x + T) = f(x)$. On peut réduire l'étude à un intervalle de longueur $T$ puis translater parallèlement à $(Ox)$ de $kT\\vec{i}$.\n" +
             "• **$f(x) = \\sqrt{x + a}$ :** définie et croissante sur $[-a; +\\infty[$, image de $\\sqrt{x}$ par translation de vecteur $-a\\vec{i}$.\n" +
-            "• **$g(x) = ax^3$ ($a \\neq 0$) :** définie sur $\\mathbb{R}$, **impaire**, croissante si $a > 0$, décroissante si $a < 0$.",
-        ].join("<br><br>"),
+            "• **$g(x) = ax^3$ ($a \\neq 0$) :** définie sur $\\mathbb{R}$, **impaire**, croissante si $a > 0$, décroissante si $a < 0$."].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 2 : « Généralités sur les fonctions »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 2 : « Généralités sur les fonctions »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 2 : « Généralités sur les fonctions »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 2 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $f(x) = \\frac{3x - 1}{x + 2}$ et $g(x) = \\sqrt{x + 1}$. Déterminer $D_{g\\circ f}$, $D_{f\\circ g}$ et leurs expressions.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -250,7 +300,9 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
             "• **Exercice 4 :** Soient $f(x) = \\frac{2x + 3}{x + 1}$ et $g(x) = x^2 - 2x$.\n" +
             "  1) Vérifier que $f(x) = 2 + \\frac{1}{x+1}$ et étudier $f$ sur $]-1; +\\infty[$.\n" +
             "  2) En utilisant le théorème de monotonie de la composée, déterminer les variations de $h(x) = \\frac{2g(x)+3}{g(x)+1}$ sur $]1+\\sqrt{2}; +\\infty[$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -279,7 +331,7 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Calculer $u_1, u_2, u_3$ pour $u_0 = 2$ et $u_{n+1} = 3u_n - 4$",
           tissageEnseignant:
@@ -329,9 +381,9 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle est la somme $1 + 2 + 4 + 8 + \\dots + 2^{10}$ ?",
           tissageEnseignant:
@@ -340,29 +392,57 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire déterminer $v_n$, $u_n$ et $S_n = \\sum_{k=0}^n u_k$ sur un exemple complet de niveau devoir surveillé",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Soit $u_0 = 2$ et $u_{n+1} = 3u_n - 4$. On pose $v_n = u_n - 2$.\n` +
+        tissageEvaluation: [`${red("Activité :")} Soit $u_0 = 2$ et $u_{n+1} = 3u_n - 4$. On pose $v_n = u_n - 2$.\n` +
             "1) Calculer $v_0$ et montrer que $v_{n+1} = 3v_n$.\n" +
-            "2) En déduire $v_n$, puis $u_n$ en fonction de $n$, et calculer $S_n = \\sum_{k=0}^n u_k$.",
-          `${red("Application 2 (Homographique) :")} Soit $u_0 = 2$ et $u_{n+1} = \\frac{5u_n - 4}{u_n + 1}$. *(On admet ou démontre $u_n > 2$ pour $u_0=3$ ; prenons $u_0 = 3$)*.\n` +
-            "1) Montrer par récurrence que $\\forall n \\in \\mathbb{N},\\; u_n > 2$.\n" +
-            "2) Poser $v_n = \\frac{1}{u_n - 2}$. Montrer que $(v_n)$ est arithmétique de raison $\\frac{1}{3}$, puis exprimer $u_n$ en fonction de $n$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Suites arithmétiques et géométriques :")}`,
+            "2) En déduire $v_n$, puis $u_n$ en fonction de $n$, et calculer $S_n = \\sum_{k=0}^n u_k$."].join("<br><br>"),
+        cours: [`${red("II. Suites arithmétiques et géométriques :")}`,
           '<table border="1" cellpadding="3" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10px;text-align:center;">' +
             '<tr style="background:#dbeafe;"><th>Type</th><th>Relation</th><th>Terme général ($n \\ge p$)</th><th>Somme $\\sum_{k=p}^n$</th></tr>' +
             "<tr><td><b>Arithmétique</b></td><td>$u_{n+1}-u_n=r$</td><td>$u_n = u_p + (n-p)r$</td><td>$\\frac{(n-p+1)(u_p+u_n)}{2}$</td></tr>" +
             "<tr><td><b>Géométrique ($q\\neq 1$)</b></td><td>$v_{n+1}=q\\,v_n$</td><td>$v_n = v_p\\,q^{n-p}$</td><td>$v_p\\frac{1-q^{n-p+1}}{1-q}$</td></tr>" +
-            "</table>",
-          `${red("III. Suite auxiliaire pour suites récurrentes :")}`,
+            "</table>"].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 2 (Homographique) :")} Soit $u_0 = 2$ et $u_{n+1} = \\frac{5u_n - 4}{u_n + 1}$. *(On admet ou démontre $u_n > 2$ pour $u_0=3$ ; prenons $u_0 = 3$)*.\n` +
+            "1) Montrer par récurrence que $\\forall n \\in \\mathbb{N},\\; u_n > 2$.\n" +
+            "2) Poser $v_n = \\frac{1}{u_n - 2}$. Montrer que $(v_n)$ est arithmétique de raison $\\frac{1}{3}$, puis exprimer $u_n$ en fonction de $n$."].join("<br><br>"),
+        cours: [`${red("III. Suite auxiliaire pour suites récurrentes :")}`,
           `${green("Méthode (Arithmético-géométrique $u_{n+1} = au_n + b$, $a \\neq 1$) :")} On résout $\\ell = a\\ell + b$, puis on pose **$v_n = u_n - \\ell$** : $(v_n)$ est géométrique de raison $a$, d'où $u_n = \\ell + (u_0 - \\ell)a^n$.`,
-          `${green("Démonstration (Application 2) :")} $v_{n+1} = \\frac{1}{u_{n+1}-2} = \\frac{u_n + 1}{5u_n - 4 - 2u_n - 2} = \\frac{u_n + 1}{3(u_n - 2)} = \\frac{(u_n-2)+3}{3(u_n-2)} = \\frac{1}{3} + v_n$. Donc $(v_n)$ est arithmétique de raison $\\frac{1}{3}$, $v_n = 1 + \\frac{n}{3}$ et $u_n = 2 + \\frac{3}{n+3}$.`,
-        ].join("<br><br>"),
+          `${green("Démonstration (Application 2) :")} $v_{n+1} = \\frac{1}{u_{n+1}-2} = \\frac{u_n + 1}{5u_n - 4 - 2u_n - 2} = \\frac{u_n + 1}{3(u_n - 2)} = \\frac{(u_n-2)+3}{3(u_n-2)} = \\frac{1}{3} + v_n$. Donc $(v_n)$ est arithmétique de raison $\\frac{1}{3}$, $v_n = 1 + \\frac{n}{3}$ et $u_n = 2 + \\frac{3}{n+3}$.`].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 3 : « Les suites numériques »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 3 : « Les suites numériques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 3 : « Les suites numériques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 3 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** $(u_n)$ est arithmétique avec $u_5 = 14$ et $u_{12} = 35$. Trouver $r$, $u_0$ et $\\sum_{k=0}^{15} u_k$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -373,7 +453,9 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
             "• **Exercice 3 :** Soit $u_0 = 2$ et $u_{n+1} = \\frac{3u_n - 1}{u_n + 1}$.\n" +
             "  1) Montrer par récurrence que $\\forall n \\in \\mathbb{N},\\; u_n > 1$, et étudier la monotonie de $(u_n)$.\n" +
             "  2) On pose $v_n = \\frac{1}{u_n - 1}$. Montrer que $(v_n)$ est arithmétique, puis calculer $u_{10}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

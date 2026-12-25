@@ -36,9 +36,9 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- La soustraction est-elle associative sur $\\mathbb{R}$ ?",
           tissageEnseignant:
@@ -47,32 +47,39 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire vérifier qu'une loi $x * y = x + y - 3$ ou $x + y + xy$ munit un ensemble d'une structure de groupe via un isomorphisme",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Sur $E = ]-1; +\\infty[$, on définit $x * y = x + y + xy$.\n` +
+        tissageEvaluation: [`${red("Activité :")} Sur $E = ]-1; +\\infty[$, on définit $x * y = x + y + xy$.\n` +
             "1) Vérifier que $E$ est stable pour $*$ (factoriser $x + y + xy + 1 = (x+1)(y+1)$).\n" +
-            "2) Étudier associativité, commutativité, élément neutre et symétrique dans $(E; *)$, puis considérer $f : (\\mathbb{R}_+^*; \\times) \\to (E; *),\\; t \\mapsto t - 1$.",
-          `${red("Application 1 :")} 1) Montrer que $\\mathbb{U}_n = \\{z \\in \\mathbb{C} \\mid z^n = 1\\}$ est un sous-groupe de $(\\mathbb{C}^*; \\times)$.\n` +
-            "2) Sur $\\mathbb{R}\\setminus\\{2\\}$, on pose $x \\top y = 2x + 2y - xy - 2$. En utilisant $f(x) = 2 - x$, montrer que $(\\mathbb{R}\\setminus\\{2\\}; \\top)$ est isomorphe à $(\\mathbb{R}^*; \\times)$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Lois de composition interne :")}`,
+            "2) Étudier associativité, commutativité, élément neutre et symétrique dans $(E; *)$, puis considérer $f : (\\mathbb{R}_+^*; \\times) \\to (E; *),\\; t \\mapsto t - 1$."].join("<br><br>"),
+        cours: [`${red("I. Lois de composition interne :")}`,
           "• **LCI sur $E$ :** application $E \\times E \\to E$, $(x, y) \\mapsto x * y$. Une partie $H \\subset E$ est **stable** si $\\forall x, y \\in H,\\; x * y \\in H$.\n" +
-            "• **Neutre $e$** (unique s'il existe) : $\\forall x, x*e = e*x = x$. **Symétrique $x'$** (unique si $*$ associative) : $x * x' = x' * x = e$.",
-          `${red("II. Groupes, sous-groupes et morphismes :")}`,
-          "• **Groupe $(G; *)$ :** LCI associative, admettant un neutre $e$, et tout $x \\in G$ est symétrisable. (Si de plus $*$ commutative : groupe **abélien**.)\n" +
-            "• **Sous-groupe $H \\subset G$ :** $H \\neq \\emptyset$, $H$ stable par $*$ et $\\forall x \\in H, x^{-1} \\in H$ $\\iff$ **$H \\neq \\emptyset$ et $\\forall x, y \\in H,\\; x * y^{-1} \\in H$**.\n" +
-            "• **Morphisme $f : (G; *) \\to (G'; \\top)$ :** $\\forall x,y \\in G,\\; f(x * y) = f(x) \\top f(y)$ *(alors $f(e_G)=e_{G'}$, $f(x^{-1})=f(x)^{-1}$, et si $f$ est bijective surjectivement : $f$ transfère la structure de groupe !)*. ",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Pour montrer un sous-groupe, oublier de vérifier $H \\neq \\emptyset$ (tester le neutre $e \\in H$ !).\n" +
-          "• Croire qu'un anneau commutatif unitaire sans inversibles est un corps ($\\mathbb{Z}/6\\mathbb{Z}$ n'est même pas intègre : $\\bar{2}\\cdot\\bar{3}=\\bar{0}$).",
+            "• **Neutre $e$** (unique s'il existe) : $\\forall x, x*e = e*x = x$. **Symétrique $x'$** (unique si $*$ associative) : $x * x' = x' * x = e$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Montrer que $\\mathbb{U}_n = \\{z \\in \\mathbb{C} \\mid z^n = 1\\}$ est un sous-groupe de $(\\mathbb{C}^*; \\times)$.\n` +
+            "2) Sur $\\mathbb{R}\\setminus\\{2\\}$, on pose $x \\top y = 2x + 2y - xy - 2$. En utilisant $f(x) = 2 - x$, montrer que $(\\mathbb{R}\\setminus\\{2\\}; \\top)$ est isomorphe à $(\\mathbb{R}^*; \\times)$."].join("<br><br>"),
+        cours: [`${red("II. Groupes, sous-groupes et morphismes :")}`,
+          "• **Groupe $(G; *)$ :** LCI associative, admettant un neutre $e$, et tout $x \\in G$ est symétrisable. (Si de plus $*$ commutative : groupe **abélien**.)\n" +
+            "• **Sous-groupe $H \\subset G$ :** $H \\neq \\emptyset$, $H$ stable par $*$ et $\\forall x \\in H, x^{-1} \\in H$ $\\iff$ **$H \\neq \\emptyset$ et $\\forall x, y \\in H,\\; x * y^{-1} \\in H$**.\n" +
+            "• **Morphisme $f : (G; *) \\to (G'; \\top)$ :** $\\forall x,y \\in G,\\; f(x * y) = f(x) \\top f(y)$ *(alors $f(e_G)=e_{G'}$, $f(x^{-1})=f(x)^{-1}$, et si $f$ est bijective surjectivement : $f$ transfère la structure de groupe !)*. "].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Pour montrer un sous-groupe, oublier de vérifier $H \\neq \\emptyset$ (tester le neutre $e \\in H$ !).\n" +
+          "• Croire qu'un anneau commutatif unitaire sans inversibles est un corps ($\\mathbb{Z}/6\\mathbb{Z}$ n'est même pas intègre : $\\bar{2}\\cdot\\bar{3}=\\bar{0}$).",
+      },
+      {
+        id: "session-3",
+        title: "la séance 3",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Dans $\\mathbb{Z}/6\\mathbb{Z}$, calculer $\\bar{2} \\times \\bar{3}$ : qu'observe-t-on ?",
           tissageEnseignant:
@@ -81,33 +88,63 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire étudier un sous-anneau ou sous-corps de $M_2(\\mathbb{R})$ (type $M(a,b) = \\begin{pmatrix} a & b \\\\ -b & a \\end{pmatrix}$ isomorphe à $\\mathbb{C}$) et $(\\mathbb{Z}/p\\mathbb{Z}, +, \\times)$",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Soit $F = \\left\\{ M(a; b) = \\begin{pmatrix} a & -b \\\\ b & a \\end{pmatrix} \\Big|\\; a, b \\in \\mathbb{R} \\right\\} \\subset M_2(\\mathbb{R})$.\n` +
+        tissageEvaluation: [`${red("Activité :")} Soit $F = \\left\\{ M(a; b) = \\begin{pmatrix} a & -b \\\\ b & a \\end{pmatrix} \\Big|\\; a, b \\in \\mathbb{R} \\right\\} \\subset M_2(\\mathbb{R})$.\n` +
             "1) Vérifier que $M(a;b) + M(a';b') = M(a+a'; b+b')$ et $M(a;b)\\times M(a';b') = M(aa'-bb'; ab'+ba')$.\n" +
-            "2) En considérant $\\varphi : \\mathbb{C} \\to F,\\; a + ib \\mapsto M(a; b)$, en déduire que $(F; +; \\times)$ est un **corps commutatif**.",
-          `${red("Application 2 :")} 1) Montrer que $(\\mathbb{Z}/6\\mathbb{Z}, +, \\times)$ est un anneau commutatif unitaire **non intègre** (trouver des diviseurs de zéro).\n` +
-            "2) Montrer que $(\\mathbb{Z}/5\\mathbb{Z}, +, \\times)$ est un corps et résoudre dans $\\mathbb{Z}/5\\mathbb{Z}$ : $\\bar{2}x + \\bar{4} = \\bar{1}$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("III. Anneaux et corps :")}`,
+            "2) En considérant $\\varphi : \\mathbb{C} \\to F,\\; a + ib \\mapsto M(a; b)$, en déduire que $(F; +; \\times)$ est un **corps commutatif**."].join("<br><br>"),
+        cours: [`${red("III. Anneaux et corps :")}`,
           "• **Anneau $(A; +; \\times)$ :** $(A; +)$ groupe abélien ; $\\times$ associative et distributive sur $+$. Si $\\times$ commutative : anneau commutatif ; s'il y a un neutre $1_A$ pour $\\times$ : **unitaire**.\n" +
             "• **Anneau intègre :** Anneau commutatif unitaire ($1_A \\neq 0_A$) **sans diviseur de zéro** : $xy = 0_A \\implies x = 0_A \\text{ ou } y = 0_A$.\n" +
-            "• **Corps $(\\mathbb{K}; +; \\times)$ :** Anneau unitaire ($1 \\neq 0$) tel que **tout élément non nul est inversible** pour $\\times$ (tout corps est un anneau intègre).",
-          `${red("IV. Exemples fondamentaux :")}`,
+            "• **Corps $(\\mathbb{K}; +; \\times)$ :** Anneau unitaire ($1 \\neq 0$) tel que **tout élément non nul est inversible** pour $\\times$ (tout corps est un anneau intègre)."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-4",
+        kind: "seance",
+        title: "la séance 4",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 2 :")} 1) Montrer que $(\\mathbb{Z}/6\\mathbb{Z}, +, \\times)$ est un anneau commutatif unitaire **non intègre** (trouver des diviseurs de zéro).\n` +
+            "2) Montrer que $(\\mathbb{Z}/5\\mathbb{Z}, +, \\times)$ est un corps et résoudre dans $\\mathbb{Z}/5\\mathbb{Z}$ : $\\bar{2}x + \\bar{4} = \\bar{1}$."].join("<br><br>"),
+        cours: [`${red("IV. Exemples fondamentaux :")}`,
           "• **$(M_2(\\mathbb{R}), +, \\times)$ :** anneau unitaire **non commutatif** et **non intègre**. $A \\in M_2(\\mathbb{R})$ est inversible $\\iff \\det(A) \\neq 0$.\n" +
-            "• **$(\\mathbb{Z}/n\\mathbb{Z}, +, \\times)$ :** anneau commutatif unitaire. Il est **intègre $\\iff$ corps $\\iff n$ est premier**.",
-        ].join("<br><br>"),
+            "• **$(\\mathbb{Z}/n\\mathbb{Z}, +, \\times)$ :** anneau commutatif unitaire. Il est **intègre $\\iff$ corps $\\iff n$ est premier**."].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 11 : « Structures algébriques »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 11 : « Structures algébriques »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 11 : « Structures algébriques »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 11 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $G = ]-1; 1[$ muni de $x * y = \\frac{x+y}{1+xy}$. Montrer que $(G; *)$ est un groupe abélien (utiliser $f(t) = \\frac{e^t-1}{e^t+1}$ ou calcul direct).",
           `${red("2. Exercices d'entraînement & Synthèse (Type National SM) :")}\n` +
             "• **Exercice 2 :** Soit $E = \\left\\{ A(x) = \\begin{pmatrix} 1+x & x \\\\ -x & 1-x \\end{pmatrix} \\mid x \\in \\mathbb{R} \\right\\}$.\n" +
             "  1) Calculer $A(x)\\cdot A(y)$ et montrer que $(E; \\times)$ est un groupe abélien isomorphe à $(\\mathbb{R}; +)$.\n" +
             "  2) En déduire $[A(x)]^n$ pour tout $n \\in \\mathbb{Z}$ et la matrice inverse $[A(x)]^{-1}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -134,9 +171,9 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Dans $\\mathbb{R}^3$, que signifie $\\lambda u + \\mu v$ ?",
           tissageEnseignant:
@@ -145,31 +182,38 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire vérifier qu'une partie de $\\mathbb{R}^3$ ou $M_2(\\mathbb{R})$ est un SEV (ou réfuter quand $0_E \\notin F$ ou non linéaire)",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Parmi les sous-ensembles de $\\mathbb{R}^3$ suivants, lesquels sont des sous-espaces vectoriels ?\n` +
-            "$F_1 = \\{(x; y; z) \\in \\mathbb{R}^3 \\mid x + 2y - z = 0\\}$ ; $F_2 = \\{(x; y; z) \\mid x + y = 1\\}$ ; $F_3 = \\{(x; y; z) \\mid x^2 + y^2 = 0\\}$.",
-          `${red("Application 1 :")} 1) Montrer que $S = \\{f \\in \\mathcal{F}(\\mathbb{R}, \\mathbb{R}) \\mid f(1) = 0\\}$ et $P = \\{f \\text{ paires}\\}$ sont des SEV de $\\mathcal{F}(\\mathbb{R}, \\mathbb{R})$.\n` +
-            "2) Vérifier si $G = \\{M \\in M_2(\\mathbb{R}) \\mid AM = MA\\}$ (commutant de $A$) est un SEV de $M_2(\\mathbb{R})$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. $\\mathbb{K}$-espaces vectoriels ($\\mathbb{K} = \\mathbb{R}$ ou $\\mathbb{C}$) :")}`,
+        tissageEvaluation: [`${red("Activité :")} Parmi les sous-ensembles de $\\mathbb{R}^3$ suivants, lesquels sont des sous-espaces vectoriels ?\n` +
+            "$F_1 = \\{(x; y; z) \\in \\mathbb{R}^3 \\mid x + 2y - z = 0\\}$ ; $F_2 = \\{(x; y; z) \\mid x + y = 1\\}$ ; $F_3 = \\{(x; y; z) \\mid x^2 + y^2 = 0\\}$."].join("<br><br>"),
+        cours: [`${red("I. $\\mathbb{K}$-espaces vectoriels ($\\mathbb{K} = \\mathbb{R}$ ou $\\mathbb{C}$) :")}`,
           "• $(E; +; \\cdot)$ est un $\\mathbb{K}$-espace vectoriel ssi $(E; +)$ est un groupe abélien et la loi externe $\\cdot : \\mathbb{K} \\times E \\to E$ vérifie : $1\\cdot u = u$, $(\\alpha\\beta)u = \\alpha(\\beta u)$, $(\\alpha+\\beta)u = \\alpha u + \\beta u$ et $\\alpha(u+v) = \\alpha u + \\alpha v$.\n" +
-            "• **Règles :** $0_\\mathbb{K}\\cdot u = 0_E$ ; $\\alpha \\cdot 0_E = 0_E$ ; $\\alpha u = 0_E \\iff (\\alpha = 0 \\text{ ou } u = 0_E)$.",
-          `${red("II. Sous-espaces vectoriels (SEV) :")}`,
-          `${green("Théorème de caractérisation :")} $F \\subset E$ est un SEV de $E$ ssi :\n` +
-            "1) **$0_E \\in F$** (donc $F \\neq \\emptyset$) ; $\\quad$ 2) **$\\forall u, v \\in F,\\; \\forall \\alpha, \\beta \\in \\mathbb{K},\\; \\alpha u + \\beta v \\in F$**.\n" +
-            "• **Intersection :** L'intersection de deux SEV est toujours un SEV. *(Attention : la réunion $F_1 \\cup F_2$ n'est un SEV que si $F_1 \\subset F_2$ ou $F_2 \\subset F_1$ !)*",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Oublier de vérifier $0_E \\in F$ pour un SEV (ex. $x + y = 1$ n'est PAS un SEV !).\n" +
-          "• Confondre « famille libre » et « famille génératrice » : en dimension $n$, vérifier le cardinal $p = n$ économise la moitié du travail !",
+            "• **Règles :** $0_\\mathbb{K}\\cdot u = 0_E$ ; $\\alpha \\cdot 0_E = 0_E$ ; $\\alpha u = 0_E \\iff (\\alpha = 0 \\text{ ou } u = 0_E)$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Montrer que $S = \\{f \\in \\mathcal{F}(\\mathbb{R}, \\mathbb{R}) \\mid f(1) = 0\\}$ et $P = \\{f \\text{ paires}\\}$ sont des SEV de $\\mathcal{F}(\\mathbb{R}, \\mathbb{R})$.\n` +
+            "2) Vérifier si $G = \\{M \\in M_2(\\mathbb{R}) \\mid AM = MA\\}$ (commutant de $A$) est un SEV de $M_2(\\mathbb{R})$."].join("<br><br>"),
+        cours: [`${red("II. Sous-espaces vectoriels (SEV) :")}`,
+          `${green("Théorème de caractérisation :")} $F \\subset E$ est un SEV de $E$ ssi :\n` +
+            "1) **$0_E \\in F$** (donc $F \\neq \\emptyset$) ; $\\quad$ 2) **$\\forall u, v \\in F,\\; \\forall \\alpha, \\beta \\in \\mathbb{K},\\; \\alpha u + \\beta v \\in F$**.\n" +
+            "• **Intersection :** L'intersection de deux SEV est toujours un SEV. *(Attention : la réunion $F_1 \\cup F_2$ n'est un SEV que si $F_1 \\subset F_2$ ou $F_2 \\subset F_1$ !)*"].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Oublier de vérifier $0_E \\in F$ pour un SEV (ex. $x + y = 1$ n'est PAS un SEV !).\n" +
+          "• Confondre « famille libre » et « famille génératrice » : en dimension $n$, vérifier le cardinal $p = n$ économise la moitié du travail !",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quand dit-on que deux vecteurs $\\vec{u}$ et $\\vec{v}$ sont linéairement indépendants ?",
           tissageEnseignant:
@@ -216,14 +260,36 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 12 : « Espaces vectoriels »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 12 : « Espaces vectoriels »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 12 : « Espaces vectoriels »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 12 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $F = \\{(x; y; z) \\in \\mathbb{R}^3 \\mid x+y+z=0 \\text{ et } 2x-y+z=0\\}$. Donner une base et la dimension de $F$.",
           `${red("2. Exercices d'entraînement & Synthèse (Type National SM) :")}\n` +
             "• **Exercice 2 :** Dans $M_2(\\mathbb{R})$, on considère $F = \\left\\{ M(a;b) = \\begin{pmatrix} a+b & -b \\\\ 2b & a-b \\end{pmatrix} \\mid (a;b)\\in\\mathbb{R}^2 \\right\\}$.\n" +
             "  1) Montrer que $F$ est un sous-espace vectoriel de $M_2(\\mathbb{R})$, déterminer une base $(I_2, J)$ de $F$ et $\\dim(F)$.\n" +
             "  2) Calculer $J^2$ et en déduire $A^n$ pour $A = M(1; 1)$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -250,9 +316,9 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle est la formule de $P(A \\cup B)$ et celle de l'équiprobabilité ?",
           tissageEnseignant:
@@ -261,8 +327,7 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire traiter un tirage simultané / successif dans une urne puis un arbre pondéré à deux niveaux (test / deux urnes)",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Une boîte $U_1$ contient $3$ boules rouges et $2$ noires ; une boîte $U_2$ contient $2$ rouges et $4$ noires. On choisit $U_1$ avec probabilité $\\frac{1}{3}$ (ou $U_2$ avec $\\frac{2}{3}$), puis on tire une boule.` +
+        tissageEvaluation: [`${red("Activité :")} Une boîte $U_1$ contient $3$ boules rouges et $2$ noires ; une boîte $U_2$ contient $2$ rouges et $4$ noires. On choisit $U_1$ avec probabilité $\\frac{1}{3}$ (ou $U_2$ avec $\\frac{2}{3}$), puis on tire une boule.` +
             ggbBlock({
               type: "tree",
               title: "Arbre pondéré — Choix d'une urne (U1 / U2)",
@@ -292,29 +357,37 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
               },
             }) +
             "1) Dresser l'arbre pondéré et calculer $P(R)$ par la formule des probabilités totales.\n" +
-            "2) Sachant que la boule tirée est rouge, quelle est la probabilité qu'elle provienne de $U_1$ ?",
-          `${red("Application 1 :")} Une urne contient $4$ boules blanches et $3$ rouges. On tire simultanément $3$ boules.\n` +
-            "Calculer la probabilité d'avoir : $A$ « $3$ blanches » ; $B$ « au moins une rouge » ; et vérifier si deux événements donnés sont indépendants.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Probabilité et équiprobabilité :")}`,
+            "2) Sachant que la boule tirée est rouge, quelle est la probabilité qu'elle provienne de $U_1$ ?"].join("<br><br>"),
+        cours: [`${red("I. Probabilité et équiprobabilité :")}`,
           "• $0 \\le P(A) \\le 1$, $P(\\Omega) = 1$, $P(\\emptyset) = 0$, $P(\\bar{A}) = 1 - P(A)$, $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.\n" +
-            "• **Équiprobabilité :** $P(A) = \\frac{\\text{card}(A)}{\\text{card}(\\Omega)}$ *(réinvestissement de $n^p, A_n^p, C_n^p$)*.",
-          `${red("II. Conditionnement, probabilités totales et indépendance :")}`,
-          "• **Probabilité conditionnelle ($P(A) > 0$) :** $P_A(B) = \\frac{P(A \\cap B)}{P(A)} \\iff P(A \\cap B) = P(A)\\cdot P_A(B)$.\n" +
-            "• **Formule des probabilités totales :** Si $(A_1, \\dots, A_k)$ est une partition de $\\Omega$, alors **$P(B) = \\sum_{i=1}^k P(A_i)\\cdot P_{A_i}(B)$**.\n" +
-            "• **Indépendance :** $A$ et $B$ sont indépendants ssi **$P(A \\cap B) = P(A)\\cdot P(B)$** *(ou $P_A(B) = P(B)$)*.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Confondre **événements incompatibles** ($A \\cap B = \\emptyset$) et **événements indépendants** ($P(A \\cap B) = P(A)P(B)$).\n" +
-          "• Confondre $P_A(B)$ et $P_B(A)$ : toujours écrire $P(A \\cap B) = P(A)\\cdot P_A(B)$ avant d'inverser.",
+            "• **Équiprobabilité :** $P(A) = \\frac{\\text{card}(A)}{\\text{card}(\\Omega)}$ *(réinvestissement de $n^p, A_n^p, C_n^p$)*."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Une urne contient $4$ boules blanches et $3$ rouges. On tire simultanément $3$ boules.\n` +
+            "Calculer la probabilité d'avoir : $A$ « $3$ blanches » ; $B$ « au moins une rouge » ; et vérifier si deux événements donnés sont indépendants."].join("<br><br>"),
+        cours: [`${red("II. Conditionnement, probabilités totales et indépendance :")}`,
+          "• **Probabilité conditionnelle ($P(A) > 0$) :** $P_A(B) = \\frac{P(A \\cap B)}{P(A)} \\iff P(A \\cap B) = P(A)\\cdot P_A(B)$.\n" +
+            "• **Formule des probabilités totales :** Si $(A_1, \\dots, A_k)$ est une partition de $\\Omega$, alors **$P(B) = \\sum_{i=1}^k P(A_i)\\cdot P_{A_i}(B)$**.\n" +
+            "• **Indépendance :** $A$ et $B$ sont indépendants ssi **$P(A \\cap B) = P(A)\\cdot P(B)$** *(ou $P_A(B) = P(B)$)*."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Confondre **événements incompatibles** ($A \\cap B = \\emptyset$) et **événements indépendants** ($P(A \\cap B) = P(A)P(B)$).\n" +
+          "• Confondre $P_A(B)$ et $P_B(A)$ : toujours écrire $P(A \\cap B) = P(A)\\cdot P_A(B)$ avant d'inverser.",
+      },
+      {
+        id: "session-3",
+        title: "la séance 3",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle est la différence entre loi d'une V.A. tirée sans remise et loi binomiale ?",
           tissageEnseignant:
@@ -323,8 +396,7 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire déterminer la loi d'une V.A., calculer $(E, V, \\sigma)$ et reconnaître une loi binomiale",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} On lance $4$ fois de suite une pièce truquée donnant Pile avec probabilité $p = \\frac{1}{3}$. Soit $X$ le nombre de Pile obtenus.` +
+        tissageEvaluation: [`${red("Activité :")} On lance $4$ fois de suite une pièce truquée donnant Pile avec probabilité $p = \\frac{1}{3}$. Soit $X$ le nombre de Pile obtenus.` +
             ggbBlock({
               type: "chart",
               chartType: "bar",
@@ -337,23 +409,52 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
               color: "#2563eb",
             }) +
             "1) Identifier la loi de $X$ et calculer $P(X = k)$ pour $k \\in \\{0, 1, 2, 3, 4\\}$.\n" +
-            "2) Vérifier que $\\sum_{k=0}^4 P(X=k) = 1$ (binôme de Newton) et calculer $E(X)$.",
-          `${red("Application 2 :")} Une urne contient $3$ boules numérotées $1$ et $2$ boules numérotées $2$. On tire simultanément $2$ boules et soit $X$ la somme des numéros tirés.\n` +
-            "Donner la loi de probabilité de $X$, puis calculer $E(X)$, $V(X)$ et $\\sigma(X)$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("III. Variable aléatoire discrète :")}`,
+            "2) Vérifier que $\\sum_{k=0}^4 P(X=k) = 1$ (binôme de Newton) et calculer $E(X)$."].join("<br><br>"),
+        cours: [`${red("III. Variable aléatoire discrète :")}`,
           "• **Loi de probabilité :** ensemble des couples $(x_i ; p_i = P(X = x_i))$ avec $\\sum_{i=1}^m p_i = 1$.\n" +
             "• **Espérance mathématique :** $E(X) = \\sum_{i=1}^m x_i p_i$. *(Linéarité : $E(aX+b) = aE(X)+b$.)*\n" +
-            "• **Variance & Écart-type :** $V(X) = E(X^2) - [E(X)]^2 = \\left(\\sum x_i^2 p_i\\right) - [E(X)]^2$ ; $\\sigma(X) = \\sqrt{V(X)}$ *(et $V(aX+b) = a^2 V(X)$)*.",
-          `${red("IV. Loi binomiale $\\mathcal{B}(n; p)$ :")}`,
+            "• **Variance & Écart-type :** $V(X) = E(X^2) - [E(X)]^2 = \\left(\\sum x_i^2 p_i\\right) - [E(X)]^2$ ; $\\sigma(X) = \\sqrt{V(X)}$ *(et $V(aX+b) = a^2 V(X)$)*."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-4",
+        kind: "seance",
+        title: "la séance 4",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 2 :")} Une urne contient $3$ boules numérotées $1$ et $2$ boules numérotées $2$. On tire simultanément $2$ boules et soit $X$ la somme des numéros tirés.\n` +
+            "Donner la loi de probabilité de $X$, puis calculer $E(X)$, $V(X)$ et $\\sigma(X)$."].join("<br><br>"),
+        cours: [`${red("IV. Loi binomiale $\\mathcal{B}(n; p)$ :")}`,
           "• En répétant $n$ épreuves de Bernoulli **identiques et indépendantes** de succès $p$, le nombre de succès $X$ suit **$\\mathcal{B}(n; p)$** :\n" +
-            "$$\\forall k \\in \\{0, \\dots, n\\},\\quad P(X = k) = C_n^k\\, p^k\\, (1 - p)^{n - k} \\qquad ; \\qquad E(X) = np \\quad ; \\quad V(X) = np(1 - p)$$",
-        ].join("<br><br>"),
+            "$$\\forall k \\in \\{0, \\dots, n\\},\\quad P(X = k) = C_n^k\\, p^k\\, (1 - p)^{n - k} \\qquad ; \\qquad E(X) = np \\quad ; \\quad V(X) = np(1 - p)$$"].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 13 : « Probabilités »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 13 : « Probabilités »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 13 : « Probabilités »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 13 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** $X$ suit $\\mathcal{B}(6; 0{,}25)$. Calculer $P(X = 0)$, $P(X \\ge 1)$, $E(X)$ et $\\sigma(X)$.",
           `${red("2. Exercices d'entraînement & Synthèse (Type National SM) :")}\n` +
@@ -361,7 +462,9 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
             "  1) Calculer la probabilité des événements : $A$ « obtenir $3$ boules de même couleur » et $B$ « le produit des numéros est nul ».\n" +
             "  2) Soit $X$ le nombre de boules blanches tirées : donner la loi de $X$ et $E(X)$.\n" +
             "  3) On répète cette épreuve $4$ fois de suite avec remise. Quelle est la probabilité d'obtenir l'événement $A$ au moins une fois ?",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

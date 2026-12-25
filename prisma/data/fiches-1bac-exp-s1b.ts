@@ -38,7 +38,7 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Exprimer $\\overrightarrow{GA} + \\overrightarrow{GB} = \\vec{0}$ lorsque $G$ est le milieu de $[AB]$",
           tissageEnseignant:
@@ -91,7 +91,7 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quel est le barycentre de $(A;1), (B;1), (C;1)$ en coordonnées ?",
           tissageEnseignant:
@@ -118,14 +118,30 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 4 : « Le barycentre dans le plan »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 4 : « Le barycentre dans le plan » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 4 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soient $A(1;3)$ et $B(-2;6)$. Trouver $x, y$ pour que $C(0;4)$ soit le barycentre de $(A;x)$ et $(B;y)$.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 2 :** Soit $ABCD$ un parallélogramme et $I$ le milieu de $[AB]$, $E$ défini par $\\overrightarrow{DE} = \\frac{2}{3}\\overrightarrow{DI}$. En écrivant $E$ comme barycentre de $A, B, D$, montrer que $A, E, C$ sont alignés.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 3 :** Dans un triangle $ABC$ ($AB=6$, $AC=4$, $BC=5$), on pose $G = \\text{Bar}\\{(A;1), (B;2), (C;1)\\}$. Déterminer l'ensemble des points $M$ vérifiant $\\|\\overrightarrow{MA} + 2\\overrightarrow{MB} + \\overrightarrow{MC}\\| = \\|2\\overrightarrow{MA} - \\overrightarrow{MB} - \\overrightarrow{MC}\\|$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -152,9 +168,9 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Calculer $\\vec{u}\\cdot\\vec{v}$ avec $\\|\\vec{u}\\|=3$, $\\|\\vec{v}\\|=2$ et $(\\vec{u},\\vec{v}) = \\frac{\\pi}{3}$",
           tissageEnseignant:
@@ -163,31 +179,39 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer des aires, mesures d'angles, équations de hauteurs et distances point–droite",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Dans un R.O.N.D. $(O;\\vec{i};\\vec{j})$, soient $A(1;1)$, $B(4;2)$ et $C(2;5)$.\n` +
+        tissageEvaluation: [`${red("Activité :")} Dans un R.O.N.D. $(O;\\vec{i};\\vec{j})$, soient $A(1;1)$, $B(4;2)$ et $C(2;5)$.\n` +
             "1) Calculer $\\overrightarrow{AB}\\cdot\\overrightarrow{AC}$, $\\det(\\overrightarrow{AB}, \\overrightarrow{AC})$, $\\cos\\widehat{BAC}$ et $\\sin\\widehat{BAC}$.\n" +
-            "2) En déduire l'aire du triangle $ABC$ et la hauteur $d(C, (AB))$.",
-          `${red("Application 1 :")} Soit $(D) : 3x - 4y + 2 = 0$ et $M(2; -3)$.\n` +
-            "1) Donner un vecteur normal à $(D)$, l'équation de $(D') \\perp (D)$ passant par $M$, et calculer $d(M, (D))$.\n" +
-            "2) Déterminer l'ensemble des points $P(x;y)$ équidistants de $(D)$ et de $(\\Delta) : 4x + 3y - 1 = 0$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Expression analytique du produit scalaire :")}`,
+            "2) En déduire l'aire du triangle $ABC$ et la hauteur $d(C, (AB))$."].join("<br><br>"),
+        cours: [`${red("I. Expression analytique du produit scalaire :")}`,
           `${green("Propriétés (Dans un R.O.N.D.) :")} Pour $\\vec{u}(x;y)$ et $\\vec{v}(x';y')$ non nuls :\n` +
             "• $\\vec{u}\\cdot\\vec{v} = xx' + yy'$ ; $\\|\\vec{u}\\| = \\sqrt{x^2 + y^2}$ ; $\\vec{u} \\perp \\vec{v} \\iff xx' + yy' = 0$.\n" +
-            "• $\\cos(\\vec{u},\\vec{v}) = \\frac{xx'+yy'}{\\|\\vec{u}\\|\\|\\vec{v}\\|}$ ; $\\sin(\\vec{u},\\vec{v}) = \\frac{xy'-x'y}{\\|\\vec{u}\\|\\|\\vec{v}\\|}$ ; $\\mathcal{A}_{ABC} = \\frac{1}{2}|\\det(\\overrightarrow{AB},\\overrightarrow{AC})|$.",
-          `${red("II. Droite, vecteur normal et distance :")}`,
-          `${green("Propriétés :")} • $(D) : ax + by + c = 0$ a pour **vecteur normal** $\\vec{n}(a; b)$ *(et directeur $\\vec{u}(-b; a)$)*.\n` +
-            "• **Distance point–droite :** $d(A, (D)) = \\frac{|ax_A + by_A + c|}{\\sqrt{a^2 + b^2}}$.",
-          `${green("Démonstration (Distance $d(A,(D))$) :")} Si $H$ est le projeté orthogonal de $A$ sur $(D)$, $\\overrightarrow{HA}$ est colinéaire à $\\vec{n}$, donc $|\\overrightarrow{HA}\\cdot\\vec{n}| = HA\\|\\vec{n}\\|$, or $\\overrightarrow{HA}\\cdot\\vec{n} = a(x_A-x_H)+b(y_A-y_H) = ax_A+by_A+c$, d'où $HA = \\frac{|ax_A+by_A+c|}{\\sqrt{a^2+b^2}}$.`,
-        ].join("<br><br>"),
+            "• $\\cos(\\vec{u},\\vec{v}) = \\frac{xx'+yy'}{\\|\\vec{u}\\|\\|\\vec{v}\\|}$ ; $\\sin(\\vec{u},\\vec{v}) = \\frac{xy'-x'y}{\\|\\vec{u}\\|\\|\\vec{v}\\|}$ ; $\\mathcal{A}_{ABC} = \\frac{1}{2}|\\det(\\overrightarrow{AB},\\overrightarrow{AC})|$."].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Soit $(D) : 3x - 4y + 2 = 0$ et $M(2; -3)$.\n` +
+            "1) Donner un vecteur normal à $(D)$, l'équation de $(D') \\perp (D)$ passant par $M$, et calculer $d(M, (D))$.\n" +
+            "2) Déterminer l'ensemble des points $P(x;y)$ équidistants de $(D)$ et de $(\\Delta) : 4x + 3y - 1 = 0$."].join("<br><br>"),
+        cours: [`${red("II. Droite, vecteur normal et distance :")}`,
+          `${green("Propriétés :")} • $(D) : ax + by + c = 0$ a pour **vecteur normal** $\\vec{n}(a; b)$ *(et directeur $\\vec{u}(-b; a)$)*.\n` +
+            "• **Distance point–droite :** $d(A, (D)) = \\frac{|ax_A + by_A + c|}{\\sqrt{a^2 + b^2}}$.",
+          `${green("Démonstration (Distance $d(A,(D))$) :")} Si $H$ est le projeté orthogonal de $A$ sur $(D)$, $\\overrightarrow{HA}$ est colinéaire à $\\vec{n}$, donc $|\\overrightarrow{HA}\\cdot\\vec{n}| = HA\\|\\vec{n}\\|$, or $\\overrightarrow{HA}\\cdot\\vec{n} = a(x_A-x_H)+b(y_A-y_H) = ax_A+by_A+c$, d'où $HA = \\frac{|ax_A+by_A+c|}{\\sqrt{a^2+b^2}}$.`].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Déterminer centre et rayon de $(x - 3)^2 + (y + 2)^2 = 16$",
           tissageEnseignant:
@@ -230,7 +254,27 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 5 : « Le produit scalaire dans le plan »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 5 : « Le produit scalaire dans le plan »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 5 : « Le produit scalaire dans le plan »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 5 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Écrire l'équation du cercle de diamètre $[AB]$ avec $A(-1; 2)$ et $B(5; 4)$, et celle de la tangente en $A$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -239,7 +283,9 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
             "• **Exercice 3 :** Soit $(\\mathcal{C}) : x^2 + y^2 - 4x + 2y - 20 = 0$ et $(D) : x - y + 1 = 0$.\n" +
             "  1) Montrer que $(D)$ coupe $(\\mathcal{C})$ en deux points $E$ et $F$, calculer leurs coordonnées et la longueur $EF$.\n" +
             "  2) Donner les équations des deux tangentes à $(\\mathcal{C})$ perpendiculaires à $(D)$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -266,9 +312,9 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Rappeler $\\cos\\left(\\frac{\\pi}{2} - x\\right)$ et $\\sin(-x)$",
           tissageEnseignant:
@@ -277,30 +323,37 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer des valeurs exactes ($\\frac{\\pi}{12}$, $\\frac{5\\pi}{12}$) et démontrer des identités trigonométriques",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Sur le cercle trigonométrique, $A$ et $B$ ont pour abscisses curvilignes $a$ et $b$. Calculer $\\overrightarrow{OA}\\cdot\\overrightarrow{OB}$ de deux manières pour obtenir $\\cos(a-b)$.`,
-          `${red("Application 1 :")} 1) Calculer $\\cos\\frac{\\pi}{12}$ et $\\sin\\frac{\\pi}{12}$ (via $\\frac{\\pi}{3}-\\frac{\\pi}{4}$), puis $\\cos\\frac{\\pi}{8}$.\n` +
-            "2) Simplifier $\\cos x\\cos(2x) - \\sin x\\sin(2x)$ et montrer que $\\frac{\\sin(2x)}{1 + \\cos(2x)} = \\tan x$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Formules d'addition :")}`,
+        tissageEvaluation: [`${red("Activité :")} Sur le cercle trigonométrique, $A$ et $B$ ont pour abscisses curvilignes $a$ et $b$. Calculer $\\overrightarrow{OA}\\cdot\\overrightarrow{OB}$ de deux manières pour obtenir $\\cos(a-b)$.`].join("<br><br>"),
+        cours: [`${red("I. Formules d'addition :")}`,
           "• $\\cos(a - b) = \\cos a\\cos b + \\sin a\\sin b$ $\\quad$;$\\quad$ $\\cos(a + b) = \\cos a\\cos b - \\sin a\\sin b$.\n" +
             "• $\\sin(a + b) = \\sin a\\cos b + \\cos a\\sin b$ $\\quad$;$\\quad$ $\\sin(a - b) = \\sin a\\cos b - \\cos a\\sin b$.\n" +
-            "• $\\tan(a + b) = \\frac{\\tan a + \\tan b}{1 - \\tan a\\tan b}$ $\\quad$;$\\quad$ $\\tan(a - b) = \\frac{\\tan a - \\tan b}{1 + \\tan a\\tan b}$.",
-          `${red("II. Formules de duplication et linéarisation :")}`,
-          "• $\\sin(2a) = 2\\sin a\\cos a$ ; $\\cos(2a) = \\cos^2 a - \\sin^2 a = 2\\cos^2 a - 1 = 1 - 2\\sin^2 a$ ; $\\tan(2a) = \\frac{2\\tan a}{1-\\tan^2 a}$.\n" +
-            "• **Linéarisation :** $\\cos^2 a = \\frac{1+\\cos(2a)}{2}$ et $\\sin^2 a = \\frac{1-\\cos(2a)}{2}$.",
-        ].join("<br><br>"),
-        notes:
-          `${red("Erreurs fréquentes :")}\n` +
-          "• Confondre $\\cos(a - b) = \\cos a\\cos b + \\sin a\\sin b$ et $\\cos(a + b) = \\cos a\\cos b - \\sin a\\sin b$ (signe opposé !).\n" +
-          "• Oublier les solutions « $-\\alpha$ » dans $\\cos X = \\cos\\alpha$ ou « $\\pi - \\alpha$ » dans $\\sin X = \\sin\\alpha$.",
+            "• $\\tan(a + b) = \\frac{\\tan a + \\tan b}{1 - \\tan a\\tan b}$ $\\quad$;$\\quad$ $\\tan(a - b) = \\frac{\\tan a - \\tan b}{1 + \\tan a\\tan b}$."].join("<br><br>"),
+        notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Calculer $\\cos\\frac{\\pi}{12}$ et $\\sin\\frac{\\pi}{12}$ (via $\\frac{\\pi}{3}-\\frac{\\pi}{4}$), puis $\\cos\\frac{\\pi}{8}$.\n` +
+            "2) Simplifier $\\cos x\\cos(2x) - \\sin x\\sin(2x)$ et montrer que $\\frac{\\sin(2x)}{1 + \\cos(2x)} = \\tan x$."].join("<br><br>"),
+        cours: [`${red("II. Formules de duplication et linéarisation :")}`,
+          "• $\\sin(2a) = 2\\sin a\\cos a$ ; $\\cos(2a) = \\cos^2 a - \\sin^2 a = 2\\cos^2 a - 1 = 1 - 2\\sin^2 a$ ; $\\tan(2a) = \\frac{2\\tan a}{1-\\tan^2 a}$.\n" +
+            "• **Linéarisation :** $\\cos^2 a = \\frac{1+\\cos(2a)}{2}$ et $\\sin^2 a = \\frac{1-\\cos(2a)}{2}$."].join("<br><br>"),
+        notes: `${red("Erreurs fréquentes :")}\n` +
+          "• Confondre $\\cos(a - b) = \\cos a\\cos b + \\sin a\\sin b$ et $\\cos(a + b) = \\cos a\\cos b - \\sin a\\sin b$ (signe opposé !).\n" +
+          "• Oublier les solutions « $-\\alpha$ » dans $\\cos X = \\cos\\alpha$ ou « $\\pi - \\alpha$ » dans $\\sin X = \\sin\\alpha$.",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Calculer $\\sqrt{(\\sqrt{3})^2 + 1^2}$ et identifier l'angle associé au point $(\\frac{\\sqrt{3}}{2}; \\frac{1}{2})$",
           tissageEnseignant:
@@ -340,7 +393,27 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 6 : « Calcul trigonométrique »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 6 : « Calcul trigonométrique »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 6 : « Calcul trigonométrique »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer $\\cos(2a)$ et $\\sin(2a)$ sachant que $\\cos a = -\\frac{4}{5}$ et $a \\in ]\\frac{\\pi}{2}; \\pi[$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -350,7 +423,9 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
             "• **Exercice 4 :** Soit $f(x) = \\cos^2 x + \\sqrt{3}\\sin x\\cos x$.\n" +
             "  1) Montrer à l'aide de la linéarisation que $f(x) = \\frac{1}{2} + \\cos\\left(2x - \\frac{\\pi}{3}\\right)$.\n" +
             "  2) Résoudre $f(x) = 1$ sur $[0; \\pi]$ et en déduire les valeurs maximale et minimale de $f$ sur $\\mathbb{R}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

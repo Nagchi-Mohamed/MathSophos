@@ -38,9 +38,9 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Effectuer la division euclidienne de $147$ par $11$, puis de $-147$ par $11$",
           tissageEnseignant:
@@ -49,32 +49,40 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire déterminer les diviseurs communs, PGCD et PPCM dans $\\mathbb{Z}$ et démontrer la stabilité par combinaison linéaire",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} 1) Écrire l'égalité $a = bq + r$ avec $0 \\le r < |b|$ pour $(a=-37, b=5)$ puis $(a=-37, b=-5)$.\n` +
-            "2) Soit $n \\in \\mathbb{Z}$ et $d \\in \\mathbb{Z}^*$. Si $d \\mid (3n+4)$ et $d \\mid (2n+1)$, en formant une combinaison linéaire sans $n$, quels sont les diviseurs possibles $d$ ?",
-          `${red("Application 1 :")} 1) Déterminer tous les entiers relatifs $n$ tels que $(n - 2)$ divise $(3n + 4)$.\n` +
-            "2) Utiliser l'algorithme d'Euclide pour calculer $\\text{PGCD}(462; 168)$ puis en déduire $\\text{PPCM}(462; 168)$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Divisibilité et division euclidienne dans $\\mathbb{Z}$ :")}`,
+        tissageEvaluation: [`${red("Activité :")} 1) Écrire l'égalité $a = bq + r$ avec $0 \\le r < |b|$ pour $(a=-37, b=5)$ puis $(a=-37, b=-5)$.\n` +
+            "2) Soit $n \\in \\mathbb{Z}$ et $d \\in \\mathbb{Z}^*$. Si $d \\mid (3n+4)$ et $d \\mid (2n+1)$, en formant une combinaison linéaire sans $n$, quels sont les diviseurs possibles $d$ ?"].join("<br><br>"),
+        cours: [`${red("I. Divisibilité et division euclidienne dans $\\mathbb{Z}$ :")}`,
           `${green("Définition & Propriétés :")} Pour $a, b \\in \\mathbb{Z}$ ($b \\neq 0$), $b \\mid a$ ssi $\\exists k \\in \\mathbb{Z},\\; a = kb$.\n` +
             "• **Transitivité :** $(a \\mid b \\text{ et } b \\mid c) \\implies a \\mid c$.\n" +
             "• **Combinaison linéaire :** Si $d \\mid a$ et $d \\mid b$, alors $\\forall u, v \\in \\mathbb{Z},\\; d \\mid (ua + vb)$.\n" +
             "• **Symétrie :** $(a \\mid b \\text{ et } b \\mid a) \\iff |a| = |b|$ *(d'où $a \\mid 1 \\iff a \\in \\{-1; 1\\}$)*.",
           `${green("Théorème (Division euclidienne dans $\\mathbb{Z}$) :")} Pour tous $a \\in \\mathbb{Z}$ et $b \\in \\mathbb{Z}^*$, il existe un **unique** couple $(q; r) \\in \\mathbb{Z} \\times \\mathbb{N}$ tel que :\n` +
-            "$$a = bq + r \\qquad \\text{et} \\qquad 0 \\le r < |b|$$",
-          `${red("II. PGCD, PPCM et algorithme d'Euclide :")}`,
-          `${green("Propriétés ($a, b \\in \\mathbb{Z}^*$) :")} On note $a \\wedge b = \\text{PGCD}(|a|; |b|)$ et $a \\vee b = \\text{PPCM}(|a|; |b|)$.\n` +
-            "• Si $a = bq + r$, alors **$a \\wedge b = b \\wedge r$** *(le PGCD est le dernier reste non nul de l'algorithme d'Euclide)*.\n" +
-            "• **Identité fondamentale :** $(a \\wedge b) \\times (a \\vee b) = |ab|$, et $(ka) \\wedge (kb) = |k|(a \\wedge b)$.",
-        ].join("<br><br>"),
+            "$$a = bq + r \\qquad \\text{et} \\qquad 0 \\le r < |b|$$"].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Déterminer tous les entiers relatifs $n$ tels que $(n - 2)$ divise $(3n + 4)$.\n` +
+            "2) Utiliser l'algorithme d'Euclide pour calculer $\\text{PGCD}(462; 168)$ puis en déduire $\\text{PPCM}(462; 168)$."].join("<br><br>"),
+        cours: [`${red("II. PGCD, PPCM et algorithme d'Euclide :")}`,
+          `${green("Propriétés ($a, b \\in \\mathbb{Z}^*$) :")} On note $a \\wedge b = \\text{PGCD}(|a|; |b|)$ et $a \\vee b = \\text{PPCM}(|a|; |b|)$.\n` +
+            "• Si $a = bq + r$, alors **$a \\wedge b = b \\wedge r$** *(le PGCD est le dernier reste non nul de l'algorithme d'Euclide)*.\n" +
+            "• **Identité fondamentale :** $(a \\wedge b) \\times (a \\vee b) = |ab|$, et $(ka) \\wedge (kb) = |k|(a \\wedge b)$."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quel est le reste de $2026$ dans la division euclidienne par $5$ ?",
           tissageEnseignant:
@@ -119,7 +127,27 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 13 : « Arithmétique dans Z »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 13 : « Arithmétique dans Z »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 13 : « Arithmétique dans Z »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 13 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Déterminer le reste modulo $9$ de $2^{100}$ et modulo $5$ de $7^{2025}$.\n" +
             "• **Exercice 2 :** Montrer que pour tout $n \\in \\mathbb{Z}$, $n(n^2 + 5)$ est divisible par $6$ (par disjonction des cas dans $\\mathbb{Z}/6\\mathbb{Z}$).",
@@ -130,7 +158,9 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
             "• **Exercice 5 :** On pose $A_n = 3^{2n} + 2^{6n - 5}$ pour $n \\in \\mathbb{N}^*$.\n" +
             "  1) Vérifier que $3^2 \\equiv -2\\;[11]$ et $2^6 \\equiv -2\\;[11]$ (ou calculer $3^2$ et $2^5$ modulo $11$).\n" +
             "  2) Démontrer par congruence (et vérifier par récurrence) que $\\forall n \\in \\mathbb{N}^*$, $11$ divise $A_n$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -241,7 +271,21 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 14 : « Vecteurs de l'espace »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 14 : « Vecteurs de l'espace » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 14 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $ABCDEFGH$ un parallélépipède. Montrer que le centre $O$ du cube est l'isobarycentre de $A, G$ ainsi que des $8$ sommets, et que $(AG)$ perce le plan $(BDE)$ au centre de gravité de $BDE$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -250,7 +294,9 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
             "• **Exercice 3 :** Dans un tétraèdre $ABCD$, on définit $E, F, G, H$ tels que $\\overrightarrow{AE} = \\frac{1}{3}\\overrightarrow{AB}$, $\\overrightarrow{AF} = \\frac{1}{3}\\overrightarrow{AC}$, $\\overrightarrow{DG} = \\frac{2}{3}\\overrightarrow{DC}$ et $\\overrightarrow{DH} = \\frac{2}{3}\\overrightarrow{DB}$.\n" +
             "  1) Montrer que $\\overrightarrow{EF}$, $\\overrightarrow{GH}$ et $\\overrightarrow{BC}$ sont colinéaires.\n" +
             "  2) En déduire que les droites $(EG)$, $(FH)$ et $(AD)$ sont concourantes ou parallèles (expliciter via le barycentre).",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -281,7 +327,7 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Rappeler la condition analytique de colinéarité dans le plan via le déterminant $2\\times 2$",
           tissageEnseignant:
@@ -310,9 +356,9 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Donner deux vecteurs directeurs non colinéaires d'un plan $(ABC)$",
           tissageEnseignant:
@@ -321,8 +367,7 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire déterminer une droite d'intersection de deux plans et vérifier si deux droites sont coplanaires ou non",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} On donne $A(1; 0; 2)$, $\\vec{u}(2; -1; 1)$ et $\\vec{v}(0; 1; 3)$.` +
+        tissageEvaluation: [`${red("Activité :")} On donne $A(1; 0; 2)$, $\\vec{u}(2; -1; 1)$ et $\\vec{v}(0; 1; 3)$.` +
             ggbBlock({
               type: "geometry",
               title: "Plan P(A ; u, v) et droite sécante (D)",
@@ -345,26 +390,55 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
               ],
             }) +
             "1) Écrire la représentation paramétrique du plan $P(A; \\vec{u}, \\vec{v})$.\n" +
-            "2) En écrivant $\\det(\\overrightarrow{AM}, \\vec{u}, \\vec{v}) = 0$ (ou en éliminant les paramètres $t, t'$), trouver une équation cartésienne de $(P)$.",
-          `${red("Application 2 :")} 1) Déterminer l'intersection de $(D) : \\begin{cases} x = 1 + 2t \\\\ y = -1 + t \\\\ z = 3 - t \\end{cases}$ avec $(P) : 2x - y + 3z - 8 = 0$.\n` +
-            "2) Déterminer une représentation paramétrique de la droite $(\\Delta)$ intersection de $(P_1) : x + y - z + 1 = 0$ et $(P_2) : 2x - y + z - 4 = 0$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Droite et plan dans l'espace :")}`,
+            "2) En écrivant $\\det(\\overrightarrow{AM}, \\vec{u}, \\vec{v}) = 0$ (ou en éliminant les paramètres $t, t'$), trouver une équation cartésienne de $(P)$."].join("<br><br>"),
+        cours: [`${red("II. Droite et plan dans l'espace :")}`,
           `${green("1) Représentation paramétrique de $D(A;\\vec{u})$ et $P(A;\\vec{u},\\vec{v})$ :")}\n` +
             "• **Droite $D(A; \\vec{u}(a;b;c))$ :** $\\begin{cases} x = x_A + at \\\\ y = y_A + bt \\\\ z = z_A + ct \\end{cases} \\;(t \\in \\mathbb{R})$ *(ou système cartésien de deux plans sécants)*.\n" +
             "• **Plan $P(A; \\vec{u}(a;b;c), \\vec{v}(a';b';c'))$ :** $\\begin{cases} x = x_A + at + a't' \\\\ y = y_A + bt + b't' \\\\ z = z_A + ct + c't' \\end{cases} \\;((t,t') \\in \\mathbb{R}^2)$.",
           `${green("2) Équation cartésienne d'un plan :")}\n` +
-            "Tout plan $(P)$ a une équation **$ax + by + cz + d = 0$** avec $(a; b; c) \\neq (0; 0; 0)$, obtenue par **$\\det(\\overrightarrow{AM}, \\vec{u}, \\vec{v}) = 0$**.",
-          `${red("III. Positions relatives :")}`,
+            "Tout plan $(P)$ a une équation **$ax + by + cz + d = 0$** avec $(a; b; c) \\neq (0; 0; 0)$, obtenue par **$\\det(\\overrightarrow{AM}, \\vec{u}, \\vec{v}) = 0$**."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 2 :")} 1) Déterminer l'intersection de $(D) : \\begin{cases} x = 1 + 2t \\\\ y = -1 + t \\\\ z = 3 - t \\end{cases}$ avec $(P) : 2x - y + 3z - 8 = 0$.\n` +
+            "2) Déterminer une représentation paramétrique de la droite $(\\Delta)$ intersection de $(P_1) : x + y - z + 1 = 0$ et $(P_2) : 2x - y + z - 4 = 0$."].join("<br><br>"),
+        cours: [`${red("III. Positions relatives :")}`,
           "• **Deux plans $(P)$ et $(P')$** d'équations $ax+by+cz+d=0$ et $a'x+b'y+c'z+d'=0$ sont **parallèles** ssi $(a;b;c)$ et $(a';b';c')$ sont proportionnels *(sinon ils sont **sécants** selon une droite obtenue en posant un paramètre $z = t$ ou $x = t$)*.\n" +
             "• **Deux droites $D(A;\\vec{u})$ et $D'(B;\\vec{v})$ :** coplanaires $\\iff \\det(\\overrightarrow{AB}, \\vec{u}, \\vec{v}) = 0$ *(sinon elles sont **non coplanaires**, ni sécantes ni parallèles)*.\n" +
-            "• **Droite $D(A;\\vec{u}(\\alpha;\\beta;\\gamma))$ et plan $(P) : ax+by+cz+d=0$ :** $(D) // (P) \\iff a\\alpha + b\\beta + c\\gamma = 0$.",
-        ].join("<br><br>"),
+            "• **Droite $D(A;\\vec{u}(\\alpha;\\beta;\\gamma))$ et plan $(P) : ax+by+cz+d=0$ :** $(D) // (P) \\iff a\\alpha + b\\beta + c\\gamma = 0$."].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 15 : « Géométrie analytique de l'espace »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 15 : « Géométrie analytique de l'espace »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 15 : « Géométrie analytique de l'espace »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 15 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Trouver une équation cartésienne du plan $(ABC)$ avec $A(1;1;0), B(2;-1;1), C(0;3;2)$ via $\\det(\\overrightarrow{AM}, \\overrightarrow{AB}, \\overrightarrow{AC}) = 0$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -373,7 +447,9 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
             "• **Exercice 3 :** Dans le repère $(O;\\vec{i};\\vec{j};\\vec{k})$, soit $(P_m) : (m+1)x - (m-2)y + 3z - 2m = 0$.\n" +
             "  1) Montrer que tous les plans $(P_m)$ contiennent une droite fixe $(\\Delta)$ indépendante de $m$ dont on donnera une représentation paramétrique.\n" +
             "  2) Déterminer $m$ pour que $(P_m)$ soit parallèle à la droite $(D)$ dirigée par $\\vec{u}(1; 2; -1)$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

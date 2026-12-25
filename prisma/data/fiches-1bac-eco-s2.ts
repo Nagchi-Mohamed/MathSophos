@@ -38,7 +38,7 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Simplifier $\\frac{x^2 - 4}{x - 2}$ pour $x \\neq 2$",
           tissageEnseignant:
@@ -99,12 +99,28 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 6 : « Limites et continuité d'une fonction »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 6 : « Limites et continuité d'une fonction » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 6 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer $\\lim_{x\\to 1} \\frac{x^2 + 2x - 3}{x^2 - 1}$ et $\\lim_{x\\to +\\infty} \\frac{2x^3 - x}{x^3 + 4x}$. Préciser les asymptotes.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Soit $f(x) = \\begin{cases} \\frac{\\sqrt{x+2} - 2}{x - 2} & \\text{si } x > 2 \\\\ ax + \\frac{1}{2} & \\text{si } x \\le 2 \\end{cases}$. Calculer $\\lim_{x\\to 2^+} f(x)$ puis trouver $a$ pour que $f$ soit continue en $2$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -131,9 +147,9 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Calculer $\\lim_{x\\to 2} \\frac{x^2 - 4}{x - 2}$",
           tissageEnseignant:
@@ -142,24 +158,32 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer des dérivées, des tangentes et dresser le tableau de variations de fonctions rationnelles",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = x^3 - 3x^2 - 9x + 15$. Calculer $f'(x)$, dresser son tableau de signes et de variations, et écrire l'équation de la tangente en $x_0 = 0$.`,
-          `${red("Application 1 :")} Calculer $f'(x)$ puis étudier les variations de : $a)\\; f(x) = \\frac{x^2 + 4}{x}$ ($x > 0$) ; $b)\\; g(x) = \\sqrt{2x + 3}$ ; $c)\\; h(x) = (x^2 - 1)^3$.`,
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Nombre dérivé et calcul des dérivées :")}`,
+        tissageEvaluation: [`${red("Activité :")} Soit $f(x) = x^3 - 3x^2 - 9x + 15$. Calculer $f'(x)$, dresser son tableau de signes et de variations, et écrire l'équation de la tangente en $x_0 = 0$.`].join("<br><br>"),
+        cours: [`${red("I. Nombre dérivé et calcul des dérivées :")}`,
           "• **$f'(a) = \\lim_{x\\to a} \\frac{f(x)-f(a)}{x-a}$** ; **tangente en $a$ :** $y = f'(a)(x-a)+f(a)$.\n" +
-            "• **Formules :** $(x^n)' = nx^{n-1}$ ; $(\\sqrt{x})' = \\frac{1}{2\\sqrt{x}}$ ; $(uv)' = u'v + uv'$ ; $\\left(\\frac{u}{v}\\right)' = \\frac{u'v-uv'}{v^2}$ ; $(u^n)' = nu'u^{n-1}$ ; $(\\sqrt{u})' = \\frac{u'}{2\\sqrt{u}}$.",
-          `${red("II. Variations et extrema :")}`,
-          "• $f'(x) \\ge 0$ sur $I \\implies f$ croissante sur $I$ ; $f'(x) \\le 0 \\implies f$ décroissante. Un extremum local correspond à un changement de signe de $f'$.",
-        ].join("<br><br>"),
+            "• **Formules :** $(x^n)' = nx^{n-1}$ ; $(\\sqrt{x})' = \\frac{1}{2\\sqrt{x}}$ ; $(uv)' = u'v + uv'$ ; $\\left(\\frac{u}{v}\\right)' = \\frac{u'v-uv'}{v^2}$ ; $(u^n)' = nu'u^{n-1}$ ; $(\\sqrt{u})' = \\frac{u'}{2\\sqrt{u}}$."].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} Calculer $f'(x)$ puis étudier les variations de : $a)\\; f(x) = \\frac{x^2 + 4}{x}$ ($x > 0$) ; $b)\\; g(x) = \\sqrt{2x + 3}$ ; $c)\\; h(x) = (x^2 - 1)^3$.`].join("<br><br>"),
+        cours: [`${red("II. Variations et extrema :")}`,
+          "• $f'(x) \\ge 0$ sur $I \\implies f$ croissante sur $I$ ; $f'(x) \\le 0 \\implies f$ décroissante. Un extremum local correspond à un changement de signe de $f'$."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Exprimer $C_M(q) = \\frac{C(q)}{q}$ et dériver ce quotient par rapport à $q$",
           tissageEnseignant:
@@ -197,14 +221,36 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 7 : « Dérivabilité »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 7 : « Dérivabilité »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 7 : « Dérivabilité »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 7 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $C(q) = q^2 + 10q + 100$. Déterminer $C_M(q)$, $C_m(q)$, et trouver la quantité $q_0$ qui minimise $C_M(q)$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Une entreprise vend un produit au prix unitaire $p = 90\\text{ DH}$ avec un coût total $C(q) = q^3 - 15q^2 + 90q + 200$ ($q \\in [1; 15]$).\n" +
             "  1) Exprimer le bénéfice $B(q)$, étudier ses variations et déterminer $q$ maximisant le profit.\n" +
             "  2) Vérifier que pour cette quantité optimale, la recette marginale égale le coût marginal.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -233,7 +279,7 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Combien de codes PIN à 4 chiffres peut-on former avec les chiffres $0$ à $9$ ?",
           tissageEnseignant:
@@ -273,7 +319,7 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle différence entre élire 3 postes distincts et choisir une délégation de 3 personnes ?",
           tissageEnseignant:
@@ -297,12 +343,28 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 8 : « Dénombrement »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 8 : « Dénombrement » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 8 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Une caisse contient $6$ billets de $100\\text{ DH}$ et $4$ billets de $200\\text{ DH}$. On tire simultanément $3$ billets. Dénombrer les tirages dont la somme vaut $400\\text{ DH}$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** Une entreprise forme un comité de $4$ cadres parmi $5$ financiers et $4$ informaticiens. Dénombrer les comités comprenant au moins $2$ informaticiens, puis le nombre si $M.$ Ali et $Mme$ Salma refusent de siéger ensemble.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -331,7 +393,7 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment déterminer la médiane d'une série de $20$ salaires ?",
           tissageEnseignant:
@@ -368,7 +430,7 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle limite présente la moyenne seule pour comparer deux portefeuilles de même rendement moyen ?",
           tissageEnseignant:
@@ -393,12 +455,28 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 2 h aux exercices de la série N° 9 : « Statistique »",
+        "2 h",
+        "Séance d’exercices",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Consacrer 2 h aux exercices progressifs de la série N° 9 : « Statistique » (application directe, consolidation et synthèse)\n- Donner des recommandations méthodologiques aux apprenants",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 9 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Pour la série $(x_i; n_i) : (10; 4), (12; 6), (15; 8), (18; 2)$, calculer $\\bar{x}$, $V(X)$ (König-Huygens), $\\sigma(X)$ et $CV$.",
           `${red("2. Exercices d'entraînement & Synthèse :")}\n` +
             "• **Exercice 2 :** La distribution des primes d'une entreprise a une moyenne $\\bar{x} = 3200\\text{ DH}$ et un écart-type $\\sigma = 400\\text{ DH}$. La direction propose deux options : (1) ajouter $300\\text{ DH}$ à chacun, ou (2) augmenter chaque prime de $10\\%$. Comparer les nouvelles moyennes, écarts-types et coefficients de variation.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

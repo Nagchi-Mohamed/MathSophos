@@ -38,9 +38,9 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Rappeler $\\cos\\left(\\frac{\\pi}{2}-x\\right)$, $\\sin\\left(\\frac{\\pi}{2}-x\\right)$ et $\\overrightarrow{OA}\\cdot\\overrightarrow{OB}$",
           tissageEnseignant:
@@ -49,33 +49,41 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
           evalEnseignant:
             "- Faire calculer des valeurs exactes ($\\frac{\\pi}{12}$, $\\frac{\\pi}{8}$), simplifier des expressions et vérifier des identités",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Sur le cercle trigonométrique, $A$ et $B$ ont pour abscisses curvilignes $a$ et $b$.\n` +
+        tissageEvaluation: [`${red("Activité :")} Sur le cercle trigonométrique, $A$ et $B$ ont pour abscisses curvilignes $a$ et $b$.\n` +
             "1) Donner les coordonnées de $\\overrightarrow{OA}$ et $\\overrightarrow{OB}$ dans $(O;\\vec{i};\\vec{j})$.\n" +
-            "2) Calculer $\\overrightarrow{OA}\\cdot\\overrightarrow{OB}$ de deux manières (analytique et géométrique avec l'angle $(\\overrightarrow{OB}, \\overrightarrow{OA}) = a - b$) pour établir $\\cos(a-b)$.",
-          `${red("Application 1 :")} 1) Calculer les valeurs exactes de $\\cos\\frac{\\pi}{12}$, $\\sin\\frac{\\pi}{12}$, $\\tan\\frac{\\pi}{12}$ et $\\cos\\frac{\\pi}{8}$.\n` +
-            "2) Sachant que $\\sin x = \\frac{3}{5}$ avec $x \\in \\left]\\frac{\\pi}{2}; \\pi\\right[$, calculer $\\cos(2x)$, $\\sin(2x)$ et $\\tan(2x)$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Formules d'addition :")}`,
+            "2) Calculer $\\overrightarrow{OA}\\cdot\\overrightarrow{OB}$ de deux manières (analytique et géométrique avec l'angle $(\\overrightarrow{OB}, \\overrightarrow{OA}) = a - b$) pour établir $\\cos(a-b)$."].join("<br><br>"),
+        cours: [`${red("I. Formules d'addition :")}`,
           `${green("Théorème (Démontré par le produit scalaire) :")} Pour tous $a, b \\in \\mathbb{R}$ :\n` +
             "• $\\cos(a - b) = \\cos a\\cos b + \\sin a\\sin b$ $\\quad$;$\\quad$ $\\cos(a + b) = \\cos a\\cos b - \\sin a\\sin b$.\n" +
             "• $\\sin(a + b) = \\sin a\\cos b + \\cos a\\sin b$ $\\quad$;$\\quad$ $\\sin(a - b) = \\sin a\\cos b - \\cos a\\sin b$.\n" +
-            "• *(Sous conditions d'existence)* $\\tan(a + b) = \\frac{\\tan a + \\tan b}{1 - \\tan a\\tan b}$ $\\quad$;$\\quad$ $\\tan(a - b) = \\frac{\\tan a - \\tan b}{1 + \\tan a\\tan b}$.",
-          `${red("II. Duplication, linéarisation et paramètre $t = \\tan\\frac{a}{2}$ :")}`,
-          `${green("Duplication ($b = a$) & Linéarisation :")}\n` +
-            "• $\\sin(2a) = 2\\sin a\\cos a$ $\\quad$;$\\quad$ $\\cos(2a) = \\cos^2 a - \\sin^2 a = 2\\cos^2 a - 1 = 1 - 2\\sin^2 a$.\n" +
-            "• **Linéarisation :** $\\cos^2 a = \\frac{1 + \\cos(2a)}{2}$ $\\quad$;$\\quad$ $\\sin^2 a = \\frac{1 - \\cos(2a)}{2}$ $\\quad$;$\\quad$ $\\tan(2a) = \\frac{2\\tan a}{1 - \\tan^2 a}$.\n" +
-            "• **En fonction de $t = \\tan\\frac{a}{2}$** ($a \\not\\equiv \\pi\\,[2\\pi]$) : $\\cos a = \\frac{1-t^2}{1+t^2}$, $\\sin a = \\frac{2t}{1+t^2}$, $\\tan a = \\frac{2t}{1-t^2}$.",
-          `${green("Démonstration ($\\cos(2a)$ et $\\cos a$ en fonction de $t$) :")} $\\cos(2a) = \\cos^2 a - (1 - \\cos^2 a) = 2\\cos^2 a - 1$. De plus, avec $\\theta = \\frac{a}{2}$, $\\cos a = \\cos^2\\theta - \\sin^2\\theta = \\cos^2\\theta(1 - \\tan^2\\theta) = \\frac{1 - t^2}{1 + t^2}$ car $\\frac{1}{\\cos^2\\theta} = 1 + t^2$.`,
-        ].join("<br><br>"),
+            "• *(Sous conditions d'existence)* $\\tan(a + b) = \\frac{\\tan a + \\tan b}{1 - \\tan a\\tan b}$ $\\quad$;$\\quad$ $\\tan(a - b) = \\frac{\\tan a - \\tan b}{1 + \\tan a\\tan b}$."].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Calculer les valeurs exactes de $\\cos\\frac{\\pi}{12}$, $\\sin\\frac{\\pi}{12}$, $\\tan\\frac{\\pi}{12}$ et $\\cos\\frac{\\pi}{8}$.\n` +
+            "2) Sachant que $\\sin x = \\frac{3}{5}$ avec $x \\in \\left]\\frac{\\pi}{2}; \\pi\\right[$, calculer $\\cos(2x)$, $\\sin(2x)$ et $\\tan(2x)$."].join("<br><br>"),
+        cours: [`${red("II. Duplication, linéarisation et paramètre $t = \\tan\\frac{a}{2}$ :")}`,
+          `${green("Duplication ($b = a$) & Linéarisation :")}\n` +
+            "• $\\sin(2a) = 2\\sin a\\cos a$ $\\quad$;$\\quad$ $\\cos(2a) = \\cos^2 a - \\sin^2 a = 2\\cos^2 a - 1 = 1 - 2\\sin^2 a$.\n" +
+            "• **Linéarisation :** $\\cos^2 a = \\frac{1 + \\cos(2a)}{2}$ $\\quad$;$\\quad$ $\\sin^2 a = \\frac{1 - \\cos(2a)}{2}$ $\\quad$;$\\quad$ $\\tan(2a) = \\frac{2\\tan a}{1 - \\tan^2 a}$.\n" +
+            "• **En fonction de $t = \\tan\\frac{a}{2}$** ($a \\not\\equiv \\pi\\,[2\\pi]$) : $\\cos a = \\frac{1-t^2}{1+t^2}$, $\\sin a = \\frac{2t}{1+t^2}$, $\\tan a = \\frac{2t}{1-t^2}$.",
+          `${green("Démonstration ($\\cos(2a)$ et $\\cos a$ en fonction de $t$) :")} $\\cos(2a) = \\cos^2 a - (1 - \\cos^2 a) = 2\\cos^2 a - 1$. De plus, avec $\\theta = \\frac{a}{2}$, $\\cos a = \\cos^2\\theta - \\sin^2\\theta = \\cos^2\\theta(1 - \\tan^2\\theta) = \\frac{1 - t^2}{1 + t^2}$ car $\\frac{1}{\\cos^2\\theta} = 1 + t^2$.`].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Additionner puis soustraire $\\cos(a+b)$ et $\\cos(a-b)$",
           tissageEnseignant:
@@ -122,7 +130,27 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 7 : « Calcul trigonométrique »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 7 : « Calcul trigonométrique »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 7 : « Calcul trigonométrique »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 7 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer $\\cos\\frac{5\\pi}{12}$, $\\sin\\frac{7\\pi}{12}$ et simplifier $A = \\cos x\\cos(2x) - \\sin x\\sin(2x)$.\n" +
             "• **Exercice 2 :** Montrer que $\\frac{1 - \\cos(2x)}{\\sin(2x)} = \\tan x$ (pour $x \\neq k\\frac{\\pi}{2}$).",
@@ -133,7 +161,9 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** 1) Montrer que $\\forall x \\in \\mathbb{R},\\; \\cos^4 x + \\sin^4 x = \\frac{3 + \\cos(4x)}{4}$.\n" +
             "  2) Soit $ABC$ un triangle ($A+B+C = \\pi$). Démontrer que $\\sin A + \\sin B + \\sin C = 4\\cos\\frac{A}{2}\\cos\\frac{B}{2}\\cos\\frac{C}{2}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -164,7 +194,7 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle est l'image de $B$ dans un triangle équilatéral direct $ABC$ par la rotation de centre $A$ et d'angle $\\frac{\\pi}{3}$ ?",
           tissageEnseignant:
@@ -225,7 +255,7 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Quelle est l'image du milieu $I$ de $[AB]$ par une rotation $r$ ?",
           tissageEnseignant:
@@ -257,7 +287,27 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 8 : « La rotation dans le plan »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 3 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 8 : « La rotation dans le plan »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 8 : « La rotation dans le plan »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 8 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Soit $ABCD$ un carré direct de centre $O$ et $M$ un point de $[AB]$, $N \\in [BC]$ tel que $AM = BN$. Montrer que le triangle $OMN$ est rectangle isocèle en $O$ (via $r(O; \\frac{\\pi}{2})$).",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -267,7 +317,9 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
             "• **Exercice 4 :** Soient deux cercles $(\\mathcal{C}_1)$ et $(\\mathcal{C}_2)$ de même rayon $R$ se coupant en $A$ et $B$. Une droite variable passant par $A$ recoupe $(\\mathcal{C}_1)$ en $M_1$ et $(\\mathcal{C}_2)$ en $M_2$.\n" +
             "  1) Montrer qu'il existe une rotation de centre $B$ transformant $(\\mathcal{C}_1)$ en $(\\mathcal{C}_2)$.\n" +
             "  2) En déduire la nature du triangle $BM_1M_2$ lorsque $M_1, M_2$ varient.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -298,7 +350,7 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Compléter le tableau des valeurs de $f(x) = \\frac{x^2 - 1}{x - 1}$ pour $x = 0{,}9 ; 0{,}99 ; 1{,}001$",
           tissageEnseignant:
@@ -327,9 +379,9 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelles sont les 4 formes indéterminées ?",
           tissageEnseignant:
@@ -370,26 +422,53 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
             "$$\\lim_{x\\to 0} \\frac{\\sin x}{x} = 1 \\qquad ; \\qquad \\lim_{x\\to 0} \\frac{\\tan x}{x} = 1 \\qquad ; \\qquad \\lim_{x\\to 0} \\frac{1 - \\cos x}{x^2} = \\frac{1}{2}$$",
           `${green("Démonstration ($\\lim_{x\\to 0}\\frac{1-\\cos x}{x^2} = \\frac{1}{2}$) :")} $1 - \\cos x = 2\\sin^2\\left(\\frac{x}{2}\\right)$, donc $\\frac{1-\\cos x}{x^2} = \\frac{1}{2}\\left(\\frac{\\sin(x/2)}{x/2}\\right)^2 \\xrightarrow[x\\to 0]{} \\frac{1}{2} \\times 1^2 = \\frac{1}{2}$.`,
         ].join("<br><br>"),
-        notes: "",
-        continuations: [
-          {
-            tissageEvaluation: [
+        notes: ""
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre et exploiter les activités / applications avec les apprenants\n- Corriger et expliquer les difficultés observées",
+          tracesEnseignant: "- Poursuivre et structurer la trace écrite du cours (suite de la séance 2)",
+          evalEnseignant: "- Proposer les applications aux apprenants\n- Corriger collectivement et consolider les acquis (la séance 2 — suite)",
+        }),
+        tissageEvaluation: [
               `${red("Application 3 :")} 1) Montrer que $\\lim_{x\\to +\\infty} \\frac{x + E(x)}{x} = 2$ (à l'aide de $x - 1 < E(x) \\le x$).\n` +
                 "2) Calculer $\\lim_{x\\to \\frac{\\pi}{4}} \\frac{\\cos x - \\sin x}{x - \\frac{\\pi}{4}}$ et $\\lim_{x\\to +\\infty} x\\sin\\left(\\frac{1}{x}\\right)$.",
             ].join("<br><br>"),
-            cours: [
+        cours: [
               `${green("Théorèmes de comparaison et d'encadrement (Gendarmes) :")} Au voisinage de $x_0$ (ou $\\pm\\infty$) :\n` +
                 "• **Comparaison à $\\pm\\infty$ :** Si $f(x) \\ge u(x)$ et $\\lim u(x) = +\\infty$, alors $\\lim f(x) = +\\infty$ *(et si $f \\le u$ avec $\\lim u = -\\infty$, $\\lim f = -\\infty$)*.\n" +
                 "• **Théorème des gendarmes :** Si $u(x) \\le f(x) \\le v(x)$ et $\\lim u(x) = \\lim v(x) = \\ell$, alors **$\\lim f(x) = \\ell$**.\n" +
                 "• **Corollaire :** Si $|f(x) - \\ell| \\le u(x)$ et $\\lim u(x) = 0$, alors $\\lim f(x) = \\ell$.",
               `${green("Limites d'une fonction composée :")} Si $\\lim_{x\\to a} f(x) = b$ et $\\lim_{y\\to b} g(y) = \\ell$, alors $\\lim_{x\\to a} (g\\circ f)(x) = \\ell$. *(Ex : $\\lim_{x\\to +\\infty} \\sin\\left(\\frac{\\pi x}{2x+1}\\right) = \\sin\\frac{\\pi}{2} = 1$.)*`,
             ].join("<br><br>"),
-            notes: "",
-          },
-        ],
+        notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 4 h aux exercices de la série N° 9 : « Limites d'une fonction »",
+        "4 h",
+        "Séances d’exercices (2 × 2 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 9 : « Limites d'une fonction »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 9 : « Limites d'une fonction »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 9 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Calculer : $\\lim_{x\\to -1} \\frac{x^3 + 1}{x^2 - 1}$ ; $\\lim_{x\\to 3} \\frac{\\sqrt{x+1} - 2}{x - 3}$ ; $\\lim_{x\\to +\\infty} \\frac{\\sqrt{x^2+1} - x}{x}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
@@ -399,7 +478,9 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
             "• **Exercice 4 :** Soit $f(x) = \\frac{x^2\\cos\\left(\\frac{1}{x}\\right) + 3x + 1}{x + 2}$ pour $x > 0$.\n" +
             "  1) Montrer que $\\forall x > 0,\\; \\left|f(x) - \\frac{x^2\\cos(1/x)}{x+2}\\right|$ reste borné (ou encadrer $f(x)$ sur $[1; +\\infty[$).\n" +
             "  2) Calculer $\\lim_{x\\to 0^+} x^2\\cos\\left(\\frac{1}{x}\\right)$ par encadrement, puis $\\lim_{x\\to +\\infty} \\frac{f(x)}{x}$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },

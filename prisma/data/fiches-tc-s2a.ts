@@ -39,7 +39,7 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Rappeler les coordonnées du vecteur $\\overrightarrow{AB}$ et du milieu $I$ de $[AB]$",
           tissageEnseignant:
@@ -69,9 +69,9 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Comment traduire analytiquement qu'un point $M(x;y)$ appartient à la droite $(D)$ passant par $A$ et dirigée par $\\vec{u}$ ?",
           tissageEnseignant:
@@ -79,11 +79,28 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
           tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Équations et représentation paramétrique d'une droite :")}\n${red("III. Positions relatives de deux droites :")}`,
           evalEnseignant: "- Faire passer entre paramétrique, cartésienne et réduite et trouver l'intersection de deux droites (Applications 2 et 3)",
         }),
-        tissageEvaluation: [
-          `${red("Application 2 :")} Soient $A(2; -1)$ et $\\vec{u}(-3; 4)$.\n` +
+        tissageEvaluation: [`${red("Application 2 :")} Soient $A(2; -1)$ et $\\vec{u}(-3; 4)$.\n` +
             "1) Écrire une représentation paramétrique puis une équation cartésienne de la droite $D(A; \\vec{u})$.\n" +
-            "2) Vérifier si $B(-4; 7) \\in D$ et donner l'équation réduite de $D$.",
-          `${red("Application 3 :")} Étudier la position relative des droites $(D_1) : 2x - 3y + 5 = 0$ et $(D_2) : \\begin{cases} x = 1 + 3t \\\\ y = -1 + 2t \\end{cases}$ ($t\\in\\mathbb{R}$), puis $(D_3) : x + y - 4 = 0$.\n` +
+            "2) Vérifier si $B(-4; 7) \\in D$ et donner l'équation réduite de $D$."].join("<br><br>"),
+        cours: [`${red("II. Équations et paramétrage d'une droite :")}`,
+          `${green("1) Représentation paramétrique de $D(A(x_A; y_A);\\; \\vec{u}(\\alpha; \\beta))$ :")}\n` +
+            "$$M(x; y) \\in D \\iff \\text{il existe } t \\in \\mathbb{R} \\text{ tel que } \\overrightarrow{AM} = t\\vec{u} \\iff \\begin{cases} x = x_A + \\alpha t \\\\ y = y_A + \\beta t \\end{cases} \\quad (t \\in \\mathbb{R})$$\n" +
+            `${green("2) Équation cartésienne :")} $\\det(\\overrightarrow{AM}, \\vec{u}) = 0$ donne **$ax + by + c = 0$** avec $(a, b) \\neq (0, 0)$.\n` +
+            "• Réciproquement, la droite $ax + by + c = 0$ a pour **vecteur directeur $\\vec{u}(-b; a)$**.\n" +
+            "• Si $b \\neq 0$, on obtient l'**équation réduite** $y = mx + p$ de pente $m = -\\frac{a}{b}$ et vecteur directeur $(1; m)$."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 3 :")} Étudier la position relative des droites $(D_1) : 2x - 3y + 5 = 0$ et $(D_2) : \\begin{cases} x = 1 + 3t \\\\ y = -1 + 2t \\end{cases}$ ($t\\in\\mathbb{R}$), puis $(D_3) : x + y - 4 = 0$.\n` +
             ggbBlock({
               type: "plot",
               caption: "Droites (D1) : 2x-3y+5=0 et (D3) : x+y-4=0 sécantes en I(1.4 ; 2.6)",
@@ -96,23 +113,34 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
                 { expr: "(2*x + 5)/3", label: "(D1)", color: "#2563eb" },
                 { expr: "4 - x", label: "(D3)", color: "#dc2626" },
               ],
-            }),
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Équations et paramétrage d'une droite :")}`,
-          `${green("1) Représentation paramétrique de $D(A(x_A; y_A);\\; \\vec{u}(\\alpha; \\beta))$ :")}\n` +
-            "$$M(x; y) \\in D \\iff \\exists t \\in \\mathbb{R},\\; \\overrightarrow{AM} = t\\vec{u} \\iff \\begin{cases} x = x_A + \\alpha t \\\\ y = y_A + \\beta t \\end{cases} \\quad (t \\in \\mathbb{R})$$\n" +
-            `${green("2) Équation cartésienne :")} $\\det(\\overrightarrow{AM}, \\vec{u}) = 0$ donne **$ax + by + c = 0$** avec $(a, b) \\neq (0, 0)$.\n` +
-            "• Réciproquement, la droite $ax + by + c = 0$ a pour **vecteur directeur $\\vec{u}(-b; a)$**.\n" +
-            "• Si $b \\neq 0$, on obtient l'**équation réduite** $y = mx + p$ de pente $m = -\\frac{a}{b}$ et vecteur directeur $(1; m)$.",
-          `${red("III. Positions relatives de $(D): ax+by+c=0$ et $(D'): a'x+b'y+c'=0$ :")}`,
+            })].join("<br><br>"),
+        cours: [`${red("III. Positions relatives de $(D): ax+by+c=0$ et $(D'): a'x+b'y+c'=0$ :")}`,
           "• $(D) \\parallel (D') \\iff \\det(\\vec{u}, \\vec{u'}) = ab' - a'b = 0$ *(confondues si $(a,b,c)$ et $(a',b',c')$ sont proportionnels, strictement parallèles sinon)*.\n" +
-            "• Si **$ab' - a'b \\neq 0$**, les droites sont **sécantes** en un unique point obtenu en résolvant le système.",
-        ].join("<br><br>"),
+            "• Si **$ab' - a'b \\neq 0$**, les droites sont **sécantes** en un unique point obtenu en résolvant le système."].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 8 : « La droite dans le plan »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 8 : « La droite dans le plan »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 8 : « La droite dans le plan »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 8 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Déterminer une équation cartésienne de la droite $(AB)$ avec $A(-1; 4)$ et $B(2; -5)$.\n" +
             "• **Exercice 2 :** Donner un vecteur directeur et une représentation paramétrique de $(\\Delta) : 3x - 2y + 6 = 0$.",
@@ -121,7 +149,9 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
             "• **Exercice 4 :** Trouver les coordonnées du point d'intersection des droites $x = 2 - t, y = 1 + 3t$ et $2x + y - 8 = 0$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Dans $(O;\\vec{i};\\vec{j})$, soient $A(1;1)$, $B(5;3)$, $C(3;7)$. Trouver les équations des médianes issues de $A$ et de $B$, puis déterminer le centre de gravité $G$ et vérifier $G \\in (CC')$.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -148,9 +178,9 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
     content: [
       {
         id: "session-1",
-        kind: "seance",
         title: "la séance 1",
-        duration: "2 h 30",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle est la longueur d'un cercle de rayon $1$ et la mesure de son angle plein en degrés ?",
           tissageEnseignant:
@@ -158,8 +188,7 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
           tracesEnseignant: `- Présenter le cours :\n${red("I. Radian, cercle trigonométrique et abscisse curviligne :")}\n${red("II. Angles orientés et relation de Chasles :")}`,
           evalEnseignant: "- Faire convertir des angles et déterminer l'abscisse curviligne principale de grands multiples de $\\pi$ (Applications 1 et 2)",
         }),
-        tissageEvaluation: [
-          `${red("Activité :")} Sur un cercle de centre $O$ et de rayon $R=1$, un arc $\\widehat{AM}$ mesure $\\frac{\\pi}{3}$.\n` +
+        tissageEvaluation: [`${red("Activité :")} Sur un cercle de centre $O$ et de rayon $R=1$, un arc $\\widehat{AM}$ mesure $\\frac{\\pi}{3}$.\n` +
             ggbBlock({
               type: "geometry",
               caption: "Cercle trigonométrique orienté : point image M(cos θ ; sin θ) et points remarquables",
@@ -193,28 +222,37 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
               },
             }) +
             "1) En quelle unité mesure-t-on l'angle $\\widehat{AOM} = \\frac{\\pi}{3}\\text{ rad}$ ? Convertir en degrés.\n" +
-            "2) Montrer que $\\frac{13\\pi}{3}$ et $-\\frac{5\\pi}{3}$ correspondent au même point $M$ sur le cercle trigonométrique.",
-          `${red("Application 1 :")} 1) Convertir en radians : $30^\\circ, 45^\\circ, 60^\\circ, 120^\\circ, 150^\\circ$ ; et en degrés : $\\frac{5\\pi}{6}, \\frac{3\\pi}{4}, \\frac{7\\pi}{12}$.\n` +
-            "2) Déterminer l'abscisse curviligne principale $\\alpha \\in ]-\\pi; \\pi]$ de : $\\frac{25\\pi}{4}$, $-\\frac{37\\pi}{6}$ et $\\frac{2025\\pi}{3}$.",
-        ].join("<br><br>"),
-        cours: [
-          `${red("I. Unités d'angle, cercle trigonométrique et abscisses curvilignes :")}`,
+            "2) Montrer que $\\frac{13\\pi}{3}$ et $-\\frac{5\\pi}{3}$ correspondent au même point $M$ sur le cercle trigonométrique."].join("<br><br>"),
+        cours: [`${red("I. Unités d'angle, cercle trigonométrique et abscisses curvilignes :")}`,
           `${green("1) Radian, degré et grade :")} Un cercle de rayon $R$ intercepté par un angle de $1\\text{ radian}$ a un arc de longueur $R$. La correspondance est proportionnelle :\n` +
             "$$\\frac{d}{180} = \\frac{r}{\\pi} = \\frac{g}{200}$$\n" +
             `${green("2) Cercle trigonométrique et abscisse curviligne principale :")}\n` +
             "• Le cercle trigonométrique $(\\mathcal{C})$ est le cercle de centre $O$, de rayon $1$, muni du **sens direct** (anti-horaire).\n" +
             "• Si $x$ est une abscisse curviligne d'un point $M$, toutes ses abscisses curvilignes sont de la forme **$x + 2k\\pi$** ($k \\in \\mathbb{Z}$).\n" +
-            "• Il existe une unique abscisse curviligne $\\alpha \\in ]-\\pi; \\pi]$, appelée **abscisse curviligne principale** de $M$.",
-          `${red("II. Angles orientés et relation de Chasles :")}`,
-          "• $(\\vec{u}, \\vec{v}) + (\\vec{v}, \\vec{w}) \\equiv (\\vec{u}, \\vec{w})\\;[2\\pi]$ ; $(\\vec{v}, \\vec{u}) \\equiv -(\\vec{u}, \\vec{v})\\;[2\\pi]$ ; $(-\\vec{u}, -\\vec{v}) \\equiv (\\vec{u}, \\vec{v})\\;[2\\pi]$.",
-        ].join("<br><br>"),
+            "• Il existe une unique abscisse curviligne $\\alpha \\in ]-\\pi; \\pi]$, appelée **abscisse curviligne principale** de $M$."].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Application 1 :")} 1) Convertir en radians : $30^\\circ, 45^\\circ, 60^\\circ, 120^\\circ, 150^\\circ$ ; et en degrés : $\\frac{5\\pi}{6}, \\frac{3\\pi}{4}, \\frac{7\\pi}{12}$.\n` +
+            "2) Déterminer l'abscisse curviligne principale $\\alpha \\in ]-\\pi; \\pi]$ de : $\\frac{25\\pi}{4}$, $-\\frac{37\\pi}{6}$ et $\\frac{2025\\pi}{3}$."].join("<br><br>"),
+        cours: [`${red("II. Angles orientés et relation de Chasles :")}`,
+          "• $(\\vec{u}, \\vec{v}) + (\\vec{v}, \\vec{w}) \\equiv (\\vec{u}, \\vec{w})\\;[2\\pi]$ ; $(\\vec{v}, \\vec{u}) \\equiv -(\\vec{u}, \\vec{v})\\;[2\\pi]$ ; $(-\\vec{u}, -\\vec{v}) \\equiv (\\vec{u}, \\vec{v})\\;[2\\pi]$."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
         planification: makePlanif({
           warmup: "- Lire les coordonnées $(\\cos x; \\sin x)$ des points $I(1;0)$ et $J(0;1)$",
           tissageEnseignant:
@@ -246,7 +284,27 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 9 : « Trigonométrie 1 (Calculs) »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 9 : « Trigonométrie 1 (Calculs) »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 9 : « Trigonométrie 1 (Calculs) »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 9 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Placer sur le cercle trigonométrique les points d'abscisses curvilignes $-\\frac{5\\pi}{6}$, $\\frac{17\\pi}{4}$ et $-\\frac{19\\pi}{3}$.\n" +
             "• **Exercice 2 :** Calculer $S = \\cos\\frac{\\pi}{8} + \\cos\\frac{3\\pi}{8} + \\cos\\frac{5\\pi}{8} + \\cos\\frac{7\\pi}{8}$ puis $\\sin^2\\frac{\\pi}{12} + \\sin^2\\frac{5\\pi}{12}$.",
@@ -255,7 +313,9 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
             "• **Exercice 4 :** Calculer $\\sin\\alpha$ et $\\tan\\alpha$ sachant que $\\cos\\alpha = -\\frac{\\sqrt{5}}{3}$ et $\\alpha \\in [\\pi; \\frac{3\\pi}{2}]$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Dans la figure d'un triangle $ABC$, on donne $(\\overrightarrow{AB}, \\overrightarrow{AC}) \\equiv \\frac{\\pi}{4}\\;[2\\pi]$ et $(\\overrightarrow{BC}, \\overrightarrow{BA}) \\equiv -\\frac{\\pi}{3}\\;[2\\pi]$. Calculer une mesure de $(\\overrightarrow{CA}, \\overrightarrow{CB})$ par relation de Chasles.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -284,7 +344,7 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Pour quels angles de $]-\\pi; \\pi]$ a-t-on $\\cos x = \\frac{1}{2}$ et $\\sin x = \\frac{\\sqrt{2}}{2}$ ?",
           tissageEnseignant:
@@ -301,8 +361,8 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
         cours: [
           `${red("I. Équations trigonométriques fondamentales :")}`,
           `<table class="fiche-table"><thead><tr><th>Équation</th><th>Condition</th><th>Solutions dans $\\mathbb{R}$ ($k\\in\\mathbb{Z}$)</th></tr></thead><tbody>` +
-            `<tr><td>$\\cos x = \\cos\\alpha$</td><td>$\\forall \\alpha \\in \\mathbb{R}$</td><td>$x = \\alpha + 2k\\pi$ ou $x = -\\alpha + 2k\\pi$</td></tr>` +
-            `<tr><td>$\\sin x = \\sin\\alpha$</td><td>$\\forall \\alpha \\in \\mathbb{R}$</td><td>$x = \\alpha + 2k\\pi$ ou $x = \\pi - \\alpha + 2k\\pi$</td></tr>` +
+            `<tr><td>$\\cos x = \\cos\\alpha$</td><td>$\\alpha \\in \\mathbb{R}$</td><td>$x = \\alpha + 2k\\pi$ ou $x = -\\alpha + 2k\\pi$</td></tr>` +
+            `<tr><td>$\\sin x = \\sin\\alpha$</td><td>$\\alpha \\in \\mathbb{R}$</td><td>$x = \\alpha + 2k\\pi$ ou $x = \\pi - \\alpha + 2k\\pi$</td></tr>` +
             `<tr><td>$\\tan x = \\tan\\alpha$</td><td>$x, \\alpha \\neq \\frac{\\pi}{2}+k\\pi$</td><td>$x = \\alpha + k\\pi$</td></tr></tbody></table>`,
           `${green("Cas particuliers :")} • Si $|a| > 1$, $\\cos x = a$ et $\\sin x = a$ n'ont **aucune solution** ($S = \\emptyset$).\n` +
             "• $\\cos x = 0 \\iff x = \\frac{\\pi}{2} + k\\pi$ ; $\\sin x = 0 \\iff x = k\\pi$ ; $\\cos x = 1 \\iff x = 2k\\pi$ ; $\\cos x = -1 \\iff x = \\pi + 2k\\pi$.",
@@ -311,9 +371,9 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
       },
       {
         id: "session-2",
-        kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Comment lire sur le cercle trigonométrique l'arc où l'abscisse $\\cos x$ est supérieure à $\\frac{1}{2}$ ?",
           tissageEnseignant:
@@ -321,12 +381,28 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
           tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Inéquations trigonométriques sur le cercle :")}\n${red("III. Courbes et propriétés de $\\cos$ et $\\sin$ :")}`,
           evalEnseignant: "- Proposer des inéquations simples et produits (Applications 3 et 4)",
         }),
-        tissageEvaluation: [
-          `${red("Application 3 :")} À l'aide du cercle trigonométrique, résoudre :\n` +
+        tissageEvaluation: [`${red("Application 3 :")} À l'aide du cercle trigonométrique, résoudre :\n` +
             "1) $\\cos x \\ge \\frac{1}{2}$ sur $]-\\pi; \\pi]$, puis sur $[0; 2\\pi[$ ;\n" +
             "2) $\\sin x < \\frac{\\sqrt{2}}{2}$ sur $]-\\pi; \\pi]$ ;\n" +
-            "3) $(2\\cos x - 1)(2\\sin x + \\sqrt{3}) \\le 0$ sur $[0; 2\\pi[$.",
-          `${red("Activité (Courbes) :")} Tracer les courbes de $\\cos x$ et $\\sin x$ sur $[-\\pi; 2\\pi]$ :\n` +
+            "3) $(2\\cos x - 1)(2\\sin x + \\sqrt{3}) \\le 0$ sur $[0; 2\\pi[$."].join("<br><br>"),
+        cours: [`${red("II. Inéquations trigonométriques :")}`,
+          `${green("Méthode (en 3 étapes) :")}\n` +
+            "1. Résoudre l'équation associée ($=$) sur l'intervalle demandé et placer les points sur le cercle trigonométrique.\n" +
+            "2. Sur l'axe des cosinus (abscisses) ou des sinus (ordonnées), repérer la zone vérifiant l'inégalité.\n" +
+            "3. Parcourir l'intervalle demandé dans le **sens direct** et lire les intervalles d'abscisses curvilignes correspondants."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-3",
+        kind: "seance",
+        title: "la séance 3",
+        duration: "1 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: [`${red("Activité (Courbes) :")} Tracer les courbes de $\\cos x$ et $\\sin x$ sur $[-\\pi; 2\\pi]$ :\n` +
             ggbBlock({
               type: "plot",
               caption: "Courbes sinusoïdales de y = sin(x) et y = cos(x) sur [-π ; 2π]",
@@ -349,22 +425,34 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
                 defaultValue: 0.5,
                 description: "Faites varier a pour visualiser les intersections (solutions de sin x = a et cos x = a)",
               },
-            }),
-        ].join("<br><br>"),
-        cours: [
-          `${red("II. Inéquations trigonométriques :")}`,
-          `${green("Méthode (en 3 étapes) :")}\n` +
-            "1. Résoudre l'équation associée ($=$) sur l'intervalle demandé et placer les points sur le cercle trigonométrique.\n" +
-            "2. Sur l'axe des cosinus (abscisses) ou des sinus (ordonnées), repérer la zone vérifiant l'inégalité.\n" +
-            "3. Parcourir l'intervalle demandé dans le **sens direct** et lire les intervalles d'abscisses curvilignes correspondants.",
-          `${red("III. Fonctions $x \\mapsto \\cos x$ et $x \\mapsto \\sin x$ :")}`,
+            })].join("<br><br>"),
+        cours: [`${red("III. Fonctions $x \\mapsto \\cos x$ et $x \\mapsto \\sin x$ :")}`,
           "• Définies et $2\\pi$-périodiques sur $\\mathbb{R}$ ; $\\cos$ est **paire** (symétrique / $(Oy)$) et $\\sin$ est **impaire** (symétrique / $O$).\n" +
-            "• Sur $[0; \\pi]$ : $\\cos$ décroît de $1$ à $-1$ ; $\\sin$ croît de $0$ à $1$ sur $[0;\\frac{\\pi}{2}]$ puis décroît de $1$ à $0$ sur $[\\frac{\\pi}{2};\\pi]$.",
-        ].join("<br><br>"),
+            "• Sur $[0; \\pi]$ : $\\cos$ décroît de $1$ à $-1$ ; $\\sin$ croît de $0$ à $1$ sur $[0;\\frac{\\pi}{2}]$ puis décroît de $1$ à $0$ sur $[\\frac{\\pi}{2};\\pi]$."].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 3 h aux exercices de la série N° 10 : « Trigonométrie 2 (Équations) »",
+        "3 h",
+        "Séances d’exercices (1 × 2 h + 1 × 1 h)",
         [
+          {
+            etape: "Séance 4 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 10 : « Trigonométrie 2 (Équations) »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 5 (1 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 10 : « Trigonométrie 2 (Équations) »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 10 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Résoudre dans $\\mathbb{R}$ puis dans $]-\\pi; \\pi]$ : $\\cos(2x) = -\\frac{1}{2}$ et $\\sin(x + \\frac{\\pi}{4}) = \\frac{\\sqrt{3}}{2}$.\n" +
             "• **Exercice 2 :** Résoudre dans $[0; 2\\pi[$ : $\\tan x \\le 1$ et $\\cos x > -\\frac{\\sqrt{2}}{2}$.",
@@ -373,7 +461,9 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
             "• **Exercice 4 :** Montrer que $\\sin^2 x - \\cos^2 x = 0 \\iff |\\tan x| = 1$, puis résoudre sur $]-\\pi; \\pi]$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Résoudre dans $[0; 2\\pi[$ le système : $\\begin{cases} \\cos x \\le \\frac{\\sqrt{3}}{2} \\\\ \\sin x \\ge \\frac{1}{2} \\end{cases}$ et représenter l'arc solution sur le cercle trigonométrique.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
@@ -402,7 +492,7 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
         id: "session-1",
         kind: "seance",
         title: "la séance 1",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Pour quelles valeurs de $x$ les expressions $\\frac{1}{x-2}$ et $\\sqrt{x+3}$ n'ont-elles pas de sens ?",
           tissageEnseignant:
@@ -421,10 +511,10 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
           `${red("I. Domaine de définition, égalité et parité :")}`,
           `${green("1) Domaine de définition $D_f$ :")} C'est l'ensemble des réels $x$ pour lesquels $f(x)$ est calculable :\n` +
             "• Dénominateur $Q(x) \\neq 0$ ; • Expression sous racine $\\sqrt{R(x)}$ : $R(x) \\ge 0$ (strictement $>0$ au dénominateur).\n" +
-            `${green("2) Égalité :")} $f = g$ ssi **$D_f = D_g$** et $\\forall x \\in D_f,\\; f(x) = g(x)$.\n` +
-            `${green("3) Parité (Condition préalable : $\\forall x \\in D_f,\\; -x \\in D_f$, domaine symétrique par rapport à $0$) :")}\n` +
-            "• $f$ est **paire** ssi $\\forall x \\in D_f, f(-x) = f(x)$ *(sa courbe est symétrique par rapport à $(Oy)$)*.\n" +
-            "• $f$ est **impaire** ssi $\\forall x \\in D_f, f(-x) = -f(x)$ *(sa courbe est symétrique par rapport à l'origine $O$)*.",
+            `${green("2) Égalité :")} $f = g$ ssi **$D_f = D_g$** et pour tout $x \\in D_f$, $f(x) = g(x)$.\n` +
+            `${green("3) Parité (Condition préalable : pour tout $x \\in D_f$, $-x \\in D_f$, domaine symétrique par rapport à $0$) :")}\n` +
+            "• $f$ est **paire** ssi pour tout $x \\in D_f$, $f(-x) = f(x)$ *(sa courbe est symétrique par rapport à $(Oy)$)*.\n" +
+            "• $f$ est **impaire** ssi pour tout $x \\in D_f$, $f(-x) = -f(x)$ *(sa courbe est symétrique par rapport à l'origine $O$)*.",
         ].join("<br><br>"),
         notes: "",
       },
@@ -432,7 +522,7 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h",
+        duration: "2 h",
         planification: makePlanif({
           warmup: "- Comment traduire algébriquement qu'une courbe « monte » ou « descend » sur un intervalle $I$ ?",
           tissageEnseignant:
@@ -449,18 +539,18 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
         cours: [
           `${red("II. Variations et extrema d'une fonction :")}`,
           `${green("1) Taux d'accroissement (ou taux de variation) :")} Pour $x_1 \\neq x_2 \\in I$, soit **$T = \\frac{f(x_1) - f(x_2)}{x_1 - x_2}$** :\n` +
-            "• Si $\\forall x_1 \\neq x_2 \\in I,\\; T \\ge 0$ (resp. $T > 0$), $f$ est **croissante** (resp. strictement croissante) sur $I$.\n" +
-            "• Si $\\forall x_1 \\neq x_2 \\in I,\\; T \\le 0$ (resp. $T < 0$), $f$ est **décroissante** (resp. strictement décroissante) sur $I$.\n" +
+            "• Si pour tous $x_1 \\neq x_2 \\in I$, $T \\ge 0$ (resp. $T > 0$), $f$ est **croissante** (resp. strictement croissante) sur $I$.\n" +
+            "• Si pour tous $x_1 \\neq x_2 \\in I$, $T \\le 0$ (resp. $T < 0$), $f$ est **décroissante** (resp. strictement décroissante) sur $I$.\n" +
             `${green("2) Parité et monotonie :")} Sur un intervalle $I$ et son symétrique $I'$ : une fonction **paire** change de sens de variation, tandis qu'une fonction **impaire** conserve le même sens de variation.\n` +
-            `${green("3) Extrema :")} $M = f(x_0)$ est maximum de $f$ sur $I$ ssi $\\forall x \\in I, f(x) \\le f(x_0)$ ; $m = f(x_0)$ est minimum ssi $\\forall x \\in I, f(x) \\ge f(x_0)$.`,
+            `${green("3) Extrema :")} $M = f(x_0)$ est maximum de $f$ sur $I$ ssi pour tout $x \\in I$, $f(x) \\le f(x_0)$ ; $m = f(x_0)$ est minimum ssi pour tout $x \\in I$, $f(x) \\ge f(x_0)$.`,
         ].join("<br><br>"),
         notes: "",
       },
       {
         id: "session-3",
-        kind: "seance",
         title: "la séance 3",
-        duration: "4 h",
+        duration: "2 h",
+        kind: "seance",
         planification: makePlanif({
           warmup: "- Quelle est l'allure de la courbe de $x\\mapsto x^2$ et de $x\\mapsto \\frac{1}{x}$ ?",
           tissageEnseignant:
@@ -496,8 +586,7 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
             "2) Écrire $g(x) = 2 + \\frac{3}{x - 1}$ ; donner ses asymptotes, centre de symétrie et variations.\n" +
             "3) Lire graphiquement (puis vérifier par le calcul) les solutions de $f(x) \\le 0$ et $f(x) = g(x)$.",
         ].join("<br><br>"),
-        cours: [
-          `${red("III. Fonctions de référence : Parabole et Hyperbole :")}`,
+        cours: [`${red("III. Fonctions de référence : Parabole et Hyperbole :")}`,
           `${green("1) Polynôme du 2nd degré $f(x) = ax^2 + bx + c$ ($a \\neq 0$) :")}\n` +
             "Sous forme canonique $f(x) = a(x - \\alpha)^2 + \\beta$ avec $\\alpha = -\\frac{b}{2a}$ et $\\beta = f(\\alpha)$ :\n" +
             "• $\\mathcal{C}_f$ est une **parabole** de sommet $S(\\alpha; \\beta)$ et d'axe de symétrie $x = \\alpha$.\n" +
@@ -505,13 +594,51 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
             "• Si **$a < 0$** : croissante sur $]-\\infty; \\alpha]$, décroissante sur $[\\alpha; +\\infty[$ (maximum $\\beta$).",
           `${green("2) Fonction homographique $g(x) = \\frac{ax + b}{cx + d}$ ($c \\neq 0, ad - bc \\neq 0$) :")}\n` +
             "• Domaine $D_g = \\mathbb{R} \\setminus \\{-\\frac{d}{c}\\}$. $\\mathcal{C}_g$ est une **hyperbole** de centre $\\Omega\\left(-\\frac{d}{c}; \\frac{a}{c}\\right)$ et d'asymptotes $x = -\\frac{d}{c}$ et $y = \\frac{a}{c}$.\n" +
-            "• Si $\\Delta = ad - bc > 0$, $g$ est strictement **croissante** sur chaque intervalle ; si $\\Delta < 0$, strictement **décroissante** sur chacun.",
-          `${red("IV. Résolutions graphiques :")} $f(x) = g(x)$ correspond aux abscisses des points d'intersection de $\\mathcal{C}_f$ et $\\mathcal{C}_g$ ; $f(x) < g(x)$ aux intervalles d'abscisses où $\\mathcal{C}_f$ est strictement en dessous de $\\mathcal{C}_g$.`,
-        ].join("<br><br>"),
+            "• Si $\\Delta = ad - bc > 0$, $g$ est strictement **croissante** sur chaque intervalle ; si $\\Delta < 0$, strictement **décroissante** sur chacun."].join("<br><br>"),
+        notes: "",
+      },
+      {
+        id: "session-4",
+        kind: "seance",
+        title: "la séance 4",
+        duration: "2 h",
+        planification: makePlanif({
+          tissageEnseignant: "- Poursuivre avec les activités et applications liées à cette partie\n- Corriger collectivement et lever les difficultés",
+          tracesEnseignant: "- Structurer la suite du cours (trace écrite, propriétés et exemples résolus)",
+          evalEnseignant: "- Proposer des applications directes de consolidation",
+        }),
+        tissageEvaluation: "",
+        cours: [`${red("IV. Résolutions graphiques :")} $f(x) = g(x)$ correspond aux abscisses des points d'intersection de $\\mathcal{C}_f$ et $\\mathcal{C}_g$ ; $f(x) < g(x)$ aux intervalles d'abscisses où $\\mathcal{C}_f$ est strictement en dessous de $\\mathcal{C}_g$.`].join("<br><br>"),
         notes: "",
       },
       makeExercicesSession(
+        "- Consacrer 6 h aux exercices de la série N° 11 : « Généralités sur les fonctions »",
+        "6 h",
+        "Séances d’exercices (3 × 2 h)",
         [
+          {
+            etape: "Séance 5 (2 h)",
+            apprenant: "- Traiter individuellement les exercices d'application directe de la série\n- Présenter les résultats et corriger les erreurs au tableau",
+            methodologie: "Individuelle / Collectif",
+            enseignant: "- Proposer et accompagner la résolution des exercices d'application directe de la série N° 11 : « Généralités sur les fonctions »\n- Vérifier la maîtrise des définitions et propriétés de base",
+          },
+          {
+            etape: "Séance 6 (2 h)",
+            apprenant: "- Résoudre un problème de synthèse mobilisant l'ensemble du chapitre\n- Corriger collectivement et retenir les méthodes types",
+            methodologie: "Collectif",
+            enseignant: "- Traiter les problèmes de synthèse (type contrôle / examen) de la série N° 11 : « Généralités sur les fonctions »\n- Mettre en lien les acquis du chapitre avec les chapitres précédents",
+          },
+          {
+            etape: "Séance 7 (2 h)",
+            apprenant: "- Revoir les points mal assimilés et refaire les exercices types ciblés\n- Poser des questions de clarification",
+            methodologie: "Différenciée / Collectif",
+            enseignant: "- Organiser une séance de soutien et remédiation à partir de la série N° 11 : « Généralités sur les fonctions »\n- Préparer les apprenants à l'évaluation sommative",
+          },
+          {
+            etape: "Exercices types",
+            apprenant: "- Exemples d'exercices extraits de la série N° 11 (support complémentaire)",
+            methodologie: "Individuelle / Collectif",
+            enseignant: [
           `${red("1. Exercices d'application directe :")}\n` +
             "• **Exercice 1 :** Déterminer $D_f$ et la parité de $f(x) = \\frac{x^3 - x}{x^2 - 4}$.\n" +
             "• **Exercice 2 :** Dresser le tableau de variations et tracer la courbe de $p(x) = -2x^2 + 4x + 6$.",
@@ -520,7 +647,9 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
             "• **Exercice 4 :** Montrer que $u(x) = \\sqrt{x^2 + 1}$ est décroissante sur $]-\\infty; 0]$ et croissante sur $[0; +\\infty[$ par le taux de variation.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 5 :** Un triangle $ABC$ rectangle en $A$ a pour côtés $AB = 6$ et $AC = 8$. Pour $M \\in [AB]$ ($AM=x$), on construit un rectangle $AMNP$ inscrit ($P\\in[AC], N\\in[BC]$). Exprimer l'aire $\\mathcal{A}(x)$ du rectangle et déterminer $x$ pour qu'elle soit maximale.",
-        ].join("<br><br>")
+        ].join("<br><br>"),
+          }
+        ]
       ),
     ],
   },
