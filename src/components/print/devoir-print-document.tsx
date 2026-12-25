@@ -26,6 +26,7 @@ import {
   isCollegeLevel,
   isHomeworkExam,
   parseExerciseIntoParts,
+  splitInlineQuestions,
 } from "@/lib/pdf/devoir-format";
 
 interface ExamExerciseData {
@@ -149,10 +150,11 @@ function DevoirBlockMath({ latex }: { latex: string }) {
 function DevoirSolverAnswer({ content }: { content: string }) {
   const processed = useMemo(() => {
     if (!content) return "";
-    const cleaned = latexPreprocessor
-      .normalizeDelimiters(content)
-      .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:[\s\S]*?\]\](?:\s*-->)?/gi, "")
-      .replace(/\n{3,}/g, "\n\n");
+    const cleaned = splitInlineQuestions(
+      latexPreprocessor
+        .normalizeDelimiters(content)
+        .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:[\s\S]*?\]\](?:\s*-->)?/gi, "")
+    ).replace(/\n{3,}/g, "\n\n");
     return normalizeNagchiAnswerBlocks(cleaned);
   }, [content]);
 
@@ -964,11 +966,12 @@ const DEVOIR_PRINT_CSS = `
     align-items: baseline;
     gap: 2px;
     flex-wrap: nowrap;
+    padding-bottom: 2px;
   }
 
   .devoir-q-text {
     font-size: 10pt;
-    line-height: 1.38;
+    line-height: 1.55;
     color: #000000;
     max-width: calc(100% - 58px);
   }
@@ -1096,8 +1099,8 @@ const DEVOIR_PRINT_CSS = `
 
   /* ---- Corrigé styled EXACTLY like AI Solver (.nagchi-answer) ---- */
   .devoir-solution-block {
-    margin-top: 6px;
-    padding-top: 4px;
+    margin-top: 10px;
+    padding-top: 7px;
     border-top: 0.75px dotted #cbd5e1;
   }
 
@@ -1109,7 +1112,7 @@ const DEVOIR_PRINT_CSS = `
     color: #1546b8;
     text-decoration: underline;
     text-underline-offset: 2px;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
     break-after: avoid;
   }
 
@@ -1119,8 +1122,8 @@ const DEVOIR_PRINT_CSS = `
     font-family: Georgia, "Cambria", "Times New Roman", serif;
     font-style: italic;
     font-size: 9.8pt;
-    line-height: 1.44;
-    margin: 0 0 6px 2px;
+    line-height: 1.72;
+    margin: 0 0 8px 2px;
     padding: 0;
     border: none;
     background: transparent;
@@ -1128,7 +1131,7 @@ const DEVOIR_PRINT_CSS = `
 
   .devoir-document-root .nagchi-answer .devoir-ans-p {
     color: #1546b8;
-    margin: 0 0 3px 0;
+    margin: 0 0 5px 0;
     text-align: left;
   }
   .devoir-document-root .nagchi-answer .devoir-ans-ul,

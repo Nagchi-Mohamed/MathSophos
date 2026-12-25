@@ -185,27 +185,45 @@ function stripOutsideMathQuad(text: string): string {
     .join("");
 }
 
-function splitInlineQuestions(text: string): string {
-  // Split inline numbered questions/subquestions (e.g. "Calculer : a) ... b) ... 2) ...") onto own lines
-  // while leaving math blocks ($...$, $$...$$) untouched.
-  const parts = text.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g);
+export function splitInlineQuestions(text: string): string {
+  // Split inline numbered questions/subquestions (e.g. "1) a) ... b) ... 2) ...") onto own lines
+  // while leaving math blocks ($...$, $$...$$) and fenced code blocks untouched.
+  const parts = String(text || "").split(/(```[\s\S]*?```|\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g);
   const out: string[] = [];
   for (let i = 0; i < parts.length; i++) {
     let chunk = parts[i];
     if (i % 2 === 0) {
       chunk = chunk
+        // Convert stray LaTeX French quotes
+        .replace(/\\og[ \t]*/g, "« ")
+        .replace(/[ \t]*\\fg\.?/g, (m) => (m.endsWith(".") ? " »." : " »"))
         // Put "Partie I/II/III : ..." on its own line
-        .replace(/([^\n])\s+(\*{0,2}Partie\s+(?:[IVX]+|\d+)\s*:)/gi, "$1\n$2")
-        // Put "**2)**" or "2)" after punctuation/points onto its own line
-        .replace(/([.:?!)])\s*(\*{0,2}\d{1,2}\)\*{0,2}\s)/g, "$1\n$2")
+        .replace(/([^\n])[ \t]+(\*{0,2}Partie\s+(?:[IVX]+|\d+)\s*:)/gi, "$1\n\n$2")
+        // Split combined "**1) a)**" -> "**1)**\n  **a)**" (preserving bold markers cleanly!)
+        .replace(/\*{2}(\d{1,2}\))[ \t]+([a-h]\))\*{2}[ \t]*/gi, "**$1**\n  **$2** ")
+        .replace(/(\*{2}\d{1,2}\)\*{2})[ \t]+(\*{2}[a-h]\)\*{2}[ \t]+)/gi, "$1\n  $2")
+        .replace(/(?<!\*)(\d{1,2}\))[ \t]+([a-h]\))[ \t]+(?!\*)/gi, "$1\n  $2 ")
+        // Put "**2)**" or "2)" after punctuation/closing paren onto its own line
+        .replace(/([.:?!)])[ \t]*(\*{0,2}\d{1,2}\)\*{0,2}[ \t]+)/g, "$1\n\n$2")
         // Put "**a)**", "**b)**"... after colon, punctuation, or points onto its own line
-        .replace(/([:.?!)])\s*(\*{0,2}[a-h]\)\*{0,2}\s)/gi, "$1\n  $2")
+        .replace(/([:.?!)])[ \t]*(\*{0,2}[a-h]\)\*{0,2}[ \t]+)/gi, "$1\n  $2")
+        // Put bold "**2)**" / "**b)**" on its own line even after inline math ($...$ **b)**)
+        .replace(/(\*{2}\d{1,2}\)\*{2}[ \t]+)/g, (m, g, offset, full) => {
+          const before = full.slice(0, offset);
+          if (offset === 0 || /\n[ \t]*$/.test(before)) return m;
+          return `\n\n${g}`;
+        })
+        .replace(/(\*{2}[a-h]\)\*{2}[ \t]+)/gi, (m, g, offset, full) => {
+          const before = full.slice(0, offset);
+          if (offset === 0 || /\n[ \t]*$/.test(before)) return m;
+          return `\n  ${g}`;
+        })
         // Put "*(1.5 pt)*" followed immediately by next question onto its own line
-        .replace(/(\*\(\s*\d+(?:[.,]\d+)?\s*pts?(?:\s+[^)]*)?\s*\)\*)\s+(\*{0,2}(?:\d{1,2}|[a-h])\)\*{0,2}\s)/gi, "$1\n$2");
+        .replace(/(\*\(\s*\d+(?:[.,]\d+)?\s*pts?(?:\s+[^)]*)?\s*\)\*)[ \t]+(\*{0,2}(?:\d{1,2}|[a-h])\)\*{0,2}[ \t]+)/gi, "$1\n\n$2");
     }
     out.push(chunk);
   }
-  return out.join("");
+  return out.join("").replace(/\n{3,}/g, "\n\n");
 }
 
 /**
