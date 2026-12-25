@@ -446,12 +446,24 @@ export function repairCorruptedLatex(input: string): string {
     })
     .join("\n");
 
-  // 3. Repair raw ASCII control characters anywhere
+  // 3. Repair raw ASCII control characters anywhere AND double-escaped literal "\n" text sequences
   out = out
     .replace(/\x0c(?=[a-zA-Z])/g, "\\f")
     .replace(/\x08(?=[a-zA-Z])/g, "\\b")
     .replace(/\x09(?=(?:ext|imes|heta|an|au|o\b|riangle|op))/g, "\\t")
-    .replace(/\x0d(?=(?:ight|ho|angle))/g, "\\r");
+    .replace(/\x0d(?=(?:ight|ho|angle))/g, "\\r")
+    .replace(
+      /\\n(?!(?:eq|ne|eg|u|abla|ot|otin|mid|less|gtr|leq|geq|parallel|subseteq|supseteq|exists|rightarrow|leftarrow|Rightarrow|Leftrightarrow|warrow|earrow|atural|ormalsize|ewline|oindent|onumber|otag|obreakspace|olimits|cong|sim|approx|vdash|vDash|VDash|triangleleft|triangleright)(?![a-zA-Z]))/g,
+      (match, offset: number, full: string) => {
+        let bs = 0;
+        let p = offset - 1;
+        while (p >= 0 && full[p] === "\\") {
+          bs++;
+          p--;
+        }
+        return bs % 2 === 1 ? match : "\n";
+      }
+    );
 
   // 3b. Fix mismatched delimiters like $$formula$ or $formula$$ without corrupting adjacent balanced math
   const preBalancedDisplay: string[] = [];

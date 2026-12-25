@@ -18,13 +18,17 @@ import { Badge } from "@/components/ui/badge";
 
 const EXAM_TYPES = [
   { value: "EXAM", label: "Examens" },
-  { value: "CONTROL", label: "Contrôles" },
+  { value: "CONTROL", label: "Contrôles & Devoirs Maison" },
 ];
 
 const EXAM_SUBTYPES = [
   { value: "NATIONAL", label: "National" },
   { value: "REGIONAL", label: "Régional" },
   { value: "LOCAL", label: "Local" },
+];
+
+const CONTROL_SUBTYPES = [
+  { value: "HOMEWORK", label: "Devoir à la maison" },
 ];
 
 const SORT_OPTIONS = [
@@ -158,7 +162,13 @@ export function ExamSearchFilters() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-muted/30 rounded-lg border animate-in slide-in-from-top-2">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Type</label>
-                <Select value={type} onValueChange={setType}>
+                <Select
+                  value={type}
+                  onValueChange={(v) => {
+                    setType(v);
+                    setExamType("all");
+                  }}
+                >
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Tous les types" />
                   </SelectTrigger>
@@ -185,6 +195,25 @@ export function ExamSearchFilters() {
                       {EXAM_SUBTYPES.map((et) => (
                         <SelectItem key={et.value} value={et.value}>
                           {et.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {type === "CONTROL" && (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Catégorie</label>
+                  <Select value={examType} onValueChange={setExamType}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Tous (DS & DM)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tous (DS &amp; DM)</SelectItem>
+                      {CONTROL_SUBTYPES.map((ct) => (
+                        <SelectItem key={ct.value} value={ct.value}>
+                          {ct.label}
                         </SelectItem>
                       ))}
                     </SelectContent>

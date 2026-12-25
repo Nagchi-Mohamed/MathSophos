@@ -47,10 +47,21 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
       if (exam.examType === "LOCAL") return "Examen Local";
       return "Examen";
     }
+    if (exam.examType === "HOMEWORK") {
+      return `Devoir Maison N°${exam.controlNumber || 1}`;
+    }
     return `Contrôle N°${exam.controlNumber || 1}`;
   };
 
   const getTypeStyles = () => {
+    if (exam.examType === "HOMEWORK") {
+      return {
+        bar: "from-cyan-500 to-teal-500",
+        badge:
+          "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
+        icon: "text-cyan-600 dark:text-cyan-400",
+      };
+    }
     if (exam.type === "EXAM") {
       if (exam.examType === "NATIONAL") {
         return {
@@ -216,9 +227,13 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
             <ExamPdfDownloadButton
               examId={exam.id}
               examTitle={exam.title}
+              type={exam.type}
+              examType={exam.examType}
+              controlNumber={exam.controlNumber}
               level={exam.level}
               stream={exam.stream}
               semester={exam.semester}
+              duration={duration}
             />
           )}
         </div>

@@ -69,8 +69,8 @@ export default function PrintLayout({
               max-width: none !important;
             }
 
-            html:not(:has(.fiche-document-root)),
-            body:not(:has(.fiche-document-root)) {
+            html:not(:has(.fiche-document-root)):not(:has(.devoir-document-root)),
+            body:not(:has(.fiche-document-root)):not(:has(.devoir-document-root)) {
               width: 210mm;
               min-height: 297mm;
             }
@@ -81,11 +81,18 @@ export default function PrintLayout({
               color: #111111 !important;
             }
 
-            /* Content padding: 0.75cm (7.5mm) from edge (non-fiche print views only) */
+            /* Content padding: 0.75cm (7.5mm) from edge (non-fiche/non-devoir print views only) */
             /* We use padding on body to push content inside */
-            body:not(:has(.fiche-document-root)) {
+            body:not(:has(.fiche-document-root)):not(:has(.devoir-document-root)) {
               padding: 7.5mm !important;
               position: relative;
+            }
+
+            body:has(.devoir-document-root) #pdf-border-red,
+            body:has(.devoir-document-root) #pdf-border-black,
+            body:has(.fiche-document-root) #pdf-border-red,
+            body:has(.fiche-document-root) #pdf-border-black {
+              display: none !important;
             }
 
             /* Red Box: 0.25cm (2.5mm) from edge */

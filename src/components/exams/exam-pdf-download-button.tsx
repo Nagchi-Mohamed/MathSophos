@@ -1,17 +1,24 @@
 "use client"
 
 import { useState } from "react"
-import { useSession } from "next-auth/react"
 import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
-import { canDownloadTeacherPdf } from "@/lib/roles"
 import { TeacherPdfDialog } from "@/components/pdf/teacher-pdf-dialog"
 import { formatLevel, formatStream } from "@/utils/formatters"
+import {
+  getDefaultClassPrefix,
+  getDevoirHeaderTitle,
+  isCollegeLevel,
+  isHomeworkExam,
+} from "@/lib/pdf/devoir-format"
 
 interface ExamPdfDownloadButtonProps {
   examId: string
   examTitle: string
+  type?: string
+  examType?: string | null
+  controlNumber?: number | null
   level?: string
   stream?: string | null
   semester?: number | string
@@ -24,6 +31,9 @@ interface ExamPdfDownloadButtonProps {
 export function ExamPdfDownloadButton({
   examId,
   examTitle,
+  type,
+  examType,
+  controlNumber,
   level,
   stream,
   semester,
@@ -33,15 +43,24 @@ export function ExamPdfDownloadButton({
   size = "default",
 }: ExamPdfDownloadButtonProps) {
   const [open, setOpen] = useState(false)
-  const [options, setOptions] = useState({
-    exercises: true,
-    solutions: false,
-  })
+  const [includeSolutions, setIncludeSolutions] = useState(false)
+  const [columns, setColumns] = useState<"auto" | "1" | "2">("auto")
+
+  const isCollege = isCollegeLevel(level)
+  const isHomework = isHomeworkExam({ examType, title: examTitle })
+  const showCollegeLayoutControls = isCollege && !isHomework && !includeSolutions
 
   const formattedLevel = level ? formatLevel(level) : ""
   const formattedStream = stream && stream !== "NONE" ? (formatStream(stream) || "") : ""
-  const mode = options.solutions ? "correction" : "sujet"
-  const safeFilename = `examen-${mode}-${examTitle.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.pdf`
+  const defaultHeaderTitle = getDevoirHeaderTitle({
+    type,
+    examType,
+    controlNumber,
+    title: examTitle,
+  })
+  const mode = includeSolutions ? "corrige" : "sujet"
+  const prefix = isHomework ? "devoir-maison" : type === "EXAM" ? "examen" : "devoir-surveille"
+  const safeFilename = `${prefix}-${mode}-${examTitle.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.pdf`
 
   return (
     <>
@@ -58,37 +77,64 @@ export function ExamPdfDownloadButton({
       <TeacherPdfDialog
         open={open}
         onOpenChange={setOpen}
-        dialogTitle="Personnaliser et télécharger l'examen (PDF)"
+        dialogTitle={
+          isHomework
+            ? "Télécharger le devoir à la maison (PDF)"
+            : "Personnaliser et télécharger le devoir (PDF)"
+        }
+        showClassField={isCollege && !isHomework}
         initialFields={{
-          title: examTitle,
+          teacherName: "M. Nagchi",
+          schoolName: "Nagchi Math Academy",
+          title: defaultHeaderTitle,
           gradeLevel: formattedLevel,
           stream: formattedStream,
           semester: semester ? String(semester) : "",
           duration: duration || "",
           subject: "Mathématiques",
+          className: isCollege && !isHomework ? getDefaultClassPrefix(level) : "",
         }}
         optionsSlot={
-          <div className="flex flex-wrap items-center gap-5 py-1">
-            <span className="text-xs font-semibold text-muted-foreground">Version du document :</span>
-            <label className="flex items-center gap-2 text-xs cursor-pointer">
+          <div className="flex flex-wrap items-center justify-between gap-4 py-1">
+            <label className="flex items-center gap-2 text-xs cursor-pointer font-medium">
               <Checkbox
-                checked={options.exercises && !options.solutions}
-                onCheckedChange={() => setOptions({ exercises: true, solutions: false })}
+                checked={includeSolutions}
+                onCheckedChange={(checked) => setIncludeSolutions(checked === true)}
               />
-              <span>Sujet d&apos;examen (Élève)</span>
+              <span>Inclure les réponses (corrigé style Solveur IA)</span>
             </label>
-            <label className="flex items-center gap-2 text-xs cursor-pointer">
-              <Checkbox
-                checked={options.solutions}
-                onCheckedChange={() => setOptions({ exercises: true, solutions: true })}
-              />
-              <span>Sujet + Corrigé détaillé (Prof)</span>
-            </label>
+
+            {showCollegeLayoutControls && (
+              <div className="flex items-center gap-1.5 text-xs">
+                <span className="text-muted-foreground font-medium">Mise en page :</span>
+                {(
+                  [
+                    { value: "auto", label: "Auto (1–2 p.)" },
+                    { value: "1", label: "1 colonne" },
+                    { value: "2", label: "2 colonnes" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setColumns(opt.value)}
+                    className={`px-2 py-0.5 rounded border text-[11px] font-medium transition-colors ${
+                      columns === opt.value
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background text-foreground border-border hover:bg-muted"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         }
         buildPreviewUrl={(fields) => {
           const sp = new URLSearchParams()
-          sp.set("include", options.solutions ? "exercises,solutions" : "exercises")
+          sp.set("include", includeSolutions ? "exercises,solutions" : "exercises")
+          sp.set("columns", columns)
           if (fields.teacherName) sp.set("teacherName", fields.teacherName)
           if (fields.schoolName) sp.set("schoolName", fields.schoolName)
           if (fields.schoolYear) sp.set("schoolYear", fields.schoolYear)
@@ -98,6 +144,7 @@ export function ExamPdfDownloadButton({
           if (fields.semester) sp.set("semester", fields.semester)
           if (fields.title) sp.set("title", fields.title)
           if (fields.duration) sp.set("duration", fields.duration)
+          if (fields.className) sp.set("className", fields.className)
           return `/print/exams/${examId}?${sp.toString()}`
         }}
         onDownloadPdf={(fields) =>
@@ -107,8 +154,9 @@ export function ExamPdfDownloadButton({
             body: JSON.stringify({
               type: "exam",
               id: examId,
-              title: fields.title || examTitle,
-              includeCorrection: options.solutions,
+              title: fields.title || defaultHeaderTitle,
+              includeCorrection: includeSolutions,
+              columns,
               metadata: {
                 teacherName: fields.teacherName,
                 schoolName: fields.schoolName,
@@ -117,8 +165,9 @@ export function ExamPdfDownloadButton({
                 level: fields.gradeLevel,
                 stream: fields.stream,
                 semester: fields.semester,
-                title: fields.title || examTitle,
+                title: fields.title || defaultHeaderTitle,
                 duration: fields.duration,
+                className: fields.className,
               },
             }),
           })

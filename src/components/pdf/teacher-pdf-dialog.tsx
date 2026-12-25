@@ -26,6 +26,7 @@ export interface TeacherPdfFields {
   semester: string;
   title: string;
   duration: string;
+  className?: string;
 }
 
 interface TeacherPdfDialogProps {
@@ -34,6 +35,7 @@ interface TeacherPdfDialogProps {
   dialogTitle?: string;
   initialFields: Partial<TeacherPdfFields>;
   showTextbook?: boolean;
+  showClassField?: boolean;
   buildPreviewUrl: (fields: TeacherPdfFields) => string;
   onDownloadPdf: (fields: TeacherPdfFields) => Promise<Response>;
   downloadFilename: string;
@@ -47,6 +49,7 @@ export function TeacherPdfDialog({
   dialogTitle = "Personnaliser et télécharger le PDF",
   initialFields,
   showTextbook = false,
+  showClassField = false,
   buildPreviewUrl,
   onDownloadPdf,
   downloadFilename,
@@ -69,6 +72,7 @@ export function TeacherPdfDialog({
     semester: "",
     title: "",
     duration: "",
+    className: "",
   });
   const [previewFields, setPreviewFields] = useState<TeacherPdfFields>(fields);
 
@@ -87,6 +91,7 @@ export function TeacherPdfDialog({
       semester: initialFields.semester || "",
       title: initialFields.title || "",
       duration: initialFields.duration || "",
+      className: initialFields.className || "",
     };
     setFields(nextFields);
     setPreviewFields(nextFields);
@@ -329,7 +334,7 @@ export function TeacherPdfDialog({
                 onChange={(e) => updateField("semester", e.target.value)}
               />
             </div>
-            <div className={`space-y-1 ${showTextbook ? "md:col-span-1" : "md:col-span-2"}`}>
+            <div className={`space-y-1 ${showTextbook || showClassField ? "md:col-span-1" : "md:col-span-2"}`}>
               <Label className="text-xs">Titre du document</Label>
               <Input
                 className="h-8 text-xs"
@@ -337,6 +342,17 @@ export function TeacherPdfDialog({
                 onChange={(e) => updateField("title", e.target.value)}
               />
             </div>
+            {showClassField && (
+              <div className="space-y-1">
+                <Label className="text-xs">Classe (élèves)</Label>
+                <Input
+                  className="h-8 text-xs"
+                  value={fields.className || ""}
+                  onChange={(e) => updateField("className", e.target.value)}
+                  placeholder="Ex: 3/1 ou 3/........."
+                />
+              </div>
+            )}
             {showTextbook && (
               <div className="space-y-1">
                 <Label className="text-xs">Durée globale</Label>

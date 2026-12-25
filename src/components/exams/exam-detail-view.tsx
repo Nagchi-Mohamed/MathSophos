@@ -127,6 +127,13 @@ export function ExamDetailView({ exam, relatedExams }: ExamDetailViewProps) {
         badge: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
       };
     }
+    if (exam.examType === "HOMEWORK") {
+      return {
+        label: `Devoir à la maison N°${exam.controlNumber || 1}`,
+        bar: "from-cyan-500 via-teal-500 to-emerald-500",
+        badge: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
+      };
+    }
     return {
       label: `Contrôle Continu N°${exam.controlNumber || 1}`,
       bar: "from-amber-500 via-orange-500 to-rose-500",
@@ -264,6 +271,9 @@ export function ExamDetailView({ exam, relatedExams }: ExamDetailViewProps) {
                     <ExamPdfDownloadButton
                       examId={exam.id}
                       examTitle={exam.title}
+                      type={exam.type}
+                      examType={exam.examType}
+                      controlNumber={exam.controlNumber}
                       level={exam.level}
                       stream={exam.stream}
                       semester={exam.semester}

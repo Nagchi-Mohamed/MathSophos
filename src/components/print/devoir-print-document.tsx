@@ -1,0 +1,1206 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkMath from "remark-math";
+import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
+import rehypeRaw from "rehype-raw";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
+import { latexPreprocessor } from "@/lib/latex-preprocessor";
+import { normalizeNagchiAnswerBlocks } from "@/lib/nagchi-answer-format";
+import { FICHE_KATEX_MACROS } from "@/lib/katex-macros";
+import { renderMathFigureSvg, tryParseMathFigureSpec } from "@/lib/math-figure-svg";
+import { renderMathCaptionHtml } from "@/lib/math-caption";
+import {
+  DevoirQuestion,
+  DevoirSubQuestion,
+  estimateDottedLines,
+  formatExerciseTotalPoints,
+  formatMoroccanShortLevel,
+  formatSchoolDisplay,
+  formatTeacherDisplay,
+  getDefaultClassPrefix,
+  getDevoirHeaderTitle,
+  isCollegeLevel,
+  isHomeworkExam,
+  parseExerciseIntoParts,
+} from "@/lib/pdf/devoir-format";
+
+interface ExamExerciseData {
+  title?: string;
+  problem?: string;
+  solution?: string;
+  points?: number;
+  spaceLines?: number;
+}
+
+interface DevoirPrintDocumentProps {
+  exam: {
+    id: string;
+    title: string;
+    type: string;
+    examType: string | null;
+    controlNumber: number | null;
+    level: string;
+    stream: string | null;
+    semester: number;
+    content: {
+      duration?: string;
+      totalPoints?: number;
+      exercises?: ExamExerciseData[];
+    };
+  };
+  teacherName?: string;
+  schoolName?: string;
+  schoolYear?: string;
+  className?: string;
+  customTitle?: string;
+  levelOverride?: string;
+  streamOverride?: string;
+  semesterOverride?: string;
+  durationOverride?: string;
+  showExercises: boolean;
+  showSolutions: boolean;
+  layoutMode: "auto" | "1" | "2";
+}
+
+function DevoirFigure({ rawSpec }: { rawSpec: string }) {
+  const parsed = useMemo(() => tryParseMathFigureSpec(rawSpec), [rawSpec]);
+  const svgHtml = useMemo(() => (parsed ? renderMathFigureSvg(parsed) : null), [parsed]);
+  const captionHtml = useMemo(
+    () => (parsed?.caption ? renderMathCaptionHtml(parsed.caption) : ""),
+    [parsed?.caption],
+  );
+  if (!parsed || !svgHtml) return null;
+  return (
+    <figure className="devoir-figure">
+      <div
+        className="devoir-figure-svg"
+        dangerouslySetInnerHTML={{ __html: svgHtml }}
+      />
+      {parsed.caption && (
+        <figcaption
+          className="devoir-figure-caption"
+          dangerouslySetInnerHTML={{ __html: captionHtml }}
+        />
+      )}
+    </figure>
+  );
+}
+
+function DevoirInlineMath({ content }: { content: string }) {
+  const processed = useMemo(
+    () => latexPreprocessor.normalizeDelimiters(content || ""),
+    [content],
+  );
+  if (!processed.trim()) return null;
+  return (
+    <span className="devoir-inline-md">
+      <ReactMarkdown
+        remarkPlugins={[remarkMath, remarkGfm, remarkBreaks]}
+        rehypePlugins={[rehypeRaw, [rehypeKatex, { strict: false, trust: true, throwOnError: false, macros: FICHE_KATEX_MACROS }]]}
+        components={{
+          p: ({ children }) => <>{children}</>,
+          table: ({ children }) => (
+            <div className="devoir-ans-table-wrap">
+              <table className="devoir-problem-table">{children}</table>
+            </div>
+          ),
+          code: ({ className, children }: any) => {
+            const match = /language-(\w+)/.exec(className || "");
+            const lang = match?.[1]?.toLowerCase();
+            const raw = (Array.isArray(children) ? children.join("") : String(children ?? "")).replace(/\n$/, "");
+            if (lang === "mathfigure" || lang === "figure") {
+              return <DevoirFigure rawSpec={raw} />;
+            }
+            return <code>{children}</code>;
+          },
+          pre: ({ node, children, ...props }: any) => {
+            const childClass = String(node?.children?.[0]?.properties?.className || "");
+            if (childClass.includes("language-mathfigure") || childClass.includes("language-figure")) {
+              return <>{children}</>;
+            }
+            return <pre {...props}>{children}</pre>;
+          },
+        }}
+      >
+        {processed}
+      </ReactMarkdown>
+    </span>
+  );
+}
+
+function DevoirBlockMath({ latex }: { latex: string }) {
+  const wrapped = `$$\n${latex.trim()}\n$$`;
+  return (
+    <div className="devoir-display-math">
+      <ReactMarkdown
+        remarkPlugins={[remarkMath]}
+        rehypePlugins={[[rehypeKatex, { strict: false, trust: true, throwOnError: false, macros: FICHE_KATEX_MACROS }]]}
+      >
+        {wrapped}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
+function DevoirSolverAnswer({ content }: { content: string }) {
+  const processed = useMemo(() => {
+    if (!content) return "";
+    const cleaned = latexPreprocessor
+      .normalizeDelimiters(content)
+      .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:[\s\S]*?\]\](?:\s*-->)?/gi, "")
+      .replace(/\n{3,}/g, "\n\n");
+    return normalizeNagchiAnswerBlocks(cleaned);
+  }, [content]);
+
+  return (
+    <div className="nagchi-answer devoir-solver-answer">
+      <ReactMarkdown
+        remarkPlugins={[remarkMath, remarkGfm, remarkBreaks]}
+        rehypePlugins={[rehypeRaw, [rehypeKatex, { strict: false, trust: true, throwOnError: false, macros: FICHE_KATEX_MACROS }]]}
+        components={{
+          p: ({ children }) => <p className="devoir-ans-p">{children}</p>,
+          ul: ({ children }) => <ul className="devoir-ans-ul">{children}</ul>,
+          ol: ({ children }) => <ol className="devoir-ans-ol">{children}</ol>,
+          li: ({ children }) => <li className="devoir-ans-li">{children}</li>,
+          strong: ({ children }) => <strong>{children}</strong>,
+          code: ({ className, children }: any) => {
+            const match = /language-(\w+)/.exec(className || "");
+            const lang = match?.[1]?.toLowerCase();
+            const raw = (Array.isArray(children) ? children.join("") : String(children ?? "")).replace(/\n$/, "");
+            if (lang === "mathfigure" || lang === "figure") {
+              return <DevoirFigure rawSpec={raw} />;
+            }
+            return <code>{children}</code>;
+          },
+          pre: ({ node, children, ...props }: any) => {
+            const childClass = String(node?.children?.[0]?.properties?.className || "");
+            if (childClass.includes("language-mathfigure") || childClass.includes("language-figure")) {
+              return <>{children}</>;
+            }
+            return <pre {...props}>{children}</pre>;
+          },
+          table: ({ children }) => (
+            <div className="devoir-ans-table-wrap">
+              <table className="devoir-ans-table">{children}</table>
+            </div>
+          ),
+        }}
+      >
+        {processed}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
+/**
+ * Exact SVG recreation of the TikZ double border from ds1s13APIC_(7).pdf:
+ * - Inner red rectangle (`2pt` = `0.7mm`) at 10mm from each A4 edge
+ * - Outer black stepped Greek-key corner frame (`2pt` = `0.7mm`)
+ */
+function LatexDoubleBorderSvg({ fixed = false }: { fixed?: boolean }) {
+  return (
+    <svg
+      className={fixed ? "devoir-border-fixed" : "devoir-border-abs"}
+      viewBox="0 0 210 297"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {/* Red rectangle: 10mm inset on all sides */}
+      <rect
+        x="10"
+        y="10"
+        width="190"
+        height="277"
+        fill="none"
+        stroke="#e11d1d"
+        strokeWidth="0.72"
+      />
+      {/* Black stepped Greek-key corner frame matching exact TikZ coordinates */}
+      <path
+        d="M 205 7 L 5 7 L 5 15 L 13 15 L 13 282 L 5 282 L 5 290 L 205 290 L 205 282 L 197 282 L 197 15 L 205 15 Z"
+        fill="none"
+        stroke="#000000"
+        strokeWidth="0.72"
+      />
+    </svg>
+  );
+}
+
+function SmileyIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      className="devoir-smiley"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10.5" fill="#fde047" stroke="#000000" strokeWidth="1.2" />
+      <circle cx="8.5" cy="9.5" r="1.3" fill="#000000" />
+      <circle cx="15.5" cy="9.5" r="1.3" fill="#000000" />
+      <path d="M 7.5 14.2 Q 12 18.8 16.5 14.2" fill="none" stroke="#000000" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function DottedLines({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <div className="devoir-dotlines" aria-hidden="true">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="devoir-dotline" />
+      ))}
+    </div>
+  );
+}
+
+export function DevoirPrintDocument({
+  exam,
+  teacherName,
+  schoolName,
+  schoolYear,
+  className,
+  customTitle,
+  semesterOverride,
+  durationOverride,
+  showExercises,
+  showSolutions,
+  layoutMode,
+}: DevoirPrintDocumentProps) {
+  const isCollege = isCollegeLevel(exam.level);
+  const isHomework = isHomeworkExam(exam);
+  const showDottedSpace = showExercises && !showSolutions && isCollege && !isHomework;
+  const showStudentLine = showExercises && !showSolutions && isCollege && !isHomework;
+
+  const displayTeacher = formatTeacherDisplay(teacherName);
+  const displaySchool = formatSchoolDisplay(schoolName);
+  const displayYear = (schoolYear || "2026/2027").trim() || "2026/2027";
+  const displaySemester = (semesterOverride || String(exam.semester || 1)).trim();
+  const displayShortLevel = formatMoroccanShortLevel(exam.level, exam.stream);
+  const displayTitle = getDevoirHeaderTitle(exam, customTitle);
+  const displayClass = (className || "").trim() || getDefaultClassPrefix(exam.level);
+  const displayDuration = (durationOverride || exam.content?.duration || "").trim();
+
+  const exercises = useMemo(
+    () => (Array.isArray(exam.content?.exercises) ? exam.content.exercises : []),
+    [exam.content?.exercises],
+  );
+
+  const parsedExercises = useMemo(
+    () =>
+      exercises.map((ex, idx) => ({
+        idx,
+        points: ex.points ?? 0,
+        solution: ex.solution || "",
+        parts: parseExerciseIntoParts(ex.problem || ""),
+      })),
+    [exercises],
+  );
+
+  // Auto-fit state ONLY for Collège DS/Exam (guarantees 1 or 2 A4 pages cleanly!)
+  const [fitState, setFitState] = useState<{
+    columns: 1 | 2;
+    density: "normal" | "compact" | "tight";
+    ready: boolean;
+  }>({
+    columns: layoutMode === "2" ? 2 : 1,
+    density: "normal",
+    ready: !showDottedSpace,
+  });
+
+  const measureRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const signalReady = () => {
+      document.documentElement.setAttribute("data-devoir-ready", "true");
+      if (!document.getElementById("print-ready")) {
+        const div = document.createElement("div");
+        div.id = "print-ready";
+        document.body.appendChild(div);
+      }
+    };
+
+    if (!showDottedSpace) {
+      setFitState({
+        columns: layoutMode === "2" ? 2 : 1,
+        density: "normal",
+        ready: true,
+      });
+      const t = setTimeout(signalReady, 450);
+      return () => clearTimeout(t);
+    }
+
+    // Reset measurement cycle when props change
+    setFitState({
+      columns: layoutMode === "2" ? 2 : 1,
+      density: "normal",
+      ready: false,
+    });
+  }, [showDottedSpace, layoutMode, exam.id, showSolutions, showExercises]);
+
+  useEffect(() => {
+    if (!showDottedSpace || fitState.ready) return;
+
+    const timer = setTimeout(() => {
+      const el = measureRef.current;
+      if (!el) return;
+
+      // 1mm ≈ 3.7795px at 96dpi; usable height inside border & padding ≈ 266mm (~1005px)
+      const MAX_TWO_PAGES_PX = 1995;
+      const height = el.scrollHeight;
+
+      if (height <= MAX_TWO_PAGES_PX) {
+        setFitState((prev) => ({ ...prev, ready: true }));
+        document.documentElement.setAttribute("data-devoir-ready", "true");
+        if (!document.getElementById("print-ready")) {
+          const div = document.createElement("div");
+          div.id = "print-ready";
+          document.body.appendChild(div);
+        }
+        return;
+      }
+
+      // Escalate smoothly to keep Collège DS/Exam strictly within 1 or 2 A4 pages!
+      if (fitState.columns === 1 && fitState.density === "normal") {
+        setFitState({ columns: 1, density: "compact", ready: false });
+      } else if (layoutMode !== "1" && fitState.columns === 1 && fitState.density === "compact") {
+        setFitState({ columns: 2, density: "compact", ready: false });
+      } else if (fitState.density !== "tight") {
+        setFitState({ columns: layoutMode === "1" ? 1 : 2, density: "tight", ready: false });
+      } else {
+        setFitState((prev) => ({ ...prev, ready: true }));
+        document.documentElement.setAttribute("data-devoir-ready", "true");
+        if (!document.getElementById("print-ready")) {
+          const div = document.createElement("div");
+          div.id = "print-ready";
+          document.body.appendChild(div);
+        }
+      }
+    }, 180);
+
+    return () => clearTimeout(timer);
+  }, [showDottedSpace, fitState, layoutMode]);
+
+  const effectiveCols = layoutMode === "2" ? 2 : layoutMode === "1" ? 1 : fitState.columns;
+  const effectiveDensity = fitState.density;
+
+  const renderSubQuestion = (sq: DevoirSubQuestion, key: string) => {
+    const dotCount = showDottedSpace
+      ? estimateDottedLines(sq.body, sq.pointsValue, sq.displayMath.length > 0, effectiveDensity)
+      : 0;
+    return (
+      <div key={key} className="devoir-subq">
+        <div className="devoir-q-row">
+          <span className="devoir-badge-sub">{sq.badge}</span>
+          <div className="devoir-q-content">
+            <div className="devoir-q-line">
+              <span className={`devoir-q-text ${sq.pointsText ? "" : "devoir-q-text-full"}`}>
+                <DevoirInlineMath content={sq.body} />
+              </span>
+              {sq.pointsText && (
+                <>
+                  <span className="devoir-leader" aria-hidden="true" />
+                  <span className="devoir-pts">{sq.pointsText}</span>
+                </>
+              )}
+            </div>
+            {sq.displayMath.map((m, mi) => (
+              <DevoirBlockMath key={mi} latex={m} />
+            ))}
+            {sq.figures.map((f, fi) => (
+              <DevoirFigure key={fi} rawSpec={f} />
+            ))}
+            {dotCount > 0 && <DottedLines count={dotCount} />}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderQuestion = (q: DevoirQuestion, key: string) => {
+    const hasSubs = q.subQuestions.length > 0;
+    const dotCount =
+      showDottedSpace && !hasSubs
+        ? estimateDottedLines(q.body, q.pointsValue, q.displayMath.length > 0, effectiveDensity)
+        : 0;
+
+    return (
+      <div key={key} className="devoir-q">
+        <div className="devoir-q-row">
+          <span className="devoir-badge-q">{q.badge}</span>
+          <div className="devoir-q-content">
+            {(q.body || q.pointsText) && (
+              <div className="devoir-q-line">
+                <span className={`devoir-q-text ${!hasSubs && q.pointsText ? "" : "devoir-q-text-full"}`}>
+                  <DevoirInlineMath content={q.body} />
+                </span>
+                {!hasSubs && q.pointsText && (
+                  <>
+                    <span className="devoir-leader" aria-hidden="true" />
+                    <span className="devoir-pts">{q.pointsText}</span>
+                  </>
+                )}
+              </div>
+            )}
+            {q.displayMath.map((m, mi) => (
+              <DevoirBlockMath key={mi} latex={m} />
+            ))}
+            {q.figures.map((f, fi) => (
+              <DevoirFigure key={fi} rawSpec={f} />
+            ))}
+            {dotCount > 0 && <DottedLines count={dotCount} />}
+            {hasSubs && (
+              <div className="devoir-subq-list">
+                {q.subQuestions.map((sq, si) => renderSubQuestion(sq, `${key}-s${si}`))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const headerBlock = (
+    <>
+      <div className="devoir-header-box">
+        <div className="devoir-header-row">
+          <div className="devoir-hdr-left devoir-hdr-prof">
+            <span className="devoir-script">Pr</span> : <span className="devoir-script">{displayTeacher}</span>
+          </div>
+          <div className="devoir-hdr-center devoir-hdr-title">
+            {displayTitle}
+            {showSolutions ? <span className="devoir-hdr-corrige"> — Corrigé</span> : null}
+          </div>
+          <div className="devoir-hdr-right devoir-hdr-school">
+            {displaySchool}
+          </div>
+        </div>
+        <div className="devoir-header-row devoir-header-row-bottom">
+          <div className="devoir-hdr-left devoir-hdr-year">
+            {displayYear}
+          </div>
+          <div className="devoir-hdr-center devoir-hdr-sem">
+            <span className="devoir-script">S</span>emestre {displaySemester}
+            {displayDuration && !isHomework ? (
+              <span className="devoir-hdr-dur"> &nbsp;•&nbsp; Durée : {displayDuration}</span>
+            ) : null}
+          </div>
+          <div className="devoir-hdr-right devoir-hdr-level">
+            {displayShortLevel}
+          </div>
+        </div>
+      </div>
+      <div className="devoir-purple-cyan-rule" />
+      {showStudentLine && (
+        <div className="devoir-student-row">
+          <span className="devoir-student-name-label">Nom et prénom :</span>
+          <span className="devoir-student-dotfill" />
+          <span className="devoir-student-class">Classe : {displayClass}</span>
+          <span className="devoir-student-num">N° : ........</span>
+        </div>
+      )}
+    </>
+  );
+
+  const exercisesBlock = (
+    <div
+      className={`devoir-exercises ${effectiveCols === 2 ? "devoir-two-col" : ""} devoir-density-${effectiveDensity}`}
+    >
+      {parsedExercises.map(({ idx, points, solution, parts }) => (
+        <section key={idx} className="devoir-exercise">
+          <div className="devoir-ex-header">
+            <span className="devoir-ex-title">Exercice {idx + 1}</span>
+          </div>
+          <div className="devoir-ex-points-row">
+            <span className="devoir-leader" aria-hidden="true" />
+            <span className="devoir-ex-points">{formatExerciseTotalPoints(points)}</span>
+          </div>
+
+          {showExercises && (
+            <div className="devoir-ex-body">
+              {parts.map((part, pi) => (
+                <div key={pi} className={part.partTitle ? "devoir-part-group" : ""}>
+                  {part.partTitle && (
+                    <h4 className="devoir-part-title">
+                      <DevoirInlineMath content={part.partTitle} />
+                    </h4>
+                  )}
+                  {part.intros.map((blk, bi) =>
+                    blk.kind === "math" ? (
+                      <DevoirBlockMath key={bi} latex={blk.content} />
+                    ) : blk.kind === "figure" ? (
+                      <DevoirFigure key={bi} rawSpec={blk.content} />
+                    ) : (
+                      <p key={bi} className="devoir-intro-p">
+                        <DevoirInlineMath content={blk.content} />
+                      </p>
+                    ),
+                  )}
+                  {part.questions.length > 0 && (
+                    <div className="devoir-q-list">
+                      {part.questions.map((q, qi) => renderQuestion(q, `ex${idx}-p${pi}-q${qi}`))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {showSolutions && (
+            <div className="devoir-solution-block">
+              <div className="devoir-solution-label">Solution :</div>
+              <DevoirSolverAnswer content={solution || "*Aucune solution fournie*"} />
+            </div>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+
+  const closingFooter = (
+    <div className="devoir-closing">
+      <span>Fin... Bon courage</span>
+      <SmileyIcon />
+    </div>
+  );
+
+  return (
+    <div
+      className="devoir-document-root"
+      data-devoir-ready={fitState.ready ? "true" : "false"}
+      data-devoir-columns={String(effectiveCols)}
+      data-devoir-density={effectiveDensity}
+    >
+      <style dangerouslySetInnerHTML={{ __html: DEVOIR_PRINT_CSS }} />
+
+      {/* Repeating fixed double border on every printed A4 page */}
+      <LatexDoubleBorderSvg fixed />
+
+      {/* Screen preview wrapper showing authentic A4 margins; Print uses table spacers so pages never clip the border */}
+      <div className="devoir-print-shell" ref={measureRef}>
+        <table className="devoir-layout-table">
+          <thead>
+            <tr>
+              <td>
+                <div className="devoir-page-spacer-top" />
+              </td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="devoir-content-cell">
+                {headerBlock}
+                {exercisesBlock}
+                {closingFooter}
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>
+                <div className="devoir-page-spacer-bottom" />
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const DEVOIR_PRINT_CSS = `
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  .devoir-document-root {
+    background: #ffffff;
+    color: #000000;
+    font-family: "Times New Roman", Georgia, "Liberation Serif", "DejaVu Serif", serif;
+    font-size: 10.5pt;
+    line-height: 1.38;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .devoir-document-root * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Keep screen preview crisp like an A4 sheet */
+  @media screen {
+    .devoir-document-root {
+      background: #e2e8f0;
+      padding: 16px 0 32px;
+    }
+    .devoir-border-fixed {
+      display: none;
+    }
+    .devoir-print-shell {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
+      position: relative;
+      border: 2px solid #000000;
+      outline: 2px solid #e11d1d;
+      outline-offset: -5mm;
+    }
+    .devoir-content-cell {
+      padding: 12mm 16mm 14mm 16mm;
+    }
+    .devoir-page-spacer-top,
+    .devoir-page-spacer-bottom {
+      height: 0;
+    }
+  }
+
+  @media print {
+    html, body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 210mm !important;
+    }
+    .devoir-document-root {
+      background: #ffffff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .devoir-print-shell {
+      width: 210mm;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      border: none;
+      outline: none;
+    }
+    .devoir-border-fixed {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 210mm;
+      height: 297mm;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .devoir-page-spacer-top {
+      height: 14mm;
+    }
+    .devoir-page-spacer-bottom {
+      height: 14mm;
+    }
+    .devoir-content-cell {
+      padding: 0 16.5mm;
+      vertical-align: top;
+    }
+  }
+
+  .devoir-layout-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .devoir-layout-table thead {
+    display: table-header-group;
+  }
+  .devoir-layout-table tfoot {
+    display: table-footer-group;
+  }
+
+  /* ---- Header Banner (tcolorbox gradient match) ---- */
+  .devoir-header-box {
+    background: linear-gradient(to bottom, #d6e4ff 0%, #eaf1ff 100%);
+    border-top: 1px solid #93a7cb;
+    border-bottom: 1px solid #93a7cb;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #ffffff;
+    border-radius: 3px;
+    padding: 9px 14px 8px;
+    margin-bottom: 7px;
+  }
+
+  .devoir-header-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .devoir-header-row-bottom {
+    margin-top: 8px;
+  }
+
+  .devoir-hdr-left {
+    text-align: left;
+    font-weight: 700;
+    font-size: 10.5pt;
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  .devoir-hdr-prof {
+    text-decoration: none;
+  }
+  .devoir-hdr-prof .devoir-script:last-child {
+    text-decoration: underline;
+    text-decoration-thickness: 0.7px;
+    text-underline-offset: 2px;
+  }
+
+  .devoir-script {
+    font-family: "Georgia", "Palatino Linotype", "Times New Roman", serif;
+    font-style: italic;
+  }
+
+  .devoir-hdr-center {
+    text-align: center;
+    font-weight: 700;
+    font-size: 11.5pt;
+    white-space: nowrap;
+  }
+
+  .devoir-hdr-title {
+    color: #0000d6;
+  }
+
+  .devoir-hdr-corrige {
+    color: #1546b8;
+    font-style: italic;
+    font-size: 10.5pt;
+  }
+
+  .devoir-hdr-sem {
+    color: #c026d3;
+    font-size: 10.5pt;
+  }
+
+  .devoir-hdr-dur {
+    color: #334155;
+    font-weight: 600;
+    font-size: 9pt;
+  }
+
+  .devoir-hdr-right {
+    text-align: right;
+    font-weight: 700;
+    font-size: 10.5pt;
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  .devoir-purple-cyan-rule {
+    height: 1.6px;
+    width: 100%;
+    background: linear-gradient(to right, #9333ea 0%, #6366f1 50%, #06b6d4 100%);
+    margin: 6px 0 8px;
+  }
+
+  .devoir-student-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-style: italic;
+    font-size: 10pt;
+    color: #000000;
+    margin: 6px 0 10px;
+  }
+
+  .devoir-student-dotfill {
+    flex: 1;
+    border-bottom: 1.1px dotted #1e293b;
+    transform: translateY(-2px);
+    min-width: 40px;
+  }
+
+  .devoir-student-class,
+  .devoir-student-num {
+    white-space: nowrap;
+  }
+
+  /* ---- Exercises ---- */
+  .devoir-exercises {
+    display: block;
+  }
+
+  .devoir-two-col {
+    column-count: 2;
+    column-gap: 7mm;
+    column-rule: 0.5pt solid #64748b;
+  }
+
+  .devoir-exercise {
+    margin-bottom: 10px;
+  }
+
+  .devoir-two-col .devoir-exercise {
+    break-inside: auto;
+    margin-bottom: 8px;
+  }
+
+  .devoir-ex-header {
+    margin-top: 4px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .devoir-ex-title {
+    color: #0000cc;
+    font-weight: 700;
+    font-size: 11.5pt;
+  }
+
+  .devoir-ex-points-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 1px 0 6px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .devoir-ex-points {
+    font-size: 10pt;
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  .devoir-leader {
+    flex: 1;
+    min-width: 14px;
+    border-bottom: 1.1px dotted #334155;
+    transform: translateY(-2.5px);
+    margin: 0 3px;
+  }
+
+  .devoir-part-group {
+    margin-top: 5px;
+  }
+
+  .devoir-part-title {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #000099;
+    margin: 4px 0 3px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .devoir-intro-p {
+    margin: 2px 0 4px;
+    font-size: 10.2pt;
+    color: #000000;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* ---- Questions & Badges (cyan 1 / yellow a) ---- */
+  .devoir-q-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .devoir-q {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .devoir-q-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .devoir-badge-q {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #80e5ff;
+    color: #000000;
+    font-weight: 700;
+    font-size: 9.2pt;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    line-height: 1;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .devoir-badge-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffff33;
+    color: #000000;
+    font-weight: 700;
+    font-size: 8.8pt;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    line-height: 1;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .devoir-q-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .devoir-q-line {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+
+  .devoir-q-text {
+    font-size: 10pt;
+    line-height: 1.38;
+    color: #000000;
+    max-width: calc(100% - 58px);
+  }
+  .devoir-q-text-full {
+    max-width: 100%;
+    flex: 1;
+  }
+  .devoir-problem-table {
+    border-collapse: collapse;
+    font-size: 9pt;
+    color: #000000;
+    margin: 4px auto;
+  }
+  .devoir-problem-table th,
+  .devoir-problem-table td {
+    border: 0.7px solid #334155;
+    padding: 2px 6px;
+    text-align: center;
+  }
+
+  .devoir-pts {
+    font-style: italic;
+    font-weight: 700;
+    font-size: 8.5pt;
+    color: #000000;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .devoir-subq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .devoir-subq {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* ---- KaTeX tuning inside devoir ---- */
+  .devoir-document-root .katex {
+    font-size: 1em;
+    color: #000000;
+  }
+
+  .devoir-display-math {
+    margin: 3px 0 4px;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .devoir-display-math .katex-display {
+    margin: 2px 0;
+    overflow: visible;
+  }
+
+  /* ---- Dotted answer lines (Collège DS / Exam ONLY) ---- */
+  .devoir-dotlines {
+    margin-top: 2px;
+    margin-bottom: 2px;
+  }
+
+  .devoir-dotline {
+    height: 5.8mm;
+    border-bottom: 1.1px dotted #1e293b;
+    width: 100%;
+  }
+
+  /* Density scaling for strict 1-2 page fit on Collège DS */
+  .devoir-density-compact {
+    font-size: 9.4pt;
+    line-height: 1.28;
+  }
+  .devoir-density-compact .devoir-q-text,
+  .devoir-density-compact .devoir-intro-p {
+    font-size: 9.2pt;
+    line-height: 1.28;
+  }
+  .devoir-density-compact .devoir-dotline {
+    height: 4.7mm;
+  }
+  .devoir-density-compact .devoir-q-list,
+  .devoir-density-compact .devoir-subq-list {
+    gap: 2.5px;
+  }
+
+  .devoir-density-tight {
+    font-size: 8.8pt;
+    line-height: 1.22;
+  }
+  .devoir-density-tight .devoir-q-text,
+  .devoir-density-tight .devoir-intro-p {
+    font-size: 8.7pt;
+    line-height: 1.22;
+  }
+  .devoir-density-tight .devoir-dotline {
+    height: 4mm;
+  }
+  .devoir-density-tight .devoir-q-list,
+  .devoir-density-tight .devoir-subq-list {
+    gap: 2px;
+  }
+
+  /* ---- Figures ---- */
+  .devoir-figure {
+    margin: 6px auto;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .devoir-figure-svg svg {
+    max-width: 100%;
+    max-height: 58mm;
+    height: auto;
+    margin: 0 auto;
+    display: block;
+  }
+  .devoir-figure-caption {
+    font-size: 8.5pt;
+    color: #334155;
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  /* ---- Corrigé styled EXACTLY like AI Solver (.nagchi-answer) ---- */
+  .devoir-solution-block {
+    margin-top: 6px;
+    padding-top: 4px;
+    border-top: 0.75px dotted #cbd5e1;
+  }
+
+  .devoir-solution-label {
+    font-family: Georgia, "Cambria", "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 9.8pt;
+    color: #1546b8;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    margin-bottom: 3px;
+    break-after: avoid;
+  }
+
+  .devoir-document-root .nagchi-answer,
+  .devoir-document-root .devoir-solver-answer {
+    color: #1546b8;
+    font-family: Georgia, "Cambria", "Times New Roman", serif;
+    font-style: italic;
+    font-size: 9.8pt;
+    line-height: 1.44;
+    margin: 0 0 6px 2px;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  .devoir-document-root .nagchi-answer .devoir-ans-p {
+    color: #1546b8;
+    margin: 0 0 3px 0;
+    text-align: left;
+  }
+  .devoir-document-root .nagchi-answer .devoir-ans-ul,
+  .devoir-document-root .nagchi-answer .devoir-ans-ol {
+    color: #1546b8;
+    margin: 2px 0 4px 0;
+    padding-left: 16px;
+  }
+  .devoir-document-root .nagchi-answer .devoir-ans-li {
+    color: #1546b8;
+    margin-bottom: 1.5px;
+  }
+  .devoir-document-root .nagchi-answer strong {
+    color: #1546b8;
+    font-weight: 700;
+  }
+  .devoir-document-root .nagchi-answer .katex {
+    color: #1546b8 !important;
+    font-style: normal !important;
+    font-size: 1.02em;
+  }
+  .devoir-document-root .nagchi-answer .katex * {
+    color: #1546b8 !important;
+  }
+  .devoir-document-root .nagchi-answer .katex-display {
+    margin: 3px 0;
+    padding: 1px 0;
+    text-align: left;
+    overflow: visible;
+  }
+  .devoir-document-root .nagchi-answer .katex-display > .katex {
+    text-align: left;
+  }
+  .devoir-document-root .nagchi-answer .devoir-figure-svg svg,
+  .devoir-document-root .nagchi-answer .devoir-figure-caption {
+    color: #000000;
+    font-style: normal;
+  }
+
+  .devoir-ans-table-wrap {
+    margin: 4px 0;
+    overflow: visible;
+    break-inside: avoid;
+  }
+  .devoir-ans-table {
+    border-collapse: collapse;
+    font-size: 9pt;
+    color: #1546b8;
+  }
+  .devoir-ans-table th,
+  .devoir-ans-table td {
+    border: 0.7px solid #1546b8;
+    padding: 2px 6px;
+    text-align: center;
+  }
+
+  /* ---- Footer Closing ---- */
+  .devoir-closing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 4px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 10pt;
+    color: #000000;
+    break-inside: avoid;
+  }
+  .devoir-smiley {
+    display: inline-block;
+    vertical-align: middle;
+  }
+`;

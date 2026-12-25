@@ -475,81 +475,90 @@ export async function POST(req: NextRequest) {
         } as any
       });
     } else if (type === 'exam' && id) {
-      // Fetch Exam from DB
-      const exam = await prisma.exam.findUnique({ where: { id } });
+      // Render the exact same LaTeX-style devoir print route shown in TeacherPdfDialog iframe
+      // (zero source attribution, double red/black border, cyan/yellow badges, Solver-style corrigé).
+      const exam = await prisma.exam.findUnique({ where: { id }, select: { id: true, title: true } });
       if (!exam) throw new Error("Exam not found");
 
-      title = exam.title;
-      let content = exam.content as any;
-
-      if (typeof content === 'string') {
-        try { content = JSON.parse(content); } catch { content = {}; }
-      }
-
-      let bodyMarkdown = "";
-
-      // Instructions
-      if (content.instructions) {
-        bodyMarkdown += `## Instructions\n\n${content.instructions}\n\n`;
-      }
-
-      // Exercises
-      if (Array.isArray(content.exercises)) {
-        content.exercises.forEach((ex: any, idx: number) => {
-          bodyMarkdown += `## Exercice ${idx + 1} (${ex.points || 0} pts)\n\n`;
-          bodyMarkdown += (ex.problem || "") + "\n\n";
-
-          if (body.includeCorrection && ex.solution) {
-            bodyMarkdown += `### Solution\n\n${ex.solution}\n\n`;
-          } else if (ex.spaceLines && ex.spaceLines > 0) {
-            bodyMarkdown += `_Answer Space (${ex.spaceLines} lines)_\n\n`;
-          }
-
-          bodyMarkdown += "---\n\n";
-        });
-      }
-
-      // Apply LaTeX preprocessing
-      const { latexPreprocessor: examLatexPreprocessor } = await import("@/lib/latex-preprocessor");
-      bodyMarkdown = examLatexPreprocessor.normalizeLatex(bodyMarkdown);
-
-      const processedBody = await processMarkdownForPdf(bodyMarkdown);
-
-      // Determine exam type label
-      let typeLabel = "Examen";
-      if (exam.type === "EXAM") {
-        if (exam.examType === "NATIONAL") typeLabel = "Examen National";
-        else if (exam.examType === "REGIONAL") typeLabel = "Examen Régional";
-        else if (exam.examType === "LOCAL") typeLabel = "Examen Local";
-      } else {
-        typeLabel = `Contrôle N°${exam.controlNumber || 1}`;
-      }
-
-      // Add "CORRIGÉ" label if correction included
-      if (body.includeCorrection) {
-        typeLabel += " - CORRIGÉ";
-      }
-
       const customOverrides = body.metadata || {};
-      htmlContent = generatePdfHtml({
-        title: customOverrides.title || title,
-        subtitle: content.subtitle,
-        headerType: 'exam',
-        content: processedBody,
-        meta: {
-          "Duration": customOverrides.duration || content.duration,
-          "Total Points": content.totalPoints?.toString(),
-          "category": typeLabel.toUpperCase(),
-          "level": customOverrides.level || formatLevel(exam.level),
-          "semester": customOverrides.semester || exam.semester.toString(),
-          "stream": customOverrides.stream !== undefined ? customOverrides.stream : (exam.stream !== 'NONE' ? exam.stream : undefined),
-          "professor": customOverrides.teacherName || customOverrides.professor || session?.user?.name || process.env.NEXT_PUBLIC_PROFESSOR_NAME || "Prof: Mohamed Nagchi",
-          "schoolName": customOverrides.schoolName || "",
-          "schoolYear": customOverrides.schoolYear || "",
-          "subject": customOverrides.subject || "",
-          "duration": customOverrides.duration || content.duration || "",
-        } as any
-      });
+      const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+      const protocol =
+        req.headers.get("x-forwarded-proto") ||
+        (process.env.NODE_ENV === "development" ? "http" : "https");
+      const origin = host ? `${protocol}://${host}` : (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000");
+
+      const sp = new URLSearchParams();
+      sp.set("include", body.includeCorrection ? "exercises,solutions" : "exercises");
+      sp.set("columns", body.columns === "2" ? "2" : body.columns === "1" ? "1" : "auto");
+      if (customOverrides.teacherName) sp.set("teacherName", String(customOverrides.teacherName));
+      if (customOverrides.schoolName) sp.set("schoolName", String(customOverrides.schoolName));
+      if (customOverrides.schoolYear) sp.set("schoolYear", String(customOverrides.schoolYear));
+      if (customOverrides.subject) sp.set("subject", String(customOverrides.subject));
+      if (customOverrides.level) sp.set("level", String(customOverrides.level));
+      if (customOverrides.stream) sp.set("stream", String(customOverrides.stream));
+      if (customOverrides.semester) sp.set("semester", String(customOverrides.semester));
+      if (customOverrides.title) sp.set("title", String(customOverrides.title));
+      if (customOverrides.duration) sp.set("duration", String(customOverrides.duration));
+      if (customOverrides.className) sp.set("className", String(customOverrides.className));
+
+      const printUrl = `${origin}/print/exams/${id}?${sp.toString()}`;
+      title = String(customOverrides.title || exam.title || "devoir");
+
+      let browser;
+      try {
+        browser = await getBrowser();
+        const page = await browser.newPage();
+        await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 });
+
+        if (host) {
+          for (const c of req.cookies.getAll()) {
+            try {
+              await page.setCookie({ name: c.name, value: c.value, url: origin, path: "/" });
+            } catch {
+              // /print/* routes are public; skip cookies Chromium rejects
+            }
+          }
+        }
+
+        await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
+        await page.emulateMediaType("print");
+        await page.goto(printUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+
+        await page.evaluate(async () => {
+          document.documentElement.classList.remove("dark");
+          document.documentElement.classList.add("light");
+          document.body.classList.remove("dark");
+          document.body.classList.add("light");
+          if (document.fonts?.ready) {
+            await document.fonts.ready;
+          }
+        });
+
+        await page
+          .waitForFunction(
+            () => document.documentElement.getAttribute("data-devoir-ready") === "true" && Boolean(document.getElementById("print-ready")),
+            { timeout: 20000 },
+          )
+          .catch(() => undefined);
+
+        const pdfBuffer = await page.pdf({
+          preferCSSPageSize: true,
+          format: "A4",
+          printBackground: true,
+          displayHeaderFooter: false,
+          margin: { top: 0, right: 0, bottom: 0, left: 0 },
+          timeout: 30000,
+        });
+
+        return new NextResponse(Buffer.from(pdfBuffer), {
+          headers: {
+            "Content-Type": "application/pdf",
+            "Content-Disposition": `attachment; filename="${title.replace(/[^a-z0-9]/gi, "_")}.pdf"`,
+          },
+        });
+      } finally {
+        if (browser) await browser.close().catch(() => {});
+      }
 
     } else if (type === 'exam_payload') {
       // Raw exam data from frontend preview

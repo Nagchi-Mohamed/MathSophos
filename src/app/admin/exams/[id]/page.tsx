@@ -66,6 +66,9 @@ export default async function AdminExamDetailPage({ params }: PageProps) {
           <ExamPdfDownloadButton
             examId={exam.id}
             examTitle={exam.title}
+            type={exam.type}
+            examType={exam.examType}
+            controlNumber={exam.controlNumber}
             level={exam.level}
             stream={exam.stream}
             semester={exam.semester}
