@@ -397,6 +397,12 @@ export function LiveSession({
           token={token}
           serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_URL}
           connect={!!preJoinChoices}
+          connectOptions={{
+            autoSubscribe: true,
+            maxRetries: 4,
+            websocketTimeout: 20000,
+            peerConnectionTimeout: 20000,
+          }}
           options={{
             adaptiveStream: true,
             dynacast: true,
@@ -418,7 +424,16 @@ export function LiveSession({
               setPreJoinChoices(null);
             }
           }}
-          onError={(err) => setError(`Erreur de salle : ${err.message}`)}
+          onError={(err) => {
+            const msg = err?.message || "";
+            if (/signal connection|failed to fetch|networkerror|enotfound|timeout/i.test(msg)) {
+              setError(
+                "Impossible de joindre le serveur vidéo LiveKit (erreur DNS ou réseau temporaire). Vérifiez votre connexion Wi-Fi/4G, désactivez tout VPN/bloqueur de publicité, ou changez le DNS (1.1.1.1 / 8.8.8.8) puis réessayez."
+              );
+            } else {
+              setError(`Erreur de salle : ${msg}`);
+            }
+          }}
         >
           {!preJoinChoices ? (
             <CustomLobby
