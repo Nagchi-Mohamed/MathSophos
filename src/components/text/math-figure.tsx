@@ -281,18 +281,18 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
       ) : (
         <div className="w-full max-w-[700px] rounded-xl border border-blue-200 dark:border-blue-800 bg-white p-2 shadow-sm overflow-hidden">
           <div className="flex flex-wrap items-center justify-between px-2 pb-2 text-xs text-slate-600 gap-2">
-            <span className="font-semibold flex items-center gap-1.5">
-              <Compass className="w-3.5 h-3.5 text-blue-600" />
+            <span className="font-semibold flex items-center gap-1.5 min-w-0 break-words">
+              <Compass className="w-3.5 h-3.5 text-blue-600 shrink-0" />
               {hasAnimation
                 ? animSpec?.description || "Animation GeoGebra interactive"
                 : "GeoGebra Interactif — Molette / boutons pour zoomer et déplacer"}
             </span>
-            <div className="inline-flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-1.5 shrink-0">
               {hasAnimation && !ggbLoading && !ggbError && (
                 <button
                   type="button"
                   onClick={toggleAnimation}
-                  className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-emerald-700 hover:bg-emerald-100 font-medium"
+                  className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-emerald-700 hover:bg-emerald-100 font-medium"
                 >
                   {isAnimating ? (
                     <>
@@ -342,7 +342,7 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
         )}
 
         {!ggbOpen && (
-          <div className="print:hidden inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-900/70 px-1.5 py-0.5 text-[11px] text-slate-700 dark:text-slate-300 shadow-xs">
+          <div className="print:hidden inline-flex items-center whitespace-nowrap shrink-0 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-900/70 px-1.5 py-0.5 text-[11px] text-slate-700 dark:text-slate-300 shadow-xs">
             <button
               type="button"
               onClick={() => setZoom((z) => clampZoom(z - 0.25))}
@@ -384,7 +384,7 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
           <button
             type="button"
             onClick={() => setGgbOpen(true)}
-            className={`print:hidden inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+            className={`print:hidden inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
               hasAnimation
                 ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
                 : "border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50"

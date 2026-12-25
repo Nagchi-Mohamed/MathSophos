@@ -416,7 +416,7 @@ export function ExamDetailView({ exam, relatedExams }: ExamDetailViewProps) {
                         </h2>
                       </div>
 
-                      <Badge className="font-mono text-xs bg-blue-600/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 px-3 py-1">
+                      <Badge className="font-mono text-xs bg-blue-600/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 px-3 py-1 whitespace-nowrap shrink-0">
                         {exercise.points} points
                       </Badge>
                     </div>

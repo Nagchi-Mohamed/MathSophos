@@ -278,7 +278,7 @@ export function ExamPreview({ exam: initialExam, onBack, onSave, isSaving = fals
                         <h2 className="text-xl font-bold text-foreground">{exercise.title}</h2>
                       )}
                       <div className="flex gap-2 items-center">
-                        <Badge className="bg-blue-600 hover:bg-blue-700">
+                        <Badge className="bg-blue-600 hover:bg-blue-700 whitespace-nowrap shrink-0">
                           {exercise.points} pts
                         </Badge>
                       </div>

@@ -94,7 +94,7 @@ export default async function PrintExamPage({ params, searchParams }: PageProps)
                 <span className="bg-gray-900 text-white w-8 h-8 flex items-center justify-center rounded-lg text-sm">{index + 1}</span>
                 {exercise.title || `Exercice ${index + 1}`}
               </h2>
-              <span className="font-bold text-gray-900 bg-gray-100 px-3 py-1 rounded-full border border-gray-200">
+              <span className="font-bold text-gray-900 bg-gray-100 px-3 py-1 rounded-full border border-gray-200 whitespace-nowrap shrink-0">
                 {exercise.points} {exercise.points === 1 ? 'pt' : 'pts'}
               </span>
             </div>

@@ -1276,9 +1276,63 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           page-break-inside: avoid !important;
         }
 
-        .a4-page-sheet.page-landscape td figure figcaption {
+        .a4-page-sheet.page-landscape td figure figcaption,
+        .a4-page-sheet td figure figcaption,
+        .a4-page-sheet figure figcaption {
           font-size: 8px !important;
           margin-top: 2px !important;
+          color: #475569 !important;
+          overflow-wrap: break-word !important;
+          word-break: normal !important;
+          max-width: 100% !important;
+          line-height: 1.25 !important;
+        }
+
+        .a4-page-sheet figure svg {
+          border-color: #cbd5e1 !important;
+          background: #ffffff !important;
+        }
+
+        .a4-page-sheet .math-figure-anim-badge {
+          display: block !important;
+          width: fit-content !important;
+          max-width: 100% !important;
+          margin: 3px auto 0 !important;
+          padding: 2px 6px !important;
+          border-radius: 5px !important;
+          background-color: #eff6ff !important;
+          border: 1px solid #bfdbfe !important;
+          color: #1d4ed8 !important;
+          font-size: 7.5px !important;
+          line-height: 1.25 !important;
+          text-align: center !important;
+          overflow-wrap: break-word !important;
+          word-break: normal !important;
+          white-space: normal !important;
+        }
+
+        .a4-page-sheet .math-figure-anim-badge code {
+          display: inline !important;
+          background-color: #dbeafe !important;
+          color: #1e40af !important;
+          border-radius: 3px !important;
+          padding: 0 3px !important;
+          font-size: 7.5px !important;
+          white-space: nowrap !important;
+        }
+
+        .a4-page-sheet .fiche-content strong[class*="dark:text-blue-400"] {
+          color: #1e3a8a !important;
+        }
+
+        .a4-page-sheet .fiche-content strong[class*="dark:text-emerald-400"] {
+          color: #047857 !important;
+        }
+
+        @media print {
+          .a4-page-sheet .math-figure-anim-badge {
+            display: none !important;
+          }
         }
 
         .fiche-fig-row {

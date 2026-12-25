@@ -12,7 +12,7 @@ interface FicheContentRendererProps {
 }
 
 const KNOWN_HTML_BLOCK_OR_TAG_RE =
-  /<svg\b[\s\S]*?<\/svg>|<\/?(?:figure|figcaption|span|strong|em|u|b|i|br|p|div|table|thead|tbody|tr|th|td|ul|ol|li|img)\b[^>]*\/?>/gi;
+  /<svg\b[\s\S]*?<\/svg>|<\/?(?:figure|figcaption|span|strong|em|u|b|i|code|br|p|div|table|thead|tbody|tr|th|td|ul|ol|li|img)\b[^>]*\/?>/gi;
 
 const MATH_DELIMITER_RE =
   /\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\$([^$\n]+?)\$|\\\(([\s\S]*?)\\\)/g;
