@@ -281,7 +281,7 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "3 h",
         planification: makePlanif({
-          warmup: "- Combien de nombres entiers à 2 chiffres peut-on former avec $\{1; 2; 3\}$ ?",
+          warmup: "- Combien de nombres entiers à 2 chiffres peut-on former avec $\\{1; 2; 3\\}$ ?",
           tissageEnseignant:
             "- Définir le cardinal d'un ensemble fini, les formules de $\\text{card}(A \\cup B)$, $\\text{card}(\\bar{A})$ et $\\text{card}(E\\times F)$\n- Énoncer le principe fondamental du dénombrement et dénombrer $p$-listes ($n^p$), arrangements ($A_n^p$) et permutations ($n!$)",
           tracesEnseignant: `- Présenter le cours :\n${red("I. Cardinal d'un ensemble fini et principe fondamental :")}\n${red("II. $p$-listes, arrangements et permutations :")}`,
@@ -289,7 +289,19 @@ export const FICHES_1BAC_SM_S2A2: FicheSeedRecord[] = [
             "- Faire dénombrer des codes, anagrammes, tirages successifs avec/sans remise et applications/injections",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Dans une classe de $35$ élèves, $22$ pratiquent le football, $18$ le basket et $7$ les deux sports.\n` +
+          `${red("Activité :")} Dans une classe de $35$ élèves, $22$ pratiquent le football, $18$ le basket et $7$ les deux sports.` +
+            ggbBlock({
+              type: "tree",
+              title: "Arbre de choix — Principe multiplicatif",
+              caption: "Distinguer les $n^p$ applications, $A_n^p$ injections et $C_n^p$ parties à $p$ éléments",
+              root: {
+                label: "Choix",
+                children: [
+                  { label: "A", prob: "n", color: "#2563eb", children: [{ label: "B1", prob: "n-1", color: "#059669" }, { label: "B2", prob: "n-1", color: "#dc2626" }] },
+                  { label: "A'", prob: "n", color: "#7c3aed", children: [{ label: "B1", prob: "n-1", color: "#059669" }, { label: "B2", prob: "n-1", color: "#dc2626" }] },
+                ],
+              },
+            }) +
             "1) Combien d'élèves pratiquent au moins un des deux sports ? Aucun des deux ?\n" +
             "2) On veut élire un bureau (Président, Secrétaire, Trésorier) pris parmi $10$ candidats (sans cumul). De combien de manières ?",
           `${red("Application 1 :")} 1) Combien y a-t-il d'applications de $E$ ($4$ éléments) vers $F$ ($6$ éléments) ? Combien sont injectives ?\n` +

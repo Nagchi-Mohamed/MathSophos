@@ -247,7 +247,28 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
             "- Faire tester la coplanarité par déterminant et écrire des représentations paramétriques",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soient $A(1; 0; 2)$, $B(2; 1; 0)$, $C(0; 2; 1)$ et $D(3; 1; -1)$ dans $(O;\\vec{i};\\vec{j};\\vec{k})$.\n` +
+          `${red("Activité :")} Soient $A(1; 0; 2)$, $B(2; 1; 0)$, $C(0; 2; 1)$ et $D(3; 1; -1)$ dans $(O;\\vec{i};\\vec{j};\\vec{k})$.` +
+            ggbBlock({
+              type: "geometry",
+              title: "Droite (D) sécante ou parallèle à un plan (P)",
+              caption: "Représentation en perspective d'un plan $P(A; \\vec{u}, \\vec{v})$ percé par une droite $(D)$ en $I$",
+              xRange: [-0.5, 5],
+              yRange: [-0.5, 4.2],
+              points: {
+                P1: { x: 0, y: 0.8, label: "", color: "#64748b" },
+                P2: { x: 3.4, y: 0.8, label: "", color: "#64748b" },
+                P3: { x: 4.6, y: 2.2, label: "", color: "#64748b" },
+                P4: { x: 1.2, y: 2.2, label: "", color: "#64748b" },
+                I: { x: 2.3, y: 1.5, label: "I", color: "#dc2626" },
+                Top: { x: 2.6, y: 3.9, label: "D", color: "#2563eb" },
+                Bot: { x: 2.0, y: 0.0, label: "", color: "#2563eb" },
+              },
+              polygons: [{ points: ["P1", "P2", "P3", "P4"], fill: "#dbeafe", fillOpacity: 0.45, stroke: "#2563eb" }],
+              segments: [
+                { from: "I", to: "Top", color: "#dc2626" },
+                { from: "Bot", to: "I", dashed: true, color: "#dc2626" },
+              ],
+            }) +
             "1) Calculer $\\overrightarrow{AB}, \\overrightarrow{AC}, \\overrightarrow{AD}$ puis $\\det(\\overrightarrow{AB}, \\overrightarrow{AC}, \\overrightarrow{AD})$. Les $4$ points sont-ils coplanaires ?\n" +
             "2) Écrire la représentation paramétrique de la droite $(AB)$ et celle du plan $(ABC)$.",
           `${red("Application 1 :")} 1) Montrer que $\\vec{u}(1;2;-1)$ et $\\vec{v}(-2;-4;2)$ sont colinéaires, mais pas $\\vec{u}$ et $\\vec{w}(1;0;1)$.\n` +
@@ -292,7 +313,10 @@ export const FICHES_1BAC_EXP_S2B: FicheSeedRecord[] = [
             "• **Deux plans $(P_1)$ et $(P_2)$ :** parallèles ssi $(a;b;c)$ et $(a';b';c')$ sont proportionnels ; sinon sécants selon une droite.\n" +
             "• **Deux droites $D(A;\\vec{u})$ et $D'(B;\\vec{v})$ :** coplanaires $\\iff \\det(\\overrightarrow{AB}, \\vec{u}, \\vec{v}) = 0$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Utiliser le produit scalaire / vecteur normal en 1BAC Sc. Exp (hors programme : utiliser $\\det(\\overrightarrow{AM},\\vec{u},\\vec{v})=0$ !).\n" +
+          "• Prendre le même paramètre $t$ pour deux droites différentes lors de l'étude de leur intersection (utiliser $t$ et $t'$ !).",
       },
       makeExercicesSession(
         [

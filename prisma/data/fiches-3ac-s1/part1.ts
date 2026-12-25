@@ -71,12 +71,15 @@ export function makePlanif(opts: {
   return rows;
 }
 
-export function makeExercicesSession(enseignant: string): FicheSession {
+export function makeExercicesSession(
+  enseignant: string,
+  duration = "1 h"
+): FicheSession {
   return {
     id: "session-exercices",
     kind: "exercices",
     title: "Séance d’exercices",
-    duration: "1 h",
+    duration,
     exercicesRows: [
       {
         etape: "évaluation",
@@ -395,7 +398,18 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         tissageEvaluation: [
           `${red("Activité 1 :")} Calculer ce qui suit :\n` +
             "$\\left(\\frac{2}{3}\\right)^3$ ; $(-5)^4$ ; $\\left(\\frac{2}{3}\\right)^1$\n" +
-            "$(-54{,}7)^0$ ; $1^{12}$ ; $0^{12}$\n" +
+            "$(-54{,}7)^0$ ; $1^{12}$ ; $0^{12}$" +
+            ggbBlock({
+              type: "chart",
+              chartType: "bar",
+              title: "Puissances de 2 : exposants négatifs et positifs",
+              caption: "Évolution de 2ⁿ de n = -2 à n = 3",
+              labels: ["2⁻²", "2⁻¹", "2⁰", "2¹", "2²", "2³"],
+              values: [0.25, 0.5, 1, 2, 4, 8],
+              xLabel: "Puissance",
+              yLabel: "Valeur",
+              color: "#2563eb",
+            }) + "\n" +
             "$(-1)^4$ ; $(-1)^7$ ; $-1^4$ ; $-1^7$",
           `${red("Activité 2 :")} Calculer ce qui suit :\n` +
             "$5^{-2}$ ; $1^{-12}$ ; $10^{-3}$\n" +
@@ -426,7 +440,8 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
             "$$\\left(\\frac{3}{5}\\right)^{-2} = \\left(\\frac{5}{3}\\right)^2 = \\frac{5}{3} \\times \\frac{5}{3} = \\frac{25}{9}$$\n" +
             "$(-2000)^0 = 1$ et $5^{-3} = \\frac{1}{5^3} = \\frac{1}{125}$",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Pièges fréquents : $(-a)^n \\neq -a^n$ pour $n$ pair ; $0^0$ n'est pas défini ; $a^{-n} = \\frac{1}{a^n}$ (toujours positif si $a>0$, jamais négatif !).",
       },
       {
         id: "session-2",
@@ -569,7 +584,22 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
         cours: [
           `${red("I. Racine carrée d'un nombre réel positif :")}`,
           `${green("Définition :")} La racine carrée d'un nombre positif $a$ est le nombre positif dont le carré est égal à $a$. On le note $\\sqrt{a}$.`,
-          `* ${green("Autrement dit :")}\n$a$ et $b$ deux nombres réels positifs :\n$$a = b^2 \\text{ donc on a } b = \\sqrt{a}$$`,
+          `* ${green("Autrement dit :")}\n$a$ et $b$ deux nombres réels positifs :\n$$a = b^2 \\text{ donc on a } b = \\sqrt{a}$$` +
+            ggbBlock({
+              type: "plot",
+              caption: "Fonction racine carrée y = √x (définie pour x ≥ 0)",
+              xMin: -0.5,
+              xMax: 9.5,
+              yMin: -0.5,
+              yMax: 3.5,
+              grid: true,
+              functions: [{ expr: "sqrt(x)", label: "√x", color: "#2563eb", domain: [0, 9.5] }],
+              points: [
+                { x: 1, y: 1, label: "(1;1)", color: "#dc2626" },
+                { x: 4, y: 2, label: "(4;2)", color: "#dc2626" },
+                { x: 9, y: 3, label: "(9;3)", color: "#dc2626" },
+              ],
+            }),
         ].join("<br><br>"),
         notes: "",
         continuation: {
@@ -579,7 +609,7 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
               "$a = (\\sqrt{2})^2$ ; $b = [\\sqrt{\\sqrt{2}}]^2$\n" +
               "$c = (\\sqrt{\\sqrt{2}+9})^2$\n" +
               "$d = \\sqrt{(-11)^2} + (\\sqrt{11})^2$\n" +
-              "$e = \\frac{(2\\sqrt{2})^2}{\\sqrt{3}+1} + \\frac{(\\sqrt{-3})^4}{\\sqrt{3}+1}$ (ou $\\frac{(2\\sqrt{2})^2}{\\sqrt{3}+1}$)\n" +
+              "$e = \\frac{(2\\sqrt{2})^2}{\\sqrt{3}+1} + \\frac{(\\sqrt{3})^4}{\\sqrt{3}+1}$\n" +
               "$f = \\sqrt{a^2 + 2a + 1}$\n" +
               "2-- A— Calculer : $(1 + \\sqrt{2})^2$\n" +
               "B— Déduire la simplification de : $\\sqrt{3 + 2\\sqrt{2}}$",
@@ -631,7 +661,8 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
             "* $\\sqrt{2} \\times \\sqrt{4} \\times \\sqrt{3} = \\sqrt{2 \\times 3 \\times 4} = \\sqrt{24} = \\sqrt{4 \\times 6} = \\sqrt{4} \\times \\sqrt{6} = \\sqrt{2^2} \\times \\sqrt{6} = 2\\sqrt{6}$",
           `${green("Remarque :")} $a$ et $b$ deux nombres réels positifs :\n$$\\sqrt{a + b} \\neq \\sqrt{a} + \\sqrt{b}$$`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège majeur : $\\sqrt{9 + 16} = \\sqrt{25} = 5$, alors que $\\sqrt{9} + \\sqrt{16} = 3 + 4 = 7$. La racine carrée ne se distribue jamais sur l'addition.",
       },
       {
         id: "session-3",
@@ -831,6 +862,16 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
                 "Line(B,C)",
                 "Line(M,N)",
               ],
+              animation: {
+                slider: "k",
+                min: 0.25,
+                max: 0.85,
+                step: 0.05,
+                speed: 0.75,
+                defaultValue: 0.55,
+                autoPlay: true,
+                description: "Faites varier k = AM/AB : les rapports AM/AB, AN/AC et MN/BC restent tous égaux à k",
+              },
             }) +
             ggbBlock({
               type: "geometry",
@@ -1206,9 +1247,20 @@ export const FICHES_3AC_S1_PART1: FicheSeedRecord[] = [
             `${green("Propriété :")} $a, b, x, y, z$ et $t$ des nombres réels tels que : $x \\le a \\le y$ et $z \\le b \\le t$\nDonc : $x + z \\le a + b \\le y + t$\n` +
             `${green("Exemple :")} Si on a $-5 \\le x \\le -2$ et $-1 \\le y \\le 3$\nDonc $-5 + (-1) \\le x + y \\le -2 + 3$\nD'où $-6 \\le x + y \\le 1$\n` +
             `${green("Résultat :")} $a$ et $b$ deux nombres réels. Pour encadrer la différence $a - b$ nous encadrons la somme $a + (-b)$.\n` +
-            `${green("Exemple :")} Si on a $-4 \\le x \\le 0$ et $1 \\le y \\le 2$\nOr $-2 \\le -y \\le -1$\nDonc $-4 + (-2) \\le x + (-y) \\le 0 + (-1)$\nD'où $-6 \\le x - y \\le -1$`,
+            `${green("Exemple :")} Si on a $-4 \\le x \\le 0$ et $1 \\le y \\le 2$\nOr $-2 \\le -y \\le -1$\nDonc $-4 + (-2) \\le x + (-y) \\le 0 + (-1)$\nD'où $-6 \\le x - y \\le -1$` +
+            ggbBlock({
+              type: "numberline",
+              title: "Encadrement de x - y : -6 ≤ x - y ≤ -1",
+              min: -7,
+              max: 2,
+              step: 1,
+              intervals: [
+                { from: -6, to: -1, leftClosed: true, rightClosed: true, color: "#15803d", label: "-6 ≤ x - y ≤ -1" },
+              ],
+            }),
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège absolu : ne jamais soustraire ni diviser deux encadrements membre à membre. Encadrer d'abord $-y$ (ou $\\frac{1}{y}$ avec bornes positives) puis combiner.",
       },
       {
         id: "session-7",

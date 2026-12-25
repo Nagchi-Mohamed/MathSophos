@@ -1580,7 +1580,11 @@ export function renderMathFigureHtml(specOrRaw: MathFigureSpec | string): string
   const caption = spec.caption
     ? `<figcaption class="mt-2 text-xs text-center text-slate-600 dark:text-slate-400 italic">${renderMathCaptionHtml(spec.caption)}</figcaption>`
     : "";
-  return `<figure class="my-4 flex flex-col items-center break-inside-avoid">${svg}${caption}</figure>`;
+  const animBadge =
+    (spec.type === "geometry" || spec.type === "plot") && spec.animation?.slider
+      ? `<div class="print:hidden mt-1 inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-2 py-0.5 text-[10px] font-medium text-blue-700 dark:text-blue-300">▶ Animation GeoGebra · curseur <code>${escapeXml(spec.animation.slider)}</code>${spec.animation.description ? ` — ${escapeXml(spec.animation.description)}` : ""}</div>`
+      : "";
+  return `<figure class="my-4 flex flex-col items-center break-inside-avoid">${svg}${caption}${animBadge}</figure>`;
 }
 
 /**

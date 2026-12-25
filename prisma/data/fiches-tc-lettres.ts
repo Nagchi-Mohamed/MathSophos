@@ -66,7 +66,21 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
           `${green("1) Puissances et écriture scientifique :")}\n` +
             "• $a^n \\cdot a^m = a^{n+m}$ ; $\\frac{a^n}{a^m} = a^{n-m}$ ; $(a^n)^m = a^{nm}$ ; $a^{-n} = \\frac{1}{a^n}$.\n" +
             "• **Écriture scientifique :** $\\pm a \\times 10^p$ avec $1 \\le a < 10$ et $p \\in \\mathbb{Z}$ *(ex. $0{,}0045 = 4{,}5 \\times 10^{-3}$)*.\n" +
-            `${green("2) Racines carrées ($a, b \\ge 0$) :")} $\\sqrt{ab} = \\sqrt{a}\\sqrt{b}$ ; $\\sqrt{\\frac{a}{b}} = \\frac{\\sqrt{a}}{\\sqrt{b}}$ ($b>0$) ; $\\sqrt{x^2} = |x|$.`,
+            `${green("2) Racines carrées ($a, b \\ge 0$) :")} $\\sqrt{ab} = \\sqrt{a}\\sqrt{b}$ ; $\\sqrt{\\frac{a}{b}} = \\frac{\\sqrt{a}}{\\sqrt{b}}$ ($b>0$) ; $\\sqrt{x^2} = |x|$.` +
+            ggbBlock({
+              type: "numberline",
+              title: "Exemples sur la droite réelle : N ⊂ Z ⊂ D ⊂ Q ⊂ R",
+              min: -3.5,
+              max: 4,
+              step: 1,
+              points: [
+                { value: -3, label: "-3 (Z)", color: "#dc2626" },
+                { value: 0, label: "0 (N)", color: "#0f172a" },
+                { value: 0.375, label: "3/8 (D)", color: "#15803d" },
+                { value: 1.414, label: "√2 (R\\Q)", color: "#ea580c" },
+                { value: 3.142, label: "π (R\\Q)", color: "#ea580c" },
+              ],
+            }),
         ].join("<br><br>"),
         notes: "",
       },
@@ -78,7 +92,7 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         planification: makePlanif({
           warmup: "- Un pull de $200\\text{ DH}$ augmente de $15\\%$. Quel est son nouveau prix ?",
           tissageEnseignant:
-            "- Consolider proportionnalité directe ($\frac{y}{x}=k$), partage proportionnel et proportionnalité inverse ($xy=k$)\n- Formaliser pourcentages, taux d'évolution et calcul d'échelles cartographiques",
+            "- Consolider proportionnalité directe ($\\frac{y}{x}=k$), partage proportionnel et proportionnalité inverse ($xy=k$)\n- Formaliser pourcentages, taux d'évolution et calcul d'échelles cartographiques",
           tracesEnseignant: `- Présenter la suite du cours :\n${red("III. Proportionnalité, pourcentages et échelles :")}`,
           evalEnseignant: "- Proposer des problèmes de pourcentages, partage et échelles (Applications 3 et 4)",
         }),
@@ -99,7 +113,8 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
             "• Calculer $t\\%$ de $Q$ : $Q \\times \\frac{t}{100}$ ; Augmenter (resp. diminuer) de $t\\%$ : multiplier par $1 + \\frac{t}{100}$ (resp. $1 - \\frac{t}{100}$).\n" +
             `${green("3) Échelle :")} $E = \\frac{\\text{distance sur la carte}}{\\text{distance réelle}}$ *(exprimées dans la même unité)*.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège classique : une baisse de $10\\%$ suivie d'une hausse de $10\\%$ ne redonne pas le prix initial ($0{,}9 \\times 1{,}1 = 0{,}99$, soit $-1\\%$).",
       },
       makeExercicesSession(
         [
@@ -177,6 +192,17 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         }),
         tissageEvaluation: [
           `${red("Application 2 :")} 1) On pose $I = [-2; 5]$ et $J = ]1; 8[$. Représenter $I$ et $J$ sur une droite graduée et déterminer $I \\cap J$ et $I \\cup J$.\n` +
+            ggbBlock({
+              type: "numberline",
+              title: "Intervalles I = [-2 ; 5] et J = ]1 ; 8[",
+              min: -3,
+              max: 9,
+              step: 1,
+              intervals: [
+                { from: -2, to: 5, leftClosed: true, rightClosed: true, color: "#2563eb", label: "I" },
+                { from: 1, to: 8, leftClosed: false, rightClosed: false, color: "#dc2626", label: "J" },
+              ],
+            }) +
             "2) Calculer $|-6|$, $|2 - \\sqrt{5}|$ et résoudre $|x - 3| = 2$ et $|x - 1| \\le 4$.",
         ].join("<br><br>"),
         cours: [
@@ -244,7 +270,22 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
             `${red("II. Équations et inéquations du 2nd degré :")} Pour $ax^2 + bx + c = 0$ ($a\\neq 0$), on calcule **$\\Delta = b^2 - 4ac$** :\n` +
             "• **$\\Delta < 0$ :** pas de solution ($S = \\emptyset$) ; le trinôme est toujours du **signe de $a$**.\n" +
             "• **$\\Delta = 0$ :** solution unique $x_0 = -\\frac{b}{2a}$ ; du signe de $a$ (nul en $x_0$).\n" +
-            "• **$\\Delta > 0$ :** deux solutions $x_1 = \\frac{-b-\\sqrt{\\Delta}}{2a}$ et $x_2 = \\frac{-b+\\sqrt{\\Delta}}{2a}$ ; signe de $a$ à l'extérieur des racines et signe de $-a$ entre $x_1$ et $x_2$.",
+            "• **$\\Delta > 0$ :** deux solutions $x_1 = \\frac{-b-\\sqrt{\\Delta}}{2a}$ et $x_2 = \\frac{-b+\\sqrt{\\Delta}}{2a}$ ; signe de $a$ à l'extérieur des racines et signe de $-a$ entre $x_1$ et $x_2$." +
+            ggbBlock({
+              type: "plot",
+              caption: "Courbe de P(x) = -x² + 3x + 4 : Δ > 0, racines -1 et 4, positif entre -1 et 4",
+              xMin: -2.5,
+              xMax: 5.5,
+              yMin: -3,
+              yMax: 7.5,
+              grid: true,
+              functions: [{ expr: "-x^2 + 3*x + 4", label: "P(x)", color: "#2563eb" }],
+              points: [
+                { x: -1, y: 0, label: "-1", color: "#dc2626" },
+                { x: 4, y: 0, label: "4", color: "#dc2626" },
+                { x: 1.5, y: 6.25, label: "S(1,5 ; 6,25)", color: "#16a34a" },
+              ],
+            }),
         ].join("<br><br>"),
         notes: "",
       },
@@ -318,6 +359,17 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
         }),
         tissageEvaluation: [
           `${red("Activité :")} On relève le nombre d'absences par élève sur $25$ élèves : $0; 1; 2; 1; 0; 3; 2; 1; 0; 4; 2; 1; 1; 0; 2; 3; 1; 0; 2; 1; 3; 2; 1; 0; 2$.\n` +
+            ggbBlock({
+              type: "chart",
+              chartType: "bar",
+              title: "Nombre d'absences par élève (N = 25)",
+              caption: "Diagramme en bâtons : 0 (6), 1 (8), 2 (7), 3 (3), 4 (1)",
+              labels: ["0", "1", "2", "3", "4"],
+              values: [6, 8, 7, 3, 1],
+              xLabel: "Absences",
+              yLabel: "Effectif",
+              color: "#7c3aed",
+            }) +
             "Regrouper ces données en tableau avec valeurs $x_i$, effectifs $n_i$, ECC, fréquences $f_i$ et pourcentages.",
           `${red("Application 1 :")} Dans un sondage auprès de $120$ lecteurs ($45$ romans, $30$ histoire, $25$ poésie, $20$ essais), calculer l'angle de chaque secteur du diagramme circulaire.`,
         ].join("<br><br>"),
@@ -543,7 +595,8 @@ export const FICHES_TC_LETTRES: FicheSeedRecord[] = [
             "• $(D) \\parallel (D') \\iff$ **$m = m'$** *(confondues si de plus $p = p'$)*.\n" +
             "• Si **$m \\neq m'$**, $(D)$ et $(D')$ sont **sécantes** en un unique point $I(x_I; y_I)$ solution du système $\\begin{cases} y = mx + p \\\\ y = m'x + p' \\end{cases}$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Vérifier systématiquement si les droites sont strictement parallèles ($m = m'$ et $p \\neq p'$) ou confondues ($m = m'$ et $p = p'$).",
       },
       makeExercicesSession(
         [

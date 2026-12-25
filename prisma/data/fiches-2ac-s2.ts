@@ -282,9 +282,20 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
           `${green("Règle d'or pour la soustraction :")} On ne soustrait **jamais** deux encadrements terme à terme ! Pour encadrer $x - y$, on encadre d'abord $-y$ (en inversant les bornes), puis on additionne à $x$.`,
           `${green("Exemple résolu :")} Avec $-3 \\le x \\le 2$ et $1 < y < 4$ :\n` +
             "• $-y$ vérifie $-4 < -y < -1$.\n" +
-            "• En additionnant $-3 \\le x \\le 2$ et $-4 < -y < -1$, on obtient : **$-7 < x - y < 1$**.",
+            "• En additionnant $-3 \\le x \\le 2$ et $-4 < -y < -1$, on obtient : **$-7 < x - y < 1$**." +
+            ggbBlock({
+              type: "numberline",
+              title: "Encadrement de x - y : -7 < x - y < 1",
+              min: -8,
+              max: 3,
+              step: 1,
+              intervals: [
+                { from: -7, to: 1, leftClosed: false, rightClosed: false, color: "#2563eb", label: "-7 < x - y < 1" },
+              ],
+            }),
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège absolu : ne jamais soustraire deux encadrements terme à terme ; toujours encadrer $-y$ d'abord puis additionner.",
         continuation: {
           tissageEvaluation: [
             `${red("Application 2 :")} Encadrer $3x - 2y$ sachant que $-2 \\le x \\le 4$ et $-5 \\le y \\le -1$.`,
@@ -391,9 +402,22 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
           `${green("Exemples résolus :")}\n` +
             "• $(3x + 2)(5x - 10) = 0 \\iff 3x + 2 = 0 \\text{ ou } 5x - 10 = 0 \\iff x = -\\frac{2}{3} \\text{ ou } x = 2$.\n" +
             "• $4x^2 - 25 = 0 \\iff (2x - 5)(2x + 5) = 0 \\iff x = \\frac{5}{2} \\text{ ou } x = -\\frac{5}{2}$.\n" +
-            "• $5x^2 + 3x = 0 \\iff x(5x + 3) = 0 \\iff x = 0 \\text{ ou } x = -\\frac{3}{5}$.",
+            "• $5x^2 + 3x = 0 \\iff x(5x + 3) = 0 \\iff x = 0 \\text{ ou } x = -\\frac{3}{5}$." +
+            ggbBlock({
+              type: "numberline",
+              title: "Solutions de 4x² - 25 = 0 sur la droite graduée",
+              min: -4,
+              max: 4,
+              step: 1,
+              points: [
+                { value: -2.5, label: "-5/2", color: "#dc2626" },
+                { value: 0, label: "0", color: "#64748b" },
+                { value: 2.5, label: "+5/2", color: "#dc2626" },
+              ],
+            }),
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège fréquent : ne jamais simplifier $5x^2 + 3x = 0$ en divisant par $x$ (on perdrait la solution $x = 0$ !). Toujours factoriser.",
       },
       {
         id: "session-3",
@@ -509,6 +533,16 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
                 "SetColor(c,\"#2563eb\")",
                 "SetColor(m,\"#16a34a\")",
               ],
+              animation: {
+                slider: "t",
+                min: 0.3,
+                max: 2.8,
+                step: 0.1,
+                speed: 0.85,
+                defaultValue: 1.93,
+                autoPlay: true,
+                description: "Déplacez le point A sur le demi-cercle : l'angle BAC reste toujours droit (90°)",
+              },
             }) +
             "1) Montrer que $ABDC$ est un parallélogramme ayant un angle droit, donc un rectangle.\n" +
             "2) En déduire que $OA = OB = OC = \\frac{1}{2}BC$, et que $A, B, C$ appartiennent au cercle de diamètre $[BC]$.",
@@ -691,7 +725,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "1) Quel vecteur unique représente le déplacement total de $A$ à $C$ ?\n" +
             "2) Dans un parallélogramme $ABCD$, remplacer $\\overrightarrow{BC}$ par $\\overrightarrow{AD}$ pour trouver la construction de $\\overrightarrow{AB} + \\overrightarrow{AD}$.",
           `${red("Application :")} Simplifier au maximum :\n` +
-            "$\\vec{u} = \\overrightarrow{AB} + \\overrightarrow{BC} + \\overrightarrow{CD}$ ; $\\vec{v} = \\overrightarrow{EF} - \\overrightarrow{GF} + \\overrightarrow{EG}$ ; $\\vec{w} = \\overrightarrow{MN} + \\overrightarrow{PQ} + \\overrightarrow{NP} - \\overrightarrow{MQ}$.",
+            "$\\vec{u} = \\overrightarrow{AB} + \\overrightarrow{BC} + \\overrightarrow{CD}$ ; $\\vec{v} = \\overrightarrow{EF} - \\overrightarrow{GF} - \\overrightarrow{EG}$ ; $\\vec{w} = \\overrightarrow{MN} + \\overrightarrow{PQ} + \\overrightarrow{NP} - \\overrightarrow{MQ}$.",
         ].join("<br><br>"),
         cours: [
           `${red("II. Somme de deux vecteurs :")}`,
@@ -699,7 +733,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "$$\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$$",
           `${green("Règle du parallélogramme :")} Pour tous points $A, B, D$ : $\\overrightarrow{AB} + \\overrightarrow{AD} = \\overrightarrow{AC}$ si et seulement si $ABCD$ est un parallélogramme.`,
           `${green("Exemples résolus (Simplification) :")}\n` +
-            "• $\\vec{v} = \\overrightarrow{EF} - \\overrightarrow{GF} + \\overrightarrow{EG} = \\overrightarrow{EF} + \\overrightarrow{FG} + \\overrightarrow{EG} = \\overrightarrow{EG} + \\overrightarrow{EG}$ *(ou attention : $\\overrightarrow{EF}+\\overrightarrow{FG}=\\overrightarrow{EG}$)*.\n" +
+            "• $\\vec{v} = \\overrightarrow{EF} - \\overrightarrow{GF} - \\overrightarrow{EG} = \\overrightarrow{EF} + \\overrightarrow{FG} - \\overrightarrow{EG} = \\overrightarrow{EG} - \\overrightarrow{EG} = \\vec{0}$.\n" +
             "• $\\vec{w} = \\overrightarrow{MN} + \\overrightarrow{NP} + \\overrightarrow{PQ} + \\overrightarrow{QM} = \\overrightarrow{MQ} + \\overrightarrow{QM} = \\vec{0}$.",
         ].join("<br><br>"),
         notes: "",
@@ -735,7 +769,7 @@ export const FICHES_2AC_S2: FicheSeedRecord[] = [
             "• **Exercice 1 :** Placer trois points non alignés $A, B, C$, puis construire $D$ tel que $\\overrightarrow{AD} = \\overrightarrow{AB} + \\overrightarrow{AC}$ et $E$ tel que $\\overrightarrow{AE} = \\overrightarrow{BC}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 2 :** Simplifier : $\\overrightarrow{AB} - \\overrightarrow{CB} + \\overrightarrow{CA}$ et $\\overrightarrow{EF} - \\overrightarrow{EG} + \\overrightarrow{HG} - \\overrightarrow{HF}$.\n" +
-            "• **Exercice 3 :** Soit $ABCD$ un parallélogramme. Construire $E$ l'image de $C$ par la translation de vecteur $\\overrightarrow{BD}$, puis montrer que $C$ est le milieu de $[AE]$ ou comparer $\\overrightarrow{AB}$ et $\\overrightarrow{EC}$.",
+            "• **Exercice 3 :** Soit $ABCD$ un parallélogramme. Construire $E$ l'image de $C$ par la translation de vecteur $\\overrightarrow{AB}$, puis montrer que $C$ est le milieu du segment $[DE]$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** Soit $ABC$ un triangle, $I$ le milieu de $[BC]$. On construit $D$ tel que $\\overrightarrow{AD} = \\overrightarrow{AB} + \\overrightarrow{AC}$. Montrer que $I$ est le milieu de $[AD]$ et que $\\overrightarrow{BD} = \\overrightarrow{AC}$.",
         ].join("<br><br>")

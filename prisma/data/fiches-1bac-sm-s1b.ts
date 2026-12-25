@@ -50,7 +50,25 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
             "- Faire démontrer par récurrence qu'une suite est bornée puis étudier sa monotonie",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On définit la suite $(u_n)$ par $u_0 = 1$ et $\\forall n \\in \\mathbb{N},\\; u_{n+1} = \\frac{1}{2}u_n + 2$.\n` +
+          `${red("Activité :")} On définit la suite $(u_n)$ par $u_0 = 1$ et $\\forall n \\in \\mathbb{N},\\; u_{n+1} = \\frac{1}{2}u_n + 2$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Suite récurrente u_{n+1} = 0.5 u_n + 2",
+              caption: "Bornage $1 \\le u_n < 4$ et croissance monotone vers le point fixe $\\ell = 4$",
+              xMin: 0,
+              xMax: 5,
+              yMin: 0,
+              yMax: 5,
+              grid: true,
+              functions: [
+                { expr: "0.5*x + 2", label: "f(x)", color: "#2563eb", domain: [0, 5] },
+                { expr: "x", label: "y=x", color: "#64748b", dashed: true },
+              ],
+              points: [
+                { x: 1, y: 2.5, label: "u0->u1", color: "#d97706" },
+                { x: 4, y: 4, label: "Point fixe (4;4)", color: "#059669" },
+              ],
+            }) +
             "1) Calculer $u_1, u_2, u_3$. Quelle conjecture peut-on formuler quant au sens de variation et à un majorant de $(u_n)$ ?\n" +
             "2) Démontrer par récurrence que $\\forall n \\in \\mathbb{N},\\; 1 \\le u_n < 4$, puis étudier le signe de $u_{n+1} - u_n$.",
           `${red("Application 1 :")} Étudier la monotonie des suites :\n` +
@@ -215,6 +233,15 @@ export const FICHES_1BAC_SM_S1B: FicheSeedRecord[] = [
               caption: "Construction de G = Bar{(A;2), (B;3)} : AG = (3/5)AB",
               xRange: [-0.8, 6.2],
               yRange: [-1, 2.2],
+              animation: {
+                slider: "beta",
+                min: 0,
+                max: 6,
+                step: 0.25,
+                defaultValue: 3,
+                autoPlay: true,
+                description: "Faire varier le coefficient beta de B pour déplacer G",
+              },
               points: {
                 A: { x: 0.4, y: 0.6, color: "#1e293b", offset: [-6, -12] },
                 G: { x: 3.4, y: 0.6, color: "#dc2626", offset: [-4, 10] },

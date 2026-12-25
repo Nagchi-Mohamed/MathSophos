@@ -48,7 +48,19 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
             "- Faire calculer des limites par factorisation / conjugué et interpréter asymptotiquement",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $C_M(q) = 20 + \\frac{500}{q}$ le coût moyen unitaire pour $q > 0$ unités.\n` +
+          `${red("Activité :")} Soit $C_M(q) = 20 + \\frac{500}{q}$ le coût moyen unitaire pour $q > 0$ unités.` +
+            ggbBlock({
+              type: "plot",
+              title: "Coût moyen C_M(q) = 20 + 500/q et asymptotes",
+              caption: "Asymptote verticale $q=0$ (coûts fixes dilués) et asymptote horizontale $y=20$ (coût marginal plancher)",
+              xMin: 0,
+              xMax: 50,
+              yMin: 0,
+              yMax: 120,
+              grid: true,
+              functions: [{ expr: "20 + 500/x", label: "C_M(q)", color: "#2563eb", domain: [4.8, 50] }],
+              asymptotes: [{ axis: "y", value: 20, label: "y = 20", color: "#dc2626" }],
+            }) +
             "Calculer $\\lim_{q\\to 0^+} C_M(q)$ et $\\lim_{q\\to +\\infty} C_M(q)$. Interpréter économiquement et graphiquement.",
           `${red("Application 1 :")} Calculer : $\\lim_{x\\to +\\infty} \\frac{3x^2 - 2x + 1}{x^2 + 5}$ ; $\\lim_{x\\to 3^+} \\frac{2x + 1}{x - 3}$ ; $\\lim_{x\\to 2} \\frac{x^2 - 4}{x^2 - x - 2}$ ; $\\lim_{x\\to 4} \\frac{\\sqrt{x} - 2}{x - 4}$.`,
         ].join("<br><br>"),
@@ -231,7 +243,19 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
             "- Faire modéliser des tirages successifs avec ou sans remise, codes et classements",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un conseil d'administration compte $12$ membres ($7$ femmes et $5$ hommes). On veut élire un bureau composé d'un Président, d'un Vice-président et d'un Trésorier.\n` +
+          `${red("Activité :")} Un conseil d'administration compte $12$ membres ($7$ femmes et $5$ hommes). On veut élire un bureau composé d'un Président, d'un Vice-président et d'un Trésorier.` +
+            ggbBlock({
+              type: "tree",
+              title: "Arbre de choix — Composition d'un poste / tirage",
+              caption: "Distinguer l'ordre ($A_n^p$ pour postes distincts) du choix simultané ($C_n^p$ pour un comité)",
+              root: {
+                label: "Tirage",
+                children: [
+                  { label: "Femme", prob: "7", color: "#2563eb", children: [{ label: "F", prob: "6", color: "#2563eb" }, { label: "H", prob: "5", color: "#059669" }] },
+                  { label: "Homme", prob: "5", color: "#059669", children: [{ label: "F", prob: "7", color: "#2563eb" }, { label: "H", prob: "4", color: "#059669" }] },
+                ],
+              },
+            }) +
             "1) Sans restriction (pas de cumul), combien de bureaux possibles ?\n" +
             "2) Combien contiennent au moins une femme ? (utiliser le complémentaire).",
           `${red("Application 1 :")} Dans un sondage de $100$ clients : $65$ aiment le produit $A$, $45$ aiment $B$ et $20$ aiment les deux. Combien n'aiment aucun des deux ?`,
@@ -317,7 +341,18 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
             "- Faire calculer $\\bar{x}, Q_1, Me, Q_3$ sur une distribution de salaires regroupée en classes",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Les salaires mensuels (en kDH) de $40$ employés sont répartis : $[4; 6[$ ($8$), $[6; 8[$ ($14$), $[8; 10[$ ($12$), $[10; 14[$ ($6$).\n` +
+          `${red("Activité :")} Les salaires mensuels (en kDH) de $40$ employés sont répartis : $[4; 6[$ ($8$), $[6; 8[$ ($14$), $[8; 10[$ ($12$), $[10; 14[$ ($6$).` +
+            ggbBlock({
+              type: "chart",
+              chartType: "histogram",
+              title: "Distribution des salaires (kDH) — 40 employés",
+              caption: "Effectifs par classe : classe modale $[6; 8[$ avec $14$ employés",
+              labels: ["[4;6[", "[6;8[", "[8;10[", "[10;14["],
+              values: [8, 14, 12, 6],
+              xLabel: "Salaire (kDH)",
+              yLabel: "Effectif",
+              color: "#7c3aed",
+            }) +
             "Dresser la ligne des ECC / FCC, calculer le salaire moyen $\\bar{x}$ (via centres de classes) et estimer $Me$ par interpolation linéaire.",
           `${red("Application 1 :")} Pour la série ci-dessus, déterminer $Q_1$, $Q_3$ et l'écart interquartile $Q_3 - Q_1$, puis tracer le diagramme en boîte.`,
         ].join("<br><br>"),
@@ -343,7 +378,7 @@ export const FICHES_1BAC_ECO_S2: FicheSeedRecord[] = [
             "- Faire comparer l'homogénéité de deux séries économiques via $\\sigma$ et $CV$, et calculer la nouvelle $(\\bar{y}, \\sigma_y)$ après augmentation",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On étudie la série $\{2, 4, 6, 8\}$ ($N=4$, $\\bar{x}=5$).\n` +
+          `${red("Activité :")} On étudie la série $\\{2, 4, 6, 8\\}$ ($N=4$, $\\bar{x}=5$).\n` +
             "1) Calculer $V = \\frac{1}{N}\\sum (x_i - \\bar{x})^2$ puis vérifier qu'elle égale $\\left(\\frac{1}{N}\\sum x_i^2\\right) - \\bar{x}^2$.\n" +
             "2) On augmente toutes les valeurs de $10\\%$ ($y_i = 1{,}1 x_i$). Que deviennent $\\bar{y}$ et $\\sigma_y$ ?",
           `${red("Application 2 :")} Un atelier $A$ produit des pièces de diamètre moyen $50\\text{ mm}$ ($\\sigma_A = 1{,}2$) ; un atelier $B$ des pièces de diamètre $20\\text{ mm}$ ($\\sigma_B = 0{,}8$). Quel atelier est le plus régulier relativement (comparer $CV_A$ et $CV_B$) ?`,

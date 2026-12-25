@@ -237,6 +237,37 @@ export const FICHES_1AC_S2: FicheSeedRecord[] = [
         }),
         tissageEvaluation: [
           `${red("Activité :")} Sur une balance en équilibre : le plateau de gauche porte une boîte de masse inconnue $x$ et $3\\text{ kg}$ ; le plateau de droite porte $11\\text{ kg}$.\n` +
+            ggbBlock({
+              type: "geometry",
+              caption: "Balance en équilibre : x + 3 = 11 ⇒ x = 8",
+              xRange: [-0.8, 7.6],
+              yRange: [-0.4, 3.2],
+              points: {
+                A: { x: 3.4, y: 0.2, hidden: true },
+                B: { x: 2.8, y: 0.2, hidden: true },
+                C: { x: 4.0, y: 0.2, hidden: true },
+                P: { x: 3.4, y: 1.4, hidden: true },
+                L1: { x: 0.4, y: 1.4, hidden: true },
+                L2: { x: 2.4, y: 1.4, hidden: true },
+                L3: { x: 2.4, y: 2.5, hidden: true },
+                L4: { x: 0.4, y: 2.5, hidden: true },
+                R1: { x: 4.4, y: 1.4, hidden: true },
+                R2: { x: 6.4, y: 1.4, hidden: true },
+                R3: { x: 6.4, y: 2.5, hidden: true },
+                R4: { x: 4.4, y: 2.5, hidden: true },
+              },
+              polygons: [
+                { points: ["B", "C", "P"], fill: "#cbd5e1", fillOpacity: 0.7, stroke: "#334155" },
+                { points: ["L1", "L2", "L3", "L4"], fill: "#bfdbfe", fillOpacity: 0.55, stroke: "#1d4ed8" },
+                { points: ["R1", "R2", "R3", "R4"], fill: "#bbf7d0", fillOpacity: 0.55, stroke: "#15803d" },
+              ],
+              segments: [{ from: [0.2, 1.4], to: [6.6, 1.4], color: "#0f172a" }],
+              labels: [
+                { x: 1.4, y: 1.95, text: "x + 3 kg", color: "#1d4ed8" },
+                { x: 5.4, y: 1.95, text: "11 kg", color: "#15803d" },
+                { x: 3.4, y: 2.0, text: "=", color: "#dc2626" },
+              ],
+            }) +
             "1) Traduire cet équilibre par une égalité.\n" +
             "2) Quelle masse faut-il retirer des deux plateaux pour isoler la boîte ? Combien pèse-t-elle ?\n" +
             "3) Si $3$ boîtes identiques pèsent $15\\text{ kg}$, quelle opération permet de trouver la masse d'une boîte ?",
@@ -406,13 +437,23 @@ export const FICHES_1AC_S2: FicheSeedRecord[] = [
             `${green("Propriété graphique :")} Dans un repère du plan, une situation de proportionnalité est représentée par des **points alignés avec l'origine $O(0;0)$** du repère.` +
               ggbBlock({
                 type: "plot",
-                caption: "Droite passant par l'origine : V = 15 t",
+                caption: "Droite passant par l'origine : V = k t (ici k = 15 L/min)",
                 xMin: -0.5,
                 xMax: 9,
                 yMin: -5,
-                yMax: 140,
+                yMax: 160,
                 grid: true,
-                functions: [{ expr: "15*x", label: "V=15t", color: "#2563eb", domain: [0, 8.5] }],
+                functions: [{ expr: "15*x", label: "V = k·t", color: "#2563eb", domain: [0, 8.5] }],
+                animation: {
+                  slider: "k",
+                  min: 5,
+                  max: 20,
+                  step: 2.5,
+                  speed: 0.8,
+                  defaultValue: 15,
+                  autoPlay: true,
+                  description: "Faites varier le débit k : la droite reste toujours alignée avec l'origine O(0;0)",
+                },
               }),
           ].join("<br><br>"),
           notes: "",
@@ -463,8 +504,8 @@ export const FICHES_1AC_S2: FicheSeedRecord[] = [
             "- Proposer des calculs de vitesse moyenne, distance et durée",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un train Al Boraq parcourt $320\\text{ km}$ entre Tanger et Casablanca en $2\\text{ h } 10\\text{ min}$ (ou un autocar parcourt $240\\text{ km}$ en $3\\text{ h}$ à vitesse constante).\n` +
-            "1) Pour l'autocar, quelle distance parcourt-il en $1\\text{ h}$ ? En $4\\text{ h } 30\\text{ min}$ ?\n" +
+          `${red("Activité :")} Un autocar parcourt $240\\text{ km}$ en $3\\text{ h}$ à vitesse constante sur autoroute.\n` +
+            "1) Quelle distance parcourt-il en $1\\text{ h}$ ? En $4\\text{ h } 30\\text{ min}$ ?\n" +
             "2) Quelle durée faut-il pour parcourir $360\\text{ km}$ ?",
           `${red("Application :")} 1) Un cycliste parcourt $45\\text{ km}$ en $1\\text{ h } 30\\text{ min}$. Calculer sa vitesse moyenne en $\\text{km/h}$.\n` +
             "2) Une voiture roule à $108\\text{ km/h}$. Exprimer cette vitesse en $\\text{m/s}$, puis calculer la distance parcourue en $2\\text{ h } 15\\text{ min}$.",
@@ -806,7 +847,8 @@ export const FICHES_1AC_S2: FicheSeedRecord[] = [
             "• Un cercle admet son **centre** comme centre de symétrie.\n" +
             "• Un **triangle** n'admet **jamais** de centre de symétrie !",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège fréquent : un triangle équilatéral possède 3 axes de symétrie mais aucun centre de symétrie.",
       },
       makeExercicesSession(
         [
@@ -1099,7 +1141,8 @@ export const FICHES_1AC_S2: FicheSeedRecord[] = [
             `${green("Justification (Symétrie par rapport à $O$) :")} Si $O$ est le milieu de $[MM']$, sur la droite horizontale passant par $0$, l'abscisse $x'$ est l'opposée de $x$ ($x' = -x$), et de même sur l'axe vertical $y' = -y$.`,
             `${green("Remarque :")} L'ordre des coordonnées est essentiel : $A(2; -3)$ et $B(-3; 2)$ sont deux points distincts.`,
           ].join("<br><br>"),
-          notes: "",
+          notes:
+            "Toujours lire l'abscisse (horizontale) en premier, puis l'ordonnée (verticale) en second : $(x ; y)$.",
         },
       },
       makeExercicesSession(

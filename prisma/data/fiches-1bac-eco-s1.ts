@@ -48,7 +48,23 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
             "- Faire traduire des phrases en écriture quantifiée, donner leur valeur de vérité et leur négation",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un économiste étudie le bénéfice $B(q) = -q^2 + 10q - 16$ selon la quantité $q \\ge 0$.\n` +
+          `${red("Activité :")} Un économiste étudie le bénéfice $B(q) = -q^2 + 10q - 16$ selon la quantité $q \\ge 0$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Quantificateurs et bénéfice B(q) = -q^2 + 10q - 16",
+              caption: "$(\\exists q \\ge 0),\\; B(q)>0$ est VRAIE (entre $2$ et $8$), mais $(\\forall q \\ge 0),\\; B(q)>0$ est FAUSSE",
+              xMin: 0,
+              xMax: 10,
+              yMin: -16,
+              yMax: 10,
+              grid: true,
+              functions: [{ expr: "-x^2 + 10*x - 16", label: "B(q)", color: "#2563eb", domain: [0, 10] }],
+              points: [
+                { x: 2, y: 0, label: "q=2", color: "#dc2626" },
+                { x: 5, y: 9, label: "Max (5;9)", color: "#059669" },
+                { x: 8, y: 0, label: "q=8", color: "#dc2626" },
+              ],
+            }) +
             "1) Déterminer la valeur de vérité de : $(\\exists q \\in \\mathbb{R}^+),\\; B(q) > 0$ et $(\\forall q \\in \\mathbb{R}^+),\\; B(q) > 0$.\n" +
             "2) Formuler la négation de ces deux propositions.",
           `${red("Application 1 :")} Donner la valeur de vérité et la négation de :\n` +
@@ -178,10 +194,20 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
               yMin: -5,
               yMax: 105,
               grid: true,
+              animation: {
+                slider: "Z",
+                min: 0,
+                max: 12000,
+                step: 400,
+                defaultValue: 10800,
+                autoPlay: true,
+                description: "Translater la droite de profit 300x + 120y = Z vers le sommet B(20;40)",
+              },
               functions: [
                 { expr: "80 - 2*x", label: "2x+y=80", color: "#2563eb" },
                 { expr: "100 - 3*x", label: "3x+y=100", color: "#dc2626" },
               ],
+              points: [{ x: 20, y: 40, label: "Optimum B(20;40)", color: "#059669" }],
             }) +
             "1) Écrire le système des contraintes et hachurer le polygone admissible.\n" +
             "2) Calculer le profit $Z = 300x + 120y$ aux sommets du polygone pour trouver la production optimale.",
@@ -345,7 +371,18 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
             "- Faire calculer des termes généraux, des sommes et étudier une suite $u_{n+1} = au_n + b$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On verse $2000\\text{ DH}$ sur un livret puis chaque mois $500\\text{ DH}$ supplémentaires ($u_0 = 2000, u_{n+1} = u_n + 500$).\n` +
+          `${red("Activité :")} On verse $2000\\text{ DH}$ sur un livret puis chaque mois $500\\text{ DH}$ supplémentaires ($u_0 = 2000, u_{n+1} = u_n + 500$).` +
+            ggbBlock({
+              type: "chart",
+              chartType: "bar",
+              title: "Croissance linéaire (intérêts simples) vs exponentielle (composés)",
+              caption: "Capital acquis (kDH) sur 15 ans à 8% : intérêts simples vs intérêts composés",
+              labels: ["0", "3", "6", "9", "12", "15"],
+              values: [10, 12.6, 15.9, 20.0, 25.2, 31.7],
+              xLabel: "Années",
+              yLabel: "Capital (kDH)",
+              color: "#059669",
+            }) +
             "Comparer avec un livret rapportant $0{,}5\\%$ par mois ($v_0 = 2000, v_{n+1} = 1{,}005\\,v_n$). Exprimer $u_n$ et $v_n$ en fonction de $n$.",
           `${red("Application 1 :")} Soit $u_0 = 100$ et $u_{n+1} = 0{,}8\\,u_n + 40$. Poser $v_n = u_n - 200$. Montrer que $(v_n)$ est géométrique, puis exprimer $u_n$ en fonction de $n$ et calculer $\\sum_{k=0}^9 u_k$.`,
         ].join("<br><br>"),
@@ -475,7 +512,10 @@ export const FICHES_1BAC_ECO_S1: FicheSeedRecord[] = [
             "• **Ordre 3 (Sarrus) :** $\\det(A) \\neq 0 \\iff A$ est inversible. Si l'on établit $A\\cdot B = k I_3$ ($k \\neq 0$), alors $A^{-1} = \\frac{1}{k}B$.\n" +
             "• **Résolution de $AX = B$ :** Si $A$ est inversible, l'unique solution est **$X = A^{-1}B$**.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Croire que $AB = BA$ pour deux matrices carrées (le produit matriciel n'est PAS commutatif !).\n" +
+          "• Écrire $A^{-1} = \\frac{1}{ad-bc}\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ au lieu d'échanger $a,d$ et changer le signe de $b,c$.",
       },
       makeExercicesSession(
         [

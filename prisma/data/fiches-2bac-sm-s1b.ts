@@ -62,7 +62,10 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
             "• **Équivalence clé :** $a = b \\iff \\ln a = \\ln b$ ; $a < b \\iff \\ln a < \\ln b$ *(sur $]0;+\\infty[$)*.",
           `${green("Dérivée de $\\ln|u|$ :")} Si $u$ est dérivable et **ne s'annule pas** sur $I$, alors $x \\mapsto \\ln|u(x)|$ est dérivable sur $I$ et **$(\\ln|u(x)|)' = \\frac{u'(x)}{u(x)}$** *(car pour $u < 0$, $(\\ln(-u))' = \\frac{-u'}{-u} = \\frac{u'}{u}$ !)*`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Oublier la condition $u(x) > 0$ avant d'appliquer $\\ln(ab) = \\ln a + \\ln b$.\n" +
+          "• Écrire $\\ln|u|'$ avec un signe moins quand $u < 0$ (non : $(\\ln(-u))' = \\frac{-u'}{-u} = \\frac{u'}{u}$ !).",
       },
       {
         id: "session-2",
@@ -87,6 +90,15 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
               yMin: -2.5,
               yMax: 2.8,
               grid: true,
+              animation: {
+                slider: "x0",
+                min: 0.3,
+                max: 4.5,
+                step: 0.1,
+                defaultValue: 1,
+                autoPlay: true,
+                description: "Faire glisser la tangente le long de ln(x) (courbe concave)",
+              },
               functions: [
                 { expr: "log(x)", label: "ln(x)", color: "#2563eb", domain: [0.05, 5.5] },
                 { expr: "x - 1", label: "y=x-1", color: "#dc2626", dashed: true },
@@ -295,6 +307,15 @@ export const FICHES_2BAC_SM_S1B: FicheSeedRecord[] = [
               yRange: [-0.6, 3.2],
               showAxes: true,
               showGrid: true,
+              animation: {
+                slider: "theta",
+                min: 0,
+                max: 1.5,
+                step: 0.05,
+                defaultValue: 0.59,
+                autoPlay: true,
+                description: "Faire varier l'argument theta de M à module fixe",
+              },
               points: {
                 O: { x: 0, y: 0, offset: [-12, -12] },
                 M: { x: 3, y: 2, color: "#dc2626", offset: [6, 6] },

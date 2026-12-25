@@ -614,6 +614,19 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         }),
         tissageEvaluation: [
           `${red("Activité :")} 1) Sachant que $3 \\times (-4) = (-4) + (-4) + (-4) = -12$, observer et compléter la suite :\n` +
+            ggbBlock({
+              type: "numberline",
+              title: "Sauts répétés : 3 × (-4) = -12",
+              min: -14,
+              max: 2,
+              step: 2,
+              points: [
+                { value: -12, label: "3×(-4)", color: "#dc2626" },
+                { value: -8, label: "2×(-4)", color: "#dc2626" },
+                { value: -4, label: "1×(-4)", color: "#dc2626" },
+                { value: 0, label: "0", color: "#0f172a" },
+              ],
+            }) +
             "$2 \\times (-4) = -8$ ; $1 \\times (-4) = -4$ ; $0 \\times (-4) = 0$.\n" +
             "À chaque ligne, on ajoute $4$. Continuer la logique pour trouver :\n" +
             "$(-1) \\times (-4) = \\dots$ ; $(-2) \\times (-4) = \\dots$ ; $(-3) \\times (-4) = \\dots$.\n" +
@@ -638,7 +651,8 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "• $a \\times 0 = 0 \\times a = 0$ ;\n" +
             "• $a \\times 1 = a$ et $a \\times (-1) = -a$ (multiplier par $-1$ donne l'opposé).",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège majeur : ne pas confondre addition $(-3)+(-5) = -8$ et multiplication $(-3)\\times(-5) = +15$.",
       },
       {
         id: "session-2",
@@ -995,6 +1009,17 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
         }),
         tissageEvaluation: [
           `${red("Activité 1 :")} Une bactérie se divise en $2$ toutes les heures. Au départ ($0\\text{ h}$), il y a $1$ bactérie.\n` +
+            ggbBlock({
+              type: "chart",
+              chartType: "bar",
+              title: "Croissance par doublement : 2ⁿ bactéries",
+              caption: "Nombre de bactéries après n heures (de n = 0 à n = 5)",
+              labels: ["0h", "1h", "2h", "3h", "4h", "5h"],
+              values: [1, 2, 4, 8, 16, 32],
+              xLabel: "Durée (h)",
+              yLabel: "Effectif",
+              color: "#2563eb",
+            }) +
             "1) Combien y a-t-il de bactéries après $1\\text{ h}$, $2\\text{ h}$, $3\\text{ h}$, $5\\text{ h}$ ?\n" +
             "2) Écrire plus simplement $2 \\times 2 \\times 2 \\times 2 \\times 2$ et $(-3) \\times (-3) \\times (-3) \\times (-3)$.",
           `${red("Activité 2 :")} Calculer et comparer : $(-2)^4$ et $-2^4$ ; $(-2)^3$ et $-2^3$. Que remarque-t-on ?`,
@@ -1107,9 +1132,10 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
           `${green("Règle (Multiplier par $10^n$) :")} Multiplier un nombre décimal par $10^n$ revient à décaler la virgule de $n$ rangs vers la droite (en complétant par des zéros si nécessaire).\n` +
             `${green("Exemple :")} $4{,}75 \\times 10^4 = 47\\,500$.`,
           `${green("Application (Écriture d'un grand nombre) :")} Tout grand nombre positif supérieur ou égal à $1$ peut s'écrire sous la forme **$a \\times 10^n$**, où $1 \\le a < 10$ et $n$ est un entier naturel (c'est son **écriture scientifique**).\n` +
-            `${green("Exemple :")} La population du Maroc ($\approx 37\\,000\\,000$ habitants) s'écrit $3{,}7 \\times 10^7$.`,
+            `${green("Exemple :")} La population du Maroc ($\\approx 37\\,000\\,000$ habitants) s'écrit $3{,}7 \\times 10^7$.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Pièges fréquents : $(-5)^2 = +25$ mais $-5^2 = -25$ ; $a^3$ signifie $a\\times a\\times a$ (et non $3a$).",
       },
       makeExercicesSession(
         [
@@ -1258,7 +1284,8 @@ const FICHES_1AC_S1: FicheSeedRecord[] = [
             "$$\\widehat{C} = 180^\\circ - (\\widehat{A} + \\widehat{B}) = 180^\\circ - (52^\\circ + 68^\\circ) = 180^\\circ - 120^\\circ = 60^\\circ$$",
           `${green("Conséquence :")} Un triangle possède au plus un angle droit ou un angle obtus ; ses deux autres angles sont nécessairement aigus.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège fréquent : ne pas confondre angles **complémentaires** (somme $= 90^\\circ$) et **supplémentaires** (somme $= 180^\\circ$).",
       },
       {
         id: "session-3",

@@ -90,6 +90,15 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
               caption: "Coupe méridienne d'une sphère (S) et d'un plan sécant (P) : r^2 + d^2 = R^2",
               xRange: [-3, 3],
               yRange: [-2.6, 3.2],
+              animation: {
+                slider: "d",
+                min: 0,
+                max: 2.2,
+                step: 0.1,
+                defaultValue: 1.4,
+                autoPlay: true,
+                description: "Faire varier la distance d du plan (P) au centre Omega",
+              },
               points: {
                 Omega: { x: 0, y: 0, color: "#2563eb", offset: [-14, -10] },
                 H: { x: 0, y: 1.4, color: "#dc2626", offset: [-12, 8] },
@@ -215,7 +224,30 @@ export const FICHES_1BAC_SM_S2B2: FicheSeedRecord[] = [
             "- Faire résoudre un problème complet combinant sphère, plan $(ABC)$, aire de $ABC$, volume d'un tétraèdre et distance point–droite",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $D(A; \\vec{u})$ une droite et $M$ un point quelconque de l'espace, de projeté orthogonal $H$ sur $(D)$.\n` +
+          `${red("Activité :")} Soit $D(A; \\vec{u})$ une droite et $M$ un point quelconque de l'espace, de projeté orthogonal $H$ sur $(D)$.` +
+            ggbBlock({
+              type: "geometry",
+              title: "Produit vectoriel u ∧ v et orientation directe",
+              caption: "Vecteur normal $\\vec{n} = \\overrightarrow{AB} \\wedge \\overrightarrow{AC}$ orthogonal au plan $(ABC)$ ; $\\mathcal{A}_{ABC} = \\frac{1}{2}\\|\\vec{n}\\|$",
+              xRange: [-1, 4.5],
+              yRange: [-0.8, 3.6],
+              showGrid: false,
+              showAxes: false,
+              points: {
+                A: { x: 0, y: 0, color: "#1e293b", offset: [-12, -10] },
+                B: { x: 3, y: 0, color: "#1e293b", offset: [6, -10] },
+                C: { x: 1.2, y: 1.8, color: "#1e293b", offset: [-12, 8] },
+                D: { x: 4.2, y: 1.8, color: "#64748b", offset: [6, 8] },
+                N: { x: 0, y: 3.1, label: "AB∧AC", color: "#dc2626", offset: [8, 0] },
+              },
+              polygons: [{ points: ["A", "B", "D", "C"], fill: "#dbeafe", fillOpacity: 0.45, stroke: "#2563eb" }],
+              vectors: [
+                { from: "A", to: "B", color: "#2563eb" },
+                { from: "A", to: "C", color: "#059669" },
+                { from: "A", to: "N", color: "#dc2626" },
+              ],
+              rightAngles: [{ a: "N", vertex: "A", c: "B" }],
+            }) +
             "1) Écrire $\\overrightarrow{AM} = \\overrightarrow{AH} + \\overrightarrow{HM}$ et calculer $\\overrightarrow{AM} \\wedge \\vec{u}$.\n" +
             "2) En justifiant que $\\overrightarrow{AH} \\wedge \\vec{u} = \\vec{0}$ et $\\overrightarrow{HM} \\perp \\vec{u}$, démontrer que $MH = \\frac{\\|\\overrightarrow{AM} \\wedge \\vec{u}\\|}{\\|\\vec{u}\\|}$.",
           `${red("Application 2 :")} On donne $A(1; 0; 2)$, $B(2; 1; 0)$, $C(0; 3; 1)$ et $D(3; 2; 4)$.\n` +

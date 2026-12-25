@@ -216,7 +216,8 @@ export const FICHES_3AC_S2: FicheSeedRecord[] = [
             `${green("Exemple résolu :")} $-4x + 3 > 11 \\iff -4x > 8 \\iff x < \\frac{8}{-4} \\iff x < -2$.\n` +
               "Les solutions sont tous les nombres réels strictement inférieurs à $-2$.",
           ].join("<br><br>"),
-          notes: "",
+          notes:
+            "Piège classique : diviser par un nombre négatif (comme $-4$) impose de **changer le sens** de l'inégalité.",
         },
       },
       {
@@ -470,7 +471,7 @@ export const FICHES_3AC_S2: FicheSeedRecord[] = [
             "2. **Mise en système** : traduire les deux phrases clés de l'énoncé par deux équations.\n" +
             "3. **Résolution** du système (par substitution ou combinaison linéaire).\n" +
             "4. **Vérification et interprétation** : vérifier les deux conditions et rédiger la phrase réponse.",
-          `${green("Exemple résolu (Géométrie) :")} Le périmètre d'un rectangle vaut $36\\text{ cm}$. Si on augmente sa longueur $L$ de $2\\text{ cm}$ et on diminue sa largeur $\\ell$ de $3\\text{ cm}$, son périmètre reste-t-il... Non : sa longueur devient le triple de sa largeur. Trouver $L$ et $\\ell$.\n` +
+          `${green("Exemple résolu (Géométrie) :")} Le périmètre d'un rectangle vaut $36\\text{ cm}$. Si on augmente sa longueur $L$ de $2\\text{ cm}$ et on diminue sa largeur $\\ell$ de $3\\text{ cm}$, sa longueur devient le triple de sa largeur. Trouver $L$ et $\\ell$.\n` +
             "• Système : $\\begin{cases} 2(L + \\ell) = 36 \\\\ L + 2 = 3(\\ell - 3) \\end{cases} \\iff \\begin{cases} L + \\ell = 18 \\\\ L - 3\\ell = -11 \\end{cases}$.\n" +
             "• Par soustraction : $4\\ell = 29 \\implies \\ell = 7{,}25\\text{ cm}$ et $L = 10{,}75\\text{ cm}$. Vérification : $2(10{,}75 + 7{,}25) = 36$ et $10{,}75 + 2 = 12{,}75 = 3(4{,}25)$.",
         ].join("<br><br>"),
@@ -893,7 +894,7 @@ export const FICHES_3AC_S2: FicheSeedRecord[] = [
           `${red("Application :")} On donne $E(-3; 4)$, $F(5; -2)$ et $I(1; 3)$.\n` +
             "1) Calculer les coordonnées du milieu $K$ de $[EF]$.\n" +
             "2) Calculer les coordonnées du point $G$ symétrique de $E$ par rapport à $I$.\n" +
-            "3) Vérifier à l'aide des milieux si le quadrilatère $EFGI$ (ou $EFG...$) a des diagonales de même milieu.",
+            "3) Calculer les coordonnées du milieu de $[EG]$ et vérifier qu'il coïncide avec $I$.",
         ].join("<br><br>"),
         cours: [
           `${red("II. Coordonnées du milieu d'un segment :")}`,
@@ -1143,7 +1144,7 @@ export const FICHES_3AC_S2: FicheSeedRecord[] = [
         }),
         tissageEvaluation: [
           `${red("Activité :")} Dans un repère **orthonormé** $(O; I; J)$, on trace $(D_1) : y = 2x + 1$, $(D_2) : y = 2x - 2$ et $(D_3) : y = -\\frac{1}{2}x + 2$.\n` +
-            "1) Vérifier que $A(0; 1) \\in (D_1)$, $B(1; 3) \\in (D_1)$ et $C(2; 1) \\in (D_3)$ (avec $K(\\frac{2}{5}; \\frac{9}{5})$ ou avec les points $O(0;0)$, $P(1; 2)$ et $Q(2; -1)$).\n" +
+            "1) Vérifier que $A(0; 1) \\in (D_1)$, $B(1; 3) \\in (D_1)$ et $C(2; 1) \\in (D_3)$.\n" +
             "2) Calculer $OP^2$, $OQ^2$ et $PQ^2$ pour $O(0;0)$, $P(1; 2)$ et $Q(2; -1)$. Que dire de $(OP)$ et $(OQ)$ ?\n" +
             "3) Calculer le produit des pentes de $(D_1)$ et $(D_3)$." +
             ggbBlock({
@@ -1181,7 +1182,8 @@ export const FICHES_3AC_S2: FicheSeedRecord[] = [
               "• Donc $(D') : y = -\\frac{1}{3}x + p'$. Comme $A(6; 1) \\in (D')$, on obtient $1 = -\\frac{1}{3}(6) + p' \\implies 1 = -2 + p' \\implies p' = 3$.\n" +
               "• Conclusion : $(D') : y = -\\frac{1}{3}x + 3$.",
           ].join("<br><br>"),
-          notes: "",
+          notes:
+            "Rappel : la condition $m \\times m' = -1$ n'est valable que dans un repère **orthonormé**.",
         },
       },
       makeExercicesSession(
@@ -1300,17 +1302,27 @@ export const FICHES_3AC_S2: FicheSeedRecord[] = [
             "2) Quelle figure forment ces points ? Par quel point particulier passe-t-elle toujours ?" +
             ggbBlock({
               type: "plot",
-              caption: "Représentation graphique de la fonction linéaire f(x) = 2x passant par O(0;0)",
+              caption: "Fonction linéaire f(x) = a·x : la droite passe toujours par l'origine O(0;0)",
               xMin: -3,
               xMax: 4,
               yMin: -4,
               yMax: 7,
               grid: true,
-              functions: [{ expr: "2*x", label: "f(x)=2x", color: "#16a34a" }],
+              functions: [{ expr: "2*x", label: "f(x) = a·x", color: "#16a34a" }],
               points: [
                 { x: 0, y: 0, label: "O(0;0)", color: "#0f172a" },
                 { x: 1, y: 2, label: "A(1;2)", color: "#16a34a" },
               ],
+              animation: {
+                slider: "a",
+                min: -3,
+                max: 3,
+                step: 0.5,
+                speed: 0.8,
+                defaultValue: 2,
+                autoPlay: true,
+                description: "Faites varier la pente a : la droite pivote toujours autour de l'origine O(0;0)",
+              },
             }),
           `${red("Application :")} 1) Tracer dans un repère $(O; I; J)$ la représentation graphique $(D)$ de $g(x) = -\\frac{2}{3}x$.\n` +
             "2) Vérifier si $M(3; -2)$ et $N(-6; 3)$ appartiennent à $(D)$.\n" +
@@ -1607,7 +1619,8 @@ export const FICHES_3AC_S2: FicheSeedRecord[] = [
             "4. Les mesures des **angles** (ainsi que le parallélisme et la perpendicularité) sont **conservées**.",
           `${green("Exemple résolu :")} Un cône a un volume $V = 160\\text{ cm}^3$. Si on le réduit de rapport $k = \\frac{1}{4}$, le nouveau volume est $V' = \\left(\\frac{1}{4}\\right)^3 \\times 160 = \\frac{160}{64} = 2{,}5\\text{ cm}^3$.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège majeur : lors d'une réduction/agrandissement de rapport $k$, les aires sont multipliées par **$k^2$** et les volumes par **$k^3$** (jamais par $k$ !).",
       },
       {
         id: "session-4",

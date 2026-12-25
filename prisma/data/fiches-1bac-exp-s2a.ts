@@ -54,6 +54,15 @@ export const FICHES_1BAC_EXP_S2A: FicheSeedRecord[] = [
               caption: "Carré direct ABCD : le quart de tour r(O; pi/2) envoie A sur B et E sur F",
               xRange: [-0.6, 4.6],
               yRange: [-0.6, 4.6],
+              animation: {
+                slider: "theta",
+                min: 0,
+                max: 1.57,
+                step: 0.05,
+                defaultValue: 1.57,
+                autoPlay: true,
+                description: "Faire tourner le segment [OE] vers [OF] autour de O",
+              },
               points: {
                 A: { x: 0, y: 0, offset: [-10, -10] },
                 B: { x: 4, y: 0, offset: [6, -10] },
@@ -161,7 +170,19 @@ export const FICHES_1BAC_EXP_S2A: FicheSeedRecord[] = [
             "- Faire calculer des limites à droite/gauche de $x_0$ (étude du signe du dénominateur) et en $\\pm\\infty$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Compléter numériquement pour $f(x) = \\frac{1}{x-2}$ quand $x \\to 2^+$ et $x \\to 2^-$.\n` +
+          `${red("Activité :")} 1) Compléter numériquement pour $f(x) = \\frac{1}{x-2}$ quand $x \\to 2^+$ et $x \\to 2^-$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Limite trigonométrique fondamentale sin(x)/x en 0",
+              caption: "Bien que $0$ soit exclu du domaine, $\\lim_{x\\to 0}\\frac{\\sin x}{x} = 1$",
+              xMin: -9,
+              xMax: 9,
+              yMin: -0.4,
+              yMax: 1.25,
+              grid: true,
+              functions: [{ expr: "sin(x)/x", label: "sin(x)/x", color: "#2563eb" }],
+              points: [{ x: 0, y: 1, label: "lim = 1", color: "#dc2626", hollow: true }],
+            }) +
             "2) Simplifier $\\frac{x^2 + x - 6}{x - 2}$ pour $x \\neq 2$, puis calculer sa limite quand $x \\to 2$.",
           `${red("Application 1 :")} Calculer :\n` +
             "1) $\\lim_{x\\to +\\infty} (-3x^3 + 5x^2 - 1)$ ; $\\lim_{x\\to -\\infty} \\frac{4x^2 - x + 3}{2x^2 + 5}$ ; $\\lim_{x\\to +\\infty} \\frac{x + 1}{x^2 - 4}$ ;\n" +
@@ -259,8 +280,30 @@ export const FICHES_1BAC_EXP_S2A: FicheSeedRecord[] = [
             "- Faire étudier la dérivabilité en un point ($|x - a|$, $\\sqrt{x-a}$) et déterminer l'équation de tangentes",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = \\sqrt{x - 1}$ sur $[1; +\\infty[$ et $g(x) = |x^2 - 4|$ sur $\\mathbb{R}$.\n` +
-            "1) Calculer $\\lim_{x\\to 1^+} \\frac{f(x) - f(1)}{x - 1}$. Que peut-on conclure pour la dérivabilité de $f$ en $1$ et la demi-tangente en $(1; 0)$ ?\n" +
+          `${red("Activité :")} Soit $f(x) = \\sqrt{x - 1}$ sur $[1; +\\infty[$ et $g(x) = |x^2 - 4|$ sur $\\mathbb{R}$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Nombre dérivé et tangente à p(x) = x^3 - 3x + 2",
+              caption: "La tangente au point d'abscisse $x_0 = 2$ a pour pente $p'(2) = 9$ : $y = 9x - 14$",
+              xMin: -2.2,
+              xMax: 2.7,
+              yMin: -2,
+              yMax: 7,
+              grid: true,
+              animation: {
+                slider: "a",
+                min: -1.8,
+                max: 2.2,
+                step: 0.1,
+                defaultValue: 2,
+                autoPlay: true,
+                description: "Déplacer le point a pour voir la pente de la tangente",
+              },
+              functions: [{ expr: "x^3 - 3*x + 2", label: "p(x)", color: "#2563eb" }],
+              tangents: [{ at: 2, expr: "x^3 - 3*x + 2", label: "T en x=2", color: "#dc2626" }],
+              points: [{ x: 2, y: 4, label: "(2;4)", color: "#059669" }],
+            }) +
+            "1) Calculer $\\lim_{x\\to 1^+} \\frac{f(x) - f(1)}{x - 1}$. Que conclure sur la demi-tangente en $(1; 0)$ ?\n" +
             "2) Étudier $g'_d(2)$ et $g'_g(2)$. La fonction $g$ est-elle dérivable en $2$ ?",
           `${red("Application 1 :")} 1) Étudier la dérivabilité en $x_0 = 0$ de $h(x) = x\\sqrt{x}$ et $u(x) = (x+1)|x|$.\n` +
             "2) Déterminer l'équation de la tangente à $\\mathcal{C}_p$ ($p(x) = x^3 - 3x + 2$) au point d'abscisse $2$, puis calculer $\\lim_{x\\to 0} \\frac{\\sin(3x)}{x}$ comme nombre dérivé.",

@@ -63,7 +63,10 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
             "• **Sous-groupe $H \\subset G$ :** $H \\neq \\emptyset$, $H$ stable par $*$ et $\\forall x \\in H, x^{-1} \\in H$ $\\iff$ **$H \\neq \\emptyset$ et $\\forall x, y \\in H,\\; x * y^{-1} \\in H$**.\n" +
             "• **Morphisme $f : (G; *) \\to (G'; \\top)$ :** $\\forall x,y \\in G,\\; f(x * y) = f(x) \\top f(y)$ *(alors $f(e_G)=e_{G'}$, $f(x^{-1})=f(x)^{-1}$, et si $f$ est bijective surjectivement : $f$ transfère la structure de groupe !)*. ",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Pour montrer un sous-groupe, oublier de vérifier $H \\neq \\emptyset$ (tester le neutre $e \\in H$ !).\n" +
+          "• Croire qu'un anneau commutatif unitaire sans inversibles est un corps ($\\mathbb{Z}/6\\mathbb{Z}$ n'est même pas intègre : $\\bar{2}\\cdot\\bar{3}=\\bar{0}$).",
       },
       {
         id: "session-2",
@@ -157,7 +160,10 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
             "1) **$0_E \\in F$** (donc $F \\neq \\emptyset$) ; $\\quad$ 2) **$\\forall u, v \\in F,\\; \\forall \\alpha, \\beta \\in \\mathbb{K},\\; \\alpha u + \\beta v \\in F$**.\n" +
             "• **Intersection :** L'intersection de deux SEV est toujours un SEV. *(Attention : la réunion $F_1 \\cup F_2$ n'est un SEV que si $F_1 \\subset F_2$ ou $F_2 \\subset F_1$ !)*",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Oublier de vérifier $0_E \\in F$ pour un SEV (ex. $x + y = 1$ n'est PAS un SEV !).\n" +
+          "• Confondre « famille libre » et « famille génératrice » : en dimension $n$, vérifier le cardinal $p = n$ économise la moitié du travail !",
       },
       {
         id: "session-2",
@@ -173,7 +179,28 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
             "- Faire déterminer une base et la dimension d'un SEV de $\\mathbb{R}^3$ ou $M_2(\\mathbb{R})$ et décomposer un vecteur dans une base",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On considère $F = \\{(x; y; z) \\in \\mathbb{R}^3 \\mid x - 2y + z = 0\\}$.\n` +
+          `${red("Activité :")} On considère $F = \\{(x; y; z) \\in \\mathbb{R}^3 \\mid x - 2y + z = 0\\}$.` +
+            ggbBlock({
+              type: "geometry",
+              title: "Base (e_1, e_2) d'un plan vectoriel F de R^3",
+              caption: "Tout vecteur $u \\in F$ s'écrit de manière unique $u = y\\,e_1 + z\\,e_2$ ($\\dim F = 2$)",
+              xRange: [-1, 4],
+              yRange: [-0.8, 3.2],
+              showGrid: true,
+              showAxes: false,
+              points: {
+                O: { x: 0, y: 0, color: "#1e293b", offset: [-12, -10] },
+                E1: { x: 2.2, y: 0.4, label: "e1", color: "#2563eb" },
+                E2: { x: 0.8, y: 1.9, label: "e2", color: "#059669" },
+                U: { x: 3.0, y: 2.3, label: "e1+e2", color: "#dc2626" },
+              },
+              polygons: [{ points: ["O", "E1", "U", "E2"], fill: "#dbeafe", fillOpacity: 0.3, stroke: "#64748b" }],
+              vectors: [
+                { from: "O", to: "E1", color: "#2563eb" },
+                { from: "O", to: "E2", color: "#059669" },
+                { from: "O", to: "U", color: "#dc2626" },
+              ],
+            }) +
             "1) En exprimant $x = 2y - z$, écrire tout $u \\in F$ sous la forme $y\\,e_1 + z\\,e_2$ ($e_1=(2;1;0), e_2=(-1;0;1)$).\n" +
             "2) Vérifier que $(e_1, e_2)$ est libre dans $\\mathbb{R}^3$, donc forme une base de $F$ ($\\dim F = 2$).",
           `${red("Application 2 :")} 1) Montrer que $B = (u_1(1;1;0), u_2(1;0;1), u_3(0;1;1))$ est une base de $\\mathbb{R}^3$ et déterminer les coordonnées de $w(3; 1; 2)$ dans $B$.\n` +
@@ -235,7 +262,35 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
             "- Faire traiter un tirage simultané / successif dans une urne puis un arbre pondéré à deux niveaux (test / deux urnes)",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Une boîte $U_1$ contient $3$ boules rouges et $2$ noires ; une boîte $U_2$ contient $2$ rouges et $4$ noires. On choisit $U_1$ avec probabilité $\\frac{1}{3}$ (ou $U_2$ avec $\\frac{2}{3}$), puis on tire une boule.\n` +
+          `${red("Activité :")} Une boîte $U_1$ contient $3$ boules rouges et $2$ noires ; une boîte $U_2$ contient $2$ rouges et $4$ noires. On choisit $U_1$ avec probabilité $\\frac{1}{3}$ (ou $U_2$ avec $\\frac{2}{3}$), puis on tire une boule.` +
+            ggbBlock({
+              type: "tree",
+              title: "Arbre pondéré — Choix d'une urne (U1 / U2)",
+              caption: "Probabilités totales : $P(R) = \\frac{1}{3}\\cdot\\frac{3}{5} + \\frac{2}{3}\\cdot\\frac{2}{6} = \\frac{19}{45}$",
+              root: {
+                label: "Tirage",
+                children: [
+                  {
+                    label: "U1",
+                    prob: "1/3",
+                    color: "#2563eb",
+                    children: [
+                      { label: "R", prob: "3/5", color: "#dc2626" },
+                      { label: "N", prob: "2/5", color: "#475569" },
+                    ],
+                  },
+                  {
+                    label: "U2",
+                    prob: "2/3",
+                    color: "#7c3aed",
+                    children: [
+                      { label: "R", prob: "1/3", color: "#dc2626" },
+                      { label: "N", prob: "2/3", color: "#475569" },
+                    ],
+                  },
+                ],
+              },
+            }) +
             "1) Dresser l'arbre pondéré et calculer $P(R)$ par la formule des probabilités totales.\n" +
             "2) Sachant que la boule tirée est rouge, quelle est la probabilité qu'elle provienne de $U_1$ ?",
           `${red("Application 1 :")} Une urne contient $4$ boules blanches et $3$ rouges. On tire simultanément $3$ boules.\n` +
@@ -250,7 +305,10 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
             "• **Formule des probabilités totales :** Si $(A_1, \\dots, A_k)$ est une partition de $\\Omega$, alors **$P(B) = \\sum_{i=1}^k P(A_i)\\cdot P_{A_i}(B)$**.\n" +
             "• **Indépendance :** $A$ et $B$ sont indépendants ssi **$P(A \\cap B) = P(A)\\cdot P(B)$** *(ou $P_A(B) = P(B)$)*.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Confondre **événements incompatibles** ($A \\cap B = \\emptyset$) et **événements indépendants** ($P(A \\cap B) = P(A)P(B)$).\n" +
+          "• Confondre $P_A(B)$ et $P_B(A)$ : toujours écrire $P(A \\cap B) = P(A)\\cdot P_A(B)$ avant d'inverser.",
       },
       {
         id: "session-2",
@@ -266,7 +324,18 @@ export const FICHES_2BAC_SM_S2B: FicheSeedRecord[] = [
             "- Faire déterminer la loi d'une V.A., calculer $(E, V, \\sigma)$ et reconnaître une loi binomiale",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On lance $4$ fois de suite une pièce truquée donnant Pile avec probabilité $p = \\frac{1}{3}$. Soit $X$ le nombre de Pile obtenus.\n` +
+          `${red("Activité :")} On lance $4$ fois de suite une pièce truquée donnant Pile avec probabilité $p = \\frac{1}{3}$. Soit $X$ le nombre de Pile obtenus.` +
+            ggbBlock({
+              type: "chart",
+              chartType: "bar",
+              title: "Distribution de la loi binomiale B(4 ; 1/3)",
+              caption: "Probabilités $P(X=k)$ pour $k\\in\\{0,1,2,3,4\\}$ : $E(X) = \\frac{4}{3} \\approx 1{,}33$",
+              labels: ["k=0", "k=1", "k=2", "k=3", "k=4"],
+              values: [0.1975, 0.3951, 0.2963, 0.0988, 0.0123],
+              xLabel: "Nombre de succès k",
+              yLabel: "P(X = k)",
+              color: "#2563eb",
+            }) +
             "1) Identifier la loi de $X$ et calculer $P(X = k)$ pour $k \\in \\{0, 1, 2, 3, 4\\}$.\n" +
             "2) Vérifier que $\\sum_{k=0}^4 P(X=k) = 1$ (binôme de Newton) et calculer $E(X)$.",
           `${red("Application 2 :")} Une urne contient $3$ boules numérotées $1$ et $2$ boules numérotées $2$. On tire simultanément $2$ boules et soit $X$ la somme des numéros tirés.\n` +

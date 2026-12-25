@@ -81,9 +81,9 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
           `${red("Activité :")} Soit $ABC$ un triangle ; on pose $h = h(A; \\frac{1}{2})$ et $B' = h(B)$, $C' = h(C)$.\n` +
             ggbBlock({
               type: "geometry",
-              caption: "Homothétie h(A, -1/2) transformant BC en B'C'",
-              xRange: [-2.8, 5.2],
-              yRange: [-2.2, 3.8],
+              caption: "Homothétie h(A, k) transformant BC en B'C'",
+              xRange: [-4.5, 6.5],
+              yRange: [-3.5, 4.5],
               ggbCommands: [
                 "A=(0,0)",
                 "B=(4.2,0.4)",
@@ -100,6 +100,16 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
                 "ShowLabel(Bp,true)",
                 "ShowLabel(Cp,true)",
               ],
+              animation: {
+                slider: "k",
+                min: -1.5,
+                max: 1.5,
+                step: 0.25,
+                speed: 0.7,
+                defaultValue: -0.5,
+                autoPlay: true,
+                description: "Faites varier le rapport k : les longueurs sont multipliées par |k| et les aires par k²",
+              },
             }) +
             "1) Construire les images de $B$ et $C$ par $h'(A; -\\frac{1}{2})$.\n" +
             "2) Calculer $\\overrightarrow{B'C'}$ en fonction de $\\overrightarrow{BC}$ et comparer les aires de $ABC$ et $AB'C'$.",
@@ -116,7 +126,8 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
           `${green("3) Conservation et images :")} L'homothétie conserve l'**alignement**, le **milieu**, le **parallélisme**, l'**orthogonalité** et les **angles**.\n` +
             "• L'image d'une droite $(D)$ est une droite $(D') \\parallel (D)$ ; l'image d'un cercle $\\mathcal{C}(I; R)$ est le cercle $\\mathcal{C}'(h(I); |k|R)$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Pièges fréquents : une homothétie de rapport $k$ multiplie les **longueurs par $|k|$** (jamais $k$ négatif !) et les **aires par $k^2$**. Si $k = -1$, c'est la symétrie centrale $S_\\Omega$.",
       },
       makeExercicesSession(
         [
@@ -242,7 +253,7 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
             "• **Exercice 3 :** Soit $ABCD$ un carré de côté $a$, $I$ le milieu de $[AB]$ et $J$ le milieu de $[BC]$. Montrer par le produit scalaire que $(DI) \\perp (AJ)$.\n" +
             "• **Exercice 4 :** Dans $ABC$, calculer les 3 médianes sachant que $a=6, b=8, c=10$.",
           `${red("3. Problème de synthèse :")}\n` +
-            "• **Exercice 5 :** Soit $ABC$ un triangle rectangle en $A$, $H$ le projeté orthogonal de $A$ sur $(BC)$. En calculant $\\overrightarrow{BA}\\cdot\\overrightarrow{BC}$ et $\\overrightarrow{HA}\\cdot\\overrightarrow{HC}$... démontrer les relations métriques : $AB^2 = BH\\cdot BC$, $AH^2 = HB\\cdot HC$ et $AB\\cdot AC = AH\\cdot BC$.",
+            "• **Exercice 5 :** Soit $ABC$ un triangle rectangle en $A$, $H$ le projeté orthogonal de $A$ sur $(BC)$. En calculant $\\overrightarrow{BA}\\cdot\\overrightarrow{BC}$ et $\\overrightarrow{CA}\\cdot\\overrightarrow{CB}$ de deux façons, démontrer les relations métriques : $AB^2 = BH\\cdot BC$, $AC^2 = CH\\cdot BC$, $AH^2 = HB\\cdot HC$ et $AB\\cdot AC = AH\\cdot BC$.",
         ].join("<br><br>")
       ),
     ],
@@ -365,7 +376,8 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
             "• **Conséquence majeure :** Si $(D) \\perp (P)$, alors $(D)$ est orthogonale à **toute droite** contenue dans $(P)$.\n" +
             `${green("3) Plans perpendiculaires :")} Deux plans $(P)$ et $(Q)$ sont **perpendiculaires** ssi l'un d'eux contient une droite orthogonale à l'autre.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège majeur : pour prouver $(D) \\perp (P)$, il faut deux droites **sécantes** de $(P)$ orthogonales à $(D)$ (deux parallèles ne suffisent jamais !).",
       },
       makeExercicesSession(
         [
@@ -418,6 +430,17 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
           `${red("Activité :")} Les notes (sur $20$) de $40$ élèves d'une classe de TCS sont réparties ainsi :\n` +
             `<table class="fiche-table"><thead><tr><th>Notes</th><th>$[4;8[$</th><th>$[8;12[$</th><th>$[12;16[$</th><th>$[16;20[$</th></tr></thead><tbody>` +
             `<tr><td><strong>Effectifs $n_i$</strong></td><td>$6$</td><td>$14$</td><td>$15$</td><td>$5$</td></tr></tbody></table>\n` +
+            ggbBlock({
+              type: "chart",
+              chartType: "histogram",
+              title: "Distribution des notes de la classe (N = 40)",
+              caption: "Histogramme des effectifs (classes d'amplitude égale 4)",
+              labels: ["[4;8[", "[8;12[", "[12;16[", "[16;20["],
+              values: [6, 14, 15, 5],
+              xLabel: "Notes / 20",
+              yLabel: "Effectif",
+              color: "#2563eb",
+            }) +
             "1) Calculer les centres $c_i$, les effectifs cumulés croissants (ECC) et les fréquences.\n" +
             "2) Calculer la moyenne $\\bar{x}$, la classe modale et la médiane $Me$ par interpolation linéaire.",
           `${red("Application 1 :")} Dans un contrôle, les notes discrètes $(7, 9, 11, 13, 16)$ ont pour effectifs $(2, 5, 8, 6, 4)$. Calculer mode, moyenne et médiane.`,
@@ -458,7 +481,8 @@ export const FICHES_TC_S2B: FicheSeedRecord[] = [
             "• **Écart-type :** **$\\sigma = \\sqrt{V}$** *(exprimé dans la même unité que les valeurs $x_i$ ; plus $\\sigma$ est petit, plus la série est homogène autour de la moyenne)*.",
           `${green("Propriété de linéarité :")} Si $y_i = ax_i + b$, alors $\\bar{y} = a\\bar{x} + b$, $V(Y) = a^2 V(X)$ et $\\sigma_y = |a|\\sigma_x$.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Astuce : ajouter une constante $b$ à toutes les données décale la moyenne de $+b$ mais ne change ni la variance $V$ ni l'écart-type $\\sigma$.",
       },
       makeExercicesSession(
         [

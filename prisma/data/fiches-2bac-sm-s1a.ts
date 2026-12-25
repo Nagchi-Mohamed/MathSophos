@@ -206,7 +206,35 @@ export const FICHES_2BAC_SM_S1A: FicheSeedRecord[] = [
             "- Faire appliquer Rolle (existence d'une racine de $f'$), TAF et IAF (inégalités du type $\\frac{b-a}{1+b^2} < \\arctan b - \\arctan a < \\frac{b-a}{1+a^2}$)",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f$ continue sur $[a; b]$, dérivable sur $]a; b[$. On pose $g(x) = f(x) - f(a) - \\frac{f(b)-f(a)}{b-a}(x - a)$.\n` +
+          `${red("Activité :")} Soit $f$ continue sur $[a; b]$, dérivable sur $]a; b[$. On pose $g(x) = f(x) - f(a) - \\frac{f(b)-f(a)}{b-a}(x - a)$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Interprétation géométrique du TAF (tangente parallèle à la sécante)",
+              caption: "Sur $[0; 2]$, pour $f(x)=x^3-2x+1$, la tangente en $c=\\frac{2}{\\sqrt{3}}\\approx 1{,}15$ est parallèle à la sécante $(AB)$",
+              xMin: -0.2,
+              xMax: 2.3,
+              yMin: -0.5,
+              yMax: 5.5,
+              grid: true,
+              animation: {
+                slider: "c",
+                min: 0.1,
+                max: 1.9,
+                step: 0.05,
+                defaultValue: 1.15,
+                autoPlay: true,
+                description: "Déplacer c pour aligner la tangente parallèlement à (AB)",
+              },
+              functions: [
+                { expr: "x^3 - 2*x + 1", label: "f(x)", color: "#2563eb", domain: [0, 2.2] },
+                { expr: "2*x + 1", label: "Sécante (AB)", color: "#64748b", dashed: true },
+              ],
+              tangents: [{ at: 1.15, expr: "x^3 - 2*x + 1", label: "T en c", color: "#dc2626" }],
+              points: [
+                { x: 0, y: 1, label: "A(0;1)", color: "#059669" },
+                { x: 2, y: 5, label: "B(2;5)", color: "#059669" },
+              ],
+            }) +
             "1) Calculer $g(a)$ et $g(b)$.\n" +
             "2) En appliquant le théorème de Rolle à $g$, déduire l'existence de $c \\in ]a; b[$ tel que $f(b) - f(a) = f'(c)(b - a)$.",
           `${red("Application 2 :")} 1) Montrer par le TAF que $\\forall x > 0,\\; \\frac{x}{1 + x^2} < \\arctan x < x$.\n` +
@@ -222,7 +250,10 @@ export const FICHES_2BAC_SM_S1A: FicheSeedRecord[] = [
             "$$m(b - a) \\le f(b) - f(a) \\le M(b - a) \\qquad \\text{et} \\qquad |f(b) - f(a)| \\le k|b - a|$$",
           `${green("Démonstration (App. 2-1) :")} Appliquons le TAF à $\\arctan$ sur $[0; x]$ ($x > 0$) : $\\exists c \\in ]0; x[,\\; \\arctan x - \\arctan 0 = \\frac{x - 0}{1 + c^2}$. Or $0 < c < x \\implies 1 < 1+c^2 < 1+x^2 \\implies \\frac{1}{1+x^2} < \\frac{1}{1+c^2} < 1$, d'où $\\frac{x}{1+x^2} < \\arctan x < x$.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Oublier la continuité sur $[a; b]$ **fermé** et la dérivabilité sur $]a; b[$ **ouvert** dans Rolle/TAF.\n" +
+          "• Utiliser l'IAF sans préciser l'intervalle $I$ contenant $a$ et $b$ où $|f'(t)| \\le k$.",
       },
       makeExercicesSession(
         [
@@ -301,7 +332,25 @@ export const FICHES_2BAC_SM_S1A: FicheSeedRecord[] = [
             "- Faire traiter un sujet complet de type Examen National combinant étude de fonction $f$, TVI $\\ell$ et convergence de $u_{n+1} = f(u_n)$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = \\frac{1}{2}\\left(x + \\frac{2}{x}\\right)$ sur $I = [\\sqrt{2}; +\\infty[$, et $u_0 = 2,\\; u_{n+1} = f(u_n)$.\n` +
+          `${red("Activité :")} Soit $f(x) = \\frac{1}{2}\\left(x + \\frac{2}{x}\\right)$ sur $I = [\\sqrt{2}; +\\infty[$, et $u_0 = 2,\\; u_{n+1} = f(u_n)$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Algorithme de Héron : u_{n+1} = (u_n + 2/u_n)/2",
+              caption: "Convergence quadratique vers le point fixe $\\ell = \\sqrt{2} \\approx 1{,}414$ (intersection avec $y=x$)",
+              xMin: 0.7,
+              xMax: 2.5,
+              yMin: 0.7,
+              yMax: 2.5,
+              grid: true,
+              functions: [
+                { expr: "0.5*(x + 2/x)", label: "f(x)", color: "#2563eb", domain: [0.7, 2.5] },
+                { expr: "x", label: "y=x", color: "#64748b", dashed: true },
+              ],
+              points: [
+                { x: 2, y: 1.5, label: "u0->u1", color: "#d97706" },
+                { x: 1.414, y: 1.414, label: "sqrt(2)", color: "#059669" },
+              ],
+            }) +
             "1) Montrer que $f(I) \\subset I$ et $|f'(x)| \\le \\frac{1}{2}$ sur $I$.\n" +
             "2) En appliquant l'IAF entre $u_n$ et $\\ell = \\sqrt{2}$, montrer que $|u_{n+1}-\\sqrt{2}| \\le \\frac{1}{2}|u_n - \\sqrt{2}|$, puis déduire $\\lim u_n$.",
           `${red("Application 2 :")} Soit $u_0 = 0$ et $u_{n+1} = \\cos(u_n)$ *(sur $I = [0; 1]$)*.\n` +

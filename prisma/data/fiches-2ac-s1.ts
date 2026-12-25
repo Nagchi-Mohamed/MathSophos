@@ -30,7 +30,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
     programContents:
       "- Introduction et définition d'un nombre rationnel ($\\frac{a}{b}$, $a \\in \\mathbb{Z}, b \\in \\mathbb{Z}^*$).\n- Signe d'un nombre rationnel et nombres rationnels opposés.\n- Égalité de deux nombres rationnels ($\\frac{a}{b}=\\frac{c}{d} \\iff ad=bc$) et simplification.\n- Réduction au même dénominateur positif et comparaison.",
     pedagogicalGuidelines:
-      "Conformément aux Orientations Pédagogiques de la 2AC, motiver l'extension des fractions positives aux nombres rationnels à l'aide de quotients d'entiers relatifs et de la résolution de $b \\cdot x = a$. Montrer que tout entier relatif et tout décimal relatif est un rationnel. Respecter strictement la limite du programme : les nombres irrationnels ($\sqrt{2}$, $\\pi$) relèvent de la 3AC.",
+      "Conformément aux Orientations Pédagogiques de la 2AC, motiver l'extension des fractions positives aux nombres rationnels à l'aide de quotients d'entiers relatifs et de la résolution de $b \\cdot x = a$. Montrer que tout entier relatif et tout décimal relatif est un rationnel. Respecter strictement la limite du programme : les nombres irrationnels ($\\sqrt{2}$, $\\pi$) relèvent de la 3AC.",
     prerequisites:
       "- Nombres en écriture fractionnaire (1AC).\n- Règle des signes du quotient de deux décimaux relatifs.\n- Comparaison et simplification de fractions positives.",
     extensions:
@@ -241,9 +241,22 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
             "• Tout rationnel $\\frac{a}{b}$ admet un unique **opposé** noté $-\\frac{a}{b} = \\frac{-a}{b} = \\frac{a}{-b}$ tel que $\\frac{a}{b} + \\left(-\\frac{a}{b}\\right) = 0$.",
           `${green("Règle (Soustraction) :")} Soustraire un nombre rationnel revient à **ajouter son opposé** :\n` +
             "$$\\frac{a}{b} - \\frac{c}{d} = \\frac{a}{b} + \\left(-\\frac{c}{d}\\right) = \\frac{ad - bc}{bd}$$\n" +
-            `${green("Exemple :")} $-\\frac{3}{4} - \\left(-\\frac{5}{6}\\right) = -\\frac{3}{4} + \\frac{5}{6} = \\frac{-9 + 10}{12} = \\frac{1}{12}$.`,
+            `${green("Exemple :")} $-\\frac{3}{4} - \\left(-\\frac{5}{6}\\right) = -\\frac{3}{4} + \\frac{5}{6} = \\frac{-9 + 10}{12} = \\frac{1}{12}$.` +
+            ggbBlock({
+              type: "numberline",
+              title: "Addition de rationnels : -3/4 + 5/6 = 1/12",
+              min: -1,
+              max: 0.5,
+              step: 0.25,
+              points: [
+                { value: -0.75, label: "-3/4", color: "#dc2626" },
+                { value: 0, label: "0", color: "#0f172a" },
+                { value: 0.083, label: "+1/12", color: "#15803d" },
+              ],
+            }),
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège classique : on n'additionne jamais les dénominateurs ($\\frac{a}{b} + \\frac{c}{d} \\neq \\frac{a+c}{b+d}$). Toujours réduire d'abord au même dénominateur positif.",
       },
       {
         id: "session-3",
@@ -326,6 +339,23 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         }),
         tissageEvaluation: [
           `${red("Activité :")} 1) Un champ rectangulaire mesure $\\frac{7}{4}\\text{ hm}$ sur $\\frac{2}{5}\\text{ hm}$. Calculer son aire.\n` +
+            ggbBlock({
+              type: "geometry",
+              caption: "Aire du rectangle : (7/4) × (2/5) = 14/20 = 7/10 hm²",
+              xRange: [-0.4, 2.3],
+              yRange: [-0.3, 0.9],
+              points: {
+                A: { x: 0, y: 0, hidden: true },
+                B: { x: 1.75, y: 0, hidden: true },
+                C: { x: 1.75, y: 0.4, hidden: true },
+                D: { x: 0, y: 0.4, hidden: true },
+              },
+              polygons: [{ points: ["A", "B", "C", "D"], fill: "#bfdbfe", fillOpacity: 0.55, stroke: "#1d4ed8" }],
+              segments: [
+                { from: [0, 0.55], to: [1.75, 0.55], arrowBoth: true, label: "7/4 hm" },
+                { from: [-0.2, 0], to: [-0.2, 0.4], arrowBoth: true, label: "2/5 hm" },
+              ],
+            }) +
             "2) En appliquant la règle des signes, calculer $\\frac{-3}{5} \\times \\frac{10}{-9}$ et $(-14) \\times \\frac{-3}{21}$.",
           `${red("Application :")} Calculer et donner sous forme irréductible :\n` +
             "$A = \\frac{-15}{8} \\times \\frac{12}{-25}$ ; $B = (-18) \\times \\frac{5}{27}$ ; $C = \\frac{-7}{12} \\times \\frac{9}{14} \\times \\frac{-8}{3}$.",
@@ -450,6 +480,17 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
         }),
         tissageEvaluation: [
           `${red("Activité :")} 1) Observer la suite : $2^3 = 8$ ; $2^2 = 4$ ; $2^1 = 2$. En divisant à chaque étape par $2$, compléter $2^0 = \\dots$, $2^{-1} = \\dots$, $2^{-2} = \\dots$.\n` +
+            ggbBlock({
+              type: "chart",
+              chartType: "bar",
+              title: "Puissances de 2 (exposants négatifs et positifs)",
+              caption: "Passage de 2ⁿ à 2ⁿ⁻¹ en divisant par 2",
+              labels: ["2⁻²", "2⁻¹", "2⁰", "2¹", "2²", "2³"],
+              values: [0.25, 0.5, 1, 2, 4, 8],
+              xLabel: "Puissance",
+              yLabel: "Valeur",
+              color: "#7c3aed",
+            }) +
             "2) Vérifier que $2^3 \\times 2^{-3} = 1$, puis calculer l'inverse de $\\left(\\frac{2}{3}\\right)^2$.",
           `${red("Application :")} Calculer :\n` +
             "$\\left(-\\frac{3}{4}\\right)^2$ ; $\\left(-\\frac{2}{5}\\right)^3$ ; $5^{-2}$ ; $\\left(\\frac{4}{7}\\right)^{-1}$ ; $\\left(-\\frac{3}{2}\\right)^{-3}$ ; $(-2025)^0$ ; $-2^4$.",
@@ -767,7 +808,7 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
           `${red("Activité :")} Soit $ABC$ un triangle, $I$ le milieu de $[AB]$ et $J$ le milieu de $[AC]$. On note $K$ le symétrique de $I$ par rapport à $J$.` +
             ggbBlock({
               type: "geometry",
-              caption: "Théorème de la droite des milieux dans ABC",
+              caption: "Droite parallèle à (BC) dans ABC : cas particulier des milieux (k = 0,5)",
               xRange: [-0.8, 6.2],
               yRange: [-0.8, 3.8],
               ggbCommands: [
@@ -780,6 +821,16 @@ export const FICHES_2AC_S1: FicheSeedRecord[] = [
                 "s1 = Segment(I,J)",
                 "SetColor(s1,\"#dc2626\")",
               ],
+              animation: {
+                slider: "k",
+                min: 0.2,
+                max: 0.85,
+                step: 0.05,
+                speed: 0.75,
+                defaultValue: 0.5,
+                autoPlay: true,
+                description: "Faites varier k = AI/AB : pour k = 0,5 on retrouve la droite des milieux, et pour tout k, (IJ)//(BC)",
+              },
             }) +
             "1) Montrer que $AKCI$ est un parallélogramme, donc $(AI)//(CK)$ et $AI = CK$.\n" +
             "2) En déduire que $IBCK$ est un parallélogramme, puis comparer $(IJ)$ à $(BC)$ et $IJ$ à $BC$.",

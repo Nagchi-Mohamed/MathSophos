@@ -162,7 +162,7 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
           `${red("Activité :")} Sur un cercle de centre $O$ et de rayon $R=1$, un arc $\\widehat{AM}$ mesure $\\frac{\\pi}{3}$.\n` +
             ggbBlock({
               type: "geometry",
-              caption: "Cercle trigonométrique orienté : point image M(x) et points remarquables",
+              caption: "Cercle trigonométrique orienté : point image M(cos θ ; sin θ) et points remarquables",
               xRange: [-1.5, 1.5],
               yRange: [-1.5, 1.5],
               ggbCommands: [
@@ -181,6 +181,16 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
                 "ShowLabel(J,true)",
                 "ShowLabel(M,true)",
               ],
+              animation: {
+                slider: "theta",
+                min: 0,
+                max: 6.28,
+                step: 0.1,
+                speed: 0.9,
+                defaultValue: 0.52,
+                autoPlay: true,
+                description: "Déplacez θ pour lire (cos θ ; sin θ) et repérer les angles associés sur le cercle",
+              },
             }) +
             "1) En quelle unité mesure-t-on l'angle $\\widehat{AOM} = \\frac{\\pi}{3}\\text{ rad}$ ? Convertir en degrés.\n" +
             "2) Montrer que $\\frac{13\\pi}{3}$ et $-\\frac{5\\pi}{3}$ correspondent au même point $M$ sur le cercle trigonométrique.",
@@ -319,7 +329,7 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
           `${red("Activité (Courbes) :")} Tracer les courbes de $\\cos x$ et $\\sin x$ sur $[-\\pi; 2\\pi]$ :\n` +
             ggbBlock({
               type: "plot",
-              caption: "Courbes sinusoidales de y = sin(x) et y = cos(x) sur [-pi ; 2*pi]",
+              caption: "Courbes sinusoïdales de y = sin(x) et y = cos(x) sur [-π ; 2π]",
               xMin: -3.5,
               xMax: 6.5,
               yMin: -1.4,
@@ -328,7 +338,17 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
               functions: [
                 { expr: "sin(x)", label: "sin(x)", color: "#2563eb" },
                 { expr: "cos(x)", label: "cos(x)", color: "#dc2626" },
+                { expr: "0.5", label: "y = a (0,5)", color: "#16a34a" },
               ],
+              animation: {
+                slider: "a",
+                min: -1,
+                max: 1,
+                step: 0.1,
+                speed: 0.7,
+                defaultValue: 0.5,
+                description: "Faites varier a pour visualiser les intersections (solutions de sin x = a et cos x = a)",
+              },
             }),
         ].join("<br><br>"),
         cours: [
@@ -452,16 +472,25 @@ export const FICHES_TC_S2A: FicheSeedRecord[] = [
           `${red("Application 4 :")} Dans le même repère orthonormé, on étudie $f(x) = x^2 - 2x - 3$ et $g(x) = \\frac{2x + 1}{x - 1}$.\n` +
             ggbBlock({
               type: "plot",
-              caption: "Parabole f(x) = x^2 - 2x - 3 et hyperbole g(x) = (2x + 1)/(x - 1)",
+              caption: "Parabole f(x) = a(x - 1)² - 4 et hyperbole g(x) = (2x + 1)/(x - 1)",
               xMin: -4,
               xMax: 6,
               yMin: -6,
               yMax: 8,
               grid: true,
               functions: [
-                { expr: "x^2 - 2*x - 3", label: "Cf", color: "#2563eb" },
+                { expr: "(x - 1)^2 - 4", label: "Cf", color: "#2563eb" },
                 { expr: "(2*x + 1)/(x - 1)", label: "Cg", color: "#dc2626" },
               ],
+              animation: {
+                slider: "a",
+                min: -2,
+                max: 2,
+                step: 0.25,
+                speed: 0.8,
+                defaultValue: 1,
+                description: "Faites varier le coefficient dominant a pour observer la concavité et le sommet de la parabole",
+              },
             }) +
             "1) Écrire $f(x) = (x - 1)^2 - 4$ ; donner sommet, axe de symétrie et tableau de variations.\n" +
             "2) Écrire $g(x) = 2 + \\frac{3}{x - 1}$ ; donner ses asymptotes, centre de symétrie et variations.\n" +

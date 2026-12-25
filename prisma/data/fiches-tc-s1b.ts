@@ -64,7 +64,8 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             "• **Carrés et racines ($a, b \\ge 0$) :** $a \\le b \\iff a^2 \\le b^2 \\iff \\sqrt{a} \\le \\sqrt{b}$. *(Si $a, b \\le 0$, $a \\le b \\iff a^2 \\ge b^2$.)*\n" +
             "• **Inverses ($a, b$ de même signe et non nuls) :** $a \\le b \\iff \\frac{1}{a} \\ge \\frac{1}{b}$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège majeur : on ne soustrait ni ne divise jamais deux inégalités membre à membre. Toujours passer par $x + (-y)$ et $x \\times \\frac{1}{y}$ avec bornes positives.",
         continuations: [
           {
             tissageEvaluation: [
@@ -97,7 +98,18 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
         }),
         tissageEvaluation: [
           `${red("Activité :")} Tracer une droite graduée puis représenter les ensembles :\n` +
-            "$I = [-3; 4]$, $J = ]1; 6[$ et $K = ]-\\infty; 2]$. Déterminer $I \\cap J$, $I \\cup J$, $I \\cap K$ et $J \\cup K$.",
+            "$I = [-3; 4]$, $J = ]1; 6[$ et $K = ]-\\infty; 2]$. Déterminer $I \\cap J$, $I \\cup J$, $I \\cap K$ et $J \\cup K$." +
+            ggbBlock({
+              type: "numberline",
+              title: "Intervalles I = [-3 ; 4] et J = ]1 ; 6[",
+              min: -4,
+              max: 7,
+              step: 1,
+              intervals: [
+                { from: -3, to: 4, leftClosed: true, rightClosed: true, color: "#2563eb", label: "I = [-3 ; 4]" },
+                { from: 1, to: 6, leftClosed: false, rightClosed: false, color: "#dc2626", label: "J = ]1 ; 6[" },
+              ],
+            }),
           `${red("Application 3 :")} 1) Écrire sous forme d'intervalle :\n` +
             "$A = \\{x \\in \\mathbb{R} \\mid -2 \\le x < 5\\}$ ; $B = \\{x \\in \\mathbb{R} \\mid x > -1\\}$ ; $\\mathbb{R}_+$ ; $\\mathbb{R}^*$.\n" +
             "2) Déterminer le centre, le rayon et l'amplitude de $[3; 11]$ et $[-5; 1]$.",
@@ -114,7 +126,8 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             "• Pour $[a; b]$ ($a < b$) : **amplitude** $b - a$, **centre** $c = \\frac{a+b}{2}$, **rayon** $r = \\frac{b-a}{2}$.\n" +
             "• $x \\in I \\cap J \\iff x \\in I$ **et** $x \\in J$ ; $x \\in I \\cup J \\iff x \\in I$ **ou** $x \\in J$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Ne pas confondre $\\cap$ (intersection : éléments communs) et $\\cup$ (réunion : tous les éléments des deux intervalles).",
       },
       {
         id: "session-3",
@@ -147,7 +160,8 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
           `${red("IV. Valeurs approchées :")}`,
           `${green("Définition :")} Si $a \\le x \\le b$ avec $b - a \\le \\varepsilon$ ($\\varepsilon > 0$), $a$ est une valeur approchée de $x$ **par défaut** à $\\varepsilon$ près, $b$ **par excès** à $\\varepsilon$ près ; si $|x - c| \\le r$, $c$ est une valeur approchée de $x$ à $r$ près.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège : $|x - a| = r$ donne deux solutions ($a-r$ et $a+r$) si $r > 0$, une seule ($a$) si $r = 0$, et aucune si $r < 0$.",
       },
       makeExercicesSession(
         [
@@ -179,7 +193,7 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
     programContents:
       "- Notion de polynôme, coefficients, monôme dominant, degré ($\\deg(P+Q)$, $\\deg(PQ)$) et égalité de deux polynômes.\n- Opérations sur les polynômes ; racine d'un polynôme.\n- Division euclidienne d'un polynôme $P(x)$ par $(x - a)$ et critère de divisibilité par $(x - a)$.",
     pedagogicalGuidelines:
-      "Selon les Orientations Pédagogiques du Tronc Commun, l'outil clé est la divisibilité par $(x - a)$ lorsque $P(a) = 0$, effectuée soit par **division euclidienne** posée, soit par **identification des coefficients** (ou schéma de Horner en remarque). Se limiter aux polynômes de degré raisonnable ($\le 4$).",
+      "Selon les Orientations Pédagogiques du Tronc Commun, l'outil clé est la divisibilité par $(x - a)$ lorsque $P(a) = 0$, effectuée soit par **division euclidienne** posée, soit par **identification des coefficients** (ou schéma de Horner en remarque). Se limiter aux polynômes de degré raisonnable ($\\le 4$).",
     prerequisites: "- Développement, factorisation et identités remarquables (Collège).",
     extensions: "- Équations de degré $2$ et $3$, limites et levée des formes indéterminées $\\frac{0}{0}$ (1BAC/2BAC).",
     didacticTools: TOOLS_LYCEE,
@@ -212,7 +226,8 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             "• $\\deg(P \\times Q) = \\deg(P) + \\deg(Q)$ ;\n" +
             "• $\\deg(P + Q) \\le \\max(\\deg(P), \\deg(Q))$ *(strictement inférieur si les termes dominants s'annulent)*.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège : le polynôme nul n'a pas de degré, et $\\deg(P + Q)$ peut être strictement inférieur à $\\max(\\deg P, \\deg Q)$ si les monômes dominants se simplifient.",
       },
       {
         id: "session-2",
@@ -241,9 +256,25 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             "$$P(x) = (x - a)\\, Q(x) + P(a)$$\n" +
             `${green("3) Théorème fondamental de divisibilité :")} $P(x)$ est **divisible par $(x - a)$** ssi **$P(a) = 0$** (il existe alors $Q$ tel que $P(x) = (x - a)Q(x)$).`,
           `${green("Exemple détaillé :")} Soit $P(x) = x^3 - 6x^2 + 11x - 6$. Comme $P(1) = 1 - 6 + 11 - 6 = 0$, $P(x)$ est divisible par $(x-1)$.\n` +
-            "Par division posée (ou identification), $P(x) = (x - 1)(x^2 - 5x + 6) = (x - 1)(x - 2)(x - 3)$.",
+            "Par division posée (ou identification), $P(x) = (x - 1)(x^2 - 5x + 6) = (x - 1)(x - 2)(x - 3)$." +
+            ggbBlock({
+              type: "plot",
+              caption: "Courbe de P(x) = x³ - 6x² + 11x - 6 : les 3 racines réelles sont 1, 2 et 3",
+              xMin: 0,
+              xMax: 4,
+              yMin: -2.5,
+              yMax: 2.5,
+              grid: true,
+              functions: [{ expr: "x^3 - 6*x^2 + 11*x - 6", label: "P(x)", color: "#2563eb" }],
+              points: [
+                { x: 1, y: 0, label: "1", color: "#dc2626" },
+                { x: 2, y: 0, label: "2", color: "#dc2626" },
+                { x: 3, y: 0, label: "3", color: "#dc2626" },
+              ],
+            }),
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Astuce : le reste de la division euclidienne de $P(x)$ par $(x - a)$ vaut toujours $P(a)$. Ainsi, $a$ est racine ssi le reste est nul.",
       },
       makeExercicesSession(
         [
@@ -307,7 +338,8 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             "1. Déterminer le domaine (valeurs interdites annulant les dénominateurs) ; 2. Tout transposer dans un membre pour comparer à **$0$** ; 3. Factoriser et dresser le **tableau de signes** (double barre sur les valeurs interdites).\n" +
             `${green("3) Avec valeur absolue :")} $|A(x)| = B(x) \\iff B(x) \\ge 0 \\text{ et } (A(x) = B(x) \\text{ ou } A(x) = -B(x))$.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège : ne jamais supprimer le dénominateur $B(x)$ dans une inéquation sans connaître son signe ; toujours transposer et utiliser un tableau de signes.",
       },
       {
         id: "session-2",
@@ -337,9 +369,24 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             `<tr><td>$\\Delta < 0$</td><td>$S = \\emptyset$</td><td>Non factorisable dans $\\mathbb{R}$</td><td>Toujours du signe de $a$</td></tr>` +
             `<tr><td>$\\Delta = 0$</td><td>$x_0 = -\\frac{b}{2a}$</td><td>$a(x - x_0)^2$</td><td>Signe de $a$ (nul en $x_0$)</td></tr>` +
             `<tr><td>$\\Delta > 0$</td><td>$x_1 = \\frac{-b-\\sqrt{\\Delta}}{2a},\\; x_2 = \\frac{-b+\\sqrt{\\Delta}}{2a}$</td><td>$a(x - x_1)(x - x_2)$</td><td>Signe de $a$ à l'extérieur, $-a$ entre $x_1$ et $x_2$</td></tr></tbody></table>`,
-          `${green("2) Somme et produit :")} Lorsque $\\Delta \\ge 0$, **$S = x_1 + x_2 = -\\frac{b}{a}$** et **$P = x_1 x_2 = \\frac{c}{a}$**. *(Deux réels ont somme $S$ et produit $P$ ssi ce sont les racines de $X^2 - SX + P = 0$.)*`,
+          `${green("2) Somme et produit :")} Lorsque $\\Delta \\ge 0$, **$S = x_1 + x_2 = -\\frac{b}{a}$** et **$P = x_1 x_2 = \\frac{c}{a}$**. *(Deux réels ont somme $S$ et produit $P$ ssi ce sont les racines de $X^2 - SX + P = 0$.)*` +
+            ggbBlock({
+              type: "plot",
+              caption: "Parabole y = 2x² - 5x - 3 : Δ > 0, racines -0,5 et 3, signe de a à l'extérieur",
+              xMin: -2,
+              xMax: 4.5,
+              yMin: -7,
+              yMax: 6,
+              grid: true,
+              functions: [{ expr: "2*x^2 - 5*x - 3", label: "P(x)", color: "#2563eb" }],
+              points: [
+                { x: -0.5, y: 0, label: "-0,5", color: "#dc2626" },
+                { x: 3, y: 0, label: "3", color: "#dc2626" },
+              ],
+            }),
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Astuce : si $a + b + c = 0$, alors $1$ est racine évidente et l'autre vaut $\\frac{c}{a}$. Si $a - b + c = 0$, $-1$ est racine évidente.",
         continuations: [
           {
             tissageEvaluation: [
@@ -397,7 +444,8 @@ export const FICHES_TC_S1B: FicheSeedRecord[] = [
             "• Si **$D = 0$** : si $D_x \\neq 0$ ou $D_y \\neq 0$, alors $S = \\emptyset$ *(parallèles strictes)* ; si $D_x = D_y = 0$, infinité de solutions *(confondues)*.\n" +
             `${green("2) Régionnement du plan :")} La droite $(D): ax+by+c=0$ partage le plan en deux demi-plans ouverts où $ax+by+c$ garde un signe constant (déterminé en testant un point hors $(D)$, souvent $O(0;0)$).`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège : ne pas tester $O(0;0)$ si la droite passe par l'origine ($c = 0$) ; choisir alors un autre point comme $A(1;0)$.",
       },
       makeExercicesSession(
         [

@@ -324,7 +324,8 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
           `${red("6) Application sur Calculatrice :")}\n` +
             "Avant toute utilisation en trigonométrie de la calculatrice, il faudra s'assurer que l'unité d'angle est le degré (un D ou DEG apparaît en haut à droite de l'écran).",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège classique : une calculatrice réglée en RAD ou GRAD donne des valeurs fausses. Toujours vérifier `DEG` avant un contrôle.",
       },
       makeExercicesSession(
         "- Proposer une série d'exercices ou des exercices du manuel scolaire\n\n- Donner des recommandations aux apprenants"
@@ -645,7 +646,7 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
             "Alors : $\\widehat{BOA} = 2 \\times \\widehat{BMA}$ ou : $\\widehat{BMA} = \\frac{1}{2} \\times \\widehat{BOA}$" +
             ggbBlock({
               type: "geometry",
-              caption: "Relation BOA = 2 BMA",
+              caption: "Relation BOA = 2 BMA (déplacer M sur le grand arc)",
               ggbCommands: [
                 "O=(0,0)",
                 "c=Circle(O,2)",
@@ -658,6 +659,16 @@ export const FICHES_3AC_S1_PART2: FicheSeedRecord[] = [
                 "Segment(O,B)",
               ],
               arcs: [{ center: "O", from: "A", to: "B", color: "#dc2626" }],
+              animation: {
+                slider: "t",
+                min: 0.25,
+                max: 2.9,
+                step: 0.1,
+                speed: 0.75,
+                defaultValue: 1.57,
+                autoPlay: true,
+                description: "Déplacez le point M sur l'arc : l'angle inscrit BMA reste constant et égal à BOA / 2",
+              },
             }),
           `${red("4) Deux angles inscrits interceptent le même arc de cercle :")}\n` +
             `${green("Propriété :")} Dans un cercle, si deux angles inscrits interceptent le même arc de cercle (coupent le cercle aux mêmes points), alors ils ont la même mesure.\n` +

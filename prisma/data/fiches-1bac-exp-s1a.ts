@@ -69,7 +69,10 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
             "• **Négation d'une implication :** $\\overline{P \\implies Q} \\iff P \\land \\overline{Q}$.\n" +
             "• **Équivalence :** $(P \\iff Q) \\iff [(P \\implies Q) \\land (Q \\implies P)]$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Inverser $\\forall x\\,\\exists y$ et $\\exists y\\,\\forall x$ (le sens et la valeur de vérité changent !).\n" +
+          "• Croire que la négation de $P \\implies Q$ est $P \\implies \\overline{Q}$ (NON : c'est $P \\land \\overline{Q}$ !).",
       },
       {
         id: "session-2",
@@ -156,7 +159,22 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
             "- Faire montrer qu'une fonction rationnelle est bornée sur $\\mathbb{R}$ et étudier $\\mathcal{C}_f$ / $\\mathcal{C}_g$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = \\frac{x^2 + 3}{x^2 + 1}$ et $g(x) = \\frac{2x}{x^2 + 1}$ sur $\\mathbb{R}$.\n` +
+          `${red("Activité :")} Soit $f(x) = \\frac{x^2 + 3}{x^2 + 1}$ et $g(x) = \\frac{2x}{x^2 + 1}$ sur $\\mathbb{R}$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Fonction bornée g(x) = 2x / (x^2 + 1)",
+              caption: "Courbe encadrée entre ses extrema $-1$ et $+1$ : $\\forall x \\in \\mathbb{R},\\; -1 \\le g(x) \\le 1$",
+              xMin: -5,
+              xMax: 5,
+              yMin: -1.4,
+              yMax: 1.4,
+              grid: true,
+              functions: [{ expr: "(2*x)/(x^2 + 1)", label: "g(x)", color: "#2563eb" }],
+              asymptotes: [
+                { axis: "y", value: 1, label: "Max y=1", color: "#dc2626" },
+                { axis: "y", value: -1, label: "Min y=-1", color: "#059669" },
+              ],
+            }) +
             "1) Écrire $f(x) = 1 + \\frac{2}{x^2+1}$. En déduire que $\\forall x \\in \\mathbb{R},\\; 1 < f(x) \\le 3$.\n" +
             "2) Étudier le signe de $1 - g(x)$ et $1 + g(x)$ pour montrer que $g$ est bornée.",
           `${red("Application 1 :")} Soient $u(x) = x^2$ et $v(x) = 2x + 3$. Étudier algébriquement puis graphiquement la position relative de $\\mathcal{C}_u$ et $\\mathcal{C}_v$, et résoudre $u(x) \\le v(x)$.`,
@@ -170,7 +188,10 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
             "• $f(x) \\ge g(x)$ sur $I \\iff f(x) - g(x) \\ge 0 \\iff \\mathcal{C}_f$ est **au-dessus** de $\\mathcal{C}_g$ sur $I$.",
           `${green("Remarque :")} Un minorant strict (comme $1 < f(x)$ dans l'activité) n'est **pas** un minimum car $f(x) = 1$ n'a pas de solution.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Confondre **majorant** (tout réel $M \\ge f(x)$) et **maximum** (un majorant effectivement atteint : $\\exists x_0,\\; f(x_0) = M$).\n" +
+          "• Oublier la condition $f(I) \\subset J$ avant d'appliquer le théorème de monotonie de la composée $g \\circ f$.",
       },
       {
         id: "session-2",
@@ -268,9 +289,27 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
             "- Proposer une suite récurrente à borner par récurrence puis en déduire la monotonie",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $(u_n)$ définie par $u_0 = 3$ et $u_{n+1} = \\frac{1}{3}u_n + 2$.\n` +
-            "1) Calculer $u_1$ et $u_2$.\n" +
-            "2) Démontrer par récurrence que $\\forall n \\in \\mathbb{N},\\; u_n \\ge 3$ (ou $u_n \\le 3$ ? Tester !) puis exprimer $u_{n+1} - u_n$.",
+          `${red("Activité :")} Soit $u_0 = 1$ et $u_{n+1} = \\frac{1}{3}u_n + 2$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Suite récurrente u_{n+1} = (1/3)u_n + 2",
+              caption: "Les termes $(u_n)$ croissent tout en restant strictement majorés par $3$ (intersection avec $y=x$)",
+              xMin: 0,
+              xMax: 4,
+              yMin: 0,
+              yMax: 4,
+              grid: true,
+              functions: [
+                { expr: "x/3 + 2", label: "g(x)", color: "#2563eb", domain: [0, 4] },
+                { expr: "x", label: "y=x", color: "#64748b", dashed: true },
+              ],
+              points: [
+                { x: 1, y: 2.33, label: "u0=1->u1", color: "#d97706" },
+                { x: 3, y: 3, label: "Majorant 3", color: "#059669" },
+              ],
+            }) +
+            "1) Calculer $u_1, u_2, u_3$ et conjecturer le sens de variation et un majorant.\n" +
+            "2) Démontrer par récurrence que $\\forall n \\in \\mathbb{N},\\; u_n < 3$, puis étudier le signe de $u_{n+1} - u_n$.",
           `${red("Application 1 :")} Soit $a_n = \\frac{3n + 1}{n + 2}$ ($n \\in \\mathbb{N}$) et $b_0 = 1,\\; b_{n+1} = \\frac{2b_n}{b_n + 2}$.\n` +
             "1) Montrer que $(a_n)$ est croissante et bornée ($\\frac{1}{2} \\le a_n < 3$).\n" +
             "2) Montrer par récurrence que $\\forall n \\in \\mathbb{N},\\; b_n > 0$ et étudier la monotonie de $(b_n)$.",
@@ -280,10 +319,13 @@ export const FICHES_1BAC_EXP_S1A: FicheSeedRecord[] = [
           `${green("Définitions :")} • $(u_n)$ est **majorée** si $\\exists M, \\forall n, u_n \\le M$ ; **minorée** si $\\exists m, \\forall n, u_n \\ge m$ ; **bornée** si $m \\le u_n \\le M$.\n` +
             "• $(u_n)$ est **croissante** ssi $\\forall n, u_{n+1} - u_n \\ge 0$ ; **décroissante** ssi $u_{n+1} - u_n \\le 0$.\n" +
             "• Si $\\forall n, u_n > 0$ : $(u_n)$ croissante $\\iff \\frac{u_{n+1}}{u_n} \\ge 1$.",
-          `${green("Démonstration rédigée (Activité) :")} $u_0 = 3$, $u_1 = \\frac{1}{3}(3)+2 = 3$, donc $(u_n)$ est constante ($u_n = 3$ pour tout $n$) ! Si on change en $u_0 = 1$ : $u_1 = \\frac{7}{3} < 3$. Par récurrence : $u_n < 3 \\implies \\frac{1}{3}u_n + 2 < 1 + 2 = 3$, et $u_{n+1} - u_n = \\frac{6 - 2u_n}{3} > 0$, donc $(u_n)$ croissante.`,
+          `${green("Démonstration rédigée (Activité) :")} *Initialisation ($n=0$) :* $u_0 = 1 < 3$, vrai. *Hérédité :* si $u_n < 3$, alors $u_{n+1} = \\frac{1}{3}u_n + 2 < \\frac{1}{3}(3) + 2 = 3$. Donc $\\forall n \\in \\mathbb{N},\\; u_n < 3$. De plus, $u_{n+1} - u_n = \\frac{6 - 2u_n}{3} = \\frac{2(3 - u_n)}{3} > 0$, donc $(u_n)$ est strictement croissante.`,
           `${green("Remarque :")} La limite $\\lim_{n\\to +\\infty} u_n$ n'est pas au programme de 1BAC : on se limite à l'expression de $u_n$ en fonction de $n$, au bornage et aux sommes.`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Utiliser le critère $\\frac{u_{n+1}}{u_n} \\ge 1$ sans vérifier d'abord que $u_n > 0$ pour tout $n$ (si $u_n < 0$, le sens s'inverse !).\n" +
+          "• Confondre le nombre de termes de $u_p$ à $u_n$ : il y a **$n - p + 1$** termes (et non $n - p$).",
       },
       {
         id: "session-2",

@@ -166,7 +166,18 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
             "- Faire résoudre des problèmes de soldes, TVA et taux d'évolution démographique",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Un ordinateur coûte $5000\\text{ DH}$ HT. On applique une TVA de $20\\%$, puis une remise de $15\\%$ sur le prix TTC.\n` +
+          `${red("Activité :")} Un ordinateur coûte $5000\\text{ DH}$ HT. On applique une TVA de $20\\%$, puis une remise de $15\\%$ sur le prix TTC.` +
+            ggbBlock({
+              type: "chart",
+              chartType: "bar",
+              title: "Évolution d'un prix HT -> TTC -> Soldé (DH)",
+              caption: "TVA $+20\\%$ puis remise $-15\\%$ : $1{,}20 \\times 0{,}85 = 1{,}02$ (soit $+2\\%$ global et non $+5\\%$ !)",
+              labels: ["Prix HT", "Prix TTC (+20%)", "Prix final (-15%)"],
+              values: [5000, 6000, 5100],
+              xLabel: "Étape",
+              yLabel: "Prix (DH)",
+              color: "#059669",
+            }) +
             "1) Calculer le prix final à l'aide des coefficients multiplicateurs $1{,}20$ et $0{,}85$.\n" +
             "2) Quel est le pourcentage global d'évolution ?",
           `${red("Application 2 :")} Un loyer augmente de $25\\%$. De quel pourcentage doit-il baisser ensuite pour retrouver son niveau initial ?`,
@@ -226,7 +237,22 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
             "- Faire résoudre des équations et inéquations du 2nd degré (y compris tableau de signes)",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Pour $P(x) = x^2 - 5x + 6$, calculer $\\Delta = b^2 - 4ac$, trouver $x_1, x_2$ et vérifier que $P(x) = (x - 2)(x - 3)$.\n` +
+          `${red("Activité :")} 1) Pour $P(x) = x^2 - 5x + 6$, calculer $\\Delta = b^2 - 4ac$, trouver $x_1, x_2$ et vérifier que $P(x) = (x - 2)(x - 3)$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Signe du trinôme P(x) = x^2 - 5x + 6",
+              caption: "Négatif entre les racines $2$ et $3$, positif à l'extérieur",
+              xMin: 0,
+              xMax: 5,
+              yMin: -1.5,
+              yMax: 4,
+              grid: true,
+              functions: [{ expr: "x^2 - 5*x + 6", label: "P(x)", color: "#2563eb", domain: [0, 5] }],
+              points: [
+                { x: 2, y: 0, label: "x1=2", color: "#dc2626" },
+                { x: 3, y: 0, label: "x2=3", color: "#dc2626" },
+              ],
+            }) +
             "2) En déduire le tableau de signes de $P(x)$ et résoudre $x^2 - 5x + 6 \\le 0$.",
           `${red("Application 1 :")} Résoudre : $a)\\; 2x^2 - 3x - 2 = 0$ ; $b)\\; x^2 - 6x + 9 = 0$ ; $c)\\; -x^2 + 4x - 5 > 0$.`,
         ].join("<br><br>"),
@@ -419,7 +445,19 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
             "- Faire résoudre des tirages simultanés dans une urne (unicolores, bicolores, « au moins un »)",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Une urne contient $4$ boules rouges et $3$ boules vertes. On tire **simultanément** $2$ boules.\n` +
+          `${red("Activité :")} Une urne contient $4$ boules rouges et $3$ boules vertes. On tire **simultanément** $2$ boules.` +
+            ggbBlock({
+              type: "tree",
+              title: "Arbre de choix — Tirage de 2 boules (4R, 3V)",
+              caption: "En tirage successif sans remise, on tient compte de l'ordre ($RV \\neq VR$)",
+              root: {
+                label: "Urne",
+                children: [
+                  { label: "R", prob: "4", color: "#dc2626", children: [{ label: "RR", prob: "3", color: "#dc2626" }, { label: "RV", prob: "3", color: "#059669" }] },
+                  { label: "V", prob: "3", color: "#059669", children: [{ label: "VR", prob: "4", color: "#059669" }, { label: "VV", prob: "2", color: "#2563eb" }] },
+                ],
+              },
+            }) +
             "1) Quel est le nombre total de tirages ? 2) Combien donnent $2$ boules de même couleur ? $2$ couleurs différentes ?",
           `${red("Application 2 :")} Calculer $C_7^3$ et $C_8^2$. Combien d'équipes de $3$ élèves peut-on former dans un club de $9$ élèves ?`,
         ].join("<br><br>"),
@@ -478,7 +516,25 @@ export const FICHES_1BAC_LSH: FicheSeedRecord[] = [
             "- Faire calculer les limites aux bornes du domaine de polynômes et de fonctions homographiques",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = \\frac{2x + 1}{x - 3}$ définie sur $\\mathbb{R}\\setminus\\{3\\}$.\n` +
+          `${red("Activité :")} Soit $f(x) = \\frac{2x + 1}{x - 3}$ définie sur $\\mathbb{R}\\setminus\\{3\\}$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Hyperbole f(x) = (2x + 1)/(x - 3) et asymptotes",
+              caption: "Asymptote verticale $x = 3$ et asymptote horizontale $y = 2$",
+              xMin: -4,
+              xMax: 10,
+              yMin: -6,
+              yMax: 10,
+              grid: true,
+              functions: [
+                { expr: "(2*x + 1)/(x - 3)", label: "f(x)", color: "#2563eb", domain: [-4, 2.2] },
+                { expr: "(2*x + 1)/(x - 3)", label: "", color: "#2563eb", domain: [3.8, 10] },
+              ],
+              asymptotes: [
+                { axis: "x", value: 3, label: "x = 3", color: "#dc2626" },
+                { axis: "y", value: 2, label: "y = 2", color: "#059669" },
+              ],
+            }) +
             "1) Calculer $f(x)$ pour $x = 3{,}01$ et $x = 2{,}99$, puis pour $x = 1000$ et $x = -1000$.\n" +
             "2) En déduire $\\lim_{x\\to 3^+} f(x)$, $\\lim_{x\\to 3^-} f(x)$ et $\\lim_{x\\to \\pm\\infty} f(x)$.",
           `${red("Application 1 :")} Calculer les limites aux bornes de : $P(x) = -2x^3 + 5x^2 - 1$ ; $g(x) = \\frac{4x - 5}{2x + 6}$. Préciser les asymptotes de $\\mathcal{C}_g$.`,

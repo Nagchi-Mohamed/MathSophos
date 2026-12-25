@@ -54,6 +54,15 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
               caption: "Construction de G = Bar{(A;1),(B;3)} : AG = (3/4)AB",
               xRange: [-0.6, 5.2],
               yRange: [-0.8, 1.8],
+              animation: {
+                slider: "beta",
+                min: -1,
+                max: 5,
+                step: 0.2,
+                defaultValue: 3,
+                autoPlay: true,
+                description: "Faire varier le poids beta de B pour déplacer G",
+              },
               points: {
                 A: { x: 0.4, y: 0.5, offset: [-6, -12] },
                 G: { x: 3.4, y: 0.5, color: "#dc2626", offset: [-4, 10] },
@@ -282,7 +291,10 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
           "• $\\sin(2a) = 2\\sin a\\cos a$ ; $\\cos(2a) = \\cos^2 a - \\sin^2 a = 2\\cos^2 a - 1 = 1 - 2\\sin^2 a$ ; $\\tan(2a) = \\frac{2\\tan a}{1-\\tan^2 a}$.\n" +
             "• **Linéarisation :** $\\cos^2 a = \\frac{1+\\cos(2a)}{2}$ et $\\sin^2 a = \\frac{1-\\cos(2a)}{2}$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Confondre $\\cos(a - b) = \\cos a\\cos b + \\sin a\\sin b$ et $\\cos(a + b) = \\cos a\\cos b - \\sin a\\sin b$ (signe opposé !).\n" +
+          "• Oublier les solutions « $-\\alpha$ » dans $\\cos X = \\cos\\alpha$ ou « $\\pi - \\alpha$ » dans $\\sin X = \\sin\\alpha$.",
       },
       {
         id: "session-2",
@@ -298,7 +310,21 @@ export const FICHES_1BAC_EXP_S1B: FicheSeedRecord[] = [
             "- Faire résoudre sur $[0; 2\\pi[$ et $[-\\pi; \\pi]$ des équations et inéquations du type $a\\cos x + b\\sin x = c$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = \\cos x + \\sqrt{3}\\sin x$.\n` +
+          `${red("Activité :")} Soit $f(x) = \\cos x + \\sqrt{3}\\sin x$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Réduction de f(x) = cos(x) + √3 sin(x) = 2 cos(x - π/3)",
+              caption: "Amplitude $r = 2$, déphasage $\\varphi = \\frac{\\pi}{3}$ : résolution graphique de $f(x) = 1$",
+              xMin: -3.2,
+              xMax: 6.3,
+              yMin: -2.4,
+              yMax: 2.4,
+              grid: true,
+              functions: [
+                { expr: "cos(x) + sqrt(3)*sin(x)", label: "2cos(x-pi/3)", color: "#2563eb" },
+                { expr: "1", label: "y = 1", color: "#dc2626", dashed: true },
+              ],
+            }) +
             "1) Factoriser par $r = \\sqrt{1^2 + (\\sqrt{3})^2} = 2$ pour écrire $f(x) = 2\\cos\\left(x - \\frac{\\pi}{3}\\right)$.\n" +
             "2) En déduire les solutions de $f(x) = 1$ dans $\\mathbb{R}$ puis dans $[0; 2\\pi[$.",
           `${red("Application 2 :")} Résoudre dans $\\mathbb{R}$ puis sur $[-\\pi; \\pi]$ : $\\sqrt{3}\\cos x - \\sin x = \\sqrt{2}$ et $\\cos x + \\sin x \\le 1$.`,

@@ -84,7 +84,22 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
             "- Faire résoudre des congruences, trouver des chiffres des unités / restes de $a^k$ mod $n$ et remplir une table dans $\\mathbb{Z}/n\\mathbb{Z}$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $n \\in \\mathbb{N}^*$. On dit que $a \\equiv b\\;[n]$ si $n \\mid (a - b)$.\n` +
+          `${red("Activité :")} Soit $n \\in \\mathbb{N}^*$. On dit que $a \\equiv b\\;[n]$ si $n \\mid (a - b)$.` +
+            ggbBlock({
+              type: "numberline",
+              title: "Classe d'équivalence 3̄ modulo 4 dans Z",
+              caption: "Les entiers $\\dots, -5, -1, 3, 7, 11, \\dots$ ont tous le même reste $3$ dans la division par $4$",
+              min: -6,
+              max: 12,
+              step: 1,
+              points: [
+                { value: -5, label: "-5", filled: true, color: "#2563eb" },
+                { value: -1, label: "-1", filled: true, color: "#2563eb" },
+                { value: 3, label: "3", filled: true, color: "#dc2626" },
+                { value: 7, label: "7", filled: true, color: "#2563eb" },
+                { value: 11, label: "11", filled: true, color: "#2563eb" },
+              ],
+            }) +
             "1) Vérifier que $27 \\equiv 3\\;[4]$ et $-5 \\equiv 3\\;[4]$, puis comparer les restes de $27$, $-5$ et $3$ par $4$.\n" +
             "2) Démontrer que si $a \\equiv b\\;[n]$ et $c \\equiv d\\;[n]$, alors $ac \\equiv bd\\;[n]$.",
           `${red("Application 2 :")} 1) Déterminer le reste de la division euclidienne de $3^{2026}$ par $7$ (étudier les premières puissances de $3$ modulo $7$).\n` +
@@ -307,7 +322,28 @@ export const FICHES_1BAC_SM_S2B1: FicheSeedRecord[] = [
             "- Faire déterminer une droite d'intersection de deux plans et vérifier si deux droites sont coplanaires ou non",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On donne $A(1; 0; 2)$, $\\vec{u}(2; -1; 1)$ et $\\vec{v}(0; 1; 3)$.\n` +
+          `${red("Activité :")} On donne $A(1; 0; 2)$, $\\vec{u}(2; -1; 1)$ et $\\vec{v}(0; 1; 3)$.` +
+            ggbBlock({
+              type: "geometry",
+              title: "Plan P(A ; u, v) et droite sécante (D)",
+              caption: "Tout point $M \\in P(A;\\vec{u},\\vec{v})$ vérifie $\\det(\\overrightarrow{AM}, \\vec{u}, \\vec{v}) = 0$",
+              xRange: [-0.5, 5],
+              yRange: [-0.5, 4.2],
+              points: {
+                P1: { x: 0, y: 0.8, label: "", color: "#64748b" },
+                P2: { x: 3.4, y: 0.8, label: "", color: "#64748b" },
+                P3: { x: 4.6, y: 2.2, label: "", color: "#64748b" },
+                P4: { x: 1.2, y: 2.2, label: "", color: "#64748b" },
+                A: { x: 2.1, y: 1.5, label: "A", color: "#dc2626" },
+                Top: { x: 2.5, y: 3.8, label: "D", color: "#2563eb" },
+                Bot: { x: 1.7, y: 0.0, label: "", color: "#2563eb" },
+              },
+              polygons: [{ points: ["P1", "P2", "P3", "P4"], fill: "#dbeafe", fillOpacity: 0.45, stroke: "#2563eb" }],
+              segments: [
+                { from: "A", to: "Top", color: "#dc2626" },
+                { from: "Bot", to: "A", dashed: true, color: "#dc2626" },
+              ],
+            }) +
             "1) Écrire la représentation paramétrique du plan $P(A; \\vec{u}, \\vec{v})$.\n" +
             "2) En écrivant $\\det(\\overrightarrow{AM}, \\vec{u}, \\vec{v}) = 0$ (ou en éliminant les paramètres $t, t'$), trouver une équation cartésienne de $(P)$.",
           `${red("Application 2 :")} 1) Déterminer l'intersection de $(D) : \\begin{cases} x = 1 + 2t \\\\ y = -1 + t \\\\ z = 3 - t \\end{cases}$ avec $(P) : 2x - y + 3z - 8 = 0$.\n` +

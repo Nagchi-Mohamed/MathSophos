@@ -158,13 +158,31 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
             "• $2$ est le **seul** nombre premier pair (tout autre pair $>2$ est divisible par $2$).\n" +
             "• **Critère de primalité :** Pour étudier la primalité de $n \\ge 2$, on cherche tous les nombres premiers $p$ tels que **$p \\le \\sqrt{n}$** (c.-à-d. $p^2 \\le n$). Si $n$ est divisible par l'un d'eux, $n$ n'est pas premier ; sinon $n$ est premier.\n" +
             `${green("Exemple :")} $37$ est-il premier ? $\\sqrt{37} \\approx 6{,}08$ ; les premiers $\\le \\sqrt{37}$ sont $2, 3, 5$. Aucun ne divise $37$, donc **$37$ est premier**.\n` +
-            "En revanche $1563$ a pour somme de chiffres $1+5+6+3=15$ (multiple de $3$), donc $1563$ n'est pas premier.",
+            "En revanche $1563$ a pour somme de chiffres $1+5+6+3=15$ (multiple de $3$), donc $1563$ n'est pas premier." +
+            ggbBlock({
+              type: "numberline",
+              title: "Les 8 premiers nombres premiers (≤ 20)",
+              min: 0,
+              max: 21,
+              step: 1,
+              points: [
+                { value: 2, label: "2", color: "#dc2626" },
+                { value: 3, label: "3", color: "#2563eb" },
+                { value: 5, label: "5", color: "#2563eb" },
+                { value: 7, label: "7", color: "#2563eb" },
+                { value: 11, label: "11", color: "#2563eb" },
+                { value: 13, label: "13", color: "#2563eb" },
+                { value: 17, label: "17", color: "#2563eb" },
+                { value: 19, label: "19", color: "#2563eb" },
+              ],
+            }),
           `${red("IV. Décomposition en produit de facteurs premiers :")}`,
           `${green("Théorème fondamental :")} Tout entier naturel $n \\ge 2$ admet une **décomposition unique** (à l'ordre des facteurs près) en produit de facteurs premiers : $n = p_1^{\\alpha_1} \\times p_2^{\\alpha_2} \\times \\dots \\times p_r^{\\alpha_r}$.\n` +
             `${green("Exemples :")} $30 = 2 \\times 3 \\times 5$ ; $360 = 2^3 \\times 3^2 \\times 5$ ; $540 = 2^2 \\times 3^3 \\times 5$.\n` +
             "• *Application aux carrés parfaits :* Un entier $\\ge 2$ est un carré parfait ssi tous les exposants de sa décomposition en facteurs premiers sont pairs (pour $360\\times k$, le plus petit $k$ est $2\\times 5 = 10$).",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Pièges fréquents : $1$ n'est pas un nombre premier ; $2$ est le seul nombre premier pair. Pour tester la primalité de $n$, s'arrêter dès que $p^2 > n$.",
       },
       {
         id: "session-3",
@@ -306,7 +324,8 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
             `${green("3) Multiplication par un réel $k\\in\\mathbb{R}$ :")} Le vecteur $k\\vec{u}$ ($k\\neq 0, \\vec{u}\\neq\\vec{0}$) a même direction que $\\vec{u}$, norme $|k|\\|\\vec{u}\\|$, même sens si $k>0$ et sens opposé si $k<0$.\n` +
             "• **Propriétés :** $(k+k')\\vec{u} = k\\vec{u}+k'\\vec{u}$ ; $k(\\vec{u}+\\vec{v}) = k\\vec{u}+k\\vec{v}$ ; $k(k'\\vec{u}) = (kk')\\vec{u}$ ; $k\\vec{u}=\\vec{0} \\iff k=0 \\text{ ou } \\vec{u}=\\vec{0}$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Piège classique : $ABCD$ parallélogramme équivaut à $\\overrightarrow{AB} = \\overrightarrow{DC}$ (et non $\\overrightarrow{CD}$). Penser à nommer les points dans l'ordre du pourtour.",
       },
       {
         id: "session-2",
@@ -323,31 +342,29 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
         tissageEvaluation: [
           `${red("Application 2 (Démontrer un parallélisme) :")} Soit $ABC$ un triangle, $M$ et $N$ les points définis par $\\overrightarrow{AM} = \\frac{1}{3}\\overrightarrow{AB}$ et $\\overrightarrow{AN} = \\frac{1}{3}\\overrightarrow{AC}$.\n` +
             "Exprimer $\\overrightarrow{MN}$ en fonction de $\\overrightarrow{BC}$ via Chasles et en déduire que $(MN) \\parallel (BC)$ et $MN = \\frac{1}{3}BC$.",
-          `${red("Application 3 (Démontrer un alignement) :")} Soit $ABC$ un triangle. On note $I$ le milieu de $[BC]$, $E$ et $F$ tels que $\\overrightarrow{AE} = \\frac{2}{3}\\overrightarrow{AC}$ et $\\overrightarrow{AF} = 2\\overrightarrow{AB}$.\n` +
+          `${red("Application 3 (Démontrer un alignement) :")} Soit $ABC$ un triangle. On note $D$ et $E$ les points définis par $\\overrightarrow{AD} = 2\\overrightarrow{AB} + \\overrightarrow{AC}$ et $\\overrightarrow{AE} = \\frac{2}{3}\\overrightarrow{AB} + \\frac{1}{3}\\overrightarrow{AC}$.\n` +
             ggbBlock({
               type: "geometry",
-              caption: "Alignement de B, E, F et droite des milieux dans un triangle ABC",
-              xRange: [-1, 6.2],
-              yRange: [-0.8, 4.5],
+              caption: "Alignement de A, E, D : AD = 3 AE dans un triangle ABC",
+              xRange: [-0.8, 6.8],
+              yRange: [-0.8, 3.4],
               ggbCommands: [
                 "A=(0,0)",
                 "B=(2.4,0)",
-                "C=(1.5,3)",
-                "F=(4.8,0)",
-                "E=(1,2)",
+                "C=(1.2,2.4)",
+                "E=(2,0.8)",
+                "D=(6,2.4)",
                 "Polygon(A,B,C)",
-                "Segment(B,F)",
-                "Segment(A,E)",
-                "Line(E,F)",
+                "Line(A,D)",
                 "ShowLabel(A,true)",
                 "ShowLabel(B,true)",
                 "ShowLabel(C,true)",
                 "ShowLabel(E,true)",
-                "ShowLabel(F,true)",
+                "ShowLabel(D,true)",
               ],
             }) +
-            "1) Exprimer $\\overrightarrow{BE}$ et $\\overrightarrow{BF}$ en fonction de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$.\n" +
-            "2) En déduire que $\\overrightarrow{BF} = \\dots\\,\\overrightarrow{BE}$ (tester pour $\\overrightarrow{AE} = \\frac{2}{3}\\overrightarrow{AC}$ vs $D$ milieu de $[AB]$ : ici vérifier $\\overrightarrow{BE} = -\\overrightarrow{AB}+\\frac{2}{3}\\overrightarrow{AC}$ et $\\overrightarrow{CF}$? Plus précisément, soit $D$ tel que $\\overrightarrow{BD}=\\frac{1}{2}\\overrightarrow{BC}$ et $\\overrightarrow{AG}=\\frac{2}{3}\\overrightarrow{AI}$, puis pour $E$ et $F$ tels que $\\overrightarrow{AE}=\\frac{1}{3}\\overrightarrow{AC}$ et $\\overrightarrow{AF}=\\frac{1}{2}\\overrightarrow{AB}$, exprimer $\\overrightarrow{BE}$ et $\\overrightarrow{CE}$? Non : poser $\\overrightarrow{AE}=2\\overrightarrow{AC}$ et $\\overrightarrow{BF}=2\\overrightarrow{AC}-\\overrightarrow{AB}$ ou $\\overrightarrow{CF} = -\\frac{1}{2}\\overrightarrow{AB}$ : utilisons $\\overrightarrow{AD} = 2\\overrightarrow{AB}+\\overrightarrow{AC}$ et $\\overrightarrow{AE} = \\frac{2}{3}\\overrightarrow{AB}+\\frac{1}{3}\\overrightarrow{AC}$ : $\\overrightarrow{AD} = 3\\overrightarrow{AE}$ donc $A, E, D$ alignés !).",
+            "1) Vérifier que $\\overrightarrow{AD} = 3\\overrightarrow{AE}$ en comparant les coefficients de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$.\n" +
+            "2) En déduire que les points $A$, $E$ et $D$ sont alignés et que $E$ est situé au tiers du segment $[AD]$ à partir de $A$.",
         ].join("<br><br>"),
         cours: [
           `${red("II. Colinéarité de deux vecteurs et applications :")}`,
@@ -428,6 +445,16 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
                 "ShowLabel(M,true)",
                 "ShowLabel(Mp,true)",
               ],
+              animation: {
+                slider: "k",
+                min: 0.15,
+                max: 0.85,
+                step: 0.05,
+                speed: 0.8,
+                defaultValue: 0.33,
+                autoPlay: true,
+                description: "Faites varier k = AM/AB : le rapport BM'/BC = 1 - k est toujours conservé",
+              },
             }) +
             "La parallèle à $(AC)$ passant par $M$ coupe $(BC)$ en $M'$.\n" +
             "1) Quel est le projeté de $A$, $B$, $M$ sur $(BC)$ parallèlement à $(AC)$ ?\n" +
@@ -477,7 +504,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
             "• **Exercice 1 :** Soit $ABC$ un triangle et $G$ son centre de gravité. La parallèle à $(BC)$ passant par $G$ coupe $(AB)$ en $E$ et $(AC)$ en $F$. Montrer par projection que $\\overrightarrow{AE} = \\frac{2}{3}\\overrightarrow{AB}$ et $\\overrightarrow{AF} = \\frac{2}{3}\\overrightarrow{AC}$.",
           `${red("2. Exercices d'entraînement :")}\n` +
             "• **Exercice 2 :** Soit $ABCD$ un parallélogramme de centre $O$ et $M$ le milieu de $[AB]$. La parallèle à $(BD)$ passant par $M$ coupe $(AC)$ en $P$. Montrer que $\\overrightarrow{AP} = \\frac{1}{4}\\overrightarrow{AC}$.\n" +
-            "• **Exercice 3 :** Dans un triangle $ABC$, $E$ vérifie $\\overrightarrow{BE} = \\frac{1}{4}\\overrightarrow{BC}$. Les parallèles à $(AB)$ et $(AC)$ passant par $E$ coupent $(AC)$ en $P$ et $(AB)$ en $Q$. Montrer que $\\overrightarrow{AP}+\\overrightarrow{AQ}$? Plus précisément : exprimer $\\overrightarrow{AQ}$ en fonction de $\\overrightarrow{AB}$ et $\\overrightarrow{AP}$ en fonction de $\\overrightarrow{AC}$, puis montrer que $\\overrightarrow{PQ}$ est colinéaire à $\\frac{1}{4}\\overrightarrow{AC} - \\frac{3}{4}\\overrightarrow{AB}$.",
+            "• **Exercice 3 :** Dans un triangle $ABC$, $E$ vérifie $\\overrightarrow{BE} = \\frac{1}{4}\\overrightarrow{BC}$. Les parallèles à $(AB)$ et $(AC)$ passant par $E$ coupent $(AC)$ en $P$ et $(AB)$ en $Q$. Exprimer $\\overrightarrow{AQ}$ en fonction de $\\overrightarrow{AB}$ et $\\overrightarrow{AP}$ en fonction de $\\overrightarrow{AC}$, puis montrer que $\\overrightarrow{PQ} = \\frac{3}{4}\\overrightarrow{AB} - \\frac{1}{4}\\overrightarrow{AC}$.",
           `${red("3. Problème de synthèse :")}\n` +
             "• **Exercice 4 :** Soient $ABCD$ un parallélogramme, $I$ le milieu de $[CD]$ et $E$ tel que $\\overrightarrow{AE} = \\frac{2}{3}\\overrightarrow{AI}$. En projetant sur $(AD)$ parallèlement à $(AB)$, montrer que $E \\in (BD)$.",
         ].join("<br><br>")
@@ -496,7 +523,7 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Distinguer les ensembles $\\mathbb{N}, \\mathbb{Z}, \\mathbb{D}, \\mathbb{Q}, \\mathbb{R}$ et leurs inclusions ($\subset, \\not\\subset$).\n- Maîtriser le calcul algébrique dans $\\mathbb{R}$ : fractions, puissances à exposants négatifs, écriture scientifique, racines carrées et identités remarquables (y compris degré 3 : $(a\\pm b)^3$, $a^3\\pm b^3$).",
+      "- Distinguer les ensembles $\\mathbb{N}, \\mathbb{Z}, \\mathbb{D}, \\mathbb{Q}, \\mathbb{R}$ et leurs inclusions ($\\subset, \\not\\subset$).\n- Maîtriser le calcul algébrique dans $\\mathbb{R}$ : fractions, puissances à exposants négatifs, écriture scientifique, racines carrées et identités remarquables (y compris degré 3 : $(a\\pm b)^3$, $a^3\\pm b^3$).",
     programContents:
       "- Ensembles $\\mathbb{N}, \\mathbb{Z}, \\mathbb{D}, \\mathbb{Q}, \\mathbb{R}$ : définitions et chaîne d'inclusion $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{D} \\subset \\mathbb{Q} \\subset \\mathbb{R}$.\n- Opérations dans $\\mathbb{R}$, fractions et règles sur les puissances de $10$ / puissances entières.\n- Écriture scientifique d'un nombre décimal ; racines carrées ($\\sqrt{a^2}=|a|$) et quantités conjuguées.\n- Identités remarquables d'ordre $2$ et d'ordre $3$ : $(a\\pm b)^3$, $a^3 \\pm b^3$.",
     pedagogicalGuidelines:
@@ -535,9 +562,25 @@ export const FICHES_TC_S1A: FicheSeedRecord[] = [
             "• **$\\mathbb{R}$ :** nombres réels *(rationnels + irrationnels tels que $\\sqrt{2}, \\sqrt{3}, \\pi$)*.",
           `${green("Chaîne d'inclusion et remarques :")}\n` +
             "$$\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{D} \\subset \\mathbb{Q} \\subset \\mathbb{R}$$\n" +
-            "• L'astérisque $*$ prive de $0$ (ex. $\\mathbb{R}^* = \\mathbb{R}\\setminus\\{0\\}$), $+$ désigne les positifs ($\\mathbb{R}_+$) et $-$ les négatifs ($\\mathbb{R}_-$).",
+            "• L'astérisque $*$ prive de $0$ (ex. $\\mathbb{R}^* = \\mathbb{R}\\setminus\\{0\\}$), $+$ désigne les positifs ($\\mathbb{R}_+$) et $-$ les négatifs ($\\mathbb{R}_-$)." +
+            ggbBlock({
+              type: "numberline",
+              title: "Exemples de nombres sur la droite réelle R",
+              min: -3.5,
+              max: 4,
+              step: 1,
+              points: [
+                { value: -3, label: "-3 (Z)", color: "#dc2626" },
+                { value: 0, label: "0 (N)", color: "#0f172a" },
+                { value: 0.333, label: "1/3 (Q)", color: "#9333ea" },
+                { value: 1.414, label: "√2 (R\\Q)", color: "#ea580c" },
+                { value: 2.5, label: "2,5 (D)", color: "#15803d" },
+                { value: 3.142, label: "π (R\\Q)", color: "#ea580c" },
+              ],
+            }),
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          "Pièges fréquents : $\\sqrt{x^2} = |x|$ (et non $x$) ; $\\frac{1}{3} \\notin \\mathbb{D}$ car le développement $0{,}333\\dots$ est infini ; $\\in$ s'utilise entre un élément et un ensemble, $\\subset$ entre deux ensembles.",
       },
       {
         id: "session-2",

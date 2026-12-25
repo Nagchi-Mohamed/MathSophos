@@ -48,7 +48,24 @@ export const FICHES_2BAC_SM_S2A: FicheSeedRecord[] = [
             "- Faire résoudre des équations $z^2 - (3+2i)z + (1+5i) = 0$ et déterminer les racines 3es/4es d'un complexe",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Chercher $z = x + iy$ ($x, y \\in \\mathbb{R}$) tel que $z^2 = 3 + 4i$ en égalisant partie réelle, partie imaginaire et module ($x^2 + y^2 = 5$).\n` +
+          `${red("Activité :")} 1) Chercher $z = x + iy$ ($x, y \\in \\mathbb{R}$) tel que $z^2 = 3 + 4i$ en égalisant partie réelle, partie imaginaire et module ($x^2 + y^2 = 5$).` +
+            ggbBlock({
+              type: "geometry",
+              title: "Racines 4es de l'unité U_4 sur le cercle trigonométrique",
+              caption: "Les images de $1, i, -1, -i$ forment un carré inscrit dans le cercle unité ; leur somme est nulle",
+              xRange: [-1.6, 1.6],
+              yRange: [-1.5, 1.5],
+              showAxes: true,
+              showGrid: true,
+              circles: [{ center: [0, 0], radius: 1, stroke: "#2563eb", dashed: true }],
+              points: {
+                U0: { x: 1, y: 0, label: "1", color: "#dc2626" },
+                U1: { x: 0, y: 1, label: "i", color: "#dc2626" },
+                U2: { x: -1, y: 0, label: "-1", color: "#dc2626" },
+                U3: { x: 0, y: -1, label: "-i", color: "#dc2626" },
+              },
+              polygons: [{ points: ["U0", "U1", "U2", "U3"], fill: "#dbeafe", fillOpacity: 0.35, stroke: "#2563eb" }],
+            }) +
             "2) Résoudre $z^n = 1$ en posant $z = r e^{i\\theta}$ ($r > 0$), et placer les solutions sur le cercle unité pour $n = 3$ et $n = 4$.",
           `${red("Application 1 :")} 1) Résoudre dans $\\mathbb{C}$ : $z^2 - (5 - i)z + 8 - i = 0$ et $z^3 - (4+i)z^2 + (5+4i)z - 5i = 0$ *(racine évidente $z_0 = i$)*.\n` +
             "2) Déterminer sous forme exponentielle les racines cubiques de $Z = 4\\sqrt{2}(1 + i)$.",
@@ -61,7 +78,10 @@ export const FICHES_2BAC_SM_S2A: FicheSeedRecord[] = [
           "• **Racines $n$-ièmes de l'unité $\\mathbb{U}_n$ :** $z^n = 1 \\iff z_k = e^{i\\frac{2k\\pi}{n}}$ ($k \\in \\{0, 1, \\dots, n-1\\}$). Leur somme vaut **$0$** ($n \\ge 2$) et leurs images forment un **polygone régulier à $n$ côtés**.\n" +
             "• **Racines $n$-ièmes de $Z = r e^{i\\alpha}$ :** $z_k = \\sqrt[n]{r}\\,e^{i\\left(\\frac{\\alpha}{n} + \\frac{2k\\pi}{n}\\right)}$ pour $k \\in \\{0, \\dots, n-1\\}$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Confondre les racines de $z^2 = a + ib$ (on résout le système avec $x^2 + y^2 = \\sqrt{a^2+b^2}$) et oublier la condition de signe $2xy = b$ !\n" +
+          "• Oublier que $z^n = 1$ possède exactement $n$ solutions distinctes dans $\\mathbb{C}$.",
       },
       {
         id: "session-2",
@@ -262,7 +282,10 @@ export const FICHES_2BAC_SM_S2A: FicheSeedRecord[] = [
             "• **Avec second membre $y' + ay = f(x)$ :** $y = y_0 + y_p$, où $y_0(x) = C\\,e^{-ax}$ résout l'homogène et $y_p$ est une solution particulière de l'équation complète.\n" +
             "• **Condition de Cauchy :** Pour tout $(x_0; y_0) \\in \\mathbb{R}^2$, il existe une **unique** solution vérifiant $y(x_0) = y_0$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Se tromper de signe dans la solution particulière constante de $y' = ay + b$ : c'est **$-\\frac{b}{a}$** (et non $+\\frac{b}{a}$).\n" +
+          "• Oublier la constante d'intégration $C \\in \\mathbb{R}$ avant d'imposer la condition initiale $y(x_0) = y_0$.",
       },
       {
         id: "session-2",
@@ -278,7 +301,21 @@ export const FICHES_2BAC_SM_S2A: FicheSeedRecord[] = [
             "- Faire résoudre des équations des 3 cas dont $y'' + \\omega^2 y = 0$ (oscillateur harmonique) avec conditions initiales",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} On cherche les solutions $y(x) = e^{rx}$ de $y'' - 5y' + 6y = 0$.\n` +
+          `${red("Activité :")} On cherche les solutions $y(x) = e^{rx}$ de $y'' - 5y' + 6y = 0$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Oscillateur amorti : solution pour Δ < 0",
+              caption: "Courbe de $y(x) = 2e^{-x}\\cos(2x)$ (solution de $y'' + 2y' + 5y = 0$, $y(0)=2$, $y'(0)=0$)",
+              xMin: 0,
+              xMax: 5,
+              yMin: -1.2,
+              yMax: 2.2,
+              grid: true,
+              functions: [
+                { expr: "2*exp(-x)*cos(2*x)", label: "y(x)", color: "#2563eb", domain: [0, 5] },
+                { expr: "2*exp(-x)", label: "Enveloppe", color: "#dc2626", dashed: true, domain: [0, 5] },
+              ],
+            }) +
             "Calculer $y'$ et $y''$, factoriser $e^{rx}$ pour obtenir l'équation caractéristique $r^2 - 5r + 6 = 0$, puis en déduire les solutions réelles.",
           `${red("Application 2 :")} Résoudre sur $\\mathbb{R}$ :\n` +
             "1) $y'' - 4y' + 4y = 0$ avec $y(0) = 1, y'(0) = 3$ ;\n" +
@@ -342,7 +379,22 @@ export const FICHES_2BAC_SM_S2A: FicheSeedRecord[] = [
             "- Faire résoudre des équations diophantiennes $ax+by=c$ et des systèmes de congruences (Chinois)",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Appliquer l'algorithme d'Euclide à $23$ et $13$ puis remonter les restes pour obtenir $u, v \\in \\mathbb{Z}$ tels que $23u + 13v = 1$.\n` +
+          `${red("Activité :")} 1) Appliquer l'algorithme d'Euclide à $23$ et $13$ puis remonter les restes pour obtenir $u, v \\in \\mathbb{Z}$ tels que $23u + 13v = 1$.` +
+            ggbBlock({
+              type: "numberline",
+              title: "Classes de congruence modulo 5",
+              caption: "Les solutions de $x \\equiv 2\\;[5]$ forment une progression arithmétique de pas $5$ dans $\\mathbb{Z}$",
+              min: -8,
+              max: 12,
+              step: 1,
+              points: [
+                { value: -8, label: "-8", filled: true, color: "#2563eb" },
+                { value: -3, label: "-3", filled: true, color: "#2563eb" },
+                { value: 2, label: "2", filled: true, color: "#dc2626" },
+                { value: 7, label: "7", filled: true, color: "#2563eb" },
+                { value: 12, label: "12", filled: true, color: "#2563eb" },
+              ],
+            }) +
             "2) En déduire tous les couples $(x; y) \\in \\mathbb{Z}^2$ solutions de $23x + 13y = 5$.",
           `${red("Application 1 :")} 1) Résoudre dans $\\mathbb{Z}^2$ : $15x - 21y = 6$ et $12x + 7y = 1$.\n` +
             "2) Résoudre le système de congruences : $\\begin{cases} x \\equiv 2\\;[5] \\\\ x \\equiv 3\\;[7] \\end{cases}$ *(écrire $x = 5k + 2 = 7k' + 3$)*.",
@@ -357,7 +409,10 @@ export const FICHES_2BAC_SM_S2A: FicheSeedRecord[] = [
           "• $ax + by = c$ admet des solutions dans $\\mathbb{Z}^2 \\iff (a \\wedge b) \\mid c$.\n" +
             "• **Méthode :** Simplifier par $d = a \\wedge b$, trouver $(x_0; y_0)$ par Euclide étendu, puis soustraire : $a'(x - x_0) = b'(y_0 - y)$ et appliquer **Gauss** (car $a' \\wedge b' = 1$) : **$x = x_0 + k b'$, $y = y_0 - k a'$ ($k \\in \\mathbb{Z}$)**.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Oublier la vérification $a \\wedge b = 1$ avant d'appliquer le théorème de Gauss !\n" +
+          "• Croire que Fermat donne $a^{p-1} \\equiv 1\\;[p]$ même quand $p$ divise $a$ (non : il faut $p \\nmid a$ !).",
       },
       {
         id: "session-2",

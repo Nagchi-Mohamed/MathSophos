@@ -123,7 +123,10 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
             "• **Négation d'une implication :** $\\overline{(P \\implies Q)} \\iff P \\wedge \\overline{Q}$. *(Piège : ce n'est jamais $P \\implies \\overline{Q}$ !)*",
           `${green("Remarque (Vocabulaire) :")} Quand $P \\implies Q$ est vraie, $P$ est une **condition suffisante** pour $Q$, et $Q$ est une **condition nécessaire** pour $P$. Quand $P \\iff Q$, on parle de condition nécessaire et suffisante (CNS).`,
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Permuter $\\forall x\\,\\exists y$ et $\\exists y\\,\\forall x$ (le sens change !).\n" +
+          "• Pour nier $P \\implies Q$, écrire $P \\implies \\overline{Q}$ au lieu de $P \\land \\overline{Q}$.",
       },
       {
         id: "session-3",
@@ -285,7 +288,23 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
             "- Proposer des calculs de $f(A)$ et $f^{-1}(B)$ pour des fonctions polynômes/homographiques et preuves d'inclusion",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = x^2$.\n` +
+          `${red("Activité :")} Soit $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) = x^2$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Image directe f(A) et image réciproque f^{-1}(B)",
+              caption: "Pour $f(x)=x^2$ : $f([-2;1[) = [0;4]$ et $f^{-1}([1;4]) = [-2;-1]\\cup[1;2]$",
+              xMin: -2.8,
+              xMax: 2.8,
+              yMin: -0.5,
+              yMax: 4.8,
+              grid: true,
+              functions: [{ expr: "x^2", label: "x^2", color: "#2563eb", domain: [-2.2, 2.2] }],
+              points: [
+                { x: -2, y: 4, label: "(-2;4)", color: "#dc2626" },
+                { x: 1, y: 1, label: "(1;1)", color: "#059669" },
+                { x: 2, y: 4, label: "(2;4)", color: "#dc2626" },
+              ],
+            }) +
             "1) Déterminer l'ensemble des images des réels de $A = [-2; 1[$ (noté $f(A)$).\n" +
             "2) Déterminer l'ensemble des $x \\in \\mathbb{R}$ dont l'image appartient à $B = [1; 4]$ (noté $f^{-1}(B)$), puis à $C = [-3; -1]$.",
           `${red("Application 3 :")} Soit $g : \\mathbb{R} \\setminus \\{1\\} \\to \\mathbb{R}$ définie par $g(x) = \\frac{2x + 1}{x - 1}$.\n` +
@@ -409,7 +428,20 @@ export const FICHES_1BAC_SM_S1A: FicheSeedRecord[] = [
             "- Proposer des preuves de bornage par encadrement / identités remarquables et position relative $\\mathcal{C}_f / \\mathcal{C}_g$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Soit $f(x) = \\frac{2x^2}{x^2 + 1}$ sur $\\mathbb{R}$.\n` +
+          `${red("Activité :")} Soit $f(x) = \\frac{2x^2}{x^2 + 1}$ sur $\\mathbb{R}$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Minimum atteint vs majorant strict (2x^2 / (x^2 + 1))",
+              caption: "$0 = f(0)$ est un minimum atteint ; $y = 2$ est un majorant strict (asymptote horizontale)",
+              xMin: -5,
+              xMax: 5,
+              yMin: -0.3,
+              yMax: 2.5,
+              grid: true,
+              functions: [{ expr: "(2*x^2)/(x^2 + 1)", label: "f(x)", color: "#2563eb" }],
+              asymptotes: [{ axis: "y", value: 2, label: "Majorant y=2", color: "#dc2626" }],
+              points: [{ x: 0, y: 0, label: "Min (0;0)", color: "#059669" }],
+            }) +
             "1) Montrer que $\\forall x \\in \\mathbb{R},\\; 0 \\le f(x) < 2$.\n" +
             "2) $0$ est-il un minimum de $f$ sur $\\mathbb{R}$ ? $2$ est-il un maximum de $f$ sur $\\mathbb{R}$ ? Justifier.",
           `${red("Application 1 :")} 1) Montrer que $g(x) = \\frac{2x}{x^2+1}$ est bornée par $-1$ et $1$ sur $\\mathbb{R}$ (étudier $1-g(x)$ et $1+g(x)$).\n` +

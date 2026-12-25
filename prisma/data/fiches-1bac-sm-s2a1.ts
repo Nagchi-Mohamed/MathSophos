@@ -85,7 +85,21 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
             "- Faire factoriser des sommes trigonométriques et résoudre $a\\cos x + b\\sin x = c$ et $\\ge c$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) En posant $p = a + b$ et $q = a - b$ (soit $a = \\frac{p+q}{2}$, $b = \\frac{p-q}{2}$), déduire $\\cos p + \\cos q$ de $\\cos(a+b)+\\cos(a-b)$.\n` +
+          `${red("Activité :")} 1) En posant $p = a + b$ et $q = a - b$ (soit $a = \\frac{p+q}{2}$, $b = \\frac{p-q}{2}$), déduire $\\cos p + \\cos q$ de $\\cos(a+b)+\\cos(a-b)$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Réduction E(x) = √3 cos(x) + sin(x) = 2 cos(x - π/6)",
+              caption: "Amplitude $r = 2$ et déphasage $\\varphi = \\frac{\\pi}{6}$ : intersection avec $y = 1$",
+              xMin: -3.2,
+              xMax: 6.3,
+              yMin: -2.4,
+              yMax: 2.4,
+              grid: true,
+              functions: [
+                { expr: "sqrt(3)*cos(x) + sin(x)", label: "2cos(x-pi/6)", color: "#2563eb" },
+                { expr: "1", label: "y = 1", color: "#dc2626", dashed: true },
+              ],
+            }) +
             "2) Soit $E(x) = \\sqrt{3}\\cos x + \\sin x$. Calculer $r = \\sqrt{(\\sqrt{3})^2 + 1^2}$, factoriser $E(x)$ par $r$ et reconnaître $E(x) = 2\\cos\\left(x - \\frac{\\pi}{6}\\right)$.",
           `${red("Application 2 :")} 1) Transformer en produit et résoudre sur $[0; \\pi]$ : $\\sin(3x) + \\sin x = 0$.\n` +
             "2) Résoudre dans $\\mathbb{R}$ puis sur $[-\\pi; \\pi]$ : $\\cos x - \\sqrt{3}\\sin x = \\sqrt{2}$ et $\\cos x + \\sin x \\ge 1$.",
@@ -166,6 +180,15 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
               caption: "Rotation de centre Omega et d'angle alpha : OmegaM'=OmegaM et angle(MN, M'N') = alpha",
               xRange: [-1, 6.2],
               yRange: [-0.6, 4.2],
+              animation: {
+                slider: "alpha",
+                min: 0,
+                max: 2.4,
+                step: 0.05,
+                defaultValue: 1.57,
+                autoPlay: true,
+                description: "Faire tourner le segment [MN] autour de Omega d'angle alpha",
+              },
               points: {
                 Omega: { x: 2.2, y: 0.4, color: "#1e293b", offset: [-10, -12] },
                 M: { x: 4.5, y: 1.0, color: "#2563eb", offset: [6, -10] },
@@ -316,7 +339,22 @@ export const FICHES_1BAC_SM_S2A1: FicheSeedRecord[] = [
             "- Faire lever les 4 types de formes indéterminées ($\\frac{0}{0}$ irrationnelle, $+\\infty-\\infty$, trigonométrique) et utiliser les gendarmes",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Factoriser $\\sqrt{x^2 + 3x + 1} - x$ pour $x > 0$ par son conjugué pour trouver sa limite en $+\\infty$ et en $-\\infty$.\n` +
+          `${red("Activité :")} 1) Factoriser $\\sqrt{x^2 + 3x + 1} - x$ pour $x > 0$ par son conjugué pour trouver sa limite en $+\\infty$ et en $-\\infty$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Encadrement des gendarmes : (2x + sin x)/(x + 1) -> 2",
+              caption: "La courbe oscille entre les courbes bornantes $\\frac{2x-1}{x+1}$ et $\\frac{2x+1}{x+1}$ qui tendent vers $2$",
+              xMin: 0.5,
+              xMax: 16,
+              yMin: 0.5,
+              yMax: 2.8,
+              grid: true,
+              functions: [
+                { expr: "(2*x + sin(x))/(x + 1)", label: "f(x)", color: "#2563eb", domain: [0.5, 16] },
+                { expr: "(2*x + 1)/(x + 1)", label: "majorant", color: "#dc2626", dashed: true, domain: [0.5, 16] },
+                { expr: "(2*x - 1)/(x + 1)", label: "minorant", color: "#059669", dashed: true, domain: [0.5, 16] },
+              ],
+            }) +
             "2) Sur le cercle trigonométrique, comparer les aires $\\mathcal{A}(\\triangle OAM) \\le \\mathcal{A}(\\text{secteur } OAM) \\le \\mathcal{A}(\\triangle OAT)$ pour $0 < x < \\frac{\\pi}{2}$ et montrer $\\cos x \\le \\frac{\\sin x}{x} \\le 1$.",
           `${red("Application 2 :")} Calculer :\n` +
             "1) $\\lim_{x\\to 2} \\frac{x^3 - 8}{x^2 - 4}$ $\\quad$;$\\quad$ 2) $\\lim_{x\\to 1} \\frac{\\sqrt{x+3} - 2}{x - 1}$ $\\quad$;$\\quad$ 3) $\\lim_{x\\to -\\infty} (\\sqrt{4x^2 + x} + 2x)$ ;\n" +

@@ -25,11 +25,11 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
     duration: "10h",
     textbook: TEXTBOOK,
     capacities:
-      "- Maîtriser les propriétés algébriques, équations/inéquations et dérivée de $\\ln$.\n- Connaître et appliquer les limites usuelles de $\\ln$ ($\\lim_{x\\to 0^+} x\\ln x = 0$, $\\lim_{x\\to +\\infty} \\frac{\\ln x}{x} = 0$, etc.).\n- Utiliser le logarithme décimal $\\log$ (applications en chimie pH / physique dB).",
+      "- Maîtriser les propriétés algébriques, équations/inéquations et dérivée de $\\ln$.\n- Connaître et appliquer les limites usuelles de $\\ln$ ($\\lim_{0^+} x^n\\ln x = 0$, $\\lim_{+\\infty} \\frac{\\ln x}{x^n} = 0$, etc.).\n- Utiliser le logarithme décimal $\\log$ (applications en chimie pH / physique dB).",
     programContents:
       "- Définition de $\\ln$, propriétés algébriques, équations et inéquations.\n- Dérivée de $\\ln(u(x))$ et limites fondamentales ($\\frac{\\ln x}{x^n}, x^n\\ln x, \\frac{\\ln(1+x)}{x}, \\frac{\\ln x}{x-1}$).\n- Étude de fonctions avec $\\ln$ (schéma National : fonction auxiliaire $g$ puis $f$) et logarithme décimal $\\log$.",
     pedagogicalGuidelines:
-      "Selon les Orientations Pédagogiques de 2BAC PC-SVT, entraîner intensivement les élèves à la structure du Grand Problème d'Analyse de l'Examen National (Partie I : étude de $g(x)$ pour en déduire son signe via extremum ou TVI ; Partie II : étude de $f(x)$ et tracé ; Partie III : suite $u_{n+1} = f(u_n)$).",
+      "Selon les Orientations Pédagogiques de 2BAC PC-SVT, entraîner intensivement les élèves à la structure du Grand Problème d'Analyse de l'Examen National (Partie I : étude de $g(x)$ pour en déduire son signe ; Partie II : étude de $f(x)$ et tracé ; Partie III : suite $u_{n+1} = f(u_n)$).",
     prerequisites: "- Continuité et dérivation (2BAC PC/SVT S1).",
     extensions: "- Fonctions exponentielles, primitives et chimie ($\\text{pH} = -\\log[\\text{H}_3\\text{O}^+]$).",
     didacticTools: TOOLS_LYCEE,
@@ -42,64 +42,90 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
         planification: makePlanif({
           warmup: "- Quelle est la primitive de $\\frac{1}{x}$ sur $]0; +\\infty[$ qui s'annule en $1$ ?",
           tissageEnseignant:
-            "- Définir $\\ln$, ses propriétés algébriques, le nombre $e$, la dérivée $(\\ln|u|)' = \\frac{u'}{u}$ et résoudre équations/inéquations (domaine d'existence d'abord !)",
-          tracesEnseignant: `- Présenter le cours :\n${red("I. Fonction logarithme népérien $\\ln$ et algèbre :")}\n${green("- Définition, propriétés algébriques et nombre $e$ :")}\n${green("- Équations/inéquations et dérivée $(\\ln u)' = \\frac{u'}{u}$ :")}`,
+            "- Définir $\\ln$, ses propriétés algébriques, le nombre $e$, la dérivée $(\\ln|u|)' = \\frac{u'}{u}$\n- Résoudre équations/inéquations avec $\\ln$ (domaine d'existence obligatoire d'abord !)",
+          tracesEnseignant: `- Structurer :\n${red("I. Définition, propriétés algébriques et équations :")}\n${red("II. Dérivée de $\\ln|u|$ et signe :")}`,
           evalEnseignant:
-            "- Faire résoudre des équations/inéquations avec $\\ln$ et dériver des fonctions logarithmiques",
+            "- Faire résoudre des équations/inéquations avec $\\ln$ et dériver des fonctions logarithmiques composées",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) À l'aide des propriétés de $\\ln$, simplifier $\\ln(e^3) - \\ln\\left(\\frac{1}{e^2}\\right) + \\ln(\\sqrt{e})$.\n` +
-            "2) Trouver l'ensemble de définition puis résoudre $\\ln(x + 3) + \\ln(x - 1) = \\ln(x + 7)$.",
-          `${red("Application 1 :")} 1) Résoudre dans $\\mathbb{R}$ : $(\\ln x)^2 - 4\\ln x + 3 \\le 0$ et $\\ln(2x - 1) > 1$.\n` +
+          `${red("Activité 1 :")} 1) Simplifier $\\ln(e^3) - \\ln\\left(\\frac{1}{e^2}\\right) + \\ln(\\sqrt{e})$.\n` +
+            "2) Déterminer le domaine puis résoudre $\\ln(x + 3) + \\ln(x - 1) = \\ln(x + 7)$.",
+          `${red("Application 1 :")} 1) Résoudre : $(\\ln x)^2 - 4\\ln x + 3 \\le 0$ et $\\ln(2x - 1) > 1$.\n` +
             "2) Dériver : $f(x) = x\\ln x - x$ ($x > 0$) et $g(x) = \\ln(x^2 + x + 1)$.",
         ].join("<br><br>"),
         cours: [
-          `${red("I. Définition, propriétés algébriques et dérivée :")}`,
-          "• $\\ln$ est l'unique primitive de $\\frac{1}{x}$ sur $]0; +\\infty[$ telle que $\\ln(1) = 0$. $\\ln(e) = 1$ ($e \\approx 2{,}718$).\n" +
+          `${red("I. Définition, algèbre et signe de $\\ln$ :")}`,
+          "• $\\ln$ est l'unique primitive de $\\frac{1}{x}$ sur $]0; +\\infty[$ vérifiant $\\ln(1) = 0$. $\\ln(e) = 1$ ($e \\approx 2{,}718$).\n" +
             "• **Signe :** $\\ln x > 0 \\iff x > 1$ ; $\\ln x < 0 \\iff 0 < x < 1$.\n" +
             "• **Algèbre ($a,b > 0$) :** $\\ln(ab) = \\ln a + \\ln b$ ; $\\ln\\frac{a}{b} = \\ln a - \\ln b$ ; $\\ln(a^r) = r\\ln a$ ($r \\in \\mathbb{Q}$).\n" +
-            "• **Dérivée :** $(\\ln u(x))' = \\frac{u'(x)}{u(x)}$ ($u > 0$) et $(\\ln|u(x)|)' = \\frac{u'(x)}{u(x)}$ ($u \\neq 0$).",
+            "• **Bijection :** $\\ln a = \\ln b \\iff a = b$ et $\\ln a < \\ln b \\iff a < b$.",
+          `${red("II. Dérivation :")}`,
+          "• $(\\ln u(x))' = \\frac{u'(x)}{u(x)}$ ($u > 0$) et $(\\ln|u(x)|)' = \\frac{u'(x)}{u(x)}$ ($u \\neq 0$).\n" +
+            "• **Inégalité classique :** $\\forall x > 0,\\; \\ln x \\le x - 1$ (la courbe est sous sa tangente en $x=1$).",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Résoudre $\\ln(x+3)+\\ln(x-1)=\\ln(x+7)$ sans poser $x > 1$ avant de regrouper $\\ln((x+3)(x-1))$.\n" +
+          "• Oublier la valeur absolue dans le domaine de $\\ln|u(x)|$.",
       },
       {
         id: "session-2",
         kind: "seance",
         title: "la séance 2",
-        duration: "3 h 30",
+        duration: "4 h",
         planification: makePlanif({
           warmup: "- Que vaut $\\lim_{x\\to +\\infty} \\frac{\\ln x}{x}$ et $\\lim_{x\\to 0^+} x\\ln x$ ?",
           tissageEnseignant:
-            "- Donner toutes les limites de référence de $\\ln$ et les techniques de levée d'indétermination\n- Entraîner sur la structure complète du Grand Problème National PC/SVT ($g(x)$ auxiliaire $\\to$ signe de $g$ $\\to$ étude de $f(x)$ et tracé)\n- Présenter le logarithme décimal $\\log(x) = \\frac{\\ln x}{\\ln 10}$",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Limites de référence et étude de fonctions (Problème National) :")}\n${red("III. Logarithme décimal $\\log$ :")}`,
+            "- Donner toutes les limites de référence de $\\ln$ et les techniques de levée d'indétermination\n- Traiter le schéma du Grand Problème National PC/SVT ($g$ auxiliaire $\\to$ $f$ avec asymptote oblique et tracé)\n- Présenter le logarithme décimal $\\log(x)$ (pH, dB)",
+          tracesEnseignant: `- Compléter :\n${red("III. Limites de référence et branches infinies :")}\n${red("IV. Logarithme décimal $\\log$ et schéma National :")}`,
           evalEnseignant:
-            "- Faire traiter un sujet type National complet (fonction auxiliaire $g$, étude/asymptote/tracé de $f$, application au pH)",
+            "- Faire traiter un problème type National complet avec $g(x) = x^2 - 1 + 2\\ln x$ et $f(x) = x - 1 - \\frac{2\\ln x}{x}$",
         }),
         tissageEvaluation: [
-          `${red("Activité (Schéma National PC/SVT) :")} Soit $g(x) = x^2 - 1 + 2\\ln x$ sur $]0; +\\infty[$, et $f(x) = x - 1 - \\frac{2\\ln x}{x}$.\n` +
-            "1) Calculer $g(1)$ et étudier les variations de $g$ pour en déduire le signe de $g(x)$ sur $]0; +\\infty[$.\n" +
-            "2) Vérifier que $f'(x) = \\frac{g(x)}{x^2}$, étudier les limites de $f$, montrer que $y = x - 1$ est asymptote oblique et tracer $\\mathcal{C}_f$.",
-          `${red("Application 2 :")} 1) Calculer $\\lim_{x\\to +\\infty} \\frac{\\ln^2 x}{x}$, $\\lim_{x\\to 0^+} \\sqrt{x}\\ln x$ et $\\lim_{x\\to 1} \\frac{\\ln(x^2)}{x - 1}$.\n` +
-            "2) Calculer le pH d'une solution de concentration $[\\text{H}_3\\text{O}^+] = 2{,}5\\times 10^{-4}\\text{ mol/L}$ sachant $\\text{pH} = -\\log[\\text{H}_3\\text{O}^+]$ (et $\\log 2{,}5 \\approx 0{,}4$).",
+          `${red("Activité 2 (Schéma National PC/SVT) :")} Soit $g(x) = x^2 - 1 + 2\\ln x$ et $f(x) = x - 1 - \\frac{2\\ln x}{x}$ sur $]0; +\\infty[$.` +
+            ggbBlock({
+              type: "plot",
+              title: "f(x) = x - 1 - 2ln(x)/x et asymptote oblique y = x - 1",
+              caption: "Asymptote verticale $x=0$, asymptote oblique $y=x-1$ et point d'intersection $(1; 0)$",
+              xMin: 0,
+              xMax: 7,
+              yMin: -2.5,
+              yMax: 6,
+              grid: true,
+              functions: [
+                { expr: "x - 1 - (2*log(x))/x", label: "f(x)", color: "#2563eb", domain: [0.22, 7] },
+                { expr: "x - 1", label: "y = x - 1", color: "#dc2626", dashed: true },
+              ],
+              asymptotes: [{ axis: "x", value: 0, label: "x = 0", color: "#059669" }],
+              points: [{ x: 1, y: 0, label: "(1;0)", color: "#7c3aed" }],
+            }) +
+            "1) Calculer $g(1)$ et étudier les variations de $g$ pour en déduire son signe sur $]0; +\\infty[$.\n" +
+            "2) Vérifier $f'(x) = \\frac{g(x)}{x^2}$, montrer que $y = x - 1$ est asymptote oblique et étudier la position relative.",
+          `${red("Application 2 :")} Calculer $\\lim_{+\\infty}\\frac{\\ln^2 x}{x}$, $\\lim_{0^+}\\sqrt{x}\\ln x$, $\\lim_{1}\\frac{\\ln(x^2)}{x-1}$, puis le pH pour $[\\text{H}_3\\text{O}^+] = 2{,}5\\times 10^{-4}\\text{ mol/L}$ ($\\log 2{,}5 \\approx 0{,}4$).`,
         ].join("<br><br>"),
         cours: [
-          `${red("II. Limites usuelles de $\\ln$ ($n \\in \\mathbb{N}^*$) :")}`,
+          `${red("III. Limites usuelles de $\\ln$ ($n \\in \\mathbb{N}^*$) :")}`,
           "• $\\lim_{x\\to 0^+} \\ln x = -\\infty$ ; $\\lim_{x\\to +\\infty} \\ln x = +\\infty$.\n" +
             "• **$\\lim_{x\\to +\\infty} \\frac{\\ln x}{x^n} = 0$** $\\quad$;$\\quad$ **$\\lim_{x\\to 0^+} x^n \\ln x = 0$** $\\quad$;$\\quad$ **$\\lim_{x\\to 1} \\frac{\\ln x}{x - 1} = \\lim_{h\\to 0} \\frac{\\ln(1+h)}{h} = 1$**.\n" +
             "• En $+\\infty$, $\\mathcal{C}_{\\ln}$ admet une **branche parabolique de direction $(Ox)$**.",
-          `${red("III. Logarithme décimal :")}`,
-          "• **$\log(x) = \\frac{\\ln x}{\\ln 10}$** ($x > 0$) : $\\log(10^k) = k$ pour tout $k \\in \\mathbb{Z}$. Utilisé pour l'échelle de pH, les décibels (dB) et le nombre de chiffres d'un entier.",
+          `${red("IV. Logarithme décimal :")}`,
+          "• **$\\log(x) = \\frac{\\ln x}{\\ln 10}$** ($x > 0$) : $\\log(10^k) = k$ ($k \\in \\mathbb{Z}$). Utilisé en chimie ($\\text{pH} = -\\log[\\text{H}_3\\text{O}^+]$) et acoustique (décibels).",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${green("Astuce Examen National :")}\n` +
+          "• Pour $\\lim_{+\\infty} \\frac{(\\ln x)^2}{x}$, écrire $\\left(\\frac{\\ln x}{\\sqrt{x}}\\right)^2 = 4\\left(\\frac{\\ln \\sqrt{x}}{\\sqrt{x}}\\right)^2 \\to 0$ !\n" +
+          "• Correction de typographie fréquente : toujours écrire $\\log$ avec une barre oblique inverse en LaTeX.",
       },
       makeExercicesSession(
         [
-          `${red("1. Exercices d'application directe :")}\n` +
-            "• **Exercice 1 :** Résoudre $\\ln(x^2 - 4) = \\ln(3x)$ et calculer $\\lim_{x\\to +\\infty} (x - \\ln x)$.",
-          `${red("2. Exercices d'entraînement & Synthèse (Type National PC/SVT) :")}\n` +
-            "• **Exercice 2 :** I) Soit $g(x) = x - 1 - \\ln x$ sur $]0; +\\infty[$. Montrer que $\\forall x > 0,\\; g(x) \\ge 0$.\n" +
-            "  II) Soit $f(x) = (x - 1)\\ln x$. Étudier les limites aux bornes, calculer $f'(x)$ (dériver le produit et observer son signe), dresser le tableau de variations et tracer $\\mathcal{C}_f$.",
-        ].join("<br><br>")
+          `${red("1. Application directe :")}\n` +
+            "• **Ex 1 :** Résoudre $\\ln(x^2 - 4) = \\ln(3x)$ et calculer $\\lim_{x\\to +\\infty} (x - \\ln x)$.",
+          `${red("2. Entraînement :")}\n` +
+            "• **Ex 2 :** Calculer $\\lim_{x\\to 0^+} x(\\ln x)^2$ et étudier le signe de $x - 1 - \\ln x$ sur $]0; +\\infty[$.",
+          `${red("3. Type Examen National PC/SVT :")}\n` +
+            "• **Ex 3 :** Soit $f(x) = (x - 1)\\ln x$ sur $]0; +\\infty[$. Étudier limites aux bornes, calculer $f'(x) = \\ln x + 1 - \\frac{1}{x}$, vérifier $f'(1) = 0$ et montrer que $f'(x)$ a le signe de $x - 1$, dresser le tableau et tracer $\\mathcal{C}_f$.",
+        ].join("<br><br>"),
+        "3 h"
       ),
     ],
   },
@@ -115,9 +141,9 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
     duration: "8h",
     textbook: TEXTBOOK,
     capacities:
-      "- Maîtriser la fonction $\\exp(x) = e^x$, ses propriétés algébriques et équations/inéquations.\n- Appliquer les limites usuelles ($\\lim_{x\\to +\\infty}\\frac{e^x}{x^n} = +\\infty$, $\\lim_{x\\to -\\infty} x^n e^x = 0$) et $(e^u)' = u'e^u$.\n- Connaître $a^x = e^{x\\ln a}$.",
+      "- Maîtriser la fonction $\\exp(x) = e^x$, ses propriétés algébriques et équations/inéquations.\n- Appliquer les limites usuelles ($\\lim_{+\\infty}\\frac{e^x}{x^n} = +\\infty$, $\\lim_{-\\infty} x^n e^x = 0$, $\\lim_0 \\frac{e^x-1}{x}=1$) et $(e^u)' = u'e^u$.\n- Connaître $a^x = e^{x\\ln a}$ et traiter un problème complet National.",
     programContents:
-      "- Fonction exponentielle népérienne $\\exp(x) = e^x$ : définition comme réciproque de $\\ln$, propriétés algébriques, signe strictement positif.\n- Dérivée $(e^{u(x)})' = u'(x)e^{u(x)}$ et limites usuelles ($\\frac{e^x}{x^n}, x^n e^x, \\frac{e^x-1}{x}$).\n- Étude complète de fonctions exponentielles (sujets National PC/SVT) et exponentielle de base $a$.",
+      "- Fonction exponentielle népérienne $e^x$ : réciproque de $\\ln$, algèbre, positivité stricte.\n- Dérivée $(e^{u(x)})' = u'(x)e^{u(x)}$ et limites usuelles.\n- Étude complète de fonctions exponentielles et exponentielle de base $a > 0$.",
     pedagogicalGuidelines:
       "Selon les Orientations Pédagogiques de 2BAC PC-SVT, ce chapitre prépare directement au Problème d'Analyse de l'Examen National PC/SVT (fonction auxiliaire + étude de $f(x)$ avec $e^x$ ou $e^{-x}$ + TVI + tangente/concavité). Pas de fonctions hyperboliques formelles.",
     prerequisites: "- Fonctions logarithmes (2BAC PC/SVT S1).",
@@ -130,25 +156,30 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
         title: "la séance 1",
         duration: "2 h 30",
         planification: makePlanif({
-          warmup: "- Résoudre $\\ln y = 2$ et $\\ln y = -1$",
+          warmup: "- Résoudre $\\ln y = 2$ et $\\ln y = -1$.",
           tissageEnseignant:
-            "- Définir $\\exp(x) = e^x$ comme bijection réciproque de $\\ln$, rappeler les règles de calcul ($e^{a+b}=e^a e^b$), positivité stricte ($\\forall x, e^x > 0$)\n- Résoudre équations et inéquations exponentielles (changement $X = e^x$)",
-          tracesEnseignant: `- Présenter le cours :\n${red("I. Fonction exponentielle $e^x$, algèbre et équations :")}\n${green("- Définition ($e^x > 0$) et propriétés :")}\n${green("- Équations et inéquations exponentielles :")}`,
+            "- Définir $e^x$ comme bijection réciproque de $\\ln$, positivité stricte, règles de calcul et $a^x = e^{x\\ln a}$\n- Résoudre équations et inéquations exponentielles ($X = e^x > 0$)",
+          tracesEnseignant: `- Structurer :\n${red("I. Fonction exponentielle $e^x$, algèbre et base $a$ :")}\n${red("II. Équations et inéquations exponentielles :")}`,
           evalEnseignant:
-            "- Faire résoudre des équations $e^{2x} - e^x - 6 = 0$ et inéquations $e^{2x} - 3e^x + 2 \\le 0$",
+            "- Faire résoudre $e^{2x} - 5e^x + 4 = 0$ et $e^x + 2e^{-x} = 3$",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} Simplifier $e^{2\\ln 3} - e^{-\\ln 2}$ et résoudre $e^{2x} - 5e^x + 4 = 0$ en posant $X = e^x > 0$.`,
+          `${red("Activité 1 :")} Simplifier $e^{2\\ln 3} - e^{-\\ln 2}$ et résoudre $e^{2x} - 5e^x + 4 = 0$ en posant $X = e^x > 0$.`,
           `${red("Application 1 :")} Résoudre dans $\\mathbb{R}$ : $e^{x^2-3} = e^{2x}$ ; $(e^x - 2)(e^{-x} + 1) \\ge 0$ ; $e^x + 2e^{-x} = 3$.`,
         ].join("<br><br>"),
         cours: [
           `${red("I. Fonction exponentielle népérienne $e^x$ :")}`,
-          "• **Définition :** $\\exp$ est la bijection réciproque de $\\ln$ : $\\forall x \\in \\mathbb{R},\\; e^x > 0$ et $y = e^x \\iff x = \\ln y$ ($y > 0$).\n" +
+          "• **Définition :** $\\exp$ est la bijection réciproque de $\\ln$ : **$\\forall x \\in \\mathbb{R},\\; e^x > 0$** et $y = e^x \\iff x = \\ln y$ ($y > 0$).\n" +
             "• **Algèbre :** $e^{a+b} = e^a e^b$, $e^{-a} = \\frac{1}{e^a}$, $e^{a-b} = \\frac{e^a}{e^b}$, $(e^a)^r = e^{ra}$, $\\ln(e^x)=x$, $e^{\\ln y}=y$.\n" +
-            "• **Croissance stricte :** $e^a = e^b \\iff a = b$ et $e^a < e^b \\iff a < b$.\n" +
             "• **Base $a > 0$ :** $a^x = e^{x\\ln a}$ et $(a^x)' = (\\ln a)a^x$.",
+          `${red("II. Équations et inéquations :")}`,
+          "• $e^a = e^b \\iff a = b$ ; $e^a < e^b \\iff a < b$.\n" +
+            "• Pour $e^x + 2e^{-x} = 3$, multiplier par $e^x > 0$ pour obtenir $(e^x)^2 - 3e^x + 2 = 0$.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Écrire $e^{-\\ln 2} = -2$ au lieu de $\\frac{1}{2}$ !\n" +
+          "• Diviser ou multiplier par $e^x$ en oubliant son signe strictement positif.",
       },
       {
         id: "session-2",
@@ -156,45 +187,55 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
         title: "la séance 2",
         duration: "3 h 30",
         planification: makePlanif({
-          warmup: "- Calculer la dérivée de $e^{-2x}$ et de $(x-1)e^x$",
+          warmup: "- Calculer la dérivée de $e^{-2x}$ et de $(x-1)e^x$.",
           tissageEnseignant:
-            "- Donner les limites de référence et croissances comparées ($\\frac{e^x}{x^n}, x^n e^x, \\frac{e^x-1}{x}$)\n- Dériver $(e^{u(x)})' = u'(x)e^{u(x)}$ et traiter un sujet complet d'Examen National PC/SVT",
-          tracesEnseignant: `- Présenter la suite du cours :\n${red("II. Limites, dérivation et étude de fonctions exponentielles :")}\n${green("- Croissances comparées et $(e^u)' = u'e^u$ :")}\n${green("- Modèle du Problème d'Analyse (Examen National PC/SVT) :")}`,
+            "- Donner les limites de référence ($\\frac{e^x}{x^n}, x^n e^x, \\frac{e^x-1}{x}$) et $(e^u)' = u'e^u$\n- Traiter l'étude complète d'une fonction de type National PC/SVT",
+          tracesEnseignant: `- Compléter :\n${red("III. Limites usuelles et dérivation $(e^u)'$ :")}\n${red("IV. Problème d'Analyse type Examen National :")}`,
           evalEnseignant:
-            "- Faire traiter les limites usuelles et l'étude complète d'une fonction de type $(x-2)e^x + x$ ou $(x^2-x)e^{-x}$",
+            "- Faire lever des F.I. et tracer $(x - 1)^2 e^x$ avec ses branches infinies",
         }),
         tissageEvaluation: [
-          `${red("Activité (Type National PC/SVT) :")} Soit $f(x) = (x - 1)^2 e^x$ sur $\\mathbb{R}$.` +
+          `${red("Activité 2 (Type National PC/SVT) :")} Soit $f(x) = (x - 1)^2 e^x$ sur $\\mathbb{R}$.` +
             ggbBlock({
               type: "plot",
-              caption: "Courbe de f(x) = (x-1)^2 * e^x : asymptote y=0 en -infini et branche parabolique (Oy) en +infini",
+              title: "Courbe de f(x) = (x - 1)^2 e^x",
+              caption: "Asymptote horizontale $y=0$ en $-\\infty$, max local $(-1; 4e^{-1})$, min $(1;0)$, branche parabolique $(Oy)$ en $+\\infty$",
               xMin: -3.5,
               xMax: 2.2,
               yMin: -0.3,
               yMax: 4,
               grid: true,
               functions: [{ expr: "(x - 1)^2 * exp(x)", label: "f(x)", color: "#2563eb" }],
+              asymptotes: [{ axis: "y", value: 0, label: "y = 0", color: "#dc2626" }],
+              points: [
+                { x: -1, y: 1.47, label: "Max (-1; 4/e)", color: "#059669" },
+                { x: 1, y: 0, label: "Min (1;0)", color: "#059669" },
+              ],
             }) +
-            "1) Calculer $\\lim_{x\\to -\\infty} f(x)$ (développer et utiliser $\\lim_{-\\infty} x^n e^x = 0$) et $\\lim_{x\\to +\\infty} \\frac{f(x)}{x}$.\n" +
+            "1) Calculer $\\lim_{x\\to -\\infty} f(x)$ et $\\lim_{x\\to +\\infty} \\frac{f(x)}{x}$.\n" +
             "2) Calculer $f'(x) = (x^2 - 1)e^x$ et dresser le tableau de variations.",
-          `${red("Application 2 :")} Calculer : $\\lim_{x\\to +\\infty} \\frac{e^x - x^3}{e^x + 1}$ ; $\\lim_{x\\to -\\infty} (x^2 + 3x)e^x$ ; $\\lim_{x\\to 0} \\frac{e^{2x} - 1}{3x}$.`,
+          `${red("Application 2 :")} Calculer $\\lim_{+\\infty} \\frac{e^x - x^3}{e^x + 1}$, $\\lim_{-\\infty} (x^2 + 3x)e^x$ et $\\lim_0 \\frac{e^{2x} - 1}{3x}$.`,
         ].join("<br><br>"),
         cours: [
-          `${red("II. Limites usuelles et dérivation :")}`,
-          "• **Limites de référence ($n \\in \\mathbb{N}^*$) :**\n" +
-            "  $\\lim_{x\\to -\\infty} e^x = 0$ $\\quad$;$\\quad$ $\\lim_{x\\to +\\infty} e^x = +\\infty$ $\\quad$;$\\quad$ **$\\lim_{x\\to +\\infty} \\frac{e^x}{x^n} = +\\infty$** $\\quad$;$\\quad$ **$\\lim_{x\\to -\\infty} x^n e^x = 0$** $\\quad$;$\\quad$ **$\\lim_{x\\to 0} \\frac{e^x - 1}{x} = 1$**.\n" +
-            "• **Dérivée :** $(e^x)' = e^x$ et **$(e^{u(x)})' = u'(x)e^{u(x)}$**. *(Signe toujours dicté par celui de $u'(x)$ car $e^u > 0$ !)*",
+          `${red("III. Limites usuelles et dérivation :")}`,
+          "• $\\lim_{-\\infty} e^x = 0$ ; $\\lim_{+\\infty} e^x = +\\infty$ ; **$\\lim_{+\\infty} \\frac{e^x}{x^n} = +\\infty$** ; **$\\lim_{-\\infty} x^n e^x = 0$** ; **$\\lim_{+\\infty} x^n e^{-x} = 0$** ; **$\\lim_0 \\frac{e^x - 1}{x} = 1$**.\n" +
+            "• **Dérivée :** $(e^{u(x)})' = u'(x)e^{u(x)}$ *(signe dicté uniquement par $u'(x)$ !)*.\n" +
+            "• **Inégalité utile :** $\\forall x \\in \\mathbb{R},\\; e^x \\ge x + 1$ *(égalité ssi $x = 0$)*.",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${green("Astuce :")}\n` +
+          "• Pour $\\lim_{+\\infty} \\frac{e^x - x^3}{e^x + 1}$, factoriser par $e^x$ au numérateur et au dénominateur.",
       },
       makeExercicesSession(
         [
-          `${red("1. Exercices d'application directe :")}\n` +
-            "• **Exercice 1 :** Calculer $\\lim_{x\\to +\\infty} (x - e^x)$ et dériver $f(x) = \\frac{e^x - 1}{e^x + 1}$.",
-          `${red("2. Exercices d'entraînement & Synthèse (Type National PC/SVT) :")}\n` +
-            "• **Exercice 2 :** I) Soit $g(x) = e^x - x - 1$. Montrer que $\\forall x \\in \\mathbb{R},\\; e^x \\ge x + 1$.\n" +
-            "  II) Soit $f(x) = x - 1 + \\frac{x}{e^x - 1}$ (ou $f(x) = (x+1)e^{-x}$). Étudier les limites en $\\pm\\infty$, calculer $f'(x)$, montrer les asymptotes et tracer $\\mathcal{C}_f$.",
-        ].join("<br><br>")
+          `${red("1. Application directe :")}\n` +
+            "• **Ex 1 :** Calculer $\\lim_{x\\to +\\infty} (x - e^x)$ et dériver $f(x) = \\frac{e^x - 1}{e^x + 1}$.",
+          `${red("2. Entraînement :")}\n` +
+            "• **Ex 2 :** Prouver que $\\forall x \\in \\mathbb{R},\\; e^x \\ge x + 1$ et en déduire le signe de $f(x) = x - e^{-x} + 1$ sur $[0; +\\infty[$.",
+          `${red("3. Type Examen National PC/SVT :")}\n` +
+            "• **Ex 3 :** Soit $f(x) = (x+1)e^{-x} + x$. Étudier les limites en $\\pm\\infty$, montrer que $y = x$ est asymptote oblique en $+\\infty$, calculer $f'(x)$ et $f''(x)$, et tracer $\\mathcal{C}_f$.",
+        ].join("<br><br>"),
+        "2 h"
       ),
     ],
   },
@@ -210,11 +251,11 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
     duration: "6h",
     textbook: TEXTBOOK,
     capacities:
-      "- Déterminer les fonctions primitives d'une fonction continue sur un intervalle.\n- Reconnaître les formes usuelles ($u'u^n$, $\\frac{u'}{u}$, $u'e^u$, $\\frac{u'}{\\sqrt{u}}$) et trouver la primitive vérifiant $F(x_0) = y_0$.",
+      "- Justifier l'existence de primitives d'une fonction continue sur un intervalle.\n- Reconnaître et utiliser les formes usuelles ($u'u^r, \\frac{u'}{u}, u'e^u, \\frac{u'}{\\sqrt{u}}$, trigonométriques).\n- Déterminer l'unique primitive vérifiant $F(x_0) = y_0$.",
     programContents:
-      "- Définition d'une primitive et théorème d'existence sur un intervalle pour toute fonction continue.\n- Ensemble des primitives $F + C$ et unicité sous condition initiale $F(x_0) = y_0$.\n- Tableau des primitives usuelles et formes composées ($u'u^r$, $\\frac{u'}{u}$, $u'e^u$, $\\frac{u'}{\\sqrt{u}}$, trigonométriques).",
+      "- Définition d'une primitive et théorème d'existence pour toute fonction continue.\n- Ensemble des primitives $F + C$ et unicité sous condition initiale $F(x_0) = y_0$.\n- Tableau des primitives usuelles et formes composées ($u'u^r, \\frac{u'}{u}, u'e^u, \\frac{u'}{\\sqrt{u}}$, trigonométriques).",
     pedagogicalGuidelines:
-      "Selon les Orientations Pédagogiques de 2BAC PC-SVT, ce chapitre prépare directement au calcul intégral du S2. Insister sur la reconnaissance des formes $u' \\cdot f(u)$ et sur la vérification systématique par dérivation inverse. Pas de changement de variable général (SM).",
+      "Selon les Orientations Pédagogiques de 2BAC PC-SVT, ce chapitre prépare directement au calcul intégral du S2. Exiger la vérification systématique par dérivation inverse. Pas de changement de variable général.",
     prerequisites: "- Dérivation, $\\ln$ et $\\exp$ (2BAC PC/SVT S1).",
     extensions: "- Calcul intégral et équations différentielles (2BAC PC/SVT S2).",
     didacticTools: TOOLS_LYCEE,
@@ -227,42 +268,96 @@ export const FICHES_2BAC_EXP_S1B: FicheSeedRecord[] = [
         planification: makePlanif({
           warmup: "- Quelle est la dérivée de $F(x) = (x^2 + 1)^4$ ? Qu'en déduit-on pour une primitive de $x(x^2+1)^3$ ?",
           tissageEnseignant:
-            "- Définir primitive d'une fonction sur $I$, ensemble $F + C$ et unicité sous condition $F(x_0) = y_0$\n- Dresser le tableau complet des primitives usuelles et formes composées ($u'u^r, \\frac{u'}{u}, u'e^u, \\frac{u'}{\\sqrt{u}}, \\dots$)",
-          tracesEnseignant: `- Présenter le cours :\n${red("I. Définition, existence et unicité d'une primitive :")}\n${red("II. Tableau des primitives usuelles et composées :")}`,
+            "- Définir primitive, existence (continuité) et unicité sous $F(x_0) = y_0$\n- Visualiser la famille de primitives $F(x) + C$ (courbes décalées verticalement)",
+          tracesEnseignant: `- Structurer :\n${red("I. Définition, existence et famille $F + C$ :")}\n${red("II. Tableau complet des primitives usuelles :")}`,
           evalEnseignant:
-            "- Faire déterminer des primitives composées (en ajustant la constante multiplicative) et vérifier par dérivation",
+            "- Faire déterminer des primitives avec constante multiplicative ajustée et condition initiale",
         }),
         tissageEvaluation: [
-          `${red("Activité :")} 1) Calculer la dérivée de $F_1(x) = \\ln(x^2+3)$ et $F_2(x) = e^{-2x}$.\n` +
-            "2) En déduire une primitive de $f_1(x) = \\frac{x}{x^2+3}$ et de $f_2(x) = e^{-2x}$, puis celle de $f_2$ qui vaut $5$ en $x = 0$.",
-          `${red("Application 1 :")} Déterminer une primitive sur $I$ de :\n` +
-            "1) $f(x) = x(x^2 + 1)^4$ sur $\\mathbb{R}$ ;\n" +
-            "2) $g(x) = \\frac{2x + 1}{x^2 + x + 5}$ sur $\\mathbb{R}$ ;\n" +
-            "3) $h(x) = \\frac{\\ln x}{x}$ sur $]0; +\\infty[$ et $k(x) = \\sin(2x - \\frac{\\pi}{3})$.",
+          `${red("Activité 1 :")} Observer les primitives $F_C(x) = \\frac{1}{2}x^2 - 1 + C$ de $f(x) = x$ pour $C \\in \\{-1; 0; 1\\}$.` +
+            ggbBlock({
+              type: "plot",
+              title: "Famille de primitives F(x) + C de f(x) = x",
+              caption: "Toutes les primitives ont la même dérivée $x$ : leurs courbes se déduisent par translation verticale",
+              xMin: -3,
+              xMax: 3,
+              yMin: -3,
+              yMax: 4,
+              grid: true,
+              animation: {
+                slider: "C",
+                min: -2,
+                max: 2,
+                step: 0.2,
+                defaultValue: 0,
+                autoPlay: true,
+                description: "Translater verticalement la primitive F(x) + C",
+              },
+              functions: [
+                { expr: "0.5*x^2 - 1", label: "C = -1", color: "#94a3b8", dashed: true },
+                { expr: "0.5*x^2", label: "C = 0", color: "#2563eb" },
+                { expr: "0.5*x^2 + 1", label: "C = +1", color: "#dc2626", dashed: true },
+              ],
+              points: [{ x: 0, y: 1, label: "F(0)=1", color: "#059669" }],
+            }) +
+            "Quelle est l'unique primitive vérifiant $F(0) = 1$ ? Et $F(2) = 1$ ?",
+          `${red("Application 1 :")} Déterminer une primitive de $f(x) = x(x^2 + 1)^4$, $g(x) = \\frac{2x + 1}{x^2 + x + 5}$, $h(x) = \\frac{\\ln x}{x}$ ($x>0$) et $k(x) = \\sin(2x - \\frac{\\pi}{3})$.`,
         ].join("<br><br>"),
         cours: [
           `${red("I. Notion de primitive :")}`,
-          "• $F$ est une **primitive** de $f$ sur un intervalle $I$ ssi $F$ est dérivable sur $I$ et $\\forall x \\in I,\\; F'(x) = f(x)$.\n" +
-            "• **Théorème d'existence :** Toute fonction **continue** sur un intervalle $I$ admet des primitives sur $I$.\n" +
-            "• **Unicité à constante près :** Si $F$ est une primitive de $f$ sur $I$, toutes les primitives sont $F(x) + C$ ($C \\in \\mathbb{R}$). Il existe une **unique** primitive vérifiant $F(x_0) = y_0$.",
+          "• $F$ est une **primitive** de $f$ sur $I$ ssi $F$ est dérivable sur $I$ et $\\forall x \\in I,\\; F'(x) = f(x)$.\n" +
+            "• Toute fonction **continue** sur $I$ admet des primitives sur $I$. Elles sont toutes de la forme $F(x) + C$ ($C \\in \\mathbb{R}$), et une **unique** vérifie $F(x_0) = y_0$.",
           `${red("II. Tableau complet des primitives ($+ C$) :")}`,
           '<table border="1" cellpadding="3" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:10px;text-align:center;">' +
             '<tr style="background:#dbeafe;"><th>Fonction</th><th>Primitive</th><th>Forme composée</th><th>Primitive</th></tr>' +
             "<tr><td>$x^r$ ($r\\in\\mathbb{Q}\\setminus\\{-1\\}$)</td><td>$\\frac{x^{r+1}}{r+1}$</td><td>$u'\\,u^r$</td><td>$\\frac{u^{r+1}}{r+1}$</td></tr>" +
-            "<tr><td>$\\frac{1}{x}$ ($x>0$ ou $<0$)</td><td>$\\ln|x|$</td><td>$\\frac{u'}{u}$ ($u\\neq 0$)</td><td>$\\ln|u|$</td></tr>" +
+            "<tr><td>$\\frac{1}{x}$</td><td>$\\ln|x|$</td><td>$\\frac{u'}{u}$ ($u\\neq 0$)</td><td>$\\ln|u|$</td></tr>" +
             "<tr><td>$\\frac{1}{\\sqrt{x}}$ ; $e^{ax}$</td><td>$2\\sqrt{x}$ ; $\\frac{1}{a}e^{ax}$</td><td>$\\frac{u'}{\\sqrt{u}}$ ; $u'\\,e^u$</td><td>$2\\sqrt{u}$ ; $e^u$</td></tr>" +
             "<tr><td>$\\cos(ax+b)$ ; $\\sin(ax+b)$</td><td>$\\frac{1}{a}\\sin(ax+b)$ ; $-\\frac{1}{a}\\cos(ax+b)$</td><td>$\\frac{1}{\\cos^2 x} = 1+\\tan^2 x$</td><td>$\\tan x$</td></tr>" +
             "</table>",
         ].join("<br><br>"),
-        notes: "",
+        notes:
+          `${red("Erreurs fréquentes :")}\n` +
+          "• Oublier la constante $+C$ ou ne pas redériver pour vérifier le facteur $\\frac{1}{a}$.\n" +
+          "• Oublier la décomposition en éléments simples pour $\\frac{x^2+2x+3}{x+1}$.",
+      },
+      {
+        id: "session-2",
+        kind: "seance",
+        title: "la séance 2",
+        duration: "1 h 30",
+        planification: makePlanif({
+          warmup: "- Comment réécrire $\\cos^2 x$ grâce à la duplication pour trouver sa primitive ?",
+          tissageEnseignant:
+            "- Pratiquer les astuces de linéarisation ($\\cos^2 x = \\frac{1+\\cos 2x}{2}$), de décomposition rationnelle et la recherche de $F$ sous $F(x_0)=y_0$",
+          tracesEnseignant: `- Compléter :\n${red("III. Astuces pratiques de recherche de primitives :")}`,
+          evalEnseignant:
+            "- Faire primitiver $\\cos^2 x$, $\\frac{1}{x\\ln x}$ et $\\frac{x^2+2x+3}{x+1}$",
+        }),
+        tissageEvaluation: [
+          `${red("Activité 2 :")} Déterminer les primitives de $f(x) = \\cos^2 x$ sur $\\mathbb{R}$, $g(x) = \\frac{1}{x\\ln x}$ sur $]1; +\\infty[$, et $h(x) = \\frac{e^x}{e^x + 2}$ sur $\\mathbb{R}$.`,
+          `${red("Application 2 :")} Trouver la primitive $F$ de $f(x) = \\frac{x^2 + 2x + 3}{x + 1}$ sur $]-1; +\\infty[$ vérifiant $F(0) = 2$.`,
+        ].join("<br><br>"),
+        cours: [
+          `${red("III. Trois réflexes indispensables :")}`,
+          "1) **Forme $\\frac{u'}{u}$ cachée :** $\\frac{1}{x\\ln x} = \\frac{(\\ln x)'}{\\ln x} \\implies \\ln|\\ln x|$ ; $\\tan x = -\\frac{(\\cos x)'}{\\cos x} \\implies -\\ln|\\cos x|$.\n" +
+            "2) **Fractions rationnelles :** division euclidienne $f(x) = ax + b + \\frac{c}{x - x_0}$ avant d'intégrer.\n" +
+            "3) **Carrés trigonométriques :** $\\cos^2 x = \\frac{1 + \\cos 2x}{2}$ et $\\sin^2 x = \\frac{1 - \\cos 2x}{2}$.",
+        ].join("<br><br>"),
+        notes:
+          `${green("Astuce :")}\n` +
+          "• Sur $]-\\infty; 0[$, une primitive de $\\frac{1}{x}$ est $\\ln(-x)$ (et non $\\ln x$ !).",
       },
       makeExercicesSession(
         [
-          `${red("1. Exercices d'application directe :")}\n` +
-            "• **Exercice 1 :** Déterminer les primitives de $f(x) = \\frac{e^x}{e^x + 2}$ sur $\\mathbb{R}$, $g(x) = \\frac{1}{x\\ln x}$ sur $]1; +\\infty[$ et $h(x) = \\frac{x}{\\sqrt{x^2 + 4}}$.",
-          `${red("2. Exercices d'entraînement :")}\n` +
-            "• **Exercice 2 :** Soit $f(x) = \\frac{x^2 + 2x + 3}{x + 1}$ sur $]-1; +\\infty[$. Écrire $f(x) = ax + b + \\frac{c}{x+1}$, puis trouver la primitive $F$ de $f$ telle que $F(0) = 2$.",
-        ].join("<br><br>")
+          `${red("1. Application directe :")}\n` +
+            "• **Ex 1 :** Primitives de $f(x) = \\frac{e^x}{e^x + 2}$, $g(x) = \\frac{x}{\\sqrt{x^2 + 4}}$ et $h(x) = (2x-1)^5$.",
+          `${red("2. Entraînement :")}\n` +
+            "• **Ex 2 :** Primitives de $\\sin^2(3x)$ et de $\\frac{e^{2x} - 1}{e^{2x} + 1}$ (penser à multiplier par $e^{-x}$ ou séparer $\\frac{2e^{2x}}{e^{2x}+1} - 1$).",
+          `${red("3. Type Examen National PC/SVT :")}\n` +
+            "• **Ex 3 :** Soit $f(x) = \\frac{x^2 + 2x + 3}{x + 1}$ sur $]-1;+\\infty[$. Déterminer $a,b,c$ tels que $f(x)=ax+b+\\frac{c}{x+1}$, puis l'unique primitive $F$ vérifiant $F(0)=2$.",
+        ].join("<br><br>"),
+        "2 h"
       ),
     ],
   },
