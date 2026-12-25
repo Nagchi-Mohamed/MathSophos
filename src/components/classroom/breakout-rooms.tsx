@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Room, Participant } from "livekit-client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -35,6 +35,7 @@ import {
   Clock,
   UserPlus,
   ArrowRight,
+  Send,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -63,6 +64,56 @@ export function BreakoutRooms({ room, isTeacher, participants, onClose }: Breako
   const [duration, setDuration] = useState(10); // minutes
   const [isActive, setIsActive] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+  const [myAssignedRoom, setMyAssignedRoom] = useState<{ roomId: string; roomName: string; duration?: number } | null>(null);
+  const [broadcastText, setBroadcastText] = useState("");
+  const [lastBroadcast, setLastBroadcast] = useState<string | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearTimer();
+  }, [clearTimer]);
+
+  // Listen for breakout events on student side
+  useEffect(() => {
+    if (!room) return;
+    const onData = (payload: Uint8Array) => {
+      try {
+        const data = JSON.parse(new TextDecoder().decode(payload));
+        if (data.type === "breakout-room-assignment" && !isTeacher) {
+          setMyAssignedRoom({
+            roomId: data.roomId,
+            roomName: data.roomName,
+            duration: data.duration,
+          });
+          setIsActive(true);
+          if (typeof data.duration === "number") setTimeRemaining(data.duration);
+          toast.info(`Vous êtes affecté à « ${data.roomName} »`);
+        } else if (data.type === "breakout-room-end") {
+          clearTimer();
+          setIsActive(false);
+          setMyAssignedRoom(null);
+          setTimeRemaining(null);
+          if (!isTeacher) toast.info("Retour à la salle principale.");
+        } else if (data.type === "breakout-broadcast" && typeof data.message === "string") {
+          setLastBroadcast(data.message);
+          toast.info(`Annonce enseignant : ${data.message}`);
+        }
+      } catch {
+        // Ignore unrelated data packets
+      }
+    };
+    room.on("dataReceived" as any, onData);
+    return () => {
+      room.off("dataReceived" as any, onData);
+    };
+  }, [room, isTeacher, clearTimer]);
 
   const createRooms = useCallback(() => {
     const rooms: BreakoutRoom[] = [];
@@ -120,7 +171,24 @@ export function BreakoutRooms({ room, isTeacher, participants, onClose }: Breako
     ));
   }, []);
 
+  const endBreakoutRooms = useCallback(() => {
+    clearTimer();
+    // Send message to all participants to return to main room
+    const encoder = new TextEncoder();
+    const data = encoder.encode(JSON.stringify({
+      type: 'breakout-room-end'
+    }));
+    room.localParticipant.publishData(data, { reliable: true });
+
+    setBreakoutRooms(prev => prev.map(r => ({ ...r, status: "ENDED" })));
+    setIsActive(false);
+    setTimeRemaining(null);
+
+    toast.info("Salles de sous-groupes terminées");
+  }, [room, clearTimer]);
+
   const startBreakoutRooms = useCallback(() => {
+    clearTimer();
     // Send data message to all participants with their room assignments
     const encoder = new TextEncoder();
     breakoutRooms.forEach(breakoutRoom => {
@@ -143,33 +211,16 @@ export function BreakoutRooms({ room, isTeacher, participants, onClose }: Breako
       description: `Durée: ${duration} minutes`
     });
 
-    // Start countdown
-    const interval = setInterval(() => {
+    timerRef.current = setInterval(() => {
       setTimeRemaining(prev => {
-        if (prev === null || prev <= 0) {
-          clearInterval(interval);
+        if (prev === null || prev <= 1) {
           endBreakoutRooms();
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
-  }, [breakoutRooms, room, duration]);
-
-  const endBreakoutRooms = useCallback(() => {
-    // Send message to all participants to return to main room
-    const encoder = new TextEncoder();
-    const data = encoder.encode(JSON.stringify({
-      type: 'breakout-room-end'
-    }));
-    room.localParticipant.publishData(data, { reliable: true });
-
-    setBreakoutRooms(prev => prev.map(r => ({ ...r, status: "ENDED" })));
-    setIsActive(false);
-    setTimeRemaining(null);
-
-    toast.info("Salles de sous-groupes terminées");
-  }, [room]);
+  }, [breakoutRooms, room, duration, clearTimer, endBreakoutRooms]);
 
   const broadcastMessage = useCallback((message: string) => {
     const encoder = new TextEncoder();
@@ -193,17 +244,32 @@ export function BreakoutRooms({ room, isTeacher, participants, onClose }: Breako
 
   if (!isTeacher) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <Card className="bg-[#1a1a1a] border-zinc-800 p-6 max-w-md">
-          <div className="text-center">
-            <Users className="h-12 w-12 text-blue-500 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-white mb-2">
+      <div className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <Card className="bg-[#1a1a1a] border-zinc-800 p-6 max-w-md w-full space-y-4">
+          <div className="text-center space-y-2">
+            <Users className="h-12 w-12 text-blue-500 mx-auto" />
+            <h3 className="text-xl font-semibold text-white">
               Salles de sous-groupes
             </h3>
-            <p className="text-zinc-400">
-              Seuls les enseignants peuvent gérer les salles de sous-groupes.
-            </p>
-            <Button onClick={onClose} className="mt-4">
+            {myAssignedRoom ? (
+              <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-1">
+                <p className="text-xs text-blue-300 uppercase font-semibold">Votre atelier</p>
+                <p className="text-lg font-bold text-white">{myAssignedRoom.roomName}</p>
+                {timeRemaining !== null && (
+                  <p className="text-sm font-mono text-blue-200">{formatTime(timeRemaining)} restantes</p>
+                )}
+              </div>
+            ) : (
+              <p className="text-zinc-400 text-sm">
+                En attente d&apos;affectation à un atelier par l&apos;enseignant.
+              </p>
+            )}
+            {lastBroadcast && (
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+                <strong>Annonce :</strong> {lastBroadcast}
+              </div>
+            )}
+            <Button onClick={onClose} className="mt-2 w-full">
               Fermer
             </Button>
           </div>
@@ -213,7 +279,7 @@ export function BreakoutRooms({ room, isTeacher, participants, onClose }: Breako
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
       <Card className="bg-[#1a1a1a] border-zinc-800 w-full max-w-6xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-zinc-800">
@@ -355,7 +421,37 @@ export function BreakoutRooms({ room, isTeacher, participants, onClose }: Breako
 
         {/* Footer */}
         {breakoutRooms.length > 0 && (
-          <div className="flex items-center justify-between p-6 border-t border-zinc-800">
+          <div className="flex flex-col gap-3 p-6 border-t border-zinc-800">
+            {isActive && (
+              <div className="flex items-center gap-2">
+                <Input
+                  value={broadcastText}
+                  onChange={(e) => setBroadcastText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && broadcastText.trim()) {
+                      broadcastMessage(broadcastText.trim());
+                      setBroadcastText("");
+                    }
+                  }}
+                  placeholder="Diffuser un message à tous les sous-groupes..."
+                  className="bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-500"
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={!broadcastText.trim()}
+                  onClick={() => {
+                    if (!broadcastText.trim()) return;
+                    broadcastMessage(broadcastText.trim());
+                    setBroadcastText("");
+                  }}
+                >
+                  <Send className="h-4 w-4 mr-1.5" />
+                  Diffuser
+                </Button>
+              </div>
+            )}
+            <div className="flex items-center justify-between">
             <div className="flex gap-2">
               {!isActive && (
                 <>
@@ -409,6 +505,7 @@ export function BreakoutRooms({ room, isTeacher, participants, onClose }: Breako
                   Démarrer les salles
                 </Button>
               )}
+            </div>
             </div>
           </div>
         )}

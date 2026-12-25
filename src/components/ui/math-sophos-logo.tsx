@@ -40,21 +40,24 @@ export function NagchiAcademyIcon({
 /**
  * Monochrome tinted silhouette of the official NAGCHI MATH ACADEMY emblem.
  * Uses CSS mask-image so the exact infinity+compass+MN emblem renders cleanly
- * in any solid color (defaults to crisp academic yellow #facc15).
+ * in any solid color via Tailwind background utility (default: vivid yellow #facc15).
  */
-export function NagchiYellowEmblemIcon({
+export function NagchiEmblemIcon({
   className,
   size = 16,
+  colorClass = "bg-yellow-400",
 }: {
   className?: string;
   size?: number;
+  colorClass?: string;
 }) {
   return (
     <span
       role="img"
       aria-label="NAGCHI MATH ACADEMY"
       className={cn(
-        "inline-block shrink-0 bg-yellow-400 select-none",
+        "inline-block shrink-0 select-none",
+        colorClass,
         className,
       )}
       style={{
@@ -71,6 +74,26 @@ export function NagchiYellowEmblemIcon({
       }}
     />
   );
+}
+
+export function NagchiYellowEmblemIcon({
+  className,
+  size = 16,
+}: {
+  className?: string;
+  size?: number;
+}) {
+  return <NagchiEmblemIcon size={size} colorClass="bg-yellow-400" className={className} />;
+}
+
+export function NagchiRedEmblemIcon({
+  className,
+  size = 16,
+}: {
+  className?: string;
+  size?: number;
+}) {
+  return <NagchiEmblemIcon size={size} colorClass="bg-rose-500" className={className} />;
 }
 
 // ── Badge variant ─────────────────────────────────────────────────────────

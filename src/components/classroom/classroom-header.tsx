@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Settings, Info, Copy, Check, Video, Share2, Sparkles } from "lucide-react";
+import { Settings, Info, Copy, Check, Video, Share2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import {

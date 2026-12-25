@@ -16,8 +16,8 @@ import {
   Hash,
   Download,
   RefreshCw,
-  Sparkles,
 } from "lucide-react";
+import { NagchiRedEmblemIcon } from "@/components/ui/math-sophos-logo";
 import { cn } from "@/lib/utils";
 
 interface WordData {
@@ -33,47 +33,58 @@ interface WordCloudPollProps {
   onClose: () => void;
 }
 
-export function WordCloudPoll({ room, question, isTeacher, onClose }: WordCloudPollProps) {
+export function WordCloudPoll({ room, question: initialQuestion, isTeacher, onClose }: WordCloudPollProps) {
   const [words, setWords] = useState<Map<string, WordData>>(new Map());
+  const [activeQuestion, setActiveQuestion] = useState(initialQuestion);
+  const [editingQuestion, setEditingQuestion] = useState(false);
+  const [questionDraft, setQuestionDraft] = useState(initialQuestion);
   const [inputValue, setInputValue] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isActive, setIsActive] = useState(true);
 
-  // Listen for word submissions
+  const addWordImmutable = useCallback((wordRaw: string, userName: string) => {
+    const word = wordRaw.toLowerCase().trim();
+    if (!word) return;
+    setWords((prev) => {
+      const next = new Map(prev);
+      const existing = next.get(word);
+      if (existing) {
+        if (!existing.users.includes(userName)) {
+          next.set(word, {
+            ...existing,
+            count: existing.count + 1,
+            users: [...existing.users, userName],
+          });
+        }
+      } else {
+        next.set(word, { text: word, count: 1, users: [userName] });
+      }
+      return next;
+    });
+  }, []);
+
+  // Listen for word submissions, new questions, and resets
   useEffect(() => {
     if (!room) return;
 
     const handleData = (payload: Uint8Array, participant: any) => {
-      const decoder = new TextDecoder();
-      const message = decoder.decode(payload);
+      const message = new TextDecoder().decode(payload);
       try {
         const data = JSON.parse(message);
-        if (data.type === "wordcloud-response") {
-          const word = data.word.toLowerCase().trim();
-          const userName = participant?.name || participant?.identity || "Anonymous";
-
-          setWords((prev) => {
-            const newWords = new Map(prev);
-            const existing = newWords.get(word);
-
-            if (existing) {
-              if (!existing.users.includes(userName)) {
-                existing.count++;
-                existing.users.push(userName);
-              }
-            } else {
-              newWords.set(word, {
-                text: word,
-                count: 1,
-                users: [userName],
-              });
-            }
-
-            return newWords;
-          });
+        if (data.type === "wordcloud-response" && typeof data.word === "string") {
+          const userName = participant?.name || participant?.identity || "Anonyme";
+          addWordImmutable(data.word, userName);
+        } else if (data.type === "wordcloud-question" && typeof data.question === "string") {
+          setActiveQuestion(data.question);
+          setWords(new Map());
+          setHasSubmitted(false);
+          setIsActive(true);
+        } else if (data.type === "wordcloud-reset") {
+          setWords(new Map());
+          setHasSubmitted(false);
         }
-      } catch (e) {
-        console.error("Failed to parse word cloud data:", e);
+      } catch {
+        // Ignore unrelated data packets
       }
     };
 
@@ -81,54 +92,38 @@ export function WordCloudPoll({ room, question, isTeacher, onClose }: WordCloudP
     return () => {
       room.off("dataReceived" as any, handleData);
     };
-  }, [room]);
+  }, [room, addWordImmutable]);
 
   const handleSubmit = useCallback(() => {
     if (!inputValue.trim() || hasSubmitted) return;
-
     const word = inputValue.trim().toLowerCase();
-
-    // Send to other participants
-    const encoder = new TextEncoder();
-    const data = encoder.encode(
-      JSON.stringify({
-        type: "wordcloud-response",
-        word,
-      })
-    );
+    const data = new TextEncoder().encode(JSON.stringify({ type: "wordcloud-response", word }));
     room.localParticipant.publishData(data, { reliable: true });
-
-    // Add locally
     const userName = room.localParticipant.name || room.localParticipant.identity;
-    setWords((prev) => {
-      const newWords = new Map(prev);
-      const existing = newWords.get(word);
-
-      if (existing) {
-        if (!existing.users.includes(userName)) {
-          existing.count++;
-          existing.users.push(userName);
-        }
-      } else {
-        newWords.set(word, {
-          text: word,
-          count: 1,
-          users: [userName],
-        });
-      }
-
-      return newWords;
-    });
-
+    addWordImmutable(word, userName);
     setHasSubmitted(true);
     setInputValue("");
-    toast.success("Réponse envoyée!");
-  }, [inputValue, hasSubmitted, room]);
+    toast.success("Réponse envoyée !");
+  }, [inputValue, hasSubmitted, room, addWordImmutable]);
+
+  const pushQuestion = () => {
+    const q = questionDraft.trim();
+    if (!q) return;
+    setActiveQuestion(q);
+    setWords(new Map());
+    setHasSubmitted(false);
+    setEditingQuestion(false);
+    const data = new TextEncoder().encode(JSON.stringify({ type: "wordcloud-question", question: q }));
+    room.localParticipant.publishData(data, { reliable: true });
+    toast.success("Nouvelle question envoyée à la classe !");
+  };
 
   const resetPoll = () => {
     setWords(new Map());
     setHasSubmitted(false);
-    toast.info("Sondage réinitialisé");
+    const data = new TextEncoder().encode(JSON.stringify({ type: "wordcloud-reset" }));
+    room.localParticipant.publishData(data, { reliable: true });
+    toast.info("Nuage de mots réinitialisé pour tous");
   };
 
   const exportResults = () => {
@@ -137,13 +132,15 @@ export function WordCloudPoll({ room, question, isTeacher, onClose }: WordCloudP
       .map((w, i) => `${i + 1}. ${w.text} (${w.count} réponse${w.count > 1 ? "s" : ""})`)
       .join("\n");
 
-    const blob = new Blob([text], { type: "text/plain" });
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `wordcloud-${Date.now()}.txt`;
+    a.download = `nuage-de-mots-${Date.now()}.txt`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
     toast.success("Résultats exportés");
   };
 
@@ -169,19 +166,50 @@ export function WordCloudPoll({ room, question, isTeacher, onClose }: WordCloudP
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
-      <Card className="bg-[#1a1a1a] border-zinc-800 w-full max-w-6xl max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <Card className="bg-[#1a1a1a] border-zinc-800 w-full max-w-6xl max-h-[90dvh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-zinc-800">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-6 border-b border-zinc-800">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shrink-0">
               <Cloud className="h-5 w-5 text-white" />
             </div>
-            <div>
-              <h2 className="text-xl font-semibold text-white">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg sm:text-xl font-semibold text-white">
                 Nuage de Mots
               </h2>
-              <p className="text-sm text-zinc-400">{question}</p>
+              {isTeacher && editingQuestion ? (
+                <div className="flex gap-2 mt-1">
+                  <Input
+                    value={questionDraft}
+                    onChange={(e) => setQuestionDraft(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && pushQuestion()}
+                    className="h-8 text-xs bg-zinc-900 border-zinc-700 text-white"
+                    placeholder="Posez votre question..."
+                  />
+                  <Button size="sm" className="h-8 text-xs bg-blue-600 hover:bg-blue-500" onClick={pushQuestion}>
+                    Diffuser
+                  </Button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!isTeacher}
+                  onClick={() => {
+                    if (isTeacher) {
+                      setQuestionDraft(activeQuestion);
+                      setEditingQuestion(true);
+                    }
+                  }}
+                  className={cn(
+                    "text-xs sm:text-sm text-zinc-400 text-left truncate max-w-full",
+                    isTeacher && "hover:text-zinc-200 underline-offset-2 hover:underline cursor-pointer"
+                  )}
+                  title={isTeacher ? "Cliquer pour modifier et diffuser la question" : undefined}
+                >
+                  {activeQuestion}
+                </button>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -316,7 +344,7 @@ export function WordCloudPoll({ room, question, isTeacher, onClose }: WordCloudP
               <div className="p-4 border-t border-zinc-800">
                 {hasSubmitted ? (
                   <div className="text-center p-4 bg-green-500/10 border border-green-500/20 rounded-lg">
-                    <Sparkles className="h-8 w-8 text-green-500 mx-auto mb-2" />
+                    <NagchiRedEmblemIcon size={28} className="mx-auto mb-2" />
                     <p className="text-sm font-medium text-green-400 mb-1">
                       Réponse envoyée!
                     </p>

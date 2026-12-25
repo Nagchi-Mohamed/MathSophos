@@ -48,8 +48,38 @@ export function CollaborativeNotes({ room, participants, onClose }: Collaborativ
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  const storageKey = `nagchi-classroom-notes-${room.name}`;
+  const contentRef = useRef("");
+
+  // Load persisted notes on mount & request latest copy from peers
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        setContent(saved);
+        contentRef.current = saved;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    try {
+      room.localParticipant.publishData(
+        new TextEncoder().encode(JSON.stringify({ type: "notes-request" })),
+        { reliable: true }
+      );
+    } catch {
+      // Ignore if not connected yet
+    }
+  }, [storageKey, room]);
+
   // Sync content with other participants
   const syncContent = useCallback((newContent: string) => {
+    contentRef.current = newContent;
+    try {
+      localStorage.setItem(storageKey, newContent);
+    } catch {
+      // Ignore storage errors
+    }
     const encoder = new TextEncoder();
     const data = encoder.encode(
       JSON.stringify({
@@ -60,7 +90,7 @@ export function CollaborativeNotes({ room, participants, onClose }: Collaborativ
       })
     );
     room.localParticipant.publishData(data, { reliable: true });
-  }, [room]);
+  }, [room, storageKey]);
 
   // Handle content changes
   const handleContentChange = (newContent: string) => {
@@ -86,10 +116,30 @@ export function CollaborativeNotes({ room, participants, onClose }: Collaborativ
       try {
         const data = JSON.parse(message);
 
+        if (data.type === "notes-request" && participant?.identity !== room.localParticipant.identity) {
+          if (contentRef.current.trim()) {
+            room.localParticipant.publishData(
+              new TextEncoder().encode(
+                JSON.stringify({
+                  type: "notes-update",
+                  content: contentRef.current,
+                  author: room.localParticipant.identity,
+                  timestamp: new Date().toISOString(),
+                })
+              ),
+              { reliable: true, destinationIdentities: [participant!.identity] }
+            );
+          }
+          return;
+        }
         if (data.type === "notes-update" && participant) {
           // Only update if it's from another participant
           if (participant.identity !== room.localParticipant.identity) {
             setContent(data.content);
+            contentRef.current = data.content;
+            try {
+              localStorage.setItem(storageKey, data.content);
+            } catch {}
             setActiveUsers((prev) => new Set(prev).add(participant.identity));
 
             // Remove user from active list after 3 seconds
@@ -115,24 +165,29 @@ export function CollaborativeNotes({ room, participants, onClose }: Collaborativ
 
   const saveNotes = async () => {
     setIsSaving(true);
-
-    // In production, save to database
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    setLastSaved(new Date());
-    setIsSaving(false);
-    toast.success("Notes sauvegardées");
+    try {
+      localStorage.setItem(storageKey, content);
+      syncContent(content);
+      setLastSaved(new Date());
+      toast.success("Notes sauvegardées et synchronisées !");
+    } catch {
+      toast.error("Impossible de sauvegarder localement.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const downloadNotes = () => {
-    const blob = new Blob([content], { type: "text/plain" });
+    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `notes-${new Date().toISOString()}.txt`;
+    a.download = `notes-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Notes téléchargées");
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast.success("Notes téléchargées (.md)");
   };
 
   const copyNotes = async () => {
@@ -185,7 +240,7 @@ export function CollaborativeNotes({ room, participants, onClose }: Collaborativ
   const charCount = content.length;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
       <Card className="bg-[#1a1a1a] border-zinc-800 w-full max-w-5xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-zinc-800">

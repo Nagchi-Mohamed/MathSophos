@@ -120,11 +120,24 @@ export function AttendanceTracker({
       });
     };
 
-    // Initialize with current participants
-    participants.forEach((participant) => {
-      if (!attendanceRecords.has(participant.identity)) {
-        handleParticipantConnected(participant);
+    // Initialize with current participants safely (no stale Map loop!)
+    setAttendanceRecords((prev) => {
+      let changed = false;
+      const next = new Map(prev);
+      for (const participant of participants) {
+        if (!next.has(participant.identity)) {
+          changed = true;
+          next.set(participant.identity, {
+            participantId: participant.identity,
+            participantName: participant.name || participant.identity,
+            joinedAt: new Date(),
+            duration: 0,
+            isPresent: true,
+            deviceInfo: getUserAgent(),
+          });
+        }
       }
+      return changed ? next : prev;
     });
 
     room.on(RoomEvent.ParticipantConnected, handleParticipantConnected);
@@ -218,19 +231,45 @@ export function AttendanceTracker({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
 
     toast.success("Rapport d'assiduité exporté");
   }, [attendanceRecords]);
 
   const exportToPDF = useCallback(() => {
-    // In a real implementation, you would use a library like jsPDF
-    toast.info("Export PDF en cours de développement");
-  }, []);
+    const rowsHtml = Array.from(attendanceRecords.values())
+      .map(
+        (r) =>
+          `<tr><td>${r.participantName}</td><td>${formatTime(r.joinedAt)}</td><td>${r.leftAt ? formatTime(r.leftAt) : "En cours"}</td><td>${formatDuration(r.duration)}</td><td>${r.isPresent ? "Présent" : "Parti"}</td><td>${r.deviceInfo || "—"}</td></tr>`
+      )
+      .join("");
+    const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Feuille de présence</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin-bottom:4px}p{font-size:12px;color:#475569;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#1b3a5c;color:#fff}@media print{@page{size:A4;margin:12mm}}</style></head><body><h1>Feuille de présence — NAGCHI MATH ACADEMY</h1><p>Date : ${new Date().toLocaleString("fr-FR")} • Participants : ${attendanceRecords.size}</p><table><thead><tr><th>Nom</th><th>Arrivée</th><th>Départ</th><th>Durée</th><th>Statut</th><th>Appareil</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+    const win = window.open("", "_blank", "width=850,height=650");
+    if (!win) {
+      toast.error("Autorisez les pop-ups pour imprimer la feuille de présence.");
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    setTimeout(() => win.print(), 400);
+    toast.success("Aperçu PDF prêt à enregistrer !");
+  }, [attendanceRecords]);
 
-  const sendAttendanceEmail = useCallback(() => {
-    // In a real implementation, you would send an email with the attendance report
-    toast.info("Envoi d'email en cours de développement");
-  }, []);
+  const sendAttendanceEmail = useCallback(async () => {
+    const lines = [
+      `Feuille de présence — NAGCHI MATH ACADEMY (${new Date().toLocaleDateString("fr-FR")})`,
+      ...Array.from(attendanceRecords.values()).map(
+        (r) => `• ${r.participantName} — ${r.isPresent ? "Présent" : "Parti"} (${formatDuration(r.duration)})`
+      ),
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(lines);
+      toast.success("Résumé copié ! Collez-le dans un e-mail ou WhatsApp.");
+    } catch {
+      toast.error("Impossible de copier le résumé.");
+    }
+  }, [attendanceRecords]);
 
   const records = Array.from(attendanceRecords.values());
   const presentCount = records.filter((r) => r.isPresent).length;
@@ -244,7 +283,7 @@ export function AttendanceTracker({
 
   if (!isTeacher) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <Card className="bg-[#1a1a1a] border-zinc-800 p-6 max-w-md">
           <div className="text-center">
             <Users className="h-12 w-12 text-blue-500 mx-auto mb-4" />
@@ -264,7 +303,7 @@ export function AttendanceTracker({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
       <Card className="bg-[#1a1a1a] border-zinc-800 w-full max-w-5xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-zinc-800">

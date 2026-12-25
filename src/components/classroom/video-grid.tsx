@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { NagchiRedEmblemIcon } from "@/components/ui/math-sophos-logo";
 import {
   Mic,
   MicOff,
@@ -24,7 +25,6 @@ import {
   MonitorUp,
   MonitorOff,
   GraduationCap,
-  Sparkles,
   FlipHorizontal,
   SwitchCamera,
   ZoomIn,
@@ -250,8 +250,8 @@ function ParticipantTile({
             </Badge>
           )}
           {isSpotlighted && (
-            <Badge className="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold px-1.5 py-0.5 gap-1 backdrop-blur-sm">
-              <Sparkles className="h-3 w-3" />
+            <Badge className="bg-rose-500/20 text-rose-200 border border-rose-400/40 text-[10px] font-bold px-1.5 py-0.5 gap-1 backdrop-blur-sm">
+              <NagchiRedEmblemIcon size={11} />
               {!compact && "Projecteur"}
             </Badge>
           )}

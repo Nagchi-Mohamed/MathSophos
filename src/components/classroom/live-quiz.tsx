@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { NagchiRedEmblemIcon } from "@/components/ui/math-sophos-logo";
 import {
   Brain,
   X,
@@ -115,6 +116,36 @@ export function LiveQuiz({ room, isTeacher, participants, onClose }: LiveQuizPro
     toast.success("Question supprimée");
   }, []);
 
+  const sendQuestionAt = useCallback(
+    (index: number) => {
+      const question = questions[index];
+      if (!question) return;
+
+      const data = new TextEncoder().encode(
+        JSON.stringify({
+          type: "quiz-question",
+          questionIndex: index,
+          totalQuestions: questions.length,
+          question: {
+            id: question.id,
+            question: question.question,
+            type: question.type,
+            options: question.options,
+            correctAnswer: question.correctAnswer,
+            timeLimit: question.timeLimit,
+            points: question.points,
+          },
+        })
+      );
+      room.localParticipant.publishData(data, { reliable: true });
+
+      if (question.timeLimit) {
+        setTimeRemaining(question.timeLimit);
+      }
+    },
+    [questions, room]
+  );
+
   const startQuiz = useCallback(() => {
     if (questions.length === 0) {
       toast.error("Ajoutez au moins une question");
@@ -126,9 +157,7 @@ export function LiveQuiz({ room, isTeacher, participants, onClose }: LiveQuizPro
     setResponses([]);
     setShowResults(false);
 
-    // Send quiz start message to all participants
-    const encoder = new TextEncoder();
-    const data = encoder.encode(
+    const data = new TextEncoder().encode(
       JSON.stringify({
         type: "quiz-start",
         totalQuestions: questions.length,
@@ -136,45 +165,23 @@ export function LiveQuiz({ room, isTeacher, participants, onClose }: LiveQuizPro
     );
     room.localParticipant.publishData(data, { reliable: true });
 
-    toast.success("Quiz démarré");
-    sendCurrentQuestion();
-  }, [questions, room]);
+    toast.success("Quiz démarré !");
+    sendQuestionAt(0);
+  }, [questions, room, sendQuestionAt]);
 
   const sendCurrentQuestion = useCallback(() => {
-    const question = questions[currentQuestionIndex];
-    if (!question) return;
-
-    const encoder = new TextEncoder();
-    const data = encoder.encode(
-      JSON.stringify({
-        type: "quiz-question",
-        questionIndex: currentQuestionIndex,
-        totalQuestions: questions.length,
-        question: {
-          id: question.id,
-          question: question.question,
-          type: question.type,
-          options: question.options,
-          timeLimit: question.timeLimit,
-          points: question.points,
-        },
-      })
-    );
-    room.localParticipant.publishData(data, { reliable: true });
-
-    if (question.timeLimit) {
-      setTimeRemaining(question.timeLimit);
-    }
-  }, [questions, currentQuestionIndex, room]);
+    sendQuestionAt(currentQuestionIndex);
+  }, [sendQuestionAt, currentQuestionIndex]);
 
   const nextQuestion = useCallback(() => {
     if (currentQuestionIndex < questions.length - 1) {
-      setCurrentQuestionIndex((prev) => prev + 1);
-      setTimeout(sendCurrentQuestion, 100);
+      const nextIdx = currentQuestionIndex + 1;
+      setCurrentQuestionIndex(nextIdx);
+      sendQuestionAt(nextIdx);
     } else {
       endQuiz();
     }
-  }, [currentQuestionIndex, questions.length, sendCurrentQuestion]);
+  }, [currentQuestionIndex, questions.length, sendQuestionAt]);
 
   const endQuiz = useCallback(() => {
     setIsActive(false);
@@ -233,15 +240,42 @@ export function LiveQuiz({ room, isTeacher, participants, onClose }: LiveQuizPro
     return () => clearInterval(interval);
   }, [timeRemaining, isTeacher, nextQuestion]);
 
-  // Listen for student responses (teacher only)
+  // Listen for quiz events (BOTH teacher receiving answers AND students receiving questions!)
   useEffect(() => {
-    if (!room || !isTeacher) return;
+    if (!room) return;
 
     const handleData = (payload: Uint8Array, participant?: Participant) => {
-      const decoder = new TextDecoder();
-      const message = decoder.decode(payload);
       try {
-        const data = JSON.parse(message);
+        const data = JSON.parse(new TextDecoder().decode(payload));
+
+        if (!isTeacher) {
+          if (data.type === "quiz-start") {
+            setIsActive(true);
+            setShowResults(false);
+            setStudentAnswers({});
+            setQuestions([]);
+            setCurrentQuestionIndex(0);
+            toast.info("Le quiz en direct vient de commencer !");
+          } else if (data.type === "quiz-question" && data.question?.id) {
+            const incoming = data.question as QuizQuestion;
+            const idx = typeof data.questionIndex === "number" ? data.questionIndex : 0;
+            setQuestions((prev) => {
+              const next = [...prev];
+              next[idx] = incoming;
+              return next;
+            });
+            setCurrentQuestionIndex(idx);
+            setIsActive(true);
+            setShowResults(false);
+            if (incoming.timeLimit) setTimeRemaining(incoming.timeLimit);
+          } else if (data.type === "quiz-end") {
+            setIsActive(false);
+            setShowResults(true);
+            setTimeRemaining(null);
+            toast.info("Le quiz est terminé !");
+          }
+          return;
+        }
 
         if (data.type === "quiz-answer" && participant) {
           setResponses((prev) => {
@@ -250,27 +284,26 @@ export function LiveQuiz({ room, isTeacher, participants, onClose }: LiveQuizPro
               return prev.map((r) =>
                 r.participantId === participant.identity
                   ? {
-                    ...r,
-                    answers: { ...r.answers, [data.questionId]: data.answer },
-                  }
+                      ...r,
+                      answers: { ...r.answers, [data.questionId]: data.answer },
+                    }
                   : r
               );
-            } else {
-              return [
-                ...prev,
-                {
-                  participantId: participant.identity,
-                  participantName: participant.name || participant.identity,
-                  answers: { [data.questionId]: data.answer },
-                  score: 0,
-                  submittedAt: new Date(),
-                },
-              ];
             }
+            return [
+              ...prev,
+              {
+                participantId: participant.identity,
+                participantName: participant.name || participant.identity,
+                answers: { [data.questionId]: data.answer },
+                score: 0,
+                submittedAt: new Date(),
+              },
+            ];
           });
         }
-      } catch (e) {
-        console.error("Failed to parse quiz data:", e);
+      } catch {
+        // Ignore unrelated data packets
       }
     };
 
@@ -316,7 +349,7 @@ export function LiveQuiz({ room, isTeacher, participants, onClose }: LiveQuizPro
 
   if (!isTeacher && !isActive) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <Card className="bg-[#1a1a1a] border-zinc-800 p-6 max-w-md text-center">
           <Brain className="h-12 w-12 text-blue-500 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-white mb-2">En attente du quiz</h3>
@@ -334,7 +367,7 @@ export function LiveQuiz({ room, isTeacher, participants, onClose }: LiveQuizPro
   // Student view during active quiz
   if (!isTeacher && isActive && currentQuestion) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
         <Card className="bg-[#1a1a1a] border-zinc-800 w-full max-w-2xl">
           <div className="p-6 border-b border-zinc-800">
             <div className="flex items-center justify-between mb-4">
@@ -437,13 +470,13 @@ export function LiveQuiz({ room, isTeacher, participants, onClose }: LiveQuizPro
 
   // Teacher view
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
       <Card className="bg-[#1a1a1a] border-zinc-800 w-full max-w-6xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-zinc-800">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-              <Brain className="h-5 w-5 text-purple-500" />
+            <div className="h-10 w-10 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center">
+              <NagchiRedEmblemIcon size={22} />
             </div>
             <div>
               <h2 className="text-xl font-semibold text-white">Quiz en direct</h2>

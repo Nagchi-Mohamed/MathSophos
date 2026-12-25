@@ -53,6 +53,12 @@ export function LiveTranscription({ room, isTeacher, onClose }: LiveTranscriptio
   const [showTranslation, setShowTranslation] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
+  const isActiveRef = useRef(false);
+  const isPausedRef = useRef(false);
+  useEffect(() => {
+    isActiveRef.current = isActive;
+    isPausedRef.current = isPaused;
+  }, [isActive, isPaused]);
 
   // Supported languages
   const languages = [
@@ -69,9 +75,12 @@ export function LiveTranscription({ room, isTeacher, onClose }: LiveTranscriptio
   ];
 
   useEffect(() => {
-    // Initialize Web Speech API
-    if (typeof window !== "undefined" && "webkitSpeechRecognition" in window) {
-      const SpeechRecognition = (window as any).webkitSpeechRecognition;
+    // Initialize Web Speech API (standard + webkit)
+    const SpeechRecognition =
+      typeof window !== "undefined"
+        ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+        : null;
+    if (SpeechRecognition) {
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = true;
       recognitionRef.current.interimResults = true;
@@ -82,33 +91,26 @@ export function LiveTranscription({ room, isTeacher, onClose }: LiveTranscriptio
         const lastResult = results[results.length - 1];
 
         if (lastResult.isFinal) {
-          const text = lastResult[0].transcript;
-          const confidence = lastResult[0].confidence;
-
-          // Translate if needed
-          let translation;
-          if (showTranslation && sourceLanguage !== targetLanguage) {
-            translation = await translateText(text, sourceLanguage, targetLanguage);
-          }
+          const text = String(lastResult[0].transcript || "").trim();
+          if (!text) return;
+          const confidence = Number(lastResult[0].confidence) || 0.9;
 
           const entry: TranscriptEntry = {
-            id: Date.now().toString(),
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
             timestamp: new Date(),
-            speaker: room.localParticipant.name || "You",
+            speaker: room.localParticipant.name || "Vous",
             text,
             language: sourceLanguage,
             confidence,
-            translation,
           };
 
           setTranscript((prev) => [...prev, entry]);
 
           // Send to other participants
-          const encoder = new TextEncoder();
-          const data = encoder.encode(
+          const data = new TextEncoder().encode(
             JSON.stringify({
               type: "transcription",
-              entry,
+              entry: { ...entry, timestamp: entry.timestamp.toISOString() },
             })
           );
           room.localParticipant.publishData(data, { reliable: true });
@@ -116,43 +118,57 @@ export function LiveTranscription({ room, isTeacher, onClose }: LiveTranscriptio
       };
 
       recognitionRef.current.onerror = (event: any) => {
-        console.error("Speech recognition error:", event.error);
-        if (event.error === "no-speech") {
-          // Ignore no-speech errors
+        if (event.error === "no-speech" || event.error === "aborted") {
           return;
         }
-        toast.error("Transcription error", {
+        toast.error("Erreur de transcription", {
           description: event.error,
         });
       };
 
       recognitionRef.current.onend = () => {
-        if (isActive && !isPaused) {
-          // Restart if still active
-          recognitionRef.current?.start();
+        if (isActiveRef.current && !isPausedRef.current) {
+          try {
+            recognitionRef.current?.start();
+          } catch {
+            // Ignore double-start race conditions
+          }
         }
       };
     }
 
     return () => {
-      recognitionRef.current?.stop();
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // Ignore stop errors on unmount
+      }
     };
-  }, [sourceLanguage, targetLanguage, showTranslation, isActive, isPaused, room]);
+  }, [sourceLanguage, room]);
 
-  // Listen for transcriptions from other participants
+  // Listen for transcriptions from other participants (coerce ISO timestamps into Date safely!)
   useEffect(() => {
     if (!room) return;
 
-    const handleData = (payload: Uint8Array, participant: any) => {
-      const decoder = new TextDecoder();
-      const message = decoder.decode(payload);
+    const handleData = (payload: Uint8Array) => {
       try {
-        const data = JSON.parse(message);
-        if (data.type === "transcription") {
-          setTranscript((prev) => [...prev, data.entry]);
+        const data = JSON.parse(new TextDecoder().decode(payload));
+        if (data.type === "transcription" && data.entry?.text) {
+          const entry: TranscriptEntry = {
+            id: String(data.entry.id || Date.now()),
+            timestamp: new Date(data.entry.timestamp || Date.now()),
+            speaker: String(data.entry.speaker || "Participant"),
+            text: String(data.entry.text),
+            language: String(data.entry.language || "fr-FR"),
+            confidence: Number(data.entry.confidence) || 0.9,
+            translation: data.entry.translation,
+          };
+          setTranscript((prev) =>
+            prev.some((t) => t.id === entry.id) ? prev : [...prev, entry]
+          );
         }
-      } catch (e) {
-        console.error("Failed to parse transcription data:", e);
+      } catch {
+        // Ignore unrelated data packets
       }
     };
 
@@ -191,38 +207,37 @@ export function LiveTranscription({ room, isTeacher, onClose }: LiveTranscriptio
         recognitionRef.current.start();
         setIsActive(true);
         setIsPaused(false);
-        toast.success("Transcription started");
-      } catch (error) {
-        console.error("Error starting transcription:", error);
-        toast.error("Failed to start transcription");
+        toast.success("Transcription démarrée");
+      } catch {
+        toast.error("Impossible de démarrer la transcription (vérifiez le micro).");
       }
     } else {
-      toast.error("Speech recognition not supported in this browser");
+      toast.error("La reconnaissance vocale n'est pas supportée par ce navigateur (utilisez Chrome ou Edge).");
     }
   }, []);
 
   const pauseTranscription = useCallback(() => {
     if (recognitionRef.current) {
-      recognitionRef.current.stop();
       setIsPaused(true);
-      toast.info("Transcription paused");
+      try { recognitionRef.current.stop(); } catch {}
+      toast.info("Transcription en pause");
     }
   }, []);
 
   const resumeTranscription = useCallback(() => {
     if (recognitionRef.current) {
-      recognitionRef.current.start();
       setIsPaused(false);
-      toast.success("Transcription resumed");
+      try { recognitionRef.current.start(); } catch {}
+      toast.success("Transcription reprise");
     }
   }, []);
 
   const stopTranscription = useCallback(() => {
     if (recognitionRef.current) {
-      recognitionRef.current.stop();
       setIsActive(false);
       setIsPaused(false);
-      toast.info("Transcription stopped");
+      try { recognitionRef.current.stop(); } catch {}
+      toast.info("Transcription arrêtée");
     }
   }, []);
 
@@ -235,14 +250,16 @@ export function LiveTranscription({ room, isTeacher, onClose }: LiveTranscriptio
       })
       .join("\n\n");
 
-    const blob = new Blob([text], { type: "text/plain" });
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `transcript-${new Date().toISOString()}.txt`;
+    a.download = `transcription-${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Transcript exported");
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast.success("Transcription exportée");
   }, [transcript]);
 
   const copyTranscript = useCallback(() => {
@@ -266,7 +283,7 @@ export function LiveTranscription({ room, isTeacher, onClose }: LiveTranscriptio
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
       <Card className="bg-[#1a1a1a] border-zinc-800 w-full max-w-4xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-zinc-800">

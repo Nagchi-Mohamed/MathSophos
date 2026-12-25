@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import {
-  Sparkles,
   TrendingUp,
   MessageSquare,
   Hand,
@@ -18,6 +17,7 @@ import {
   Award,
   Zap,
 } from "lucide-react";
+import { NagchiRedEmblemIcon } from "@/components/ui/math-sophos-logo";
 import { cn } from "@/lib/utils";
 
 interface ParticipantMetrics {
@@ -131,7 +131,7 @@ export function SmartSpotlight({
     <Card className="bg-[#1a1a1a] border-zinc-800 p-4">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-purple-500" />
+          <NagchiRedEmblemIcon size={18} />
           <h3 className="text-sm font-semibold text-white">
             Spotlight Intelligent
           </h3>

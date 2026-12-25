@@ -50,7 +50,6 @@ import {
   Copy,
   Download,
   UserX,
-  Sparkles,
   Layers,
   ClipboardList,
   MessageSquarePlus,
@@ -69,7 +68,7 @@ import {
   Radio,
 } from "lucide-react";
 import { toast } from "sonner";
-import { MathSophosIcon } from "@/components/ui/math-sophos-logo";
+import { MathSophosIcon, NagchiRedEmblemIcon } from "@/components/ui/math-sophos-logo";
 import {
   getParticipantToken,
   muteParticipantServer,
@@ -102,7 +101,12 @@ import { cn } from "@/lib/utils";
 import { Whiteboard } from "@/components/classroom/whiteboard";
 import { Polls } from "@/components/classroom/polls";
 import { WaitingRoom, WaitingRoomScreen } from "@/components/classroom/waiting-room";
-import { BackgroundEffects } from "@/components/classroom/background-effects";
+import {
+  BackgroundEffects,
+  DEFAULT_BG_EFFECT,
+  useBackgroundEffectProcessor,
+  type BackgroundEffectConfig,
+} from "@/components/classroom/background-effects";
 import {
   FileShare,
   FileAttachmentCard,
@@ -930,6 +934,13 @@ function LiveConferenceStage({
   const [showAudioSettings, setShowAudioSettings] = useState(false);
   const [showToolsSheet, setShowToolsSheet] = useState(false);
   const [focusModeActive, setFocusModeActive] = useState(false);
+  const [bgEffectConfig, setBgEffectConfig] = useState<BackgroundEffectConfig>(DEFAULT_BG_EFFECT);
+
+  const { aiStatus: bgAiStatus } = useBackgroundEffectProcessor({
+    localParticipant,
+    isCameraEnabled,
+    config: bgEffectConfig,
+  });
 
   // Local Recording
   const [isRecording, setIsRecording] = useState(false);
@@ -1639,7 +1650,7 @@ function LiveConferenceStage({
   const toolsItems = [
     { label: "Tableau blanc LaTeX", icon: Sigma, color: "text-indigo-400", onClick: () => setShowWhiteboard(true) },
     { label: "Sondages rapides", icon: MessageSquarePlus, color: "text-purple-400", onClick: () => setShowPolls(true) },
-    { label: "Quiz en direct", icon: Sparkles, color: "text-rose-400", onClick: () => setShowLiveQuiz(true) },
+    { label: "Quiz en direct", icon: NagchiRedEmblemIcon, color: "text-rose-500", onClick: () => setShowLiveQuiz(true) },
     { label: "Nuage de mots", icon: Cloud, color: "text-cyan-400", onClick: () => setShowWordCloud(true) },
     { label: "Sous-groupes (Ateliers)", icon: Layers, color: "text-emerald-400", onClick: () => setShowBreakoutRooms(true) },
     { label: "Notes collaboratives", icon: FileText, color: "text-blue-400", onClick: () => setShowNotes(true) },
@@ -1674,7 +1685,13 @@ function LiveConferenceStage({
       {showWhiteboard && <Whiteboard room={room} isTeacher={isTeacher} onClose={() => setShowWhiteboard(false)} />}
       {showPolls && <Polls room={room} isTeacher={isTeacher} participants={participants} onClose={() => setShowPolls(false)} />}
       {showBackgroundEffects && (
-        <BackgroundEffects videoTrack={localCameraTrack} onClose={() => setShowBackgroundEffects(false)} />
+        <BackgroundEffects
+          videoTrack={localCameraTrack}
+          activeConfig={bgEffectConfig}
+          aiStatus={bgAiStatus}
+          onApply={setBgEffectConfig}
+          onClose={() => setShowBackgroundEffects(false)}
+        />
       )}
       {previewFile && <FilePreviewModal attachment={previewFile} onClose={() => setPreviewFile(null)} />}
       {showBreakoutRooms && (
@@ -1740,7 +1757,10 @@ function LiveConferenceStage({
                     }}
                     className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 transition-all text-center"
                   >
-                    <Icon className={cn("h-5 w-5", item.color)} />
+                    <Icon
+                      className={cn("h-5 w-5", item.color)}
+                      {...(item.icon === NagchiRedEmblemIcon ? { size: 22 } : {})}
+                    />
                     <span className="text-[11px] font-medium text-zinc-200 leading-tight">{item.label}</span>
                   </button>
                 );
@@ -2627,10 +2647,10 @@ function ParticipantRow({
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={onPin} className="cursor-pointer text-xs gap-2">
-                <Sparkles className="h-3.5 w-3.5 text-emerald-400" /> Épingler
+                <NagchiRedEmblemIcon size={14} className="bg-emerald-400" /> Épingler
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onSpotlight} className="cursor-pointer text-xs gap-2">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                <NagchiRedEmblemIcon size={14} />
                 {isSpotlighted ? "Retirer projecteur" : "Mettre en projecteur"}
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-zinc-800" />

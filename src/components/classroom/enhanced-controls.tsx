@@ -15,7 +15,6 @@ import {
   VolumeX,
   MoreVertical,
   HelpCircle,
-  Sparkles,
   ClipboardList,
   Layers,
   Radio
@@ -33,7 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import type { Participant, Room } from "livekit-client";
-import { MathSophosIcon } from "@/components/ui/math-sophos-logo";
+import { MathSophosIcon, NagchiRedEmblemIcon } from "@/components/ui/math-sophos-logo";
 
 interface EnhancedControlsProps {
   room: Room;
@@ -211,7 +210,7 @@ export function EnhancedControls({
                 onClick={onOpenQuiz}
                 className="gap-2 font-semibold text-xs bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 border-rose-500/30 rounded-xl backdrop-blur-md"
               >
-                <MathSophosIcon size={16} />
+                <NagchiRedEmblemIcon size={16} />
                 <span>Quiz Live</span>
               </Button>
             )}
@@ -271,7 +270,7 @@ export function EnhancedControls({
 
                 {onOpenQuiz && (
                   <DropdownMenuItem onClick={onOpenQuiz} className="gap-2 cursor-pointer focus:bg-zinc-900 rounded-xl text-xs py-2 text-rose-300">
-                    <MathSophosIcon size={16} />
+                    <NagchiRedEmblemIcon size={16} />
                     Quiz en Direct
                   </DropdownMenuItem>
                 )}
