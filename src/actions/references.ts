@@ -6,6 +6,7 @@ import { unlink, readFile } from "fs/promises"
 import path from "path"
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import { generateText } from "@/lib/ai-utils"
+import { LATEX_VERIFICATION_AND_FIX_PROTOCOL } from "@/lib/ai-prompts"
 import { getRotatedAdminClient, getAdminKeyCount } from "@/lib/google-ai"
 
 export async function getReferences() {
@@ -182,6 +183,7 @@ export async function extractReferenceContent(referenceId: string) {
     }
     
     ATTENTION: Le JSON doit être valide. Ne mettez pas de texte avant ou après.
+${LATEX_VERIFICATION_AND_FIX_PROTOCOL}
     `
     // Call AI
     const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY || "");

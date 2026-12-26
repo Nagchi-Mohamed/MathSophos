@@ -2,6 +2,7 @@
 
 import { googleGenAIAdmin, parseGoogleAIError, getRotatedAdminClient, getAdminKeyCount } from "@/lib/google-ai"
 import { fixLatexJsonEscapes } from "@/lib/ai-utils"
+import { LATEX_VERIFICATION_AND_FIX_PROTOCOL, MOROCCAN_OP_BOUNDARIES_CHECK } from "@/lib/ai-prompts"
 import { prisma } from "@/lib/prisma"
 
 // Define the interface for the review request
@@ -44,7 +45,10 @@ export async function reviewLessonContent(params: ReviewLessonParams): Promise<R
   while (retryCount < maxRetries) {
     try {
       // 1. Construct the System Prompt
-      const systemPrompt = `Tu es un Inspecteur Pédagogique Expert du Ministère de l'Éducation Nationale au Maroc.
+      const isHigherEdLesson = /university|sup[ée]rieur|cpge|mpsi|mp\b|licence|mip/i.test(
+        `${metadata.gradeLevel} ${metadata.stream || ""}`
+      );
+      const systemPrompt = `${LATEX_VERIFICATION_AND_FIX_PROTOCOL}${isHigherEdLesson ? "" : `\n${MOROCCAN_OP_BOUNDARIES_CHECK}`}\nTu es un Inspecteur Pédagogique Expert du Ministère de l'Éducation Nationale au Maroc.
 Ta mission est de RÉVISER et CORRIGER le contenu d'une leçon pour qu'elle soit PARFAITEMENT CONFORME aux "Orientations Pédagogiques" (OP) officielles.
 
 CONTEXTE DE LA LEÇON :
@@ -243,7 +247,7 @@ export async function reviewSeriesContent(params: ReviewSeriesParams): Promise<R
 
   while (retryCount < maxRetries) {
     try {
-      const systemPrompt = `Tu es un Expert Pédagogique en Mathématiques (Système Marocain).
+      const systemPrompt = `${LATEX_VERIFICATION_AND_FIX_PROTOCOL}\nTu es un Expert Pédagogique en Mathématiques (Système Marocain).
 Ta mission est de VÉRIFIER et CORRIGER une série d'exercices associée à une leçon spécifique.
 
 OBJECTIFS DE LA RÉVISION :
@@ -459,7 +463,7 @@ export async function batchReviewLessons(params: BatchReviewFilterParams): Promi
 
         while (retryCount < maxRetries) {
           try {
-            const systemPrompt = `Tu es un Inspecteur Pédagogique et Enseignant-Chercheur Spécialiste du Système Éducatif Marocain (Niveau Université / Supérieur / CPGE).
+            const systemPrompt = `${LATEX_VERIFICATION_AND_FIX_PROTOCOL}\nTu es un Inspecteur Pédagogique et Enseignant-Chercheur Spécialiste du Système Éducatif Marocain (Niveau Université / Supérieur / CPGE).
 Ta mission est de RÉVISER ET COMPLÉTER intégralement ce chapitre de cours pour qu'il soit d'une rigueur absolue.
 
 CONGESTION ET STRUCTURE DU CONTENU :
@@ -588,7 +592,7 @@ FORMAT JSON DE SORTIE EXCLUSIF :
 
         while (retryCount < maxRetries) {
           try {
-            const systemPrompt = `Tu es un Inspecteur Pédagogique Expert du Ministère de l'Éducation Nationale du Maroc.
+            const systemPrompt = `${LATEX_VERIFICATION_AND_FIX_PROTOCOL}\n${MOROCCAN_OP_BOUNDARIES_CHECK}\nTu es un Inspecteur Pédagogique Expert du Ministère de l'Éducation Nationale du Maroc.
 Ta mission est de RÉVISER ET COMPLÉTER cette leçon pour qu'elle soit PARFAITEMENT CONFORME aux Orientations Pédagogiques Officielles du Système Marocain.
 
 CONSTRUCTS DE BLOCS ET TITRES EXPLICITES :

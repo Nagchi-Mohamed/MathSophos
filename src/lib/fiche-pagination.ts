@@ -4,7 +4,7 @@
  * and lists are NEVER sliced across A4 page boundaries.
  */
 
-const PROTECTED_ATOMIC_BLOCK_RE = new RegExp(
+const PROTECTED_OUTER_BLOCK_RE = new RegExp(
   [
     // Fenced mathfigure / figure blocks (JSON spec -> SVG <figure>)
     "```(?:mathfigure|figure)\\s*\\r?\\n[\\s\\S]*?```",
@@ -15,14 +15,18 @@ const PROTECTED_ATOMIC_BLOCK_RE = new RegExp(
     "<table\\b[\\s\\S]*?<\\/table>",
     "<ul\\b[\\s\\S]*?<\\/ul>",
     "<ol\\b[\\s\\S]*?<\\/ol>",
-    // Display math blocks (must precede bare LaTeX envs so $$ \begin{array}...\end{array} $$ stays whole)
+    // Display math blocks (must precede inline math and bare LaTeX envs)
     "\\$\\$[\\s\\S]*?\\$\\$",
     "\\\\\\[[\\s\\S]*?\\\\\\]",
-    // Bare LaTeX environments (tables, arrays, matrices, lists, center)
-    "\\\\begin\\{(array|tabular|matrix|pmatrix|bmatrix|vmatrix|cases|aligned|align\\*?|gather\\*?|equation\\*?|itemize|enumerate|center)\\}[\\s\\S]*?\\\\end\\{\\1\\}",
   ].join("|"),
   "gi"
 );
+
+const INLINE_MATH_SAFE_RE =
+  /\\\([^\\\r\n]*(?:\\(?!\))[^\\\r\n]*)*\\\)|(?<!\\|\$)\$(?!\$)[^$\r\n]+?(?<!\\|\$)\$(?!\$)/g;
+
+const BARE_LATEX_ENV_RE =
+  /\\begin\{(array|tabular|matrix|pmatrix|bmatrix|vmatrix|cases|aligned|align\*?|gather\*?|equation\*?|itemize|enumerate|center)\}[\s\S]*?\\end\{\1\}/gi;
 
 export interface FicheAtom {
   content: string;
@@ -75,12 +79,34 @@ export function splitFicheColumnIntoAtoms(rawInput: string): FicheAtom[] {
   const input = stripInternalMarkers(rawInput).trim();
   if (!input) return [];
 
+  // 1. Protect indivisible visual/display blocks first (figures, tables, lists, $$...$$, \[...\]).
   const protectedBlocks: string[] = [];
-  const masked = input.replace(PROTECTED_ATOMIC_BLOCK_RE, (m) => {
+  const outerMasked = input.replace(PROTECTED_OUTER_BLOCK_RE, (m) => {
     const idx = protectedBlocks.length;
     protectedBlocks.push(m.trim());
     return `\n\n__MS_FICHE_ATOM_${idx}__\n\n`;
   });
+
+  // 2. Mask single-line inline math ($...$, \(...\)) BEFORE scanning bare \begin{...} environments
+  //    so $\begin{cases}...\end{cases}$ or $\begin{pmatrix}...\end{pmatrix}$ is NEVER sliced out of $...$.
+  const inlineMathTokens: string[] = [];
+  const inlineMasked = outerMasked.replace(INLINE_MATH_SAFE_RE, (m) => {
+    const idx = inlineMathTokens.length;
+    inlineMathTokens.push(m);
+    return `__MS_FICHE_IM_${idx}__`;
+  });
+
+  // 3. Protect genuinely bare LaTeX environments that sit outside any math delimiter.
+  const masked = inlineMasked.replace(BARE_LATEX_ENV_RE, (m) => {
+    const idx = protectedBlocks.length;
+    protectedBlocks.push(restoreInlineMath(m.trim()));
+    return `\n\n__MS_FICHE_ATOM_${idx}__\n\n`;
+  });
+
+  const restoreInlineMath = (s: string) =>
+    inlineMathTokens.length === 0
+      ? s
+      : s.replace(/__MS_FICHE_IM_(\d+)__/g, (_, idx) => inlineMathTokens[Number(idx)] || "");
 
   // Split outside protected blocks on line breaks (<br>, <br/>, \n), remembering whether
   // a break was a double/paragraph break so visual rhythm matches original spacing.
@@ -139,11 +165,12 @@ export function splitFicheColumnIntoAtoms(rawInput: string): FicheAtom[] {
             });
           }
         } else {
+          const restored = restoreInlineMath(st);
           atoms.push({
-            content: st,
+            content: restored,
             gapBefore: atoms.length === 0 ? 0 : pendingGap,
             isVisualBlock: false,
-            isHeading: isPureShortHeading(st),
+            isHeading: isPureShortHeading(restored),
           });
         }
         pendingGap = 1.5;
@@ -152,11 +179,12 @@ export function splitFicheColumnIntoAtoms(rawInput: string): FicheAtom[] {
       continue;
     }
 
+    const restored = restoreInlineMath(trimmed);
     atoms.push({
-      content: trimmed,
+      content: restored,
       gapBefore: atoms.length === 0 ? 0 : pendingGap,
       isVisualBlock: false,
-      isHeading: isPureShortHeading(trimmed),
+      isHeading: isPureShortHeading(restored),
     });
     pendingGap = 0;
   }

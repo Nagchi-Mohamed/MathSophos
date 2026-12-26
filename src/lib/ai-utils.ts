@@ -2,6 +2,7 @@ import { generateText as aiGenerateText } from "ai"
 import { google } from "@ai-sdk/google"
 import { openai } from "@ai-sdk/openai"
 import { repairLatexJsonBeforeParse } from "./latex-repair"
+import { LATEX_VERIFICATION_AND_FIX_PROTOCOL } from "./ai-prompts"
 
 export interface ModelConfig {
   provider: 'google' | 'openai' | 'anthropic'
@@ -57,7 +58,8 @@ export const LATEX_FORMATTING_SYSTEM_PROMPT = `# STRICT LaTeX FORMATTING RULES -
    - No spaces between $ and expression
 
 FAILURE TO FOLLOW THESE RULES WILL CAUSE RENDERING ERRORS.
-`;
+
+${LATEX_VERIFICATION_AND_FIX_PROTOCOL}`;
 
 /**
  * Improves raw AI response text by fixing common LaTeX vs JSON escaping issues

@@ -4,6 +4,7 @@ import { generateObject } from "ai"
 import { createGoogleGenerativeAI } from "@ai-sdk/google"
 import { z } from "zod"
 import { LATEX_FORMATTING_SYSTEM_PROMPT } from "@/lib/ai-utils"
+import { MOROCCAN_OP_BOUNDARIES_CHECK } from "@/lib/ai-prompts"
 import { getRotatedApiKey, getAdminKeyCount, parseGoogleAIError } from "@/lib/google-ai"
 import { PDFParse } from "pdf-parse"
 // @ts-ignore
@@ -85,7 +86,7 @@ export async function generateFicheInternal(prompt: string, context?: string, fi
         }
       }
 
-      const systemPrompt = `${LATEX_FORMATTING_SYSTEM_PROMPT}
+      const systemPrompt = `${LATEX_FORMATTING_SYSTEM_PROMPT}\n${MOROCCAN_OP_BOUNDARIES_CHECK}
         
         You are an expert mathematics pedagogue in the Moroccan educational system.
         Your task is to transform any given document or prompt into a professional, highly structured "Fiche Pédagogique" (Lesson Plan) matching the official Moroccan LaTeX standard.

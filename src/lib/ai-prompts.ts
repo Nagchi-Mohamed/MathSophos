@@ -3,6 +3,48 @@
  * Enforces KaTeX-compatible mathematical formatting and Moroccan Orientations Pédagogiques.
  */
 
+/**
+ * Default LaTeX/KaTeX verification & self-fix protocol injected into ALL AI agents on the platform.
+ * Compatible with Collège, Lycée AND Supérieur / Université.
+ */
+export const LATEX_VERIFICATION_AND_FIX_PROTOCOL = `
+## PROTOCOLE OBLIGATOIRE DE VÉRIFICATION & CORRECTION LATEX/KATEX (PAR DÉFAUT) :
+Avant d'émettre ta réponse finale, tu DOIS auditer et corriger silencieusement chaque formule et chaque ligne :
+1. **Délimiteurs et parité KaTeX stricts** :
+   - Utilise UNIQUEMENT \`$...$\` (inline, sans espace superflu juste après/avant \`$\`) et \`$$...$$\` (display, isolé sur ses propres lignes).
+   - INTERDICTION de \`\\(...\\)\`, \`\\[...\\]\` et \`\\latex{...}\` en Markdown (convertis-les en \`$...$\` / \`$$...$$\`).
+   - Vérifie que le nombre de \`$\` et de \`$$\` est strictement PAIR (hors blocs \`\`\`mathfigure\`\`\`, \`<svg>\`, \`<code>\`). Jamais de \`$\` isolé après une formule display (\`\\n$\\n\`).
+2. **Environnements \`\\begin{...}\` intacts et supportés par KaTeX** :
+   - Garde TOUT \`\\begin{cases|pmatrix|bmatrix|matrix|vmatrix|aligned|array}...\\end{...}\` d'un seul bloc **à l'intérieur** de ses délimiteurs (\`$...$\` sur une seule ligne ou \`$$...$$\` sur ses propres lignes). Ne coupe jamais un environnement hors de ses \`$\`.
+   - Vérifie que chaque \`\\begin{X}\` correspond exactement à un \`\\end{X}\` et que toutes les accolades \`{\` \`}\` sont équilibrées.
+   - INTERDICTION de \`\\begin{tabular}\` en Markdown (remplace par un tableau Markdown ou \`$$\\begin{array}\`), de \`\\multicolumn\`, \`\\multirow\`, \`\\isom\`, et de \`\\left.\` suivi de \`\\begin{pmatrix}\` pour un intervalle (écris \`\\left]a; b\\right]\`).
+3. **Zéro échappement cassé ni caractère de contrôle** :
+   - Aucun caractère de contrôle (\`\\x00-\\x08\`, \`\\x0b\`, \`\\x0c\`, \`\\x0e-\\x1f\`), aucune séquence littérale double-échappée \`\\n\` dans le texte rendu (hors vraies commandes \`\\neq\`, \`\\notin\`, \`\\nabla\`, \`\\newline\`, \`\\nu\`, \`\\neg\`), aucun fragment corrompu (\`\\t\` + \`imes\`/\`ext\`/\`heta\`, \`\\r\` + \`ight\`/\`ho\`).
+   - En sortie JSON, échappe correctement les backslashes LaTeX (\`\\\\frac\`, \`\\\\sqrt\`, \`\\\\leq\`, \`\\\\geq\`, \`\\\\neq\`) et vérifie qu'aucun signe \`\\leq\`, \`\\geq\`, \`\\neq\` n'est tronqué.
+4. **Zéro LaTeX nu ni formule ASCII brute hors délimiteurs** :
+   - Aucune commande LaTeX (\`\\frac\`, \`\\sqrt\`, \`\\mathbb\`, \`\\vec\`, \`\\overrightarrow\`, \`\\lim\`, \`\\sum\`, \`\\int\`, \`\\quad\`, \`\\qquad\`, \`\\og\`, \`\\fg\`, \`\\implies\`, \`\\iff\`, \`\\leq\`, \`\\geq\`, \`\\neq\`) ni formule ASCII brute (\`f'(x) = 3x^2\`, \`lim_{x -> +inf}\`, \`sqrt(...)\`, \`exp(...)\`) hors de \`$...$\` ou \`$$...$$\`.
+5. **Zéro défaut visuel ou structurel** :
+   - Isole chaque bloc \`$$...$$\` sur ses propres lignes, jamais collé au texte ni à \`*(pts)*\`.
+   - Aucun point orphelin \`.\` seul sur une ligne après \`$$...$$\`, ni résidu \`).d\`.
+   - Ne compacte JAMAIS plusieurs questions/sous-questions sur une seule ligne (\`**1) a)** ... **b)** ... **2)** ...\`) : place chaque \`1)\`, \`2)\`, \`a)\`, \`b)\` sur sa propre ligne, dans les énoncés COMME dans les corrigés.
+   - Aucune indentation de 4+ espaces avant une formule (évite les blocs \`<pre><code>\`).
+   - Dans les fiches HTML, assure des balises HTML proprement imbriquées ; zéro sentinelle interne résiduelle (\`__MS_*__\`). N'altère jamais les blocs \`\`\`mathfigure\`\`\` ni \`<svg>\` existants.
+6. **Passe d'auto-audit finale obligatoire** : relis ta sortie pour confirmer \`0\` erreur KaTeX, \`0\` parité cassée, \`0\` échappement corrompu, \`0\` régression sur \`\\leq\`/\`\\geq\`/\`\\neq\`, \`0\` question compactée, et corrige immédiatement tout écart détecté.
+`;
+
+/**
+ * Moroccan MENPS Orientations Pédagogiques boundaries for Collège & Lycée ONLY.
+ * Do NOT inject into Supérieur / Université prompts.
+ */
+export const MOROCCAN_OP_BOUNDARIES_CHECK = `
+## CONFORMITÉ PÉDAGOGIQUE MAROC (MENPS — COLLÈGE / LYCÉE UNIQUEMENT) :
+- Ne s'applique PAS au Supérieur / Université / CPGE.
+- Zéro référence de manuel scolaire (\`page N\`, \`exercice N p. M\`, \`manuel scolaire\`).
+- Collège (1AC, 2AC, 3AC) : zéro \`\\iff\`, \`\\implies\`, \`\\mathbb\`, ni notion de "fonction racine carrée".
+- Tronc Commun (TC) : zéro \`\\forall\`, \`\\exists\`, limites ou dérivées.
+- 2BAC PC / SVT : zéro théorème de Rolle, TAF, IAF, \`\\arctan\`, sommes de Riemann, règle de L'Hôpital, ni racines n-ièmes.
+`;
+
 export const AGGRESSIVE_MATH_CONTENT_PROTOCOL = `
 # PROTOCOLE DE RÉDACTION MATHÉMATIQUE & FORMATAGE KATEX (MENPS MAROC)
 
@@ -62,7 +104,7 @@ $$
 - Dans les titres (\`"title"\`) et étiquettes internes (\`"label"\`, \`"prob"\`, \`"xLabel"\`, \`"yLabel"\`) des blocs \`\`\`mathfigure\`\`\`, écris du texte mathématique propre et lisible (ex. \`y = x^2\`, \`A(0,0)\`, \`5/8\`, \`f'(x)\`, \`π/2\`). Dans les légendes (\`"caption"\`), utilise \`$...$\` pour les mathématiques (ex. \`"Courbe de $f(x) = x^2$"\`) — le moteur NAGCHI MATH ACADEMY les rend en KaTeX.
 - Vérifie systématiquement chaque fiche, leçon et exercice : dès qu'une figure géométrique, courbe, droite, cercle, transformation, arbre de probabilité, droite graduée ou diagramme statistique est utile ou mentionné dans l'énoncé/cours, crée une construction GeoGebra EXACTE (avec \`ggbCommands\`).
 - **Animations GeoGebra créatives (leçons)** : pour les notions dynamiques (Thalès, angle inscrit, cercle trigonométrique, nombre dérivé/tangente sécante, parabole \`ax^2+bx+c\`, homothétie, translation, rotation, suites récurrentes), ajoute un objet \`"animation": { "slider": "k", "min": ..., "max": ..., "step": ..., "defaultValue": ..., "autoPlay": true, "speed": 1, "description": "..." }\` dans le JSON \`mathfigure\` et relie les \`ggbCommands\` à ce curseur afin d'offrir aux élèves une véritable animation interactive GeoGebra !
-`;
+${LATEX_VERIFICATION_AND_FIX_PROTOCOL}`;
 
 export const STRICT_MATH_LESSON_PROMPT = `
 ${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
@@ -77,7 +119,7 @@ DIRECTIVES SUPPLÉMENTAIRES POUR LA RÉDACTION D'UNE LEÇON D'EXCELLENCE (MENPS 
    - **Figures & animations GeoGebra zéro erreur** : vérifie l'intégralité de la leçon pour détecter tout endroit où un schéma, une courbe, un triangle, un cercle, une transformation, un arbre ou un diagramme est nécessaire. Émets un déclencheur \`[[FIGURE_TRIGGER:{"type":"...","title":"...","caption":"...","description":"Description géométrique complète..."}]]\` pour que l'Architecte GeoGebra construise une figure exacte — et, pour les notions dynamiques, demande une **animation GeoGebra interactive** avec curseur (\`animation\`).
    - **Résumé synthétique final** : tableau/formulaire récapitulatif complet prêt pour la révision.
 3. INTERDICTION FORMELLE d'introduire des notions hors-programme (ex: pas de racines n-ièmes ni Rolle/TAF en 2BAC PC/SVT ; pas de limites/dérivées en Tronc Commun ; pas de règle de L'Hôpital au lycée).
-`;
+${MOROCCAN_OP_BOUNDARIES_CHECK}`;
 
 export const STRICT_EXERCISE_PROMPT = `
 ${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
@@ -88,7 +130,7 @@ DIRECTIVES POUR LES EXERCICES CONFORMES AUX ORIENTATIONS PÉDAGOGIQUES (MAROC) :
 3. Emploie les verbes d'action officiels : "Calculer", "Vérifier que", "Montrer que", "En déduire", "Déterminer", "Résoudre", "Étudier", "Construire".
 4. Fournis des indices progressifs (sans révéler la réponse) et une solution complète rédigée pas à pas avec justifications rigoureuses et figures GeoGebra (\`[[FIGURE_TRIGGER:...]]\`) si géométrique/analytique.
 5. Respecte strictement les limites hors-programme du niveau et de la filière.
-`;
+${MOROCCAN_OP_BOUNDARIES_CHECK}`;
 
 export const STRICT_EXAM_EXERCISE_PROMPT = `
 ${AGGRESSIVE_MATH_CONTENT_PROTOCOL}
@@ -102,4 +144,4 @@ DIRECTIVES POUR LES CONTRÔLES CONTINUS & EXAMENS OFFICIELS (CNEEA / OP MAROC) :
    - Dernier exercice / Problème de synthèse : enchaînement déductif complet (barème ~7-9 pts).
 4. Rédaction rigoureuse des corrigés étape par étape avec barème détaillé question par question et figures GeoGebra exactes (\`[[FIGURE_TRIGGER:...]]\`) si pertinent.
 5. Tableaux de variations exclusivement au format \`\\begin{array}\` sous KaTeX.
-`;
+${MOROCCAN_OP_BOUNDARIES_CHECK}`;

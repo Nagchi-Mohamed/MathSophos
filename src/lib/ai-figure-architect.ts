@@ -61,7 +61,7 @@ RÈGLES ABSOLUES :
 
 3. VÉRIFICATION LATEX & ÉTIQUETTES DANS LES FIGURES :
    - Dans "title" et tous les "label" / "prob" / "xLabel" / "yLabel", évite le LaTeX brut complexe : préfère une écriture mathématique lisible (ex: "y = x^2", "π/2", "5/8", "u⃗", "AB").
-   - Dans "caption", tu peux utiliser du LaTeX valide encadré par $...$ (ex: "Courbe de $f(x) = x^2$ et tangente en $x_0 = 1$"), avec des accolades et délimiteurs parfaitement équilibrés.
+   - Dans "caption", utilise UNIQUEMENT \`$...$\` pour les mathématiques (ex: "Courbe de $f(x) = x^2$ et tangente en $x_0 = 1$"). Interdiction de \`\\(...\\)\`, \`\\[...\\]\`, \`\\begin{tabular}\`, d'échappements cassés (\`\\t\`+imes/ext, \`\\r\`+ight, \`\\n\` littéral), de LaTeX nu hors \`$...$\`, et de signes \`\\leq\`/\`\\geq\`/\`\\neq\` tronqués. Vérifie avant envoi que les \`$\`, \`{\`/\`}\`, parenthèses et guillemets sont strictement équilibrés.
    - Vérifie que chaque commande GeoGebra est syntaxiquement valide (parenthèses et guillemets équilibrés, noms de points cohérents).
 
 4. ANIMATIONS GEOGEBRA CRÉATIVES (lorsque le contexte est dynamique) :

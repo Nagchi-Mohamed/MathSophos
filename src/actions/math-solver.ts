@@ -2,6 +2,7 @@
 
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import { resolveFigureTriggersInText } from "@/lib/ai-figure-architect"
+import { LATEX_VERIFICATION_AND_FIX_PROTOCOL } from "@/lib/ai-prompts"
 
 // Import pdf2json for Node.js-compatible PDF parsing (CommonJS module)
 const PDFParser = require("pdf2json")
@@ -130,7 +131,8 @@ Le plus grand côté est $[BC]$. On a :
 $BC^2 = 10^2 = 100$ et $AB^2 + AC^2 = 6^2 + 8^2 = 36 + 64 = 100$.
 Donc $BC^2 = AB^2 + AC^2$. D'après la réciproque du théorème de Pythagore, $ABC$ est rectangle en $A$.
 
-</div>`;
+</div>
+${LATEX_VERIFICATION_AND_FIX_PROTOCOL}`;
 
 /**
  * Solve a math problem from text input

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { fixLatexJsonEscapes } from "@/lib/ai-utils";
+import { LATEX_VERIFICATION_AND_FIX_PROTOCOL, MOROCCAN_OP_BOUNDARIES_CHECK } from "@/lib/ai-prompts";
 import { getNextAdminClient, getRotatedAdminClient, getAdminKeyCount, parseGoogleAIError } from "@/lib/google-ai";
 import { buildMinisterialPromptContext } from "@/lib/moroccan-curriculum-op";
 import { ContentValidator } from "@/lib/content-validator";
@@ -42,7 +43,7 @@ async function processLesson(lesson: any): Promise<{
   let attempt = 0;
   let lastError: any = null;
 
-  const systemPrompt = `Tu es un Inspecteur Pédagogique Expert du Ministère de l'Éducation Nationale du Maroc.
+  const systemPrompt = `${LATEX_VERIFICATION_AND_FIX_PROTOCOL}\n${MOROCCAN_OP_BOUNDARIES_CHECK}\nTu es un Inspecteur Pédagogique Expert du Ministère de l'Éducation Nationale du Maroc.
 Ta mission est de RÉVISER ET COMPLÉTER cette leçon pour qu'elle soit PARFAITEMENT CONFORME aux Orientations Pédagogiques Officielles du Système Marocain.
 
 CONSTRUCTS DE BLOCS ET TITRES EXPLICITES :
@@ -145,7 +146,7 @@ async function processChapter(chapter: any): Promise<{
   let attempt = 0;
   let lastError: any = null;
 
-  const systemPrompt = `Tu es un Inspecteur Pédagogique et Enseignant-Chercheur Spécialiste du Système Éducatif Marocain (Niveau Université / Supérieur / CPGE).
+  const systemPrompt = `${LATEX_VERIFICATION_AND_FIX_PROTOCOL}\nTu es un Inspecteur Pédagogique et Enseignant-Chercheur Spécialiste du Système Éducatif Marocain (Niveau Université / Supérieur / CPGE).
 Ta mission est de RÉVISER ET COMPLÉTER intégralement ce chapitre de cours pour qu'il soit d'une rigueur absolue.
 
 CONGESTION ET STRUCTURE DU CONTENU :
