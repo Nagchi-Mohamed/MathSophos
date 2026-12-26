@@ -445,3 +445,139 @@ export function extractExerciseHeadingTitle(rawTitle: string | undefined, idx: n
   // User LaTeX PDF uses pure clean "Exercice 1", "Exercice 2" with blue bold + dotted leader + points.
   return label;
 }
+
+export interface ParsedSolutionMap {
+  /** Keyed by "p{partIdx}:{q}" / "{q}" / "p{partIdx}:{q}-{sub}" / "{q}-{sub}". */
+  byKey: Record<string, string>;
+  /** Any solution content that could not be matched to a numbered question. */
+  unmapped: string;
+}
+
+/**
+ * Strips a simple trailing barème like `*(1.5 pt)*` or `(1 pt)` when the answer is rendered
+ * directly under a question that already displays its barème on the right.
+ * Keeps explanatory barèmes like `*(0.5 pt pour la méthode, 0.5 pt pour le résultat)*`.
+ */
+function stripSimpleTrailingPoints(text: string): string {
+  return text
+    .replace(/\s*(?:\*\(\s*\d+(?:[.,]\d+)?\s*pts?\s*\)\*|\(\s*\d+(?:[.,]\d+)?\s*pts?\s*\))\s*\.?$/i, "")
+    .trim();
+}
+
+/**
+ * Splits a formatted exercise solution string into per-question / per-sub-question answers
+ * so Collège DS/Exam corrigés can display the AI Solver-style blue ink directly on the
+ * dotted answer lines (`pointillés`) of each question.
+ */
+export function parseSolutionByQuestion(solution: string): ParsedSolutionMap {
+  const byKey: Record<string, string> = {};
+  const unmappedLines: string[] = [];
+  if (!solution || typeof solution !== "string") {
+    return { byKey, unmapped: "" };
+  }
+
+  const normalized = splitInlineQuestions(solution.replace(/\r\n/g, "\n")).trim();
+  const blockRe = /(```(?:mathfigure|figure)\s*\n[\s\S]*?```|\$\$[\s\S]*?\$\$)/gi;
+  const segments: Array<{ type: "text" | "block"; value: string }> = [];
+  let lastIdx = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = blockRe.exec(normalized)) !== null) {
+    if (match.index > lastIdx) {
+      segments.push({ type: "text", value: normalized.slice(lastIdx, match.index) });
+    }
+    segments.push({ type: "block", value: match[0] });
+    lastIdx = match.index + match[0].length;
+  }
+  if (lastIdx < normalized.length) {
+    segments.push({ type: "text", value: normalized.slice(lastIdx) });
+  }
+
+  const partStartRe = /^\*{0,2}(Partie\s+(?:[IVX]+|\d+)\b[^*\n]*)\*{0,2}$/i;
+  const qStartRe = /^(?:\*\*(\d+)\)\*\*|(\d+)\)|\*\*(\d+)\.\*\*|(\d+)\.)\s*(.*)$/;
+  const subStartRe = /^(?:\*\*([a-h])\)\*\*|([a-h])\)|\*\*([a-h])\.\*\*|([a-h])\.)\s*(.*)$/i;
+
+  let partIdx = -1;
+  let currentQ: string | null = null;
+  let currentSub: string | null = null;
+  const buckets = new Map<string, string[]>();
+  const standaloneKeys = new Set<string>();
+
+  const pushToBucket = (key: string, line: string) => {
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key)!.push(line);
+  };
+
+  const activeKey = (): string | null => {
+    if (!currentQ) return null;
+    const base = currentSub ? `${currentQ}-${currentSub}` : currentQ;
+    return partIdx >= 0 ? `p${partIdx}:${base}` : base;
+  };
+
+  for (const seg of segments) {
+    if (seg.type === "block") {
+      const k = activeKey();
+      if (k) pushToBucket(k, seg.value);
+      else unmappedLines.push(seg.value);
+      continue;
+    }
+
+    const lines = seg.value.split("\n");
+    for (const rawLine of lines) {
+      const trimmed = rawLine.replace(/^[\s\u00a0]+/, "").trim();
+      if (!trimmed) {
+        const k = activeKey();
+        if (k) pushToBucket(k, "");
+        continue;
+      }
+
+      const partMatch = trimmed.replace(/^\*\*|\*\*$/g, "").trim().match(partStartRe);
+      if (partMatch) {
+        partIdx += 1;
+        currentQ = null;
+        currentSub = null;
+        continue;
+      }
+
+      const qMatch = trimmed.match(qStartRe);
+      if (qMatch) {
+        currentQ = qMatch[1] || qMatch[2] || qMatch[3] || qMatch[4];
+        currentSub = null;
+        const rest = (qMatch[5] || "").trim();
+        const k = activeKey()!;
+        standaloneKeys.add(k);
+        if (rest) pushToBucket(k, rest);
+        continue;
+      }
+
+      const subMatch = trimmed.match(subStartRe);
+      if (subMatch && currentQ) {
+        currentSub = (subMatch[1] || subMatch[2] || subMatch[3] || subMatch[4]).toLowerCase();
+        const rest = (subMatch[5] || "").trim();
+        const k = activeKey()!;
+        if (rest) pushToBucket(k, rest);
+        continue;
+      }
+
+      const k = activeKey();
+      if (k) pushToBucket(k, trimmed);
+      else unmappedLines.push(trimmed);
+    }
+  }
+
+  for (const [key, lines] of buckets.entries()) {
+    const joined = stripSimpleTrailingPoints(lines.join("\n").replace(/\n{3,}/g, "\n\n").trim());
+    if (!joined) continue;
+    byKey[key] = joined;
+    // Also expose plain key fallback when not colliding
+    const plainKey = key.replace(/^p\d+:/, "");
+    if (!byKey[plainKey]) {
+      byKey[plainKey] = joined;
+    }
+  }
+
+  return {
+    byKey,
+    unmapped: unmappedLines.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
+  };
+}
