@@ -96,17 +96,17 @@ export function splitFicheColumnIntoAtoms(rawInput: string): FicheAtom[] {
     return `__MS_FICHE_IM_${idx}__`;
   });
 
+  const restoreInlineMath = (s: string) =>
+    inlineMathTokens.length === 0
+      ? s
+      : s.replace(/__MS_FICHE_IM_(\d+)__/g, (_, idx) => inlineMathTokens[Number(idx)] || "");
+
   // 3. Protect genuinely bare LaTeX environments that sit outside any math delimiter.
   const masked = inlineMasked.replace(BARE_LATEX_ENV_RE, (m) => {
     const idx = protectedBlocks.length;
     protectedBlocks.push(restoreInlineMath(m.trim()));
     return `\n\n__MS_FICHE_ATOM_${idx}__\n\n`;
   });
-
-  const restoreInlineMath = (s: string) =>
-    inlineMathTokens.length === 0
-      ? s
-      : s.replace(/__MS_FICHE_IM_(\d+)__/g, (_, idx) => inlineMathTokens[Number(idx)] || "");
 
   // Split outside protected blocks on line breaks (<br>, <br/>, \n), remembering whether
   // a break was a double/paragraph break so visual rhythm matches original spacing.

@@ -318,7 +318,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Algèbre",
-    "6h",
+    "10h",
     "Al Moufid / Univers Maths 1AC",
     ["Quatre opérations sur les entiers et décimaux positifs"],
     [
@@ -422,7 +422,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     5,
     "Algèbre",
-    "10h",
+    "12h",
     "Al Moufid / Univers Maths 1AC",
     ["Division euclidienne, critères de divisibilité"],
     [
@@ -446,7 +446,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     6,
     "Algèbre",
-    "6h",
+    "5h",
     "Al Moufid / Univers Maths 1AC",
     ["Multiplication des nombres décimaux relatifs"],
     [
@@ -470,7 +470,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     7,
     "Géométrie",
-    "6h",
+    "8h",
     "Al Moufid / Univers Maths 1AC",
     ["Mesure d'un angle au rapporteur, angles aigus/obtus"],
     [
@@ -518,7 +518,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     9,
     "Algèbre",
-    "6h",
+    "7h",
     "Al Moufid / Univers Maths 1AC",
     ["Calcul littéral, opérations sur les relatifs"],
     [
@@ -566,7 +566,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     11,
     "Géométrie",
-    "10h",
+    "15h",
     "Al Moufid / Univers Maths 1AC",
     ["Angles, compas, règle graduée"],
     [
@@ -589,7 +589,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     12,
     "Géométrie",
-    "8h",
+    "10h",
     "Al Moufid / Univers Maths 1AC",
     ["Milieu d'un segment, construction géométrique"],
     [
@@ -612,7 +612,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     13,
     "Géométrie",
-    "12h",
+    "14h",
     "Al Moufid / Univers Maths 1AC",
     ["Symétrie centrale, droites parallèles et perpendiculaires"],
     [
@@ -634,7 +634,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     14,
     "Géométrie",
-    "6h",
+    "5h",
     "Al Moufid / Univers Maths 1AC",
     ["Droite graduée, nombres décimaux relatifs"],
     [
@@ -660,7 +660,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Algèbre",
-    "6h",
+    "8h",
     "Al Moufid / Étincelle Maths 2AC",
     ["Fractions et nombres relatifs (1AC)"],
     [
@@ -684,7 +684,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Algèbre",
-    "6h",
+    "8h",
     "Al Moufid / Étincelle Maths 2AC",
     ["Présentation des rationnels, opérations sur les relatifs"],
     [
@@ -706,7 +706,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     3,
     "Algèbre",
-    "6h",
+    "8h",
     "Al Moufid / Étincelle Maths 2AC",
     ["Somme et différence des rationnels"],
     [
@@ -803,7 +803,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     7,
     "Algèbre",
-    "8h",
+    "6h",
     "Al Moufid / Étincelle Maths 2AC",
     ["Calcul littéral (1AC), rationnels"],
     [
@@ -826,7 +826,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     8,
     "Algèbre",
-    "8h",
+    "6h",
     "Al Moufid / Étincelle Maths 2AC",
     ["Comparaison des rationnels"],
     [
@@ -851,7 +851,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     9,
     "Algèbre",
-    "8h",
+    "6h",
     "Al Moufid / Étincelle Maths 2AC",
     ["Calcul littéral, nombres rationnels, équations (1AC)"],
     [
@@ -899,7 +899,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     11,
     "Géométrie",
-    "8h",
+    "7h",
     "Al Moufid / Étincelle Maths 2AC",
     ["Parallélogramme, symétrie centrale"],
     [
@@ -923,7 +923,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     12,
     "Géométrie",
-    "6h",
+    "10h",
     "Al Moufid / Étincelle Maths 2AC",
     ["Prisme et cylindre (1AC), théorème de Pythagore"],
     [
@@ -972,7 +972,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Algèbre",
-    "8h",
+    "7h",
     "Al Moufid en Mathématiques 3AC",
     ["Calcul littéral et identités remarquables (2AC)"],
     [
@@ -997,7 +997,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Algèbre",
-    "6h",
+    "5h",
     "Al Moufid en Mathématiques 3AC",
     ["Puissances d'exposant entier relatif (2AC)"],
     [
@@ -1046,7 +1046,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     4,
     "Algèbre",
-    "10h",
+    "12h",
     "Al Moufid en Mathématiques 3AC",
     ["Ordre et opérations (2AC), racines carrées"],
     [
@@ -1070,7 +1070,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     5,
     "Géométrie",
-    "8h",
+    "12h",
     "Al Moufid en Mathématiques 3AC",
     ["Droite des milieux (2AC), proportionnalité"],
     [
@@ -1092,7 +1092,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     6,
     "Géométrie",
-    "8h",
+    "6h",
     "Al Moufid en Mathématiques 3AC",
     ["Triangle rectangle (2AC), racines carrées"],
     [
@@ -1115,7 +1115,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     7,
     "Trigonométrie",
-    "8h",
+    "6h",
     "Al Moufid en Mathématiques 3AC",
     ["Cosinus (2AC), théorème de Pythagore"],
     [
@@ -1208,7 +1208,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     10,
     "Algèbre",
-    "8h",
+    "10h",
     "Al Moufid en Mathématiques 3AC",
     ["Équations (2AC), ordre et opérations"],
     [
@@ -1232,7 +1232,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     11,
     "Algèbre",
-    "8h",
+    "10h",
     "Al Moufid en Mathématiques 3AC",
     ["Équations du 1er degré, équation d'une droite"],
     [
@@ -1256,7 +1256,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     12,
     "Géométrie",
-    "8h",
+    "10h",
     "Al Moufid en Mathématiques 3AC",
     ["Vecteurs et translation (2AC)"],
     [
@@ -1327,7 +1327,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     15,
     "Analyse",
-    "10h",
+    "14h",
     "Al Moufid en Mathématiques 3AC",
     ["Proportionnalité, équation d'une droite"],
     [
@@ -1402,7 +1402,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Arithmétique",
-    "8h",
+    "10h",
     "An-Najah en Mathématiques TCS",
     ["Diviseurs et multiples (Collège)"],
     [
@@ -1502,7 +1502,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     5,
     "Analyse",
-    "10h",
+    "12h",
     "An-Najah en Mathématiques TCS",
     ["Ordre et opérations (3AC), ensembles de nombres"],
     [
@@ -1529,7 +1529,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     6,
     "Algèbre",
-    "6h",
+    "8h",
     "An-Najah en Mathématiques TCS",
     ["Calcul littéral, ensembles de nombres"],
     [
@@ -1553,7 +1553,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     7,
     "Algèbre",
-    "12h",
+    "14h",
     "An-Najah en Mathématiques TCS",
     ["Les polynômes, ordre dans R"],
     [
@@ -1578,7 +1578,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     8,
     "Géométrie",
-    "8h",
+    "10h",
     "An-Najah en Mathématiques TCS",
     ["Calcul vectoriel, équation réduite (3AC)"],
     [
@@ -1603,7 +1603,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     9,
     "Trigonométrie",
-    "8h",
+    "10h",
     "An-Najah en Mathématiques TCS",
     ["Trigonométrie (3AC), angles"],
     [
@@ -1676,7 +1676,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     12,
     "Géométrie",
-    "8h",
+    "10h",
     "An-Najah en Mathématiques TCS",
     ["Symétries, translation, calcul vectoriel"],
     [
@@ -1724,7 +1724,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     14,
     "Géométrie",
-    "8h",
+    "14h",
     "An-Najah en Mathématiques TCS",
     ["Géométrie dans l'espace (3AC)"],
     [
@@ -1749,7 +1749,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     15,
     "Statistiques",
-    "6h",
+    "8h",
     "An-Najah en Mathématiques TCS",
     ["Statistique (3AC)"],
     [
@@ -1777,7 +1777,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Algèbre",
-    "8h",
+    "10h",
     "Manuel officiel Tronc Commun Lettres",
     ["Calcul numérique (3AC)"],
     [
@@ -1800,7 +1800,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Algèbre",
-    "6h",
+    "8h",
     "Manuel officiel Tronc Commun Lettres",
     ["Ordre et opérations (3AC)"],
     [
@@ -1823,7 +1823,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     3,
     "Algèbre",
-    "10h",
+    "12h",
     "Manuel officiel Tronc Commun Lettres",
     ["Calcul numérique, équations (3AC)"],
     [
@@ -1846,7 +1846,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     4,
     "Statistiques",
-    "8h",
+    "10h",
     "Manuel officiel Tronc Commun Lettres",
     ["Statistique (3AC)"],
     [
@@ -1869,7 +1869,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     5,
     "Analyse",
-    "10h",
+    "12h",
     "Manuel officiel Tronc Commun Lettres",
     ["Fonctions linéaires et affines (3AC)"],
     [
@@ -1892,7 +1892,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     6,
     "Géométrie",
-    "6h",
+    "8h",
     "Manuel officiel Tronc Commun Lettres",
     ["Repère dans le plan (3AC)"],
     [
@@ -1919,7 +1919,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Logique",
-    "10h",
+    "14h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Ensembles de nombres, ordre dans R (TC)"],
     [
@@ -1944,7 +1944,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Algèbre",
-    "10h",
+    "16h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Notions de logique"],
     [
@@ -1968,7 +1968,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     3,
     "Analyse",
-    "10h",
+    "14h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Généralités sur les fonctions (TC), logique, applications"],
     [
@@ -1993,7 +1993,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     4,
     "Analyse",
-    "10h",
+    "14h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Logique (récurrence), généralités sur les fonctions"],
     [
@@ -2017,7 +2017,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     5,
     "Géométrie",
-    "8h",
+    "10h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Calcul vectoriel (TC)"],
     [
@@ -2041,7 +2041,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     6,
     "Géométrie",
-    "10h",
+    "14h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Produit scalaire (TC), droite dans le plan"],
     [
@@ -2066,7 +2066,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     7,
     "Trigonométrie",
-    "10h",
+    "14h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Trigonométrie 1 et 2 (TC)"],
     [
@@ -2090,7 +2090,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     8,
     "Géométrie",
-    "8h",
+    "12h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Transformations du plan, trigonométrie"],
     [
@@ -2113,7 +2113,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     9,
     "Analyse",
-    "10h",
+    "18h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Généralités sur les fonctions, ordre dans R"],
     [
@@ -2137,7 +2137,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     10,
     "Analyse",
-    "8h",
+    "16h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Limites d'une fonction"],
     [
@@ -2161,7 +2161,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     11,
     "Analyse",
-    "10h",
+    "16h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Limites, dérivabilité"],
     [
@@ -2209,7 +2209,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     13,
     "Arithmétique",
-    "10h",
+    "12h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Arithmétique dans N (TC), logique"],
     [
@@ -2233,7 +2233,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     14,
     "Géométrie",
-    "6h",
+    "8h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Géométrie dans l'espace (TC), calcul vectoriel"],
     [
@@ -2256,7 +2256,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     15,
     "Géométrie",
-    "8h",
+    "12h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Vecteurs de l'espace"],
     [
@@ -2280,7 +2280,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     16,
     "Géométrie",
-    "8h",
+    "10h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Géométrie analytique de l'espace, produit scalaire plan"],
     [
@@ -2304,7 +2304,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     17,
     "Géométrie",
-    "6h",
+    "8h",
     "Al Moufid en Mathématiques 1BAC SM",
     ["Produit scalaire dans l'espace"],
     [
@@ -2331,7 +2331,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Logique",
-    "8h",
+    "10h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Calcul algébrique (TC)"],
     [
@@ -2354,7 +2354,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Analyse",
-    "8h",
+    "10h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Généralités sur les fonctions (TC)"],
     [
@@ -2377,7 +2377,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     3,
     "Analyse",
-    "8h",
+    "12h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Logique (récurrence), fonctions"],
     [
@@ -2400,7 +2400,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     4,
     "Géométrie",
-    "6h",
+    "8h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Calcul vectoriel (TC)"],
     [
@@ -2423,7 +2423,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     5,
     "Géométrie",
-    "8h",
+    "10h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Produit scalaire (TC), droite dans le plan"],
     [
@@ -2447,7 +2447,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     6,
     "Trigonométrie",
-    "8h",
+    "10h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Trigonométrie (TC)"],
     [
@@ -2470,7 +2470,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     7,
     "Géométrie",
-    "6h",
+    "8h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Transformations du plan (TC)"],
     [
@@ -2493,7 +2493,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     8,
     "Analyse",
-    "8h",
+    "12h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Généralités sur les fonctions"],
     [
@@ -2516,7 +2516,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     9,
     "Analyse",
-    "8h",
+    "14h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Limites d'une fonction"],
     [
@@ -2541,7 +2541,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     10,
     "Analyse",
-    "8h",
+    "12h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Limites, dérivation"],
     [
@@ -2565,7 +2565,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     11,
     "Géométrie",
-    "4h",
+    "6h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Géométrie dans l'espace (TC)"],
     [
@@ -2586,7 +2586,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     12,
     "Géométrie",
-    "6h",
+    "10h",
     "Al Moufid en Mathématiques 1BAC Sc. Exp",
     ["Vecteurs de l'espace"],
     [
@@ -2613,7 +2613,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Logique",
-    "6h",
+    "8h",
     "Manuel officiel 1BAC Sc. Économiques",
     ["Ordre et équations (TC)"],
     [
@@ -2636,7 +2636,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Algèbre",
-    "8h",
+    "12h",
     "Manuel officiel 1BAC Sc. Économiques",
     ["Équations du 2nd degré (TC)"],
     [
@@ -2659,7 +2659,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     3,
     "Analyse",
-    "8h",
+    "12h",
     "Manuel officiel 1BAC Sc. Économiques",
     ["Fonctions (TC)"],
     [
@@ -2682,7 +2682,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     4,
     "Analyse",
-    "8h",
+    "12h",
     "Manuel officiel 1BAC Sc. Économiques",
     ["Logique, pourcentages"],
     [
@@ -2705,7 +2705,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     5,
     "Algèbre",
-    "8h",
+    "10h",
     "Manuel officiel 1BAC Sc. Économiques",
     ["Systèmes linéaires"],
     [
@@ -2728,7 +2728,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     6,
     "Analyse",
-    "6h",
+    "10h",
     "Manuel officiel 1BAC Sc. Économiques",
     ["Généralités sur les fonctions"],
     [
@@ -2751,7 +2751,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     7,
     "Analyse",
-    "10h",
+    "14h",
     "Manuel officiel 1BAC Sc. Économiques",
     ["Limites"],
     [
@@ -2774,7 +2774,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     8,
     "Probabilités",
-    "6h",
+    "8h",
     "Manuel officiel 1BAC Sc. Économiques",
     ["Ensembles"],
     [
@@ -2795,7 +2795,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     9,
     "Statistiques",
-    "6h",
+    "8h",
     "Manuel officiel 1BAC Sc. Économiques",
     ["Statistiques (TC)"],
     [
@@ -2820,7 +2820,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Logique",
-    "6h",
+    "8h",
     "Manuel officiel 1BAC Lettres",
     ["Calcul numérique (TC)"],
     [
@@ -2842,7 +2842,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Algèbre",
-    "6h",
+    "8h",
     "Manuel officiel 1BAC Lettres",
     ["Calcul numérique (TC)"],
     [
@@ -2863,7 +2863,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     3,
     "Algèbre",
-    "8h",
+    "10h",
     "Manuel officiel 1BAC Lettres",
     ["Équations (TC)"],
     [
@@ -2886,7 +2886,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     4,
     "Analyse",
-    "8h",
+    "10h",
     "Manuel officiel 1BAC Lettres",
     ["Calcul numérique"],
     [
@@ -2909,7 +2909,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     5,
     "Probabilités",
-    "6h",
+    "8h",
     "Manuel officiel 1BAC Lettres",
     ["Calcul numérique"],
     [
@@ -2930,7 +2930,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     6,
     "Analyse",
-    "6h",
+    "8h",
     "Manuel officiel 1BAC Lettres",
     ["Généralités sur les fonctions (TC)"],
     [
@@ -2951,7 +2951,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     7,
     "Analyse",
-    "10h",
+    "12h",
     "Manuel officiel 1BAC Lettres",
     ["Limites des fonctions"],
     [
@@ -2978,7 +2978,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Analyse",
-    "12h",
+    "18h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Limites et fonctions (1BAC SM)"],
     [
@@ -3004,7 +3004,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Analyse",
-    "14h",
+    "18h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Dérivabilité (1BAC SM), limites et continuité"],
     [
@@ -3029,7 +3029,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     3,
     "Analyse",
-    "12h",
+    "16h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Suites (1BAC), continuité, IAF"],
     [
@@ -3055,7 +3055,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     4,
     "Analyse",
-    "10h",
+    "18h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Dérivation, continuité"],
     [
@@ -3079,7 +3079,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     5,
     "Analyse",
-    "8h",
+    "18h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Fonctions logarithmes, fonction réciproque"],
     [
@@ -3103,7 +3103,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     6,
     "Algèbre",
-    "10h",
+    "16h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Trigonométrie, géométrie analytique"],
     [
@@ -3129,7 +3129,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     7,
     "Algèbre",
-    "10h",
+    "12h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Nombres complexes (Partie 1), rotation"],
     [
@@ -3154,7 +3154,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     8,
     "Analyse",
-    "14h",
+    "22h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Dérivation, ln, exp"],
     [
@@ -3180,7 +3180,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     9,
     "Analyse",
-    "8h",
+    "6h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Primitives, exp, nombres complexes"],
     [
@@ -3203,7 +3203,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     10,
     "Arithmétique",
-    "14h",
+    "16h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Arithmétique dans Z (1BAC SM)"],
     [
@@ -3229,7 +3229,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     11,
     "Algèbre",
-    "12h",
+    "22h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Logique, ensembles, arithmétique"],
     [
@@ -3253,7 +3253,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     12,
     "Algèbre",
-    "10h",
+    "12h",
     "Al Moufid en Mathématiques 2BAC SM",
     ["Structures algébriques, vecteurs"],
     [
@@ -3306,7 +3306,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Analyse",
-    "12h",
+    "14h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Limites et dérivation (1BAC)"],
     [
@@ -3332,7 +3332,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Analyse",
-    "14h",
+    "16h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Limites et continuité, dérivation (1BAC)"],
     [
@@ -3381,7 +3381,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     4,
     "Analyse",
-    "10h",
+    "14h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Continuité et dérivation"],
     [
@@ -3405,7 +3405,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     5,
     "Analyse",
-    "8h",
+    "14h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Fonctions logarithmes"],
     [
@@ -3429,7 +3429,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     6,
     "Analyse",
-    "6h",
+    "5h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Dérivation, ln, exp"],
     [
@@ -3451,7 +3451,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     7,
     "Algèbre",
-    "8h",
+    "12h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Trigonométrie, géométrie analytique"],
     [
@@ -3474,7 +3474,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     8,
     "Algèbre",
-    "8h",
+    "10h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Nombres complexes (Partie 1), trigonométrie"],
     [
@@ -3499,7 +3499,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     9,
     "Analyse",
-    "10h",
+    "12h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Fonctions primitives"],
     [
@@ -3523,7 +3523,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     10,
     "Analyse",
-    "6h",
+    "5h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Primitives, exp, complexes"],
     [
@@ -3545,7 +3545,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     11,
     "Géométrie",
-    "6h",
+    "8h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Géométrie analytique de l'espace (1BAC)"],
     [
@@ -3569,7 +3569,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     12,
     "Géométrie",
-    "6h",
+    "8h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Produit scalaire dans l'espace"],
     [
@@ -3593,7 +3593,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     13,
     "Probabilités",
-    "4h",
+    "8h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Ensembles"],
     [
@@ -3613,7 +3613,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     14,
     "Probabilités",
-    "8h",
+    "14h",
     "Al Moufid / Dimathème 2BAC PC-SVT",
     ["Dénombrement"],
     [
@@ -3642,7 +3642,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Analyse",
-    "8h",
+    "12h",
     "Manuel officiel 2BAC Sc. Économiques",
     ["Limites et continuité (1BAC Éco)"],
     [
@@ -3664,7 +3664,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Analyse",
-    "8h",
+    "14h",
     "Manuel officiel 2BAC Sc. Économiques",
     ["Dérivation (1BAC Éco), continuité"],
     [
@@ -3687,7 +3687,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     3,
     "Analyse",
-    "10h",
+    "12h",
     "Manuel officiel 2BAC Sc. Économiques",
     ["Suites (1BAC Éco), continuité"],
     [
@@ -3710,7 +3710,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     4,
     "Analyse",
-    "8h",
+    "12h",
     "Manuel officiel 2BAC Sc. Économiques",
     ["Dérivation"],
     [
@@ -3732,7 +3732,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     5,
     "Analyse",
-    "8h",
+    "12h",
     "Manuel officiel 2BAC Sc. Économiques",
     ["Fonctions logarithmes"],
     [
@@ -3754,7 +3754,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     6,
     "Analyse",
-    "8h",
+    "10h",
     "Manuel officiel 2BAC Sc. Économiques",
     ["Dérivation, ln, exp"],
     [
@@ -3777,7 +3777,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     7,
     "Probabilités",
-    "10h",
+    "14h",
     "Manuel officiel 2BAC Sc. Économiques",
     ["Dénombrement (1BAC Éco)"],
     [
@@ -3827,7 +3827,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     1,
     "Analyse",
-    "8h",
+    "10h",
     "Manuel officiel 2BAC Lettres",
     ["Suites arithmétiques et géométriques (1BAC Lettres)"],
     [
@@ -3848,7 +3848,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     1,
     2,
     "Analyse",
-    "10h",
+    "12h",
     "Manuel officiel 2BAC Lettres",
     ["Limites et dérivation (1BAC Lettres)"],
     [
@@ -3870,7 +3870,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     3,
     "Analyse",
-    "8h",
+    "10h",
     "Manuel officiel 2BAC Lettres",
     ["Fonctions numériques"],
     [
@@ -3892,7 +3892,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     4,
     "Analyse",
-    "8h",
+    "10h",
     "Manuel officiel 2BAC Lettres",
     ["Fonctions logarithmes"],
     [
@@ -3914,7 +3914,7 @@ export const OFFICIAL_CURRICULUM_OP: OfficialLessonOP[] = [
     2,
     5,
     "Probabilités",
-    "8h",
+    "12h",
     "Manuel officiel 2BAC Lettres",
     ["Dénombrement (1BAC Lettres)"],
     [
