@@ -32,6 +32,7 @@ const CONTROL_SUBTYPES = [
 ];
 
 const SORT_OPTIONS = [
+  { value: "progression", label: "Ordre pédagogique (DM11, DS11, DM12, DS12...)" },
   { value: "newest", label: "Plus récents" },
   { value: "oldest", label: "Plus anciens" },
   { value: "title", label: "Alphabétique" },
@@ -55,7 +56,7 @@ export function ExamSearchFilters() {
     searchParams.get("examType") || "all"
   );
   const [sortBy, setSortBy] = useState<string>(
-    searchParams.get("sortBy") || "newest"
+    searchParams.get("sortBy") || "progression"
   );
   const [showFilters, setShowFilters] = useState(false);
 
@@ -68,7 +69,7 @@ export function ExamSearchFilters() {
     setSemester(searchParams.get("semester") || "all");
     setType(searchParams.get("type") || "all");
     setExamType(searchParams.get("examType") || "all");
-    setSortBy(searchParams.get("sortBy") || "newest");
+    setSortBy(searchParams.get("sortBy") || "progression");
   }, [searchParams]);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -85,7 +86,7 @@ export function ExamSearchFilters() {
     if (semester && semester !== "all") params.set("semester", semester);
     if (type && type !== "all") params.set("type", type);
     if (examType && examType !== "all") params.set("examType", examType);
-    if (sortBy && sortBy !== "newest") params.set("sortBy", sortBy);
+    if (sortBy && sortBy !== "progression") params.set("sortBy", sortBy);
 
     router.push(`/exams-controls?${params.toString()}`);
   };
@@ -98,7 +99,7 @@ export function ExamSearchFilters() {
     setSemester("all");
     setType("all");
     setExamType("all");
-    setSortBy("newest");
+    setSortBy("progression");
     router.push("/exams-controls");
   };
 
@@ -122,7 +123,7 @@ export function ExamSearchFilters() {
     semester !== "all",
     type !== "all",
     examType !== "all",
-    sortBy !== "newest",
+    sortBy !== "progression",
   ].filter(Boolean).length;
 
   return (

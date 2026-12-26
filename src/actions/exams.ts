@@ -1043,7 +1043,41 @@ export interface ExamFilters {
   type?: string
   search?: string
   examType?: string
-  sortBy?: 'newest' | 'oldest' | 'title'
+  sortBy?: 'progression' | 'newest' | 'oldest' | 'title'
+}
+
+const DEFAULT_EXAM_ORDER: Prisma.ExamOrderByWithRelationInput[] = [
+  { semester: 'asc' },
+  { type: 'asc' },
+  { controlNumber: { sort: 'asc', nulls: 'last' } },
+  { examType: { sort: 'asc', nulls: 'last' } },
+  { createdAt: 'asc' },
+]
+
+function extractExamModelNumber(title?: string | null, metadata?: any): number {
+  const metaNum = Number(metadata?.modelNumber)
+  if (Number.isFinite(metaNum) && metaNum >= 1) return metaNum
+  const m = String(title || '').match(/Mod[èe]le\s*(\d+)/i)
+  return m ? Number(m[1]) : 1
+}
+
+function compareExamsProgression(
+  a: { semester: number; type: string; controlNumber: number | null; examType: string | null; title: string; createdAt: Date; content?: any },
+  b: { semester: number; type: string; controlNumber: number | null; examType: string | null; title: string; createdAt: Date; content?: any }
+): number {
+  if (a.semester !== b.semester) return a.semester - b.semester
+  const typeRank = (t: string) => (t === 'CONTROL' ? 0 : 1)
+  if (typeRank(a.type) !== typeRank(b.type)) return typeRank(a.type) - typeRank(b.type)
+  const cA = a.controlNumber ?? 99
+  const cB = b.controlNumber ?? 99
+  if (cA !== cB) return cA - cB
+  const mA = extractExamModelNumber(a.title, a.content?.metadata)
+  const mB = extractExamModelNumber(b.title, b.content?.metadata)
+  if (mA !== mB) return mA - mB
+  const kindRank = (e: { type: string; examType: string | null }) =>
+    e.examType === 'HOMEWORK' || e.examType === 'DEVOIR_MAISON' ? 0 : e.type === 'CONTROL' ? 1 : 2
+  if (kindRank(a) !== kindRank(b)) return kindRank(a) - kindRank(b)
+  return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
 }
 
 export async function getPaginatedExams(filters: ExamFilters, limit = 12, offset = 0) {
@@ -1068,28 +1102,65 @@ export async function getPaginatedExams(filters: ExamFilters, limit = 12, offset
       ]
     }
 
-    // Determine sort order
-    let orderBy: Prisma.ExamOrderByWithRelationInput | Prisma.ExamOrderByWithRelationInput[] = [{ semester: 'asc' }, { type: 'asc' }, { controlNumber: 'asc' }, { createdAt: 'asc' }]
-    if (filters.sortBy === 'oldest') {
-      orderBy = { createdAt: 'asc' }
-    } else if (filters.sortBy === 'title') {
-      orderBy = { title: 'asc' }
-    }
+    const useProgression = !filters.sortBy || filters.sortBy === 'progression'
+    let exams: any[] = []
+    let total = 0
 
-    const [exams, total] = await Promise.all([
-      prisma.exam.findMany({
+    if (useProgression) {
+      // Default pedagogical order: DM11 -> DS11 -> DM12 -> DS12 -> DM13 -> DS13 -> DM21 -> DS21 -> ... -> Examen
+      const lightRows = await prisma.exam.findMany({
         where,
-        take: limit,
-        skip: offset,
-        orderBy,
-        include: {
-          createdBy: {
-            select: { name: true }
+        select: {
+          id: true,
+          semester: true,
+          type: true,
+          controlNumber: true,
+          examType: true,
+          title: true,
+          createdAt: true,
+        },
+      })
+      lightRows.sort(compareExamsProgression)
+      total = lightRows.length
+      const pageIds = lightRows.slice(offset, offset + limit).map((r) => r.id)
+      if (pageIds.length > 0) {
+        const fullRows = await prisma.exam.findMany({
+          where: { id: { in: pageIds } },
+          include: {
+            createdBy: {
+              select: { name: true }
+            }
           }
-        }
-      }),
-      prisma.exam.count({ where })
-    ])
+        })
+        const orderMap = new Map(pageIds.map((id, i) => [id, i]))
+        exams = fullRows.sort((a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0))
+      }
+    } else {
+      let orderBy: Prisma.ExamOrderByWithRelationInput | Prisma.ExamOrderByWithRelationInput[] = DEFAULT_EXAM_ORDER
+      if (filters.sortBy === 'newest') {
+        orderBy = { createdAt: 'desc' }
+      } else if (filters.sortBy === 'oldest') {
+        orderBy = { createdAt: 'asc' }
+      } else if (filters.sortBy === 'title') {
+        orderBy = { title: 'asc' }
+      }
+      const res = await Promise.all([
+        prisma.exam.findMany({
+          where,
+          take: limit,
+          skip: offset,
+          orderBy,
+          include: {
+            createdBy: {
+              select: { name: true }
+            }
+          }
+        }),
+        prisma.exam.count({ where })
+      ])
+      exams = res[0]
+      total = res[1]
+    }
 
     return {
       success: true,
@@ -1139,8 +1210,8 @@ export async function getRelatedExams(examId: string, limit = 6) {
       return { success: false, error: "Exam not found" }
     }
 
-    // Find related exams with same level, stream, and semester
-    const relatedExams = await prisma.exam.findMany({
+    // Find related exams with same level, stream, and semester in DM11/DS11 progression order
+    const allRelated = await prisma.exam.findMany({
       where: {
         id: { not: examId },
         cycle: exam.cycle,
@@ -1148,14 +1219,13 @@ export async function getRelatedExams(examId: string, limit = 6) {
         stream: exam.stream,
         semester: exam.semester
       },
-      take: limit,
-      orderBy: { createdAt: 'desc' },
       include: {
         createdBy: {
           select: { name: true }
         }
       }
     })
+    const relatedExams = allRelated.sort(compareExamsProgression).slice(0, limit)
 
     return { success: true, data: relatedExams }
   } catch (error: any) {

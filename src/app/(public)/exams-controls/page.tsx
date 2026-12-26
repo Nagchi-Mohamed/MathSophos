@@ -40,7 +40,7 @@ interface PageProps {
     type?: string
     examType?: string
     search?: string
-    sortBy?: 'newest' | 'oldest' | 'title'
+    sortBy?: 'progression' | 'newest' | 'oldest' | 'title'
     page?: string
   }>
 }

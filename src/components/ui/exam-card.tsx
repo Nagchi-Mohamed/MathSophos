@@ -47,10 +47,15 @@ export function ExamCard({ exam, showAdminActions = false }: ExamCardProps) {
       if (exam.examType === "LOCAL") return "Examen Local";
       return "Examen";
     }
+    const modelNum =
+      Number(exam.content?.metadata?.modelNumber) ||
+      Number(String(exam.title || "").match(/Mod[èe]le\s*(\d+)/i)?.[1]) ||
+      null;
+    const modelSuffix = modelNum ? ` · M${modelNum}` : "";
     if (exam.examType === "HOMEWORK") {
-      return `Devoir Maison N°${exam.controlNumber || 1}`;
+      return `Devoir Maison N°${exam.controlNumber || 1}${modelSuffix}`;
     }
-    return `Contrôle N°${exam.controlNumber || 1}`;
+    return `Devoir Surveillé N°${exam.controlNumber || 1}${modelSuffix}`;
   };
 
   const getTypeStyles = () => {

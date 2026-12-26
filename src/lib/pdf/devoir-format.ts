@@ -103,6 +103,7 @@ export function getDevoirHeaderTitle(
     !cleanedCustom ||
     cleanedCustom === exam.title?.trim() ||
     /^Contrôle\s+Continu\s+N°\d+/i.test(cleanedCustom) ||
+    /^Devoir\s+surveill[ée]\s+N°\d+/i.test(cleanedCustom) ||
     /^Devoir\s+à\s+la\s+maison\s+N°\d+/i.test(cleanedCustom);
 
   if (!isDefaultDbTitle) {
