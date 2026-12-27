@@ -78,6 +78,7 @@ export function TeacherPdfDialog({
   const [showHeaderForm, setShowHeaderForm] = useState(false);
   const [initialized, setInitialized] = useState(false);
   const [isPreviewLoading, setIsPreviewLoading] = useState(true);
+  const [iframeMounted, setIframeMounted] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
   const [zoom, setZoom] = useState<ZoomOption>("fit");
   const [containerWidth, setContainerWidth] = useState(900);
@@ -96,25 +97,38 @@ export function TeacherPdfDialog({
   });
   const [previewFields, setPreviewFields] = useState<TeacherPdfFields>(fields);
 
-  // Measure preview viewport width so "Ajuster" fits the 210mm (794px) A4 sheet without horizontal clipping
+  // Measure preview viewport width via rAF so opening the dialog never blocks paint/INP
   useEffect(() => {
     if (!open) return;
     const el = previewWrapRef.current;
     if (!el) return;
+    let rafId = 0;
     const update = () => {
-      if (el.clientWidth > 0) setContainerWidth(el.clientWidth);
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const w = el.clientWidth;
+        if (w > 0) {
+          setContainerWidth((prev) => (Math.abs(prev - w) > 2 ? w : prev));
+        }
+      });
     };
     update();
-    if (typeof ResizeObserver === "undefined") return;
+    if (typeof ResizeObserver === "undefined") {
+      return () => cancelAnimationFrame(rafId);
+    }
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
   }, [open, initialized]);
 
   // Pre-fill saved teacher defaults once per dialog open (prevents double initial iframe load)
   useEffect(() => {
     if (!open) {
       setInitialized(false);
+      setIframeMounted(false);
       return;
     }
     const saved = loadTeacherPdfProfile(userId, session?.user?.name);
@@ -135,6 +149,15 @@ export function TeacherPdfDialog({
     setPreviewFields(nextFields);
     setIsPreviewLoading(true);
     setInitialized(true);
+    // Defer heavy iframe creation until after the dialog shell paints (cuts click INP dramatically)
+    let timer = 0;
+    const raf = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setIframeMounted(true), 0);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, userId, session?.user?.name]);
 
@@ -184,7 +207,7 @@ export function TeacherPdfDialog({
   // Show loading overlay whenever preview URL changes
   useEffect(() => {
     if (!previewUrl) return;
-    setIsPreviewLoading(true);
+    setIsPreviewLoading((prev) => (prev ? prev : true));
     const safety = setTimeout(() => setIsPreviewLoading(false), 9000);
     return () => clearTimeout(safety);
   }, [previewUrl]);
@@ -547,7 +570,7 @@ export function TeacherPdfDialog({
           className="flex-1 bg-slate-200 dark:bg-slate-950 relative overflow-auto"
         >
           {isPreviewLoading && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-200/80 dark:bg-slate-950/80 backdrop-blur-[1px] gap-2 pointer-events-none">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-200/90 dark:bg-slate-950/90 gap-2 pointer-events-none">
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
               <span className="text-xs font-medium text-foreground">
                 Préparation de l&apos;aperçu PDF...
@@ -555,7 +578,7 @@ export function TeacherPdfDialog({
             </div>
           )}
 
-          {open && initialized && previewUrl && (
+          {open && initialized && iframeMounted && previewUrl && (
             <div
               className="mx-auto"
               style={{
