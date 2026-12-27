@@ -25,29 +25,43 @@ export default async function PrintLessonPage({
   return (
     <>
       <PrintOptimizer />
-      <div className="min-h-screen bg-white">
-        <PrintHeader
-          title={str("title") || lesson.titleFr}
-          professorName={str("teacherName") || undefined}
-          schoolName={str("schoolName")}
-          schoolYear={str("schoolYear")}
-          duration={str("duration")}
-          subject={str("subject")}
-          level={str("level") || formatLevel(lesson.level)}
-          stream={str("stream") !== undefined ? str("stream") : (formatStream(lesson.stream || "NONE") || undefined)}
-          semester={str("semester") || lesson.semester}
-          category={lesson.category || "LEÇON"}
-        />
+      <div className="print-sheet-shell bg-white">
+        <table className="print-sheet-table">
+          <thead>
+            <tr><td><div className="print-sheet-spacer-top" /></td></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="print-sheet-cell">
+                <PrintHeader
+                  title={str("title") || lesson.titleFr}
+                  professorName={str("teacherName") || undefined}
+                  schoolName={str("schoolName")}
+                  schoolYear={str("schoolYear")}
+                  duration={str("duration")}
+                  subject={str("subject")}
+                  level={str("level") || formatLevel(lesson.level)}
+                  stream={str("stream") !== undefined ? str("stream") : (formatStream(lesson.stream || "NONE") || undefined)}
+                  semester={str("semester") || lesson.semester}
+                  category={lesson.category || "LEÇON"}
+                />
 
-        <div className="prose max-w-none prose-slate mt-8">
-          <LessonContentRenderer content={lesson.contentFr || ""} skipHeaderStrip={true} />
-        </div>
+                <div className="prose max-w-none prose-slate mt-6">
+                  <LessonContentRenderer content={lesson.contentFr || ""} skipHeaderStrip={true} />
+                </div>
 
-        {/* Footer */}
-        <div className="mt-12 pt-4 border-t border-gray-300 text-center text-sm text-gray-500 flex justify-between">
-          <span>NAGCHI MATH ACADEMY - Plateforme Éducative</span>
-          <span>Page <span className="pageNumber"></span></span>
-        </div>
+                {/* Footer */}
+                <div className="mt-10 pt-3 border-t border-slate-300 text-center text-xs text-slate-500 flex justify-between break-inside-avoid">
+                  <span>NAGCHI MATH ACADEMY — Plateforme Éducative</span>
+                  <span>{str("schoolYear") || ""}</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr><td><div className="print-sheet-spacer-bottom" /></td></tr>
+          </tfoot>
+        </table>
       </div>
     </>
   )

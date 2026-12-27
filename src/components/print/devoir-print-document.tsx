@@ -217,36 +217,17 @@ function DevoirSolverAnswer({ content }: { content: string }) {
 }
 
 /**
- * Exact SVG recreation of the TikZ double border from ds1s13APIC_(7).pdf:
- * - Inner red rectangle (`2pt` = `0.7mm`) at 10mm from each A4 edge
- * - Outer black stepped Greek-key corner frame (`2pt` = `0.7mm`)
+ * Crisp vector CSS double cadre matching the PDF Solver AI frame:
+ * - Outer red border (`0.9pt solid #dc2626`) at `2.5mm` inset on every A4 edge
+ * - Inner black border (`0.9pt solid #000000`) at `5mm` inset on every A4 edge
+ * Pure CSS borders stay razor-sharp at every zoom level and DPI (zero SVG stretch distortion).
  */
-function LatexDoubleBorderSvg({ fixed = false }: { fixed?: boolean }) {
+function SolverStyleDoubleCadre() {
   return (
-    <svg
-      className={fixed ? "devoir-border-fixed" : "devoir-border-abs"}
-      viewBox="0 0 210 297"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      {/* Red rectangle: 10mm inset on all sides */}
-      <rect
-        x="10"
-        y="10"
-        width="190"
-        height="277"
-        fill="none"
-        stroke="#e11d1d"
-        strokeWidth="0.72"
-      />
-      {/* Black stepped Greek-key corner frame matching exact TikZ coordinates */}
-      <path
-        d="M 205 7 L 5 7 L 5 15 L 13 15 L 13 282 L 5 282 L 5 290 L 205 290 L 205 282 L 197 282 L 197 15 L 205 15 Z"
-        fill="none"
-        stroke="#000000"
-        strokeWidth="0.72"
-      />
-    </svg>
+    <div className="devoir-page-frame" aria-hidden="true">
+      <div className="devoir-page-frame-red" />
+      <div className="devoir-page-frame-black" />
+    </div>
   );
 }
 
@@ -798,8 +779,8 @@ export function DevoirPrintDocument({
     >
       <style dangerouslySetInnerHTML={{ __html: DEVOIR_PRINT_CSS }} />
 
-      {/* Repeating fixed double border on every printed A4 page */}
-      <LatexDoubleBorderSvg fixed />
+      {/* Repeating crisp Solver-AI-style double cadre on every printed A4 page */}
+      <SolverStyleDoubleCadre />
 
       {/* Screen preview wrapper showing authentic A4 margins; Print uses table spacers so pages never clip the border */}
       <div className="devoir-print-shell" ref={measureRef}>
@@ -847,6 +828,8 @@ const DEVOIR_PRINT_CSS = `
     line-height: 1.38;
     min-height: 100vh;
     position: relative;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
   }
 
   .devoir-document-root * {
@@ -855,13 +838,40 @@ const DEVOIR_PRINT_CSS = `
     print-color-adjust: exact !important;
   }
 
-  /* Keep screen preview crisp like an A4 sheet */
+  /* Crisp vector double cadre matching PDF Solver AI (2.5mm red outer + 5mm black inner) */
+  .devoir-page-frame {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 210mm;
+    height: 297mm;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  .devoir-page-frame-red {
+    position: absolute;
+    top: 2.5mm;
+    left: 2.5mm;
+    right: 2.5mm;
+    bottom: 2.5mm;
+    border: 0.9pt solid #dc2626;
+  }
+  .devoir-page-frame-black {
+    position: absolute;
+    top: 5mm;
+    left: 5mm;
+    right: 5mm;
+    bottom: 5mm;
+    border: 0.9pt solid #000000;
+  }
+
+  /* Keep screen preview crisp like an A4 sheet with identical double cadre */
   @media screen {
     .devoir-document-root {
       background: #e2e8f0;
       padding: 16px 0 32px;
     }
-    .devoir-border-fixed {
+    .devoir-page-frame {
       display: none;
     }
     .devoir-print-shell {
@@ -870,15 +880,28 @@ const DEVOIR_PRINT_CSS = `
       min-height: 297mm;
       margin: 0 auto;
       background: #ffffff;
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
       position: relative;
-      border: 2px solid #000000;
-      outline: 2px solid #e11d1d;
-      outline-offset: -5mm;
       overflow-x: hidden;
     }
+    .devoir-print-shell::before {
+      content: "";
+      position: absolute;
+      inset: 2.5mm;
+      border: 0.9pt solid #dc2626;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .devoir-print-shell::after {
+      content: "";
+      position: absolute;
+      inset: 5mm;
+      border: 0.9pt solid #000000;
+      pointer-events: none;
+      z-index: 51;
+    }
     .devoir-content-cell {
-      padding: 12mm 16mm 14mm 16mm;
+      padding: 11mm 11mm 12mm 11mm;
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -914,24 +937,17 @@ const DEVOIR_PRINT_CSS = `
       outline: none;
       overflow: visible;
     }
-    .devoir-border-fixed {
+    .devoir-page-frame {
       display: block;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 210mm;
-      height: 297mm;
-      pointer-events: none;
-      z-index: 9999;
     }
     .devoir-page-spacer-top {
-      height: 14mm;
+      height: 11mm;
     }
     .devoir-page-spacer-bottom {
-      height: 14mm;
+      height: 11mm;
     }
     .devoir-content-cell {
-      padding: 0 16.5mm;
+      padding: 0 11mm;
       vertical-align: top;
       width: 100%;
       max-width: 100%;
@@ -1159,10 +1175,16 @@ const DEVOIR_PRINT_CSS = `
 
   .devoir-leader {
     flex: 1;
-    min-width: 14px;
-    border-bottom: 1.1px dotted #334155;
+    min-width: 16px;
+    height: 2px;
+    background-image: radial-gradient(circle, #334155 0.65px, transparent 0.78px);
+    background-size: 3.4px 2px;
+    background-repeat: repeat-x;
+    background-position: left bottom;
     transform: translateY(-2.5px);
-    margin: 0 3px;
+    margin: 0 4px;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
   }
 
   .devoir-part-group {
@@ -1329,16 +1351,22 @@ const DEVOIR_PRINT_CSS = `
     border-bottom-width: 1.1px !important;
   }
 
-  /* ---- Dotted answer lines (Collège DS / Exam ONLY) ---- */
+  /* ---- Crisp LaTeX \dotfill answer lines (Collège DS / Exam ONLY) ---- */
   .devoir-dotlines {
-    margin-top: 2px;
-    margin-bottom: 2px;
+    margin-top: 3px;
+    margin-bottom: 3px;
+    padding-left: 1px;
   }
 
   .devoir-dotline {
-    height: 5.8mm;
-    border-bottom: 1.1px dotted #1e293b;
+    height: 6.2mm;
     width: 100%;
+    background-image: radial-gradient(circle, #334155 0.7px, transparent 0.85px);
+    background-size: 3.6px 2px;
+    background-repeat: repeat-x;
+    background-position: left bottom 0.6mm;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
   }
 
   /* ---- Inline AI Solver answers replacing dotted writing space (Collège DS/Exam corrigé) ---- */
@@ -1394,7 +1422,7 @@ const DEVOIR_PRINT_CSS = `
     line-height: 1.28;
   }
   .devoir-density-compact .devoir-dotline {
-    height: 4.7mm;
+    height: 5mm;
   }
   .devoir-density-compact .devoir-q-list,
   .devoir-density-compact .devoir-subq-list {
@@ -1411,7 +1439,7 @@ const DEVOIR_PRINT_CSS = `
     line-height: 1.22;
   }
   .devoir-density-tight .devoir-dotline {
-    height: 4mm;
+    height: 4.3mm;
   }
   .devoir-density-tight .devoir-q-list,
   .devoir-density-tight .devoir-subq-list {

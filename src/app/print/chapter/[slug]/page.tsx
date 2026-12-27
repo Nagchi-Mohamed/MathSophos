@@ -36,26 +36,39 @@ export default async function PrintChapterPage({ params }: PageProps) {
   return (
     <>
       <PrintOptimizer />
-      <div className="min-h-screen bg-white">
+      <div className="print-sheet-shell bg-white">
+        <table className="print-sheet-table">
+          <thead>
+            <tr><td><div className="print-sheet-spacer-top" /></td></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="print-sheet-cell">
+                {/* Header */}
+                <PrintHeader
+                  title={`${chapter.chapterNumber ? `Chapitre ${chapter.chapterNumber}: ` : ''}${chapter.titleFr}`}
+                  level={filiere?.name}
+                  module={module?.name}
+                  category={lesson?.titleFr || "CHAPITRE"}
+                  professorName={chapter.createdBy?.name || undefined}
+                />
 
-        {/* Header */}
-        <PrintHeader
-          title={`${chapter.chapterNumber ? `Chapitre ${chapter.chapterNumber}: ` : ''}${chapter.titleFr}`}
-          level={filiere?.name}
-          module={module?.name}
-          category={lesson?.titleFr || "CHAPITRE"}
-          professorName={chapter.createdBy?.name || undefined}
-        />
+                {/* Content */}
+                <div className="prose max-w-none prose-slate mt-6">
+                  <LessonContentRenderer content={chapter.contentFr || ""} skipHeaderStrip={true} />
+                </div>
 
-        {/* Content */}
-        <div className="prose max-w-none prose-slate">
-          <LessonContentRenderer content={chapter.contentFr || ""} skipHeaderStrip={true} />
-        </div>
-
-        {/* Footer */}
-        <div className="mt-12 pt-4 border-t border-gray-300 text-center text-sm text-gray-500">
-          <p>NAGCHI MATH ACADEMY - {new Date().getFullYear()}</p>
-        </div>
+                {/* Footer */}
+                <div className="mt-10 pt-3 border-t border-slate-300 text-center text-xs text-slate-500 break-inside-avoid">
+                  <p>NAGCHI MATH ACADEMY — {new Date().getFullYear()}</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr><td><div className="print-sheet-spacer-bottom" /></td></tr>
+          </tfoot>
+        </table>
       </div>
     </>
   )

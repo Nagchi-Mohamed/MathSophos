@@ -51,6 +51,60 @@ export default function PrintLayout({
             margin: 0;
           }
 
+          /* Crisp Solver-AI-grade A4 sheet preview + double cadre for Lessons, Chapters & Series */
+          @media screen {
+            body:has(.print-sheet-shell) {
+              background: #e2e8f0 !important;
+              padding: 16px 0 32px !important;
+            }
+            #pdf-border-red,
+            #pdf-border-black {
+              display: none !important;
+            }
+            .print-sheet-shell {
+              width: 210mm;
+              max-width: 210mm;
+              min-height: 297mm;
+              margin: 0 auto;
+              background: #ffffff;
+              box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+              position: relative;
+              overflow-x: hidden;
+              text-rendering: geometricPrecision;
+              -webkit-font-smoothing: antialiased;
+            }
+            .print-sheet-shell::before {
+              content: "";
+              position: absolute;
+              inset: 2.5mm;
+              border: 0.9pt solid #dc2626;
+              pointer-events: none;
+              z-index: 50;
+            }
+            .print-sheet-shell::after {
+              content: "";
+              position: absolute;
+              inset: 5mm;
+              border: 0.9pt solid #000000;
+              pointer-events: none;
+              z-index: 51;
+            }
+            .print-sheet-table {
+              width: 100%;
+              border-collapse: collapse;
+              table-layout: fixed;
+            }
+            .print-sheet-spacer-top,
+            .print-sheet-spacer-bottom {
+              height: 0;
+            }
+            .print-sheet-cell {
+              padding: 11mm 11mm 12mm 11mm;
+              vertical-align: top;
+              overflow-wrap: break-word;
+            }
+          }
+
           @media print {
             * {
               print-color-adjust: exact !important;
@@ -67,6 +121,8 @@ export default function PrintLayout({
               overflow-x: visible !important;
               overflow-y: visible !important;
               max-width: none !important;
+              text-rendering: geometricPrecision;
+              -webkit-font-smoothing: antialiased;
             }
 
             html:not(:has(.fiche-document-root)):not(:has(.devoir-document-root)),
@@ -81,11 +137,42 @@ export default function PrintLayout({
               color: #111111 !important;
             }
 
-            /* Content padding: 0.75cm (7.5mm) from edge (non-fiche/non-devoir print views only) */
-            /* We use padding on body to push content inside */
-            body:not(:has(.fiche-document-root)):not(:has(.devoir-document-root)) {
-              padding: 7.5mm !important;
+            /* Legacy fallback padding ONLY when page doesn't render .print-sheet-shell */
+            body:not(:has(.fiche-document-root)):not(:has(.devoir-document-root)):not(:has(.print-sheet-shell)) {
+              padding: 11mm !important;
               position: relative;
+            }
+
+            .print-sheet-shell {
+              width: 210mm;
+              max-width: 210mm;
+              margin: 0;
+              padding: 0;
+              background: #ffffff;
+              box-shadow: none;
+              overflow: visible;
+            }
+            .print-sheet-table {
+              width: 100%;
+              border-collapse: collapse;
+              table-layout: fixed;
+            }
+            .print-sheet-table thead {
+              display: table-header-group;
+            }
+            .print-sheet-table tfoot {
+              display: table-footer-group;
+            }
+            .print-sheet-spacer-top {
+              height: 11mm;
+            }
+            .print-sheet-spacer-bottom {
+              height: 11mm;
+            }
+            .print-sheet-cell {
+              padding: 0 11mm;
+              vertical-align: top;
+              overflow-wrap: break-word;
             }
 
             body:has(.devoir-document-root) #pdf-border-red,
@@ -95,27 +182,28 @@ export default function PrintLayout({
               display: none !important;
             }
 
-            /* Red Box: 0.25cm (2.5mm) from edge */
-            /* Border width handled by outline or border, we use fixed div */
+            /* Crisp Solver-AI Red Outer Cadre: 2.5mm from A4 edge */
             #pdf-border-red {
+              display: block !important;
               position: fixed;
               top: 2.5mm;
               left: 2.5mm;
               right: 2.5mm;
               bottom: 2.5mm;
-              border: 1px solid red; /* Adjust thickness as needed, user said "border" */
+              border: 0.9pt solid #dc2626;
               z-index: 9999;
               pointer-events: none;
             }
 
-            /* Black Box: 0.5cm (5mm) from edge */
+            /* Crisp Solver-AI Black Inner Cadre: 5mm from A4 edge */
             #pdf-border-black {
+              display: block !important;
               position: fixed;
               top: 5mm;
               left: 5mm;
               right: 5mm;
               bottom: 5mm;
-              border: 1px solid black;
+              border: 0.9pt solid #000000;
               z-index: 9998;
               pointer-events: none;
             }

@@ -30,8 +30,8 @@ export const pdfStyles = `
   /* --- Layout & Table Variables --- */
   :root {
     /* ... colors ... */
-    --spacer-height: 10mm; /* Top/Bottom Margin simulation */
-    --side-padding: 10mm;  /* Left/Right Margin simulation */
+    --spacer-height: 11mm; /* Top/Bottom Margin simulation */
+    --side-padding: 11mm;  /* Left/Right Margin simulation */
   }
 
   @page {
@@ -51,9 +51,11 @@ export const pdfStyles = `
     font-size: 11pt;
     line-height: 1.6;
     background: white;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Fixed Page Frame - Absolute Static Positioning */
+  /* Fixed Page Frame - Crisp Vector Double Cadre matching A4 sheet */
   /* Since @page margin is 0, we position from Top Left of sheet */
   .page-frame {
     position: fixed;
@@ -71,9 +73,9 @@ export const pdfStyles = `
     position: absolute;
     top: 2.5mm;
     left: 2.5mm;
-    width: 205mm; /* 210 - 5 */
-    height: 292mm; /* 297 - 5 */
-    border: 1px solid var(--border-outer);
+    right: 2.5mm;
+    bottom: 2.5mm;
+    border: 0.9pt solid var(--border-outer);
     z-index: 1;
   }
 
@@ -82,9 +84,9 @@ export const pdfStyles = `
     position: absolute;
     top: 5mm;
     left: 5mm;
-    width: 200mm; /* 210 - 10 */
-    height: 287mm; /* 297 - 10 */
-    border: 1px solid var(--border-inner);
+    right: 5mm;
+    bottom: 5mm;
+    border: 0.9pt solid var(--border-inner);
     z-index: 2;
   }
 

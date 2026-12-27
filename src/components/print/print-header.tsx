@@ -116,8 +116,8 @@ export function PrintHeader({
         </div>
       </div>
 
-      {/* Bottom Row: Title Banner */}
-      <div className="bg-primary rounded-xl p-6 text-primary-foreground print:bg-blue-500 print:text-white print-color-exact">
+      {/* Bottom Row: Title Banner (matches PDF Solver AI #2563eb styling) */}
+      <div className="bg-[#2563eb] rounded-[10px] px-6 py-5 text-white print:bg-[#2563eb] print:text-white [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
         <p className="text-xs uppercase tracking-widest font-medium opacity-80 mb-2">{category}</p>
         <h2 className="text-3xl font-bold leading-tight">
           {title}
