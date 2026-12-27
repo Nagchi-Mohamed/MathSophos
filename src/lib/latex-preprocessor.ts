@@ -43,17 +43,25 @@ export const latexPreprocessor = {
         // Prevent accidental 4-space indented Markdown code blocks on math/question lines
         normalized = normalized.replace(/^[ ]{4,}(?=(?:\$\$|\$|[a-zA-Z0-9*•-]))/gm, "");
 
-        // Ensure $$...$$ blocks have opening/closing $$ on their own lines,
+        // Promote inline `$\begin{array}...\end{array}$` to display `$$\n...\n$$` so variation/sign
+        // tables always render as centered standalone cards instead of sticking beside prose.
+        normalized = normalized.replace(
+          /(?<!\$)\$(?!\$)([^$]*?\\begin\{array\}[\s\S]*?\\end\{array\}[^$]*?)(?<!\$)\$(?!\$)/g,
+          (_m, inner) => `\n\n$$\n${String(inner).replace(/^\r?\n+|\r?\n+$/g, "").trim()}\n$$\n\n`
+        );
+
+        // Ensure `$$...$$` blocks have opening/closing $$ on their own lines,
         // because remark-math breaks display math or drops metadata when text shares the $$ line.
         normalized = normalized.replace(/^[ \t]*\$\$([\s\S]*?)\$\$[ \t]*(\.?)[ \t]*(\*\([^)\n]*pts?[^)\n]*\)\*)?[ \t]*$/gm, (_m, inner, _dot, pts) => {
           const trimmed = String(inner).replace(/^\r?\n+|\r?\n+$/g, "").trim();
           return pts ? `\n\n$$\n${trimmed}\n$$\n\n${pts}` : `\n\n$$\n${trimmed}\n$$\n\n`;
         });
         normalized = normalized.replace(/\$\$([\s\S]*?)\$\$/g, (match, inner) => {
-          if (!inner.includes("\n") && !inner.includes("\r")) return match;
+          if (!inner.includes("\n") && !inner.includes("\r") && !inner.includes("\\begin{array}")) return match;
           const trimmed = inner.replace(/^\r?\n+|\r?\n+$/g, "").trim();
           return `\n\n$$\n${trimmed}\n$$\n\n`;
         });
+        normalized = normalized.replace(/\n\n[ \t]+(?=(?:\d+[.)]|[a-h]\)|Partie\b|\*\*))/gi, "\n\n");
         normalized = normalized.replace(/\n{3,}/g, "\n\n");
 
         return normalized;

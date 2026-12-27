@@ -128,7 +128,7 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
             showMenuBar: false,
             showSuggestionButtons: false,
             allowStyleBar: false,
-            enableLabelDrags: false,
+            enableLabelDrags: true,
             enableShiftDragZoom: true,
             showZoomButtons: true,
             showResetIcon: true,
@@ -148,6 +148,52 @@ export function MathFigure({ spec, className = "" }: MathFigureProps) {
                     if (ok === false) {
                       console.warn("[MathFigure] GeoGebra rejected command:", cmd);
                     }
+                  }
+                  // Polish live GeoGebra object legibility (clear colors, dashed lines, readable points/labels)
+                  const hexToRgb = (hex?: string): [number, number, number] | null => {
+                    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+                    if (!m) return null;
+                    const n = parseInt(m[1], 16);
+                    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+                  };
+                  const allNames: string[] = typeof api.getAllObjectNames === "function" ? api.getAllObjectNames() : [];
+                  for (const name of allNames) {
+                    const objType = String(api.getObjectType?.(name) || "").toLowerCase();
+                    if (objType === "function") {
+                      api.setLineThickness?.(name, 6);
+                      api.setLabelVisible?.(name, true);
+                      api.setLabelStyle?.(name, 0); // clean short name (e.g. f) instead of giant equation overlapping curve
+                    } else if (objType === "line") {
+                      if (parsed.type === "plot") {
+                        api.setLineThickness?.(name, 4);
+                        api.setLineStyle?.(name, 2); // dashed for plot asymptotes / tangents
+                        api.setLabelVisible?.(name, true);
+                        api.setLabelStyle?.(name, 2); // value (e.g. y = 4/e, x = 0)
+                      } else {
+                        api.setLineThickness?.(name, 3);
+                        api.setLabelVisible?.(name, false); // keep geometry canvas uncluttered
+                      }
+                    } else if (objType === "point") {
+                      api.setPointSize?.(name, 4);
+                      api.setLabelVisible?.(name, true);
+                      api.setLabelStyle?.(name, 0); // concise name (M, I, A) — avoids overlapping "(1/e, 4/e)"
+                    } else if (objType === "segment" || objType === "vector") {
+                      api.setLineThickness?.(name, 5);
+                    }
+                  }
+                  if (parsed.type === "plot") {
+                    const fNames = allNames.filter((n) => String(api.getObjectType?.(n) || "").toLowerCase() === "function");
+                    (parsed.functions || []).forEach((f, idx) => {
+                      const rgb = hexToRgb(f.color || "#2563eb");
+                      if (rgb && fNames[idx]) api.setColor?.(fNames[idx], rgb[0], rgb[1], rgb[2]);
+                    });
+                    (parsed.points || []).forEach((pt) => {
+                      const rgb = hexToRgb(pt.color);
+                      const cleanName = pt.label?.match(/^([A-Za-z][A-Za-z0-9_']*)/)?.[1];
+                      if (rgb && cleanName && allNames.includes(cleanName)) {
+                        api.setColor?.(cleanName, rgb[0], rgb[1], rgb[2]);
+                      }
+                    });
                   }
                   if (typeof api.setCoordSystem === "function") {
                     api.setCoordSystem(bounds[0], bounds[1], bounds[2], bounds[3]);

@@ -35,7 +35,7 @@ export interface PlotSpec {
   animation?: GeoGebraAnimationSpec;
   functions?: PlotFunctionSpec[];
   asymptotes?: Array<{
-    axis?: "x" | "y";
+    axis?: "x" | "y" | "vertical" | "horizontal";
     value?: number;
     expr?: string;
     label?: string;
@@ -528,6 +528,149 @@ function chooseNiceStep(span: number): number {
   return 10 * mag;
 }
 
+const SVG_LABEL_HALO = `paint-order:stroke fill;stroke:#ffffff;stroke-width:3.8px;stroke-linejoin:round;stroke-linecap:round;`;
+
+interface LabelRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function estimateSvgTextWidth(text: string, fontSize: number): number {
+  const plain = String(text || "")
+    .replace(/\$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  let w = 0;
+  for (const ch of plain) {
+    if ("ilI.,:;!'|()[]/".includes(ch)) w += 0.34;
+    else if ("mwMW%".includes(ch)) w += 0.85;
+    else if (ch === " ") w += 0.28;
+    else w += 0.58;
+  }
+  return Math.max(fontSize * 0.9, w * fontSize + 6);
+}
+
+function rectsOverlapArea(a: LabelRect, b: LabelRect): number {
+  const ox = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+  const oy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  return ox * oy;
+}
+
+function createLabelPlacer(bounds: { minX: number; maxX: number; minY: number; maxY: number }) {
+  const occupied: LabelRect[] = [];
+  const dots: Array<{ x: number; y: number; r: number }> = [];
+  const curvePts: Array<{ x: number; y: number }> = [];
+
+  const reserveRect = (r: LabelRect) => {
+    occupied.push(r);
+  };
+
+  const reserveDot = (x: number, y: number, r = 6) => {
+    dots.push({ x, y, r });
+    occupied.push({ x: x - r, y: y - r, w: r * 2, h: r * 2 });
+  };
+
+  const addCurveSample = (x: number, y: number) => {
+    curvePts.push({ x, y });
+  };
+
+  const place = (
+    ax: number,
+    ay: number,
+    text: string,
+    fontSize: number,
+    opts?: {
+      preferred?: Array<[number, number, "start" | "middle" | "end"]>;
+      pad?: number;
+    }
+  ): { x: number; y: number; anchor: "start" | "middle" | "end" } => {
+    const w = estimateSvgTextWidth(text, fontSize);
+    const h = fontSize * 1.18;
+    const pad = opts?.pad ?? 2;
+
+    const defaults: Array<[number, number, "start" | "middle" | "end"]> = [
+      [9, -9, "start"],
+      [-9, -9, "end"],
+      [9, 16, "start"],
+      [-9, 16, "end"],
+      [0, -13, "middle"],
+      [0, 20, "middle"],
+      [14, 4, "start"],
+      [-14, 4, "end"],
+      [18, -22, "start"],
+      [-18, -22, "end"],
+      [18, 28, "start"],
+      [-18, 28, "end"],
+      [0, -28, "middle"],
+      [0, 34, "middle"],
+      [34, -12, "start"],
+      [-34, -12, "end"],
+      [34, 18, "start"],
+      [-34, 18, "end"],
+    ];
+    const candidates = opts?.preferred ? [...opts.preferred, ...defaults] : defaults;
+
+    let best: { x: number; y: number; anchor: "start" | "middle" | "end"; rect: LabelRect; score: number } | null = null;
+
+    for (let i = 0; i < candidates.length; i++) {
+      const [ox, oy, anchor] = candidates[i];
+      let x = ax + ox;
+      let y = ay + oy;
+      let left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      let top = y - h * 0.82;
+
+      if (left < bounds.minX) {
+        x += bounds.minX - left;
+        left = bounds.minX;
+      }
+      if (left + w > bounds.maxX) {
+        x -= left + w - bounds.maxX;
+        left = bounds.maxX - w;
+      }
+      if (top < bounds.minY) {
+        y += bounds.minY - top;
+        top = bounds.minY;
+      }
+      if (top + h > bounds.maxY) {
+        y -= top + h - bounds.maxY;
+        top = bounds.maxY - h;
+      }
+
+      const rect: LabelRect = { x: left - pad, y: top - pad, w: w + pad * 2, h: h + pad * 2 };
+      let score = i * 2.5 + Math.hypot(x - ax, y - ay) * 0.15;
+
+      for (const occ of occupied) {
+        const ov = rectsOverlapArea(rect, occ);
+        if (ov > 0) score += 2000 + ov * 18;
+      }
+      for (const d of dots) {
+        const cx = Math.max(rect.x, Math.min(d.x, rect.x + rect.w));
+        const cy = Math.max(rect.y, Math.min(d.y, rect.y + rect.h));
+        if (Math.hypot(d.x - cx, d.y - cy) < d.r) score += 1600;
+      }
+      // Gently penalize sitting right on top of plotted curve strokes
+      for (let k = 0; k < curvePts.length; k += 3) {
+        const cp = curvePts[k];
+        if (cp.x >= rect.x && cp.x <= rect.x + rect.w && cp.y >= rect.y && cp.y <= rect.y + rect.h) {
+          score += 22;
+        }
+      }
+
+      if (!best || score < best.score) {
+        best = { x, y, anchor, rect, score };
+      }
+    }
+
+    const chosen = best!;
+    occupied.push(chosen.rect);
+    return { x: chosen.x, y: chosen.y, anchor: chosen.anchor };
+  };
+
+  return { reserveRect, reserveDot, addCurveSample, place };
+}
+
 function renderPlotSvg(spec: PlotSpec): string {
   const W = 600;
   const H = 360;
@@ -545,6 +688,8 @@ function renderPlotSvg(spec: PlotSpec): string {
 
   const toPxX = (x: number) => padL + ((x - xMin) / safeXSpan) * (W - padL - padR);
   const toPxY = (y: number) => H - padB - ((y - yMin) / safeYSpan) * (H - padT - padB);
+
+  const placer = createLabelPlacer({ minX: padL + 4, maxX: W - padR - 4, minY: padT + 4, maxY: H - padB - 4 });
 
   const clipId = `clip-plot-${Math.random().toString(36).slice(2, 8)}`;
   const parts: string[] = [];
@@ -576,7 +721,7 @@ function renderPlotSvg(spec: PlotSpec): string {
     }
     if (Math.abs(gx) > 1e-9) {
       parts.push(`<line x1="${px.toFixed(1)}" y1="${(y0Px - 3).toFixed(1)}" x2="${px.toFixed(1)}" y2="${(y0Px + 3).toFixed(1)}" stroke="#475569" stroke-width="1.2" />`);
-      parts.push(`<text x="${px.toFixed(1)}" y="${Math.min(H - 12, y0Px + 15).toFixed(1)}" text-anchor="middle" font-size="10" fill="#475569">${formatSvgMathText(formatTickNumber(gx))}</text>`);
+      parts.push(`<text x="${px.toFixed(1)}" y="${Math.min(H - 12, y0Px + 15).toFixed(1)}" text-anchor="middle" font-size="10" fill="#475569" style="${SVG_LABEL_HALO}">${formatSvgMathText(formatTickNumber(gx))}</text>`);
     }
   }
 
@@ -588,7 +733,7 @@ function renderPlotSvg(spec: PlotSpec): string {
     }
     if (Math.abs(gy) > 1e-9) {
       parts.push(`<line x1="${(x0Px - 3).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(x0Px + 3).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#475569" stroke-width="1.2" />`);
-      parts.push(`<text x="${Math.max(padL - 6, x0Px - 7).toFixed(1)}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#475569">${formatSvgMathText(formatTickNumber(gy))}</text>`);
+      parts.push(`<text x="${Math.max(padL - 6, x0Px - 7).toFixed(1)}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#475569" style="${SVG_LABEL_HALO}">${formatSvgMathText(formatTickNumber(gy))}</text>`);
     }
   }
 
@@ -602,10 +747,11 @@ function renderPlotSvg(spec: PlotSpec): string {
   parts.push(`<text x="${(x0Px + 7).toFixed(1)}" y="${padT + 2}" font-size="11" font-style="italic" font-weight="600" fill="#1e293b">y</text>`);
 
   if (xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) {
-    parts.push(`<text x="${(x0Px - 8).toFixed(1)}" y="${(y0Px + 13).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="#334155">O</text>`);
+    parts.push(`<text x="${(x0Px - 8).toFixed(1)}" y="${(y0Px + 13).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="#334155" style="${SVG_LABEL_HALO}">O</text>`);
   }
 
   const clipped: string[] = [];
+  const labelLayer: string[] = [];
 
   // Integrals (drawn underneath curves)
   for (const integ of spec.integrals || []) {
@@ -630,20 +776,33 @@ function renderPlotSvg(spec: PlotSpec): string {
     clipped.push(`<polygon points="${pts.join(" ")}" fill="${escapeAttr(color)}" fill-opacity="0.18" stroke="none" />`);
   }
 
-  // Asymptotes
+  // Asymptote lines (labels placed cleanly in labelLayer after dots/legend reserved)
+  const pendingAsymLabels: Array<{ x: number; y: number; text: string; color: string; preferred: Array<[number, number, "start" | "middle" | "end"]> }> = [];
   for (const asym of spec.asymptotes || []) {
     const color = asym.color || "#dc2626";
-    if (asym.axis === "x" && typeof asym.value === "number") {
+    if ((asym.axis === "x" || asym.axis === "vertical") && typeof asym.value === "number") {
       const px = toPxX(asym.value);
       clipped.push(`<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${H - padB}" stroke="${escapeAttr(color)}" stroke-width="1.4" stroke-dasharray="5,4" />`);
-      if (asym.label) {
-        clipped.push(`<text x="${(px + 5).toFixed(1)}" y="${padT + 14}" font-size="10" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(asym.label)}</text>`);
+      if (asym.label && px >= padL - 2 && px <= W - padR + 2) {
+        pendingAsymLabels.push({
+          x: px,
+          y: padT + 16,
+          text: asym.label,
+          color,
+          preferred: [[6, 0, "start"], [-6, 0, "end"], [6, 18, "start"], [-6, 18, "end"]],
+        });
       }
-    } else if (asym.axis === "y" && typeof asym.value === "number") {
+    } else if ((asym.axis === "y" || asym.axis === "horizontal") && typeof asym.value === "number") {
       const py = toPxY(asym.value);
       clipped.push(`<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="1.4" stroke-dasharray="5,4" />`);
-      if (asym.label) {
-        clipped.push(`<text x="${W - padR - 6}" y="${(py - 5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(asym.label)}</text>`);
+      if (asym.label && py >= padT - 2 && py <= H - padB + 2) {
+        pendingAsymLabels.push({
+          x: W - padR - 8,
+          y: py,
+          text: asym.label,
+          color,
+          preferred: [[0, -6, "end"], [0, 13, "end"], [-120, -6, "end"]],
+        });
       }
     } else if (asym.expr) {
       const fn = safeCompile(asym.expr);
@@ -652,6 +811,19 @@ function renderPlotSvg(spec: PlotSpec): string {
         const y2 = safeEval(fn, xMax);
         if (Number.isFinite(y1) && Number.isFinite(y2)) {
           clipped.push(`<line x1="${toPxX(xMin).toFixed(1)}" y1="${toPxY(y1).toFixed(1)}" x2="${toPxX(xMax).toFixed(1)}" y2="${toPxY(y2).toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="1.4" stroke-dasharray="5,4" />`);
+          if (asym.label) {
+            const lx = xMin + safeXSpan * 0.78;
+            const ly = safeEval(fn, lx);
+            if (Number.isFinite(ly) && ly >= yMin && ly <= yMax) {
+              pendingAsymLabels.push({
+                x: toPxX(lx),
+                y: toPxY(ly),
+                text: asym.label,
+                color,
+                preferred: [[4, -8, "end"], [4, 14, "start"]],
+              });
+            }
+          }
         }
       }
     }
@@ -680,8 +852,11 @@ function renderPlotSvg(spec: PlotSpec): string {
         continue;
       }
 
-      const px = toPxX(x).toFixed(1);
-      const py = toPxY(y).toFixed(1);
+      const pxNum = toPxX(x);
+      const pyNum = toPxY(y);
+      placer.addCurveSample(pxNum, pyNum);
+      const px = pxNum.toFixed(1);
+      const py = pyNum.toFixed(1);
       dPath += prevY === null || dPath === "" ? `M ${px} ${py}` : ` L ${px} ${py}`;
       prevY = y;
     }
@@ -691,12 +866,32 @@ function renderPlotSvg(spec: PlotSpec): string {
         `<path d="${dPath}" fill="none" stroke="${escapeAttr(color)}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${fSpec.dashed ? 'stroke-dasharray="6,4"' : ""} />`
       );
       if (fSpec.label) {
-        legendItems.push({ label: fSpec.label, color });
+        const dup = legendItems.some((it) => it.label === fSpec.label && it.color === color);
+        if (!dup) legendItems.push({ label: fSpec.label, color });
       }
     }
   });
 
+  // Pre-register explicit points so tangents avoid duplicate dots & colliding labels
+  const visiblePoints = (spec.points || [])
+    .map((pt) => ({ ...pt, px: toPxX(pt.x), py: toPxY(pt.y), color: pt.color || "#dc2626" }))
+    .filter((pt) => pt.px >= padL - 5 && pt.px <= W - padR + 5 && pt.py >= padT - 5 && pt.py <= H - padB + 5);
+  for (const pt of visiblePoints) {
+    placer.reserveDot(pt.px, pt.py, 7.5);
+  }
+
+  // Reserve Legend pill top-right with dynamic width
+  let legendBox: { x: number; y: number; w: number; h: number } | null = null;
+  if (legendItems.length > 0) {
+    const maxLblW = Math.max(...legendItems.map((it) => estimateSvgTextWidth(it.label, 10.5)));
+    const boxW = Math.max(54, Math.min(180, maxLblW + 30));
+    const boxH = legendItems.length * 16 + 6;
+    legendBox = { x: W - padR - boxW - 6, y: padT + 4, w: boxW, h: boxH };
+    placer.reserveRect(legendBox);
+  }
+
   // Tangents
+  const pendingTanLabels: Array<{ x: number; y: number; text: string; color: string; preferred: Array<[number, number, "start" | "middle" | "end"]> }> = [];
   for (const tan of spec.tangents || []) {
     const fnExpr = tan.expr || spec.functions?.[0]?.expr;
     const fn = fnExpr ? safeCompile(fnExpr) : null;
@@ -712,37 +907,81 @@ function renderPlotSvg(spec: PlotSpec): string {
     const yLeft = y0 + slope * (xMin - tan.at);
     const yRight = y0 + slope * (xMax - tan.at);
     const color = tan.color || "#059669";
-    clipped.push(`<line x1="${toPxX(xMin).toFixed(1)}" y1="${toPxY(yLeft).toFixed(1)}" x2="${toPxX(xMax).toFixed(1)}" y2="${toPxY(yRight).toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="1.6" stroke-dasharray="4,3" />`);
-    clipped.push(`<circle cx="${toPxX(tan.at).toFixed(1)}" cy="${toPxY(y0).toFixed(1)}" r="3.5" fill="${escapeAttr(color)}" />`);
+    clipped.push(`<line x1="${toPxX(xMin).toFixed(1)}" y1="${toPxY(yLeft).toFixed(1)}" x2="${toPxX(xMax).toFixed(1)}" y2="${toPxY(yRight).toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="1.55" stroke-dasharray="5,3.5" />`);
+    const tpx = toPxX(tan.at);
+    const tpy = toPxY(y0);
+    const hasPointHere = visiblePoints.some((pt) => Math.hypot(pt.px - tpx, pt.py - tpy) < 6);
+    if (!hasPointHere) {
+      clipped.push(`<circle cx="${tpx.toFixed(1)}" cy="${tpy.toFixed(1)}" r="3.6" fill="${escapeAttr(color)}" stroke="#ffffff" stroke-width="1.5" />`);
+      placer.reserveDot(tpx, tpy, 6.5);
+    }
     if (tan.label) {
-      clipped.push(`<text x="${(toPxX(tan.at) + 6).toFixed(1)}" y="${(toPxY(y0) - 8).toFixed(1)}" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(tan.label)}</text>`);
+      if (Math.abs(slope) < 0.08 && tpy >= padT + 4 && tpy <= H - padB - 4) {
+        // Horizontal tangent: place label cleanly near the right end of the line, away from tangency point
+        const preferRight = tpx < (padL + (W - padR)) / 2 + 80;
+        pendingTanLabels.push({
+          x: preferRight ? W - padR - 10 : padL + 10,
+          y: tpy,
+          text: tan.label,
+          color,
+          preferred: preferRight
+            ? [[0, -6, "end"], [0, 14, "end"], [-80, -6, "end"], [-80, 14, "end"]]
+            : [[0, -6, "start"], [0, 14, "start"], [80, -6, "start"], [80, 14, "start"]],
+        });
+      } else {
+        pendingTanLabels.push({
+          x: tpx,
+          y: tpy,
+          text: tan.label,
+          color,
+          preferred: [[12, 18, "start"], [-12, 18, "end"], [14, -22, "start"], [-14, -22, "end"]],
+        });
+      }
     }
   }
 
   parts.push(`<g clip-path="url(#${clipId})">${clipped.join("")}</g>`);
 
-  // Highlighted Points (rendered outside clip so labels don't get cut off)
-  for (const pt of spec.points || []) {
-    const px = toPxX(pt.x);
-    const py = toPxY(pt.y);
-    const color = pt.color || "#dc2626";
-    if (px < padL - 5 || px > W - padR + 5 || py < padT - 5 || py > H - padB + 5) continue;
+  // Highlighted Points (crisp white halo ring around dot)
+  for (const pt of visiblePoints) {
     parts.push(
-      `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="${pt.hollow ? "#ffffff" : escapeAttr(color)}" stroke="${escapeAttr(color)}" stroke-width="2" />`
+      `<circle cx="${pt.px.toFixed(1)}" cy="${pt.py.toFixed(1)}" r="4.8" fill="#ffffff" />` +
+      `<circle cx="${pt.px.toFixed(1)}" cy="${pt.py.toFixed(1)}" r="3.8" fill="${pt.hollow ? "#ffffff" : escapeAttr(pt.color)}" stroke="${escapeAttr(pt.color)}" stroke-width="1.9" />`
     );
-    if (pt.label) {
-      parts.push(`<text x="${(px + 6).toFixed(1)}" y="${(py - 6).toFixed(1)}" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${formatSvgMathText(pt.label)}</text>`);
-    }
   }
 
-  // Legend pill top-right
-  if (legendItems.length > 0) {
+  // Place labels in priority order: Points first, then Tangents, then Asymptotes
+  for (const pt of visiblePoints) {
+    if (!pt.label) continue;
+    const pos = placer.place(pt.px, pt.py, pt.label, 11);
+    labelLayer.push(
+      `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="11" font-weight="700" fill="${escapeAttr(pt.color)}" style="${SVG_LABEL_HALO}">${formatSvgMathText(pt.label)}</text>`
+    );
+  }
+  for (const t of pendingTanLabels) {
+    const pos = placer.place(t.x, t.y, t.text, 10.5, { preferred: t.preferred });
+    labelLayer.push(
+      `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="10.5" font-weight="600" fill="${escapeAttr(t.color)}" style="${SVG_LABEL_HALO}">${formatSvgMathText(t.text)}</text>`
+    );
+  }
+  for (const a of pendingAsymLabels) {
+    const pos = placer.place(a.x, a.y, a.text, 10, { preferred: a.preferred });
+    labelLayer.push(
+      `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="10" font-weight="600" fill="${escapeAttr(a.color)}" style="${SVG_LABEL_HALO}">${formatSvgMathText(a.text)}</text>`
+    );
+  }
+
+  parts.push(labelLayer.join(""));
+
+  // Legend pill top-right (rendered on top with clean border)
+  if (legendBox && legendItems.length > 0) {
+    parts.push(
+      `<rect x="${legendBox.x.toFixed(1)}" y="${legendBox.y.toFixed(1)}" width="${legendBox.w.toFixed(1)}" height="${legendBox.h.toFixed(1)}" rx="5" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.9" />`
+    );
     legendItems.forEach((item, idx) => {
-      const ly = padT + 14 + idx * 16;
-      const lx = W - padR - 10;
-      parts.push(`<rect x="${lx - 115}" y="${ly - 10}" width="118" height="15" rx="3" fill="#ffffff" fill-opacity="0.88" />`);
-      parts.push(`<line x1="${lx - 110}" y1="${ly - 2.5}" x2="${lx - 92}" y2="${ly - 2.5}" stroke="${escapeAttr(item.color)}" stroke-width="2.2" />`);
-      parts.push(`<text x="${lx - 88}" y="${ly + 1}" font-size="10.5" font-weight="600" fill="#0f172a">${formatSvgMathText(item.label)}</text>`);
+      const ly = legendBox!.y + 13 + idx * 16;
+      parts.push(`<line x1="${(legendBox!.x + 7).toFixed(1)}" y1="${(ly - 3).toFixed(1)}" x2="${(legendBox!.x + 23).toFixed(1)}" y2="${(ly - 3).toFixed(1)}" stroke="${escapeAttr(item.color)}" stroke-width="2.2" />`);
+      parts.push(`<text x="${(legendBox!.x + 27).toFixed(1)}" y="${(ly + 0.5).toFixed(1)}" font-size="10.5" font-weight="600" fill="#0f172a">${formatSvgMathText(item.label)}</text>`);
     });
   }
 
@@ -1193,6 +1432,13 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     );
   }
 
+  const geoPlacer = createLabelPlacer({ minX: 8, maxX: W - 8, minY: spec.title ? 30 : 8, maxY: H - 8 });
+  const geoLabelLayer: string[] = [];
+
+  for (const pt of pointMap.values()) {
+    if (!pt.hidden) geoPlacer.reserveDot(toPxX(pt.x), toPxY(pt.y), 7);
+  }
+
   // Circles
   for (const c of resolvedCircles) {
     const cp = resolvePt(c.center);
@@ -1204,7 +1450,10 @@ function renderGeometrySvg(spec: GeometrySpec): string {
       `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${escapeAttr(c.fill || "none")}" fill-opacity="${c.fill && c.fill !== "none" ? "0.1" : "0"}" stroke="${escapeAttr(c.stroke || "#2563eb")}" stroke-width="1.8" ${c.dashed ? 'stroke-dasharray="5,4"' : ""} />`
     );
     if (c.label) {
-      parts.push(`<text x="${(cx + rPx * 0.72 + 4).toFixed(1)}" y="${(cy - rPx * 0.72 - 4).toFixed(1)}" font-size="11" font-weight="600" fill="${escapeAttr(c.stroke || "#2563eb")}">${formatSvgMathText(c.label)}</text>`);
+      const pos = geoPlacer.place(cx + rPx * 0.72, cy - rPx * 0.72, c.label, 11, {
+        preferred: [[5, -4, "start"], [-5, -4, "end"], [5, 14, "start"]],
+      });
+      geoLabelLayer.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="11" font-weight="600" fill="${escapeAttr(c.stroke || "#2563eb")}" style="${SVG_LABEL_HALO}">${formatSvgMathText(c.label)}</text>`);
     }
   }
 
@@ -1246,7 +1495,10 @@ function renderGeometrySvg(spec: GeometrySpec): string {
       `<line x1="${ex1.toFixed(1)}" y1="${ey1.toFixed(1)}" x2="${ex2.toFixed(1)}" y2="${ey2.toFixed(1)}" stroke="${escapeAttr(l.color || "#64748b")}" stroke-width="1.5" ${l.dashed ? 'stroke-dasharray="5,4"' : ""} />`
     );
     if (l.label) {
-      parts.push(`<text x="${((x1 + x2) / 2 + 6).toFixed(1)}" y="${((y1 + y2) / 2 - 6).toFixed(1)}" font-size="11" font-weight="600" fill="${escapeAttr(l.color || "#334155")}">${formatSvgMathText(l.label)}</text>`);
+      const pos = geoPlacer.place((x1 + x2) / 2, (y1 + y2) / 2, l.label, 11, {
+        preferred: [[6, -6, "start"], [-6, -6, "end"], [6, 14, "start"]],
+      });
+      geoLabelLayer.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="11" font-weight="600" fill="${escapeAttr(l.color || "#334155")}" style="${SVG_LABEL_HALO}">${formatSvgMathText(l.label)}</text>`);
     }
   }
 
@@ -1305,9 +1557,10 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     if (ang.label) {
       const midAng = ang1 + diff / 2;
       const rOuter = baseR + (count - 1) * 4.5;
-      const lx = vx + (rOuter + 13) * Math.cos(midAng);
-      const ly = vy + (rOuter + 13) * Math.sin(midAng);
-      parts.push(`<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(ang.label)}</text>`);
+      const lx = vx + (rOuter + 14) * Math.cos(midAng);
+      const ly = vy + (rOuter + 14) * Math.sin(midAng);
+      const pos = geoPlacer.place(lx, ly, ang.label, 10.5, { preferred: [[0, 3, "middle"]] });
+      geoLabelLayer.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}" style="${SVG_LABEL_HALO}">${formatSvgMathText(ang.label)}</text>`);
     }
   }
 
@@ -1338,7 +1591,10 @@ function renderGeometrySvg(spec: GeometrySpec): string {
       }
     }
     if (s.label) {
-      parts.push(`<text x="${(mx + nx * 13).toFixed(1)}" y="${(my + ny * 13 + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}">${formatSvgMathText(s.label)}</text>`);
+      const pos = geoPlacer.place(mx + nx * 13, my + ny * 13, s.label, 10.5, {
+        preferred: [[0, 3, "middle"], [-nx * 24, -ny * 24 + 3, "middle"]],
+      });
+      geoLabelLayer.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="10.5" font-weight="600" fill="${escapeAttr(color)}" style="${SVG_LABEL_HALO}">${formatSvgMathText(s.label)}</text>`);
     }
   }
 
@@ -1351,28 +1607,41 @@ function renderGeometrySvg(spec: GeometrySpec): string {
     const color = v.color || "#2563eb";
     parts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${escapeAttr(color)}" stroke-width="2.1" marker-end="url(#${arrowId})" />`);
     if (v.label) {
-      parts.push(`<text x="${((x1 + x2) / 2 + 8).toFixed(1)}" y="${((y1 + y2) / 2 - 8).toFixed(1)}" font-size="11" font-weight="700" fill="${escapeAttr(color)}">${formatSvgMathText(v.label)}</text>`);
+      const pos = geoPlacer.place((x1 + x2) / 2, (y1 + y2) / 2, v.label, 11, {
+        preferred: [[8, -8, "start"], [-8, -8, "end"], [8, 16, "start"]],
+      });
+      geoLabelLayer.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="11" font-weight="700" fill="${escapeAttr(color)}" style="${SVG_LABEL_HALO}">${formatSvgMathText(v.label)}</text>`);
     }
   }
 
-  // Points & Labels
+  // Points & Labels (labels rendered with collision avoidance + crisp white halo on top layer)
   for (const pt of pointMap.values()) {
     const px = toPxX(pt.x);
     const py = toPxY(pt.y);
     const color = pt.color || "#0f172a";
     if (!pt.hidden) {
-      parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="${pt.hollow ? "#ffffff" : escapeAttr(color)}" stroke="${escapeAttr(color)}" stroke-width="1.5" />`);
+      parts.push(
+        `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="#ffffff" />` +
+        `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="${pt.hollow ? "#ffffff" : escapeAttr(color)}" stroke="${escapeAttr(color)}" stroke-width="1.6" />`
+      );
     }
     if (pt.label) {
-      const ox = pt.offset ? pt.offset[0] : 8;
-      const oy = pt.offset ? pt.offset[1] : -8;
-      parts.push(`<text x="${(px + ox).toFixed(1)}" y="${(py + oy).toFixed(1)}" font-size="12" font-weight="700" fill="#0f172a">${formatSvgMathText(pt.label)}</text>`);
+      const preferred: Array<[number, number, "start" | "middle" | "end"]> | undefined = pt.offset
+        ? [[pt.offset[0], pt.offset[1], "start"]]
+        : undefined;
+      const pos = geoPlacer.place(px, py, pt.label, 12, { preferred });
+      geoLabelLayer.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="12" font-weight="700" fill="#0f172a" style="${SVG_LABEL_HALO}">${formatSvgMathText(pt.label)}</text>`);
     }
   }
 
   for (const lbl of spec.labels || []) {
-    parts.push(`<text x="${toPxX(lbl.x).toFixed(1)}" y="${toPxY(lbl.y).toFixed(1)}" font-size="11.5" font-weight="600" fill="${escapeAttr(lbl.color || "#334155")}">${formatSvgMathText(lbl.text)}</text>`);
+    const pos = geoPlacer.place(toPxX(lbl.x), toPxY(lbl.y), lbl.text, 11.5, {
+      preferred: [[0, 0, "start"]],
+    });
+    geoLabelLayer.push(`<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="${pos.anchor}" font-size="11.5" font-weight="600" fill="${escapeAttr(lbl.color || "#334155")}" style="${SVG_LABEL_HALO}">${formatSvgMathText(lbl.text)}</text>`);
   }
+
+  parts.push(geoLabelLayer.join(""));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="w-full max-w-[560px] h-auto mx-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white shadow-sm">${parts.join("")}</svg>`;
 }

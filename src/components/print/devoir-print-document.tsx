@@ -1265,19 +1265,24 @@ const DEVOIR_PRINT_CSS = `
     overflow: visible;
   }
   .devoir-document-root .katex-display:has(.hline):has(.vertical-separator) {
-    display: inline-block;
-    margin: 4px auto;
-    padding: 4px 8px;
-    border: 0.7px solid #94a3b8;
-    border-radius: 3px;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 6px auto;
+    padding: 6px 10px;
+    border: 0.9px solid #64748b;
+    border-radius: 4px;
     background: #f8fafc;
   }
   .devoir-document-root .nagchi-answer .katex-display:has(.hline):has(.vertical-separator) {
-    border-color: #93c5fd;
-    background: #f0f7ff;
+    border-color: #60a5fa;
+    background: #eff6ff;
   }
   .devoir-document-root .katex-display:has(.hline):has(.vertical-separator) .arraycolsep {
-    width: 0.65em;
+    width: 0.78em;
+  }
+  .devoir-document-root .katex-display:has(.hline):has(.vertical-separator) .hline {
+    border-bottom-width: 1.1px !important;
   }
 
   /* ---- Dotted answer lines (Collège DS / Exam ONLY) ---- */
