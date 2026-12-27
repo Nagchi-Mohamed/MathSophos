@@ -570,13 +570,49 @@ export function parseLatexVariationTable(rawLatex: string): VariationTableData |
         for (const r of varRows) {
           const cells = r.slice(1);
           for (let c = nodeCols[i] + 1; c < nodeCols[i + 1] && c < cells.length; c++) {
-            const kind = isArrowToken(cells[c]);
+            const raw = cleanCell(cells[c]);
+            if (!raw) continue;
+            const kind = isArrowToken(raw);
             if (kind !== "none") {
-              intervals[i].arrow = kind;
-              break;
+              if (intervals[i].arrow === "none") intervals[i].arrow = kind;
+              continue;
+            }
+            // Recover values/limits placed inside spacer columns (e.g. `+\infty` right after `\Vert`,
+            // or `-\infty` right before `\Vert`, or `1` shifted next to `0`)
+            const parsed = splitDiscontinuityValue(raw);
+            if (parsed.isDisc) {
+              if (explicitVarDisc[i] || nodes[i].marker === "discontinuity") {
+                explicitVarDisc[i] = true;
+                if (parsed.left && !nodes[i].leftVal) nodes[i].leftVal = parsed.left;
+                if (parsed.right && !nodes[i].rightVal) nodes[i].rightVal = parsed.right;
+              } else if (explicitVarDisc[i + 1] || nodes[i + 1].marker === "discontinuity") {
+                explicitVarDisc[i + 1] = true;
+                if (parsed.left && !nodes[i + 1].leftVal) nodes[i + 1].leftVal = parsed.left;
+                if (parsed.right && !nodes[i + 1].rightVal) nodes[i + 1].rightVal = parsed.right;
+              }
+              continue;
+            }
+            if (!parsed.left) continue;
+            const val = parsed.left;
+            const distLeft = c - nodeCols[i];
+            const distRight = nodeCols[i + 1] - c;
+            const leftIsDisc = explicitVarDisc[i] || nodes[i].marker === "discontinuity";
+            const rightIsDisc = explicitVarDisc[i + 1] || nodes[i + 1].marker === "discontinuity";
+
+            if (leftIsDisc && !nodes[i].rightVal && (distLeft <= distRight || nodes[i + 1].leftVal)) {
+              nodes[i].rightVal = val;
+            } else if (rightIsDisc && !nodes[i + 1].leftVal && (distRight <= distLeft || nodes[i].leftVal)) {
+              nodes[i + 1].leftVal = val;
+            } else if (!nodes[i].leftVal && (distLeft <= distRight || nodes[i + 1].leftVal)) {
+              nodes[i].leftVal = val;
+            } else if (!nodes[i + 1].leftVal) {
+              nodes[i + 1].leftVal = val;
+            } else if (leftIsDisc && !nodes[i].rightVal) {
+              nodes[i].rightVal = val;
+            } else if (rightIsDisc && !nodes[i + 1].leftVal) {
+              nodes[i + 1].leftVal = val;
             }
           }
-          if (intervals[i].arrow !== "none") break;
         }
       }
     } else {
