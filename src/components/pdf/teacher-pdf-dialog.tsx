@@ -297,7 +297,7 @@ export function TeacherPdfDialog({
 
   const summaryParts = [
     fields.teacherName || "Prof. Nagchi",
-    fields.schoolName || "Nagchi Math Academy",
+    fields.schoolName || "NAGCHI ACADEMY",
     fields.schoolYear,
     fields.duration,
   ].filter(Boolean);

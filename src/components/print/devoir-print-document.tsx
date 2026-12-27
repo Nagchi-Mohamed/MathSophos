@@ -489,7 +489,13 @@ export function DevoirPrintDocument({
       Promise.resolve(fontsReady)
         .catch(() => {})
         .finally(() => {
-          if (!cancelled) setTimeout(signalReady, 180);
+          if (cancelled) return;
+          requestAnimationFrame(() => {
+            window.dispatchEvent(new Event("resize"));
+            requestAnimationFrame(() => {
+              if (!cancelled) setTimeout(signalReady, 180);
+            });
+          });
         });
       return () => {
         cancelled = true;
@@ -823,7 +829,7 @@ const DEVOIR_PRINT_CSS = `
   .devoir-document-root {
     background: #ffffff;
     color: #000000;
-    font-family: "Times New Roman", Georgia, "Liberation Serif", "DejaVu Serif", serif;
+    font-family: var(--font-devoir-serif), "Tinos", "Times New Roman", "Liberation Serif", Georgia, serif;
     font-size: 10.5pt;
     line-height: 1.38;
     min-height: 100vh;
@@ -983,9 +989,9 @@ const DEVOIR_PRINT_CSS = `
 
   .devoir-header-row {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: baseline;
-    gap: 8px;
+    gap: 10px;
   }
 
   .devoir-header-row-bottom {
@@ -997,7 +1003,8 @@ const DEVOIR_PRINT_CSS = `
     font-weight: 700;
     font-size: 10.5pt;
     color: #000000;
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: break-word;
   }
 
   .devoir-hdr-prof {
@@ -1010,7 +1017,7 @@ const DEVOIR_PRINT_CSS = `
   }
 
   .devoir-script {
-    font-family: "Georgia", "Palatino Linotype", "Times New Roman", serif;
+    font-family: var(--font-devoir-script), "Gelasio", "Georgia", "Palatino Linotype", "Times New Roman", serif;
     font-style: italic;
   }
 
@@ -1047,6 +1054,11 @@ const DEVOIR_PRINT_CSS = `
     font-weight: 700;
     font-size: 10.5pt;
     color: #000000;
+    min-width: 0;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+  .devoir-hdr-level {
     white-space: nowrap;
   }
 
@@ -1455,7 +1467,7 @@ const DEVOIR_PRINT_CSS = `
   }
   .devoir-figure-svg svg {
     max-width: 100%;
-    max-height: 58mm;
+    max-height: 50mm;
     height: auto;
     margin: 0 auto;
     display: block;
@@ -1475,25 +1487,26 @@ const DEVOIR_PRINT_CSS = `
   }
 
   .devoir-solution-label {
-    font-family: Georgia, "Cambria", "Times New Roman", serif;
+    font-family: var(--font-devoir-script), "Gelasio", Georgia, "Cambria", "Times New Roman", serif;
     font-style: italic;
     font-weight: 700;
     font-size: 9.8pt;
     color: #1546b8;
     text-decoration: underline;
     text-underline-offset: 2px;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     break-after: avoid;
+    page-break-after: avoid;
   }
 
   .devoir-document-root .nagchi-answer,
   .devoir-document-root .devoir-solver-answer {
     color: #1546b8;
-    font-family: Georgia, "Cambria", "Times New Roman", serif;
+    font-family: var(--font-devoir-script), "Gelasio", Georgia, "Cambria", "Times New Roman", serif;
     font-style: italic;
-    font-size: 9.8pt;
-    line-height: 1.62;
-    margin: 0 0 8px 0;
+    font-size: 9.6pt;
+    line-height: 1.48;
+    margin: 0 0 6px 0;
     padding: 0;
     border: none;
     background: transparent;
@@ -1505,10 +1518,22 @@ const DEVOIR_PRINT_CSS = `
 
   .devoir-document-root .nagchi-answer .devoir-ans-p {
     color: #1546b8;
-    margin: 0 0 5px 0;
+    margin: 0 0 3px 0;
     text-align: left;
     max-width: 100%;
     overflow-wrap: break-word;
+    orphans: 3;
+    widows: 3;
+  }
+  .devoir-document-root .nagchi-answer .devoir-ans-p:has(+ .devoir-ans-ul),
+  .devoir-document-root .nagchi-answer .devoir-ans-p:has(+ .devoir-ans-ol) {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .devoir-document-root .nagchi-answer .devoir-ans-ul,
+  .devoir-document-root .nagchi-answer .devoir-ans-ol {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .devoir-document-root[data-devoir-density="comfortable"] .nagchi-answer,
   .devoir-document-root[data-devoir-density="comfortable"] .devoir-solver-answer {
@@ -1555,12 +1580,12 @@ const DEVOIR_PRINT_CSS = `
     color: #1546b8 !important;
   }
   .devoir-document-root .nagchi-answer .katex-display {
-    margin: 4px 0;
-    padding: 1px 0;
+    margin: 2px 0;
+    padding: 0.5px 0;
     text-align: left;
     overflow: visible;
     max-width: 100%;
-    font-size: 0.94em;
+    font-size: 0.93em;
   }
   .devoir-document-root .nagchi-answer .katex-display > .katex {
     text-align: left;
@@ -1634,7 +1659,7 @@ const DEVOIR_PRINT_CSS = `
     gap: 6px;
     margin-top: 12px;
     padding-top: 4px;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--font-devoir-script), "Gelasio", Georgia, "Times New Roman", serif;
     font-style: italic;
     font-size: 10pt;
     color: #000000;

@@ -97,7 +97,7 @@ export function ExamPdfDownloadButton({
         showClassField={isCollege && !isHomework}
         initialFields={{
           teacherName: "M. Nagchi",
-          schoolName: "Nagchi Math Academy",
+          schoolName: "NAGCHI ACADEMY",
           title: defaultHeaderTitle,
           gradeLevel: formattedLevel,
           stream: formattedStream,

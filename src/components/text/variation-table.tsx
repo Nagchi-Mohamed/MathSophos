@@ -38,8 +38,8 @@ function InlineKatex({ latex, className = "" }: { latex: string; className?: str
 }
 
 function posToFrac(pos: VariationVertPos | undefined, fallback: number): number {
-  if (pos === "top") return 0.22;
-  if (pos === "bot") return 0.78;
+  if (pos === "top") return 0.2;
+  if (pos === "bot") return 0.8;
   if (pos === "mid") return 0.5;
   return fallback;
 }
@@ -344,7 +344,7 @@ export function VariationTable({
 
       <div
         ref={innerRef}
-        className={`${surfaceCls} ${fontSizeCls} print:text-[0.8em]`}
+        className={`${surfaceCls} ${fontSizeCls} ${light ? "" : "print:text-[0.8em]"}`}
         style={{
           minWidth: "100%",
           width: fit.scale < 1 ? "max-content" : "100%",
@@ -540,7 +540,7 @@ export function VariationTable({
                     : `px-1 py-0.5 ${nodeTextCls}`;
 
                 const rowHeight = compact
-                  ? "min-h-[62px]"
+                  ? "min-h-[64px]"
                   : isDense
                     ? "min-h-[76px]"
                     : isMedium

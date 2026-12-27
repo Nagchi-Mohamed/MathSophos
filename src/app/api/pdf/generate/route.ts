@@ -528,7 +528,9 @@ export async function POST(req: NextRequest) {
 
         await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
         await page.emulateMediaType("print");
-        await page.goto(printUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+        await page.goto(printUrl, { waitUntil: "load", timeout: 45000 }).catch(async () => {
+          await page.goto(printUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+        });
 
         await page.evaluate(async () => {
           document.documentElement.classList.remove("dark");
@@ -546,6 +548,17 @@ export async function POST(req: NextRequest) {
             { timeout: 20000 },
           )
           .catch(() => undefined);
+
+        // Allow VariationTable ResizeObserver & SlopeArrow SVGs to settle after self-hosted fonts + print media apply
+        await page.evaluate(async () => {
+          if (document.fonts?.ready) {
+            await document.fonts.ready;
+          }
+          window.dispatchEvent(new Event("resize"));
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 180))),
+          );
+        });
 
         const pdfBuffer = await page.pdf({
           preferCSSPageSize: true,

@@ -1,12 +1,26 @@
 import "@/app/globals.css";
-import { Inter } from "next/font/google";
+import { Inter, Tinos, Gelasio } from "next/font/google";
 import { Metadata } from "next";
 // import { MathJaxRegistry } from "@/components/mathjax-registry"
 
 const inter = Inter({ subsets: ["latin"] });
+const tinos = Tinos({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-devoir-serif",
+  display: "swap",
+});
+const gelasio = Gelasio({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-devoir-script",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "NAGCHI MATH ACADEMY Print View",
+  title: "NAGCHI ACADEMY — Impression PDF",
   robots: "noindex, nofollow",
 };
 
@@ -16,7 +30,7 @@ export default function PrintLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`${inter.className} min-h-screen bg-white text-black`}>
+    <div className={`${inter.className} ${tinos.variable} ${gelasio.variable} min-h-screen bg-white text-black`}>
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -208,8 +222,9 @@ export default function PrintLayout({
               pointer-events: none;
             }
 
-            /* Prevent splitting of important elements */
-            img, table, figure, .break-inside-avoid, .katex-display {
+            /* Prevent splitting of important elements (never lock outer multi-page layout tables!) */
+            img, figure, .break-inside-avoid, .katex-display,
+            table:not(.devoir-layout-table):not(.print-sheet-table) {
               page-break-inside: avoid !important;
               break-inside: avoid !important;
             }
@@ -222,22 +237,15 @@ export default function PrintLayout({
         `,
         }}
       />
-      <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
-        integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV"
-        crossOrigin="anonymous"
-      />
+      {/* Bundled katex@0.16.25 CSS is already imported via globals.css; only keep matching auto-render fallback */}
       <script
         defer
-        src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
-        integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8"
+        src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.js"
         crossOrigin="anonymous"
       ></script>
       <script
         defer
-        src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
-        integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05"
+        src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/contrib/auto-render.min.js"
         crossOrigin="anonymous"
       ></script>
       <script

@@ -40,12 +40,20 @@ export function loadTeacherPdfProfile(
       window.localStorage.getItem(STORAGE_KEY_BASE);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<TeacherPdfProfile>;
+    const rawSchool = typeof parsed.schoolName === "string" ? parsed.schoolName.trim() : "";
+    const normalizedSchool =
+      /^nagchi(?:\s+math)?\s+academy(?:\s*[—–-]\s*r[ée]f[ée]rentiel\s+national)?$/i.test(rawSchool) ||
+      /^plateforme\s+mathsophos\s*[—–-]\s*r[ée]f[ée]rentiel\s+national$/i.test(rawSchool)
+        ? "NAGCHI ACADEMY"
+        : typeof parsed.schoolName === "string"
+          ? parsed.schoolName
+          : "";
     return {
       teacherName:
         typeof parsed.teacherName === "string" && parsed.teacherName.trim()
           ? parsed.teacherName
           : defaults.teacherName,
-      schoolName: typeof parsed.schoolName === "string" ? parsed.schoolName : "",
+      schoolName: normalizedSchool,
       schoolYear:
         typeof parsed.schoolYear === "string" && parsed.schoolYear.trim()
           ? parsed.schoolYear

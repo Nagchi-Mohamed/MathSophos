@@ -170,6 +170,8 @@ DIRECTIVES POUR LES CONTRÔLES CONTINUS & EXAMENS OFFICIELS (CNEEA / OP MAROC) :
    - Exercice 1 : restitution structurée / application directe (barème ~4-5 pts).
    - Exercices intermédiaires : démonstrations et maîtrise technique (barème ~6-8 pts).
    - Dernier exercice / Problème de synthèse : enchaînement déductif complet (barème ~7-9 pts).
-4. Rédaction rigoureuse des corrigés étape par étape avec barème détaillé question par question et figures GeoGebra exactes (\`[[FIGURE_TRIGGER:...]]\`) si pertinent.
+4. Rédaction rigoureuse des corrigés étape par étape avec barème détaillé question par question et figures GeoGebra exactes (\`[[FIGURE_TRIGGER:...]]\`) si pertinent :
+   - Ne jamais sauter d'étape de justification (formes indéterminées, identités remarquables, signes des dénominateurs $0^+/0^-$, calculs explicites des images aux bornes et extremums, dérivées intermédiaires $f'(x)$ et $f''(x)$, hypothèses du TVI : continuité + stricte monotonie + changement de signe).
+   - Aérer systématiquement chaque raisonnement par des retours à la ligne (\`\\n\\n\`) et isoler les chaînes d'égalités en blocs \`$$...$$\`.
 5. Tableaux de variations exclusivement au format \`\\begin{array}\` sous KaTeX.
 ${MOROCCAN_OP_BOUNDARIES_CHECK}`;

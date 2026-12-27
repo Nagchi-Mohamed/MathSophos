@@ -130,7 +130,16 @@ export function formatTeacherDisplay(name?: string | null): string {
 
 export function formatSchoolDisplay(name?: string | null): string {
   const raw = (name || "").trim();
-  return raw || "Nagchi Math Academy";
+  if (!raw) return "NAGCHI ACADEMY";
+  // Normalize legacy/verbose Nagchi Academy strings (e.g. "NAGCHI MATH ACADEMY — Référentiel National")
+  // while leaving any custom teacher/school name completely untouched.
+  if (
+    /^nagchi(?:\s+math)?\s+academy(?:\s*[—–-]\s*r[ée]f[ée]rentiel\s+national)?$/i.test(raw) ||
+    /^plateforme\s+mathsophos\s*[—–-]\s*r[ée]f[ée]rentiel\s+national$/i.test(raw)
+  ) {
+    return "NAGCHI ACADEMY";
+  }
+  return raw;
 }
 
 export function formatExerciseTotalPoints(points: number | string | undefined): string {
@@ -259,6 +268,8 @@ export function formatSolutionForPdf(text: string): string {
       .replace(/([.:;!?])\s+(\*{0,2}(?:Partie\s+(?:[IVX]+|\d+|[A-D])\s*:))/gi, "$1\n\n$2")
       .replace(/([.:;!?])\s+(\d{1,2}[.)])\s+(?=[a-h]\)|[A-ZÉÈÊÀÇÎÔÙ$]|$)/gi, "$1\n\n$2 ")
       .replace(/([.:;!?])\s+([a-h]\))\s+(?=[A-ZÉÈÊÀÇÎÔÙ$a-z(]|$)/g, "$1\n\n$2 ")
+      // Put major step transitions onto their own lines so multi-step proofs never pack into walls of text
+      .replace(/([.!?])[ \t]+((?:\*{0,2}(?:Initialisation|H[ée]r[ée]dit[ée]|Conclusion|Par\s+cons[ée]quent|En\s+conclusion|D['’]apr[èe]s\s+le\s+TVI|Branches?\s+infinies?|Asymptotes?|Point\s+d['’]inflexion|[ÉE]tude\s+du\s+signe|Tableau\s+de\s+(?:variations|signes)|Remarque)\b))/g, "$1\n\n$2")
       // Split combined line-start `1. a)` -> `1.\n\na)`
       .replace(/^([ \t]*\*{0,2}\d{1,2}[.)]\*{0,2})[ \t]+(\*{0,2}[a-h]\)\*{0,2}[ \t]+)/gm, "$1\n\n$2")
       // Bold bare leading `1)`, `1.`, `2)` or `a)`, `b)` markers (with trailing space OR end-of-line)
