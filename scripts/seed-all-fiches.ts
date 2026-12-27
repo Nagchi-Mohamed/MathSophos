@@ -107,7 +107,7 @@ async function main() {
   }
   const adminId = adminRes.rows[0].id;
   const teacherName = "Mohamed Nagchi";
-  const schoolName = "Plateforme MathSophos — Référentiel National";
+  const schoolName = "Nagchi Math Academy";
 
   await client.query("BEGIN");
   try {
