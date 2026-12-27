@@ -72,11 +72,12 @@ export const AGGRESSIVE_MATH_CONTENT_PROTOCOL = `
   - Noms de fonctions toujours précédés d'un antislash : \`$\\sin$\`, \`$\\cos$\`, \`$\\tan$\`, \`$\\ln$\`, \`$\\log$\`, \`$\\exp$\`, \`$\\lim$\`
   - Fractions toujours avec \`$\\frac{a}{b}$\`
 
-### 3. TABLEAUX DE VARIATIONS (FORMAT KATEX OBLIGATOIRE) :
+### 3. TABLEAUX DE VARIATIONS & TABLEAUX DE SIGNES (FORMAT KATEX OBLIGATOIRE) :
 - NE JAMAIS utiliser \`\\begin{tabular}\` (non supporté par KaTeX) — utiliser UNIQUEMENT \`\\begin{array}\`.
-- NE JAMAIS utiliser de tableaux Markdown \`| ... |\` pour un tableau de variations.
+- NE JAMAIS utiliser de tableaux Markdown \`| ... |\` pour un tableau de variations ou de signes.
+- INTERDICTION ABSOLUE de remplacer un tableau par du texte seul (ex. *"Tableau : f croissante sur ]0, 1/e], décroissante sur..."*). Trace TOUJOURS le tableau complet !
 - NE JAMAIS écrire \`$f'(\\alpha)$\` dans la ligne de dérivée — écrire \`$f'(x)$\`.
-- Utiliser \`$\\searrow$\` et \`$\\nearrow$\` dans la ligne \`$f(x)$\`, et \`$+\\infty$\` / \`$-\\infty$\` dans une seule cellule.
+- Utiliser \`$\\searrow$\` et \`$\\nearrow$\` dans la ligne \`$f(x)$\`, \`$\\Vert$\` pour les valeurs interdites, et \`$+\\infty$\` / \`$-\\infty$\` dans une seule cellule.
 - Exemple standard obligatoire :
 $$
 \\begin{array}{|c|c|c|c|c|c|}
@@ -102,7 +103,7 @@ $$
 ### 6. VÉRIFICATION LATEX & FIGURES GEOGEBRA (OBLIGATOIRE) :
 - Avant de rendre ta réponse, VÉRIFIE chaque formule LaTeX (accolades équilibrées, délimiteurs \`$...$\` / \`$$...$$\` pairs, aucune commande LaTeX nue hors délimiteurs, aucune commande non supportée par KaTeX comme \`\\multicolumn\`, \`\\multirow\`, \`\\isom\`, \`\\begin{tabular}\`).
 - Dans les titres (\`"title"\`) et étiquettes internes (\`"label"\`, \`"prob"\`, \`"xLabel"\`, \`"yLabel"\`) des blocs \`\`\`mathfigure\`\`\`, écris du texte mathématique propre et lisible (ex. \`y = x^2\`, \`A(0,0)\`, \`5/8\`, \`f'(x)\`, \`π/2\`). Dans les légendes (\`"caption"\`), utilise \`$...$\` pour les mathématiques (ex. \`"Courbe de $f(x) = x^2$"\`) — le moteur NAGCHI MATH ACADEMY les rend en KaTeX.
-- Vérifie systématiquement chaque fiche, leçon et exercice : dès qu'une figure géométrique, courbe, droite, cercle, transformation, arbre de probabilité, droite graduée ou diagramme statistique est utile ou mentionné dans l'énoncé/cours, crée une construction GeoGebra EXACTE (avec \`ggbCommands\`).
+- Vérifie systématiquement chaque fiche, leçon, exercice et examen : dès qu'une figure géométrique, **courbe de fonction** (\`"type": "plot"\`), droite, cercle, transformation, arbre de probabilité, droite graduée ou diagramme statistique est utile ou mentionné dans l'énoncé/cours, crée une construction GeoGebra EXACTE (avec \`ggbCommands\`). INTERDICTION absolue de remplacer une courbe par une simple phrase (*"Courbe avec tangente verticale en 0..."*) !
 - **Animations GeoGebra créatives (leçons)** : pour les notions dynamiques (Thalès, angle inscrit, cercle trigonométrique, nombre dérivé/tangente sécante, parabole \`ax^2+bx+c\`, homothétie, translation, rotation, suites récurrentes), ajoute un objet \`"animation": { "slider": "k", "min": ..., "max": ..., "step": ..., "defaultValue": ..., "autoPlay": true, "speed": 1, "description": "..." }\` dans le JSON \`mathfigure\` et relie les \`ggbCommands\` à ce curseur afin d'offrir aux élèves une véritable animation interactive GeoGebra !
 ${LATEX_VERIFICATION_AND_FIX_PROTOCOL}`;
 

@@ -25,9 +25,9 @@ import {
   getDevoirHeaderTitle,
   isCollegeLevel,
   isHomeworkExam,
+  normalizeBreaksAndSeparators,
   parseExerciseIntoParts,
   parseSolutionByQuestion,
-  splitInlineQuestions,
 } from "@/lib/pdf/devoir-format";
 
 interface ExamExerciseData {
@@ -151,7 +151,7 @@ function DevoirBlockMath({ latex }: { latex: string }) {
 function DevoirSolverAnswer({ content }: { content: string }) {
   const processed = useMemo(() => {
     if (!content) return "";
-    const cleaned = splitInlineQuestions(
+    const cleaned = normalizeBreaksAndSeparators(
       latexPreprocessor
         .normalizeDelimiters(content)
         .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:[\s\S]*?\]\](?:\s*-->)?/gi, "")
@@ -267,55 +267,20 @@ function DottedLines({ count }: { count: number }) {
 }
 
 /**
- * Renders an AI Solver-style blue italic solution directly ON the dotted lines (`pointillés`)
- * left beneath a Collège DS/Exam question, dynamically adding dotted rows if the answer is taller
- * than the default blank line estimate.
+ * Renders an AI Solver-style blue italic solution DIRECTLY in place of the dotted writing
+ * lines (`pointillés`) on Collège DS/Exam corrigés — zero blank dotted padding, zero dotted
+ * backdrop behind the text, strictly tight natural height.
  */
-function InlineDottedAnswer({
+function InlineSolutionBlock({
   content,
-  minLines,
   density,
 }: {
   content: string;
-  minLines: number;
   density: "normal" | "compact" | "tight";
 }) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const baseMin = Math.max(1, minLines);
-  const [lineCount, setLineCount] = useState(baseMin);
-
-  const lineMm = density === "tight" ? 4.3 : density === "compact" ? 5.2 : 6.0;
-
-  useEffect(() => {
-    const measure = () => {
-      const el = contentRef.current;
-      if (!el) return;
-      // 1mm = 96 / 25.4 px ≈ 3.7795px
-      const linePx = lineMm * 3.7795275591;
-      const h = el.getBoundingClientRect().height;
-      const needed = Math.ceil((h + 1) / linePx);
-      setLineCount(Math.max(baseMin, needed));
-    };
-    measure();
-    const t = setTimeout(measure, 80);
-    return () => clearTimeout(t);
-  }, [content, baseMin, lineMm]);
-
   return (
-    <div
-      ref={wrapRef}
-      className={`devoir-inline-dot-wrap devoir-inline-dot-${density}`}
-      style={{ minHeight: `${(lineCount * lineMm).toFixed(2)}mm` }}
-    >
-      <div className="devoir-inline-dot-backdrop" aria-hidden="true">
-        {Array.from({ length: lineCount }).map((_, i) => (
-          <div key={i} className="devoir-inline-dot-row" />
-        ))}
-      </div>
-      <div ref={contentRef} className="devoir-inline-dot-content">
-        <DevoirSolverAnswer content={content} />
-      </div>
+    <div className={`devoir-inline-solution devoir-inline-solution-${density}`}>
+      <DevoirSolverAnswer content={content} />
     </div>
   );
 }
@@ -366,18 +331,39 @@ export function DevoirPrintDocument({
         const matchedAnswers = new Map<string, string>();
         let fallbackSolution = solution;
         if (solMap) {
-          const usedPlainKeys = new Set<string>();
+          const usedKeys = new Set<string>();
+          const hasPartPrefixes = Object.keys(solMap.byKey).some((k) => /^p\d+:/.test(k));
           const lookup = (partIdx: number, qBadge: string, subBadge?: string): string | null => {
             const base = subBadge ? `${qBadge}-${subBadge}` : qBadge;
             const partKey = `p${partIdx}:${base}`;
             if (solMap.byKey[partKey]) {
-              usedPlainKeys.add(partKey);
-              usedPlainKeys.add(base);
+              usedKeys.add(partKey);
+              if (!hasPartPrefixes || parts.length <= 1) usedKeys.add(base);
               return solMap.byKey[partKey];
             }
-            if (parts.length <= 1 && solMap.byKey[base]) {
-              usedPlainKeys.add(base);
+            if (!hasPartPrefixes && parts.length <= 1 && solMap.byKey[base]) {
+              usedKeys.add(base);
               return solMap.byKey[base];
+            }
+            // If a flat question "q" in problem has sub-answers "q-a", "q-b"... in solution, combine them inline
+            if (!subBadge) {
+              const prefix = hasPartPrefixes && parts.length > 1 ? `p${partIdx}:${qBadge}-` : `${qBadge}-`;
+              const subEntries = Object.entries(solMap.byKey).filter(
+                ([k]) =>
+                  k.startsWith(prefix) &&
+                  (hasPartPrefixes && parts.length > 1 ? true : !/^p\d+:/.test(k)),
+              );
+              if (subEntries.length > 0) {
+                subEntries.sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
+                const combined = subEntries
+                  .map(([k, v]) => {
+                    usedKeys.add(k);
+                    const subLabel = k.split("-").slice(1).join("-");
+                    return `**${subLabel})** ${v}`;
+                  })
+                  .join("\n\n");
+                return combined;
+              }
             }
             return null;
           };
@@ -406,21 +392,60 @@ export function DevoirPrintDocument({
             });
           });
 
-          // If all leaf questions matched cleanly, only show truly unmapped intro/extra text
-          // (otherwise keep unmapped entries collected cleanly).
-          if (leafMatched > 0 && leafMatched === leafTotal) {
-            fallbackSolution = solMap.unmapped;
-          } else if (leafMatched > 0) {
-            const leftovers: string[] = [];
-            if (solMap.unmapped) leftovers.push(solMap.unmapped);
-            for (const [k, val] of Object.entries(solMap.byKey)) {
-              if (k.startsWith("p")) continue;
-              if (!usedPlainKeys.has(k)) {
+          // Ignore redundant short parent lead-in text (e.g. "Simplifions les nombres :")
+          // when every sub-question of that parent already matched inline.
+          const redundantParentKeys = new Set<string>();
+          parts.forEach((part, pi) => {
+            part.questions.forEach((q) => {
+              if (q.subQuestions.length === 0) return;
+              const allSubsMatched = q.subQuestions.every((sq) =>
+                matchedAnswers.has(`p${pi}:${q.badge}-${sq.badge}`),
+              );
+              if (!allSubsMatched) return;
+              const pk = hasPartPrefixes && parts.length > 1 ? `p${pi}:${q.badge}` : q.badge;
+              const pVal = (solMap.byKey[pk] || "").trim();
+              if (
+                pVal &&
+                pVal.length <= 140 &&
+                !pVal.includes("$$") &&
+                !pVal.includes("```") &&
+                (/:\s*$/.test(pVal) ||
+                  /^(?:calculons|r[ée]solvons|simplifions|r[ée]duisons|comparons|respectons|appliquons|d[ée]veloppons|factorisons|encadrons)\b/i.test(
+                    pVal,
+                  ))
+              ) {
+                redundantParentKeys.add(pk);
+              }
+            });
+          });
+
+          // Only render truly unmatched solution pieces in the bottom block
+          const leftovers: string[] = [];
+          if (solMap.unmapped) leftovers.push(solMap.unmapped);
+          for (const [k, val] of Object.entries(solMap.byKey)) {
+            const isPartKey = /^p\d+:/.test(k);
+            if (hasPartPrefixes && parts.length > 1) {
+              if (!isPartKey) continue;
+              if (!usedKeys.has(k) && !redundantParentKeys.has(k)) {
+                const rawBase = k.replace(/^p\d+:/, "");
+                const label = rawBase.includes("-")
+                  ? `${rawBase.split("-")[0]}) ${rawBase.split("-")[1]})`
+                  : `${rawBase})`;
+                leftovers.push(`**${label}** ${val}`);
+              }
+            } else {
+              if (isPartKey) continue;
+              if (!usedKeys.has(k) && !redundantParentKeys.has(k)) {
                 const label = k.includes("-") ? `${k.split("-")[0]}) ${k.split("-")[1]})` : `${k})`;
                 leftovers.push(`**${label}** ${val}`);
               }
             }
+          }
+
+          if (leafMatched > 0) {
             fallbackSolution = leftovers.join("\n\n").trim();
+          } else {
+            fallbackSolution = solution;
           }
         }
 
@@ -529,10 +554,9 @@ export function DevoirPrintDocument({
     key: string,
     inlineAnswer?: string,
   ) => {
-    const dotCount =
-      showDottedSpace || isInlineAnswerOnDots
-        ? estimateDottedLines(sq.body, sq.pointsValue, sq.displayMath.length > 0, effectiveDensity)
-        : 0;
+    const dotCount = showDottedSpace
+      ? estimateDottedLines(sq.body, sq.pointsValue, sq.displayMath.length > 0, effectiveDensity)
+      : 0;
     return (
       <div key={key} className="devoir-subq">
         <div className="devoir-q-row">
@@ -556,7 +580,7 @@ export function DevoirPrintDocument({
               <DevoirFigure key={fi} rawSpec={f} />
             ))}
             {isInlineAnswerOnDots && inlineAnswer ? (
-              <InlineDottedAnswer content={inlineAnswer} minLines={dotCount} density={effectiveDensity} />
+              <InlineSolutionBlock content={inlineAnswer} density={effectiveDensity} />
             ) : dotCount > 0 ? (
               <DottedLines count={dotCount} />
             ) : null}
@@ -573,10 +597,9 @@ export function DevoirPrintDocument({
     matchedAnswers: Map<string, string>,
   ) => {
     const hasSubs = q.subQuestions.length > 0;
-    const dotCount =
-      (showDottedSpace || isInlineAnswerOnDots) && !hasSubs
-        ? estimateDottedLines(q.body, q.pointsValue, q.displayMath.length > 0, effectiveDensity)
-        : 0;
+    const dotCount = showDottedSpace && !hasSubs
+      ? estimateDottedLines(q.body, q.pointsValue, q.displayMath.length > 0, effectiveDensity)
+      : 0;
     const qInlineAnswer = !hasSubs && isInlineAnswerOnDots ? matchedAnswers.get(`p${partIdx}:${q.badge}`) : undefined;
 
     return (
@@ -604,7 +627,7 @@ export function DevoirPrintDocument({
               <DevoirFigure key={fi} rawSpec={f} />
             ))}
             {isInlineAnswerOnDots && qInlineAnswer ? (
-              <InlineDottedAnswer content={qInlineAnswer} minLines={dotCount} density={effectiveDensity} />
+              <InlineSolutionBlock content={qInlineAnswer} density={effectiveDensity} />
             ) : dotCount > 0 ? (
               <DottedLines count={dotCount} />
             ) : null}
@@ -1018,7 +1041,7 @@ const DEVOIR_PRINT_CSS = `
     font-size: 0.84em;
     overflow: hidden;
   }
-  .devoir-two-col .devoir-inline-dot-content {
+  .devoir-two-col .devoir-inline-solution {
     max-width: 100%;
     overflow-wrap: break-word;
     word-break: normal;
@@ -1241,6 +1264,21 @@ const DEVOIR_PRINT_CSS = `
     margin: 2px 0;
     overflow: visible;
   }
+  .devoir-document-root .katex-display:has(.hline):has(.vertical-separator) {
+    display: inline-block;
+    margin: 4px auto;
+    padding: 4px 8px;
+    border: 0.7px solid #94a3b8;
+    border-radius: 3px;
+    background: #f8fafc;
+  }
+  .devoir-document-root .nagchi-answer .katex-display:has(.hline):has(.vertical-separator) {
+    border-color: #93c5fd;
+    background: #f0f7ff;
+  }
+  .devoir-document-root .katex-display:has(.hline):has(.vertical-separator) .arraycolsep {
+    width: 0.65em;
+  }
 
   /* ---- Dotted answer lines (Collège DS / Exam ONLY) ---- */
   .devoir-dotlines {
@@ -1254,73 +1292,46 @@ const DEVOIR_PRINT_CSS = `
     width: 100%;
   }
 
-  /* ---- Inline AI Solver answers written directly on dotted lines (Collège DS/Exam corrigé) ---- */
-  .devoir-inline-dot-wrap {
-    position: relative;
-    margin-top: 2px;
-    margin-bottom: 3px;
-    padding: 0 2px;
+  /* ---- Inline AI Solver answers replacing dotted writing space (Collège DS/Exam corrigé) ---- */
+  .devoir-inline-solution {
+    margin: 1.5px 0 3px 0;
+    padding: 1px 2px 1px 6px;
+    border-left: 1.6px solid #93c5fd;
+    background: transparent;
     break-inside: avoid;
     page-break-inside: avoid;
   }
-  .devoir-inline-dot-backdrop {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .devoir-inline-dot-row {
-    height: 6.0mm;
-    border-bottom: 1px dotted #64748b;
-    width: 100%;
-  }
-  .devoir-inline-dot-compact .devoir-inline-dot-row {
-    height: 5.2mm;
-  }
-  .devoir-inline-dot-tight .devoir-inline-dot-row {
-    height: 4.3mm;
-  }
-  .devoir-inline-dot-content {
-    position: relative;
-    z-index: 1;
-    padding-top: 0.25mm;
-  }
-  .devoir-inline-dot-wrap .devoir-ans-table-wrap,
-  .devoir-inline-dot-wrap .devoir-figure,
-  .devoir-inline-dot-wrap .katex-display {
-    position: relative;
-    z-index: 2;
-    background: #ffffff;
-    display: inline-block;
-    padding: 1px 2px;
-  }
-  .devoir-inline-dot-wrap .nagchi-answer,
-  .devoir-inline-dot-wrap .devoir-solver-answer {
+  .devoir-inline-solution .nagchi-answer,
+  .devoir-inline-solution .devoir-solver-answer {
     margin: 0 !important;
-    font-size: 9.1pt;
-    line-height: 6.0mm;
+    font-size: 9.2pt;
+    line-height: 1.38;
   }
-  .devoir-inline-dot-compact .nagchi-answer,
-  .devoir-inline-dot-compact .devoir-solver-answer {
-    font-size: 8.5pt;
-    line-height: 5.2mm;
+  .devoir-inline-solution-compact .nagchi-answer,
+  .devoir-inline-solution-compact .devoir-solver-answer {
+    font-size: 8.55pt;
+    line-height: 1.28;
   }
-  .devoir-inline-dot-tight .nagchi-answer,
-  .devoir-inline-dot-tight .devoir-solver-answer {
-    font-size: 7.75pt;
-    line-height: 4.3mm;
+  .devoir-inline-solution-tight .nagchi-answer,
+  .devoir-inline-solution-tight .devoir-solver-answer {
+    font-size: 7.8pt;
+    line-height: 1.22;
   }
-  .devoir-inline-dot-wrap .devoir-ans-p {
-    margin: 0 !important;
+  .devoir-inline-solution .devoir-ans-p {
+    margin: 0 0 1.5px 0 !important;
     line-height: inherit;
   }
-  .devoir-inline-dot-wrap .katex-display {
-    margin: 0.6mm 0 !important;
+  .devoir-inline-solution .devoir-ans-p:last-child {
+    margin-bottom: 0 !important;
+  }
+  .devoir-inline-solution .katex-display {
+    margin: 1.5px 0 !important;
     padding: 0 !important;
     text-align: left !important;
+  }
+  .devoir-inline-solution .devoir-ans-table-wrap,
+  .devoir-inline-solution .devoir-figure {
+    margin: 2px 0;
   }
 
   /* Density scaling for strict 1-2 page fit on Collège DS */
@@ -1416,11 +1427,19 @@ const DEVOIR_PRINT_CSS = `
     margin: 0 0 5px 0;
     text-align: left;
   }
-  .devoir-document-root .nagchi-answer .devoir-ans-ul,
-  .devoir-document-root .nagchi-answer .devoir-ans-ol {
+  .devoir-document-root .nagchi-answer .devoir-ans-ul {
     color: #1546b8;
+    list-style-type: disc;
+    list-style-position: outside;
     margin: 2px 0 4px 0;
     padding-left: 16px;
+  }
+  .devoir-document-root .nagchi-answer .devoir-ans-ol {
+    color: #1546b8;
+    list-style-type: decimal;
+    list-style-position: outside;
+    margin: 2px 0 4px 0;
+    padding-left: 18px;
   }
   .devoir-document-root .nagchi-answer .devoir-ans-li {
     color: #1546b8;

@@ -45,12 +45,17 @@ interface SolveMathProblemResult {
 
 const FIGURE_SOLVER_INSTRUCTIONS = `
 
-FIGURES MATHÉMATIQUES :
-- Si un graphique ou une construction géométrique est nécessaire pour résoudre ou expliquer le problème, demande sa création avec un marqueur caché de ce format exact :
-  [[FIGURE_TRIGGER:{"type":"plot","title":"...","caption":"...","description":"Description précise de la figure, des fonctions ou des relations géométriques attendues"}]]
-- Choisis "plot" pour une courbe/fonction et "geometry" pour une construction géométrique. Décris les données exactes, les noms des points, les dimensions, les intersections et les légendes utiles en t'appuyant uniquement sur l'énoncé.
-- Place le marqueur JUSTE APRÈS la balise fermante \`</div>\` de la réponse à laquelle la figure se rapporte (jamais à l'intérieur de \`<div class="nagchi-answer">\`). N'écris jamais toi-même un bloc mathfigure ou des commandes GeoGebra.
-- N'ajoute aucun marqueur pour les exercices où une figure n'apporte rien.`;
+FIGURES MATHÉMATIQUES, COURBES GEOGEBRA & TABLEAUX :
+- **Courbe d'une fonction / représentation graphique (OBLIGATOIRE en GeoGebra)** :
+  - Dès que l'énoncé demande de *"tracer la courbe"*, *"représenter graphiquement"*, *"construire $(\\mathcal{C}_f)$"*, *"donner l'allure de la courbe"* ou *"tracer une droite"*, OU lorsque l'étude d'une fonction comporte asymptotes/tangentes/extremums/inflexion, tu DOIS émettre un marqueur caché :
+    [[FIGURE_TRIGGER:{"type":"plot","title":"Courbe de f","caption":"Courbe représentative de $f$ dans un repère orthonormé","description":"Tracer précisément la courbe de f(x) = ... sur [xMin, xMax] avec les asymptotes ..., tangentes ..., points remarquables (extremums, inflexion, intersections) ..."}]]
+  - INTERDICTION absolue de remplacer la courbe par une simple phrase du type *"Courbe avec tangente verticale en 0, extremums en 1/e et e"*. Le moteur compile automatiquement le marqueur en graphique SVG + applet **GeoGebra interactif**.
+- **Construction géométrique** : choisis \`"type":"geometry"\` et décris les données exactes, noms des points, dimensions, intersections et légendes en t'appuyant uniquement sur l'énoncé.
+- Place le marqueur JUSTE APRÈS la balise fermante \`</div>\` de la réponse à laquelle la figure se rapporte (jamais à l'intérieur de \`<div class="nagchi-answer">\`). N'écris jamais toi-même un bloc \`mathfigure\` ou des commandes GeoGebra.
+- **Tableaux de variations / tableaux de signes (OBLIGATOIRE)** :
+  - Dès qu'une question demande de *"dresser le tableau de variations"*, *"étudier les variations"*, *"étudier le signe"* ou *"dresser le tableau de signes"*, tu DOIS tracer le **vrai tableau** en KaTeX \`$$\\begin{array}{|c|...|}\\hline ... \\end{array}$$\` (avec lignes \`x\`, signe de \`f'(x)\`, flèches \`\\nearrow\`/\`\\searrow\`, limites et valeurs aux extremums).
+  - INTERDICTION absolue de remplacer un tableau par du texte seul du type *"Tableau : f croissante sur ]0, 1/e], décroissante sur [1/e, e]..."*.
+- N'ajoute aucun marqueur de figure pour les exercices purement algébriques où une figure n'apporte rien.`;
 
 const NAGCHI_STYLE_INSTRUCTIONS = `
 STYLE DE RÉDACTION OBLIGATOIRE (MÉTHODE PROF. MOHAMED NAGCHI — CORRIGÉ OFFICIEL MAROC) :
@@ -94,11 +99,12 @@ STYLE DE RÉDACTION OBLIGATOIRE (MÉTHODE PROF. MOHAMED NAGCHI — CORRIGÉ OFFI
 
 6. **Autres niveaux (équations, fonctions, analyse, algèbre)** :
    - Même rigueur et concision : enchaînements directs avec \`On a :\`, \`donc :\`, \`d'où :\`, \`Comme ... et que ..., alors :\`, \`Puisque ..., on a :\`, \`$\\Rightarrow$\`, \`$\\Leftrightarrow$\`. Termine par le résultat net (ex. \`$d'\\text{où } x = 4.$\` ou \`$S = \\{4\\}.$\`).
+   - **Tableaux de variations / signes obligatoires** : trace toujours un vrai tableau \`$$\\begin{array}{|c|...|}\\hline ... \\end{array}$$\` avec \`\\nearrow\`, \`\\searrow\`, \`\\Vert\` (double barre pour valeur interdite), \`+\`, \`-\`, \`0\`, limites et extremums. Jamais un simple résumé en texte.
 
 7. **Règles LaTeX strictes (KaTeX)** :
    - Entoure TOUTES les expressions, variables, égalités et angles avec \`$...$\` (inline) ou \`$$...$$\` (uniquement pour un système ou \`\\begin{array}\`).
    - Utilise toujours \`\\frac{a}{b}\` pour les fractions, \`\\times\` pour la multiplication, \`\\parallel\` pour le parallélisme, \`\\widehat{ABC}\` pour les angles, \`\\overset{\\frown}{AC}\` pour les arcs, \`^\\circ\` pour les degrés, \`\\text{ cm}\` pour les unités.
-   - Ne mets JAMAIS de listes \`\\begin{itemize}\` ni de \`\\begin{tabular}\`. Assure des espaces normaux entre les mots français et les formules \`$...$\`.
+   - Ne mets JAMAIS de listes \`\\begin{itemize}\` ni de \`\\begin{tabular}\` — utilise EXCLUSIVEMENT \`$$\\begin{array}{|c|...|}\\hline ... \\end{array}$$\` pour tous les tableaux mathématiques (variations, signes, récapitulatifs). Assure des espaces normaux entre les mots français et les formules \`$...$\`.
 
 EXEMPLES EXACTS DU STYLE ATTENDU :
 
@@ -132,6 +138,35 @@ $BC^2 = 10^2 = 100$ et $AB^2 + AC^2 = 6^2 + 8^2 = 36 + 64 = 100$.
 Donc $BC^2 = AB^2 + AC^2$. D'après la réciproque du théorème de Pythagore, $ABC$ est rectangle en $A$.
 
 </div>
+
+Exemple C (tableau de variations + courbe GeoGebra) :
+**1.** Dresser le tableau de variations de $f(x) = x(1 - \\ln x)^2$ sur $[0; +\\infty[$ :
+
+<div class="nagchi-answer">
+
+$$
+\\begin{array}{|c|cccccc|}
+\\hline
+x & 0 & & 1/e & & e & +\\infty \\\\
+\\hline
+f'(x) & \\Vert & + & 0 & - & 0 & + \\\\
+\\hline
+f(x) & 0 & \\nearrow & 4/e & \\searrow & 0 & \\nearrow +\\infty \\\\
+\\hline
+\\end{array}
+$$
+
+</div>
+
+**2.** Tracer la courbe $(\\mathcal{C}_f)$ :
+
+<div class="nagchi-answer">
+
+On trace la demi-tangente verticale en $O(0;0)$, le maximum $\\left(\\frac{1}{e}; \\frac{4}{e}\\right)$, le point d'inflexion $I(1;1)$ et le minimum $(e;0)$.
+
+</div>
+
+[[FIGURE_TRIGGER:{"type":"plot","title":"Courbe de f","caption":"Courbe de $f(x)=x(1-\\\\ln x)^2$","description":"Tracer f(x) = x*(1-log(x))^2 pour x dans [0.01, 6], marquer les points (1/e, 4/e), (1, 1) et (e, 0)."}]]
 ${LATEX_VERIFICATION_AND_FIX_PROTOCOL}`;
 
 /**

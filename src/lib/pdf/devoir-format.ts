@@ -186,10 +186,24 @@ function stripOutsideMathQuad(text: string): string {
     .join("");
 }
 
+export function normalizeBreaksAndSeparators(text: string): string {
+  const parts = String(text || "").split(/(```[\s\S]*?```|\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g);
+  return parts
+    .map((chunk, idx) => {
+      if (idx % 2 === 1) return chunk;
+      return chunk
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/\\n(?=(?:[a-h]\)|[0-9]|[\sA-ZÉÈÊÀÇÎÔÙ*\\$]|$))/g, "\n")
+        .replace(/[ \t]+\\[ \t]+(?=\*{0,2}(?:\d{1,2}|[a-h])\)\*{0,2}[ \t])/gi, "\n")
+        .replace(/([.:?!)])[ \t]+\\[ \t]+(?=\*{0,2}(?:\d{1,2}|[a-h])[.)]\*{0,2}[ \t])/gi, "$1\n");
+    })
+    .join("");
+}
+
 export function splitInlineQuestions(text: string): string {
   // Split inline numbered questions/subquestions (e.g. "1) a) ... b) ... 2) ...") onto own lines
   // while leaving math blocks ($...$, $$...$$) and fenced code blocks untouched.
-  const parts = String(text || "").split(/(```[\s\S]*?```|\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g);
+  const parts = normalizeBreaksAndSeparators(text).split(/(```[\s\S]*?```|\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g);
   const out: string[] = [];
   for (let i = 0; i < parts.length; i++) {
     let chunk = parts[i];
@@ -198,16 +212,17 @@ export function splitInlineQuestions(text: string): string {
         // Convert stray LaTeX French quotes
         .replace(/\\og[ \t]*/g, "« ")
         .replace(/[ \t]*\\fg\.?/g, (m) => (m.endsWith(".") ? " »." : " »"))
-        // Put "Partie I/II/III : ..." on its own line
-        .replace(/([^\n])[ \t]+(\*{0,2}Partie\s+(?:[IVX]+|\d+)\s*:)/gi, "$1\n\n$2")
-        // Split combined "**1) a)**" -> "**1)**\n  **a)**" (preserving bold markers cleanly!)
-        .replace(/\*{2}(\d{1,2}\))[ \t]+([a-h]\))\*{2}[ \t]*/gi, "**$1**\n  **$2** ")
-        .replace(/(\*{2}\d{1,2}\)\*{2})[ \t]+(\*{2}[a-h]\)\*{2}[ \t]+)/gi, "$1\n  $2")
-        .replace(/(?<!\*)(\d{1,2}\))[ \t]+([a-h]\))[ \t]+(?!\*)/gi, "$1\n  $2 ")
-        // Put "**2)**" or "2)" after punctuation/closing paren onto its own line
-        .replace(/([.:?!)])[ \t]*(\*{0,2}\d{1,2}\)\*{0,2}[ \t]+)/g, "$1\n\n$2")
+        // Put "Partie I/II/III/A/B : ..." on its own line
+        .replace(/([^\n])[ \t]+(\*{0,2}Partie\s+(?:[IVX]+|\d+|[A-D])\s*:)/gi, "$1\n\n$2")
+        // Split combined "**1) a)**" / "1. a)" -> "**1)**\n  **a)**" / "1.\n  a)"
+        .replace(/\*{2}(\d{1,2}[.)])[ \t]+([a-h]\))\*{2}[ \t]*/gi, "**$1**\n  **$2** ")
+        .replace(/(\*{2}\d{1,2}[.)]\*{2})[ \t]+(\*{2}[a-h]\)\*{2}[ \t]+)/gi, "$1\n  $2")
+        .replace(/(?<!\*)(\d{1,2}[.)])[ \t]+([a-h]\))[ \t]+(?!\*)/gi, "$1\n  $2 ")
+        // Put "**2)**" / "2)" / "2." after punctuation/closing paren onto its own line
+        .replace(/([.:?!)])[ \t]*(\*{0,2}\d{1,2}\)\*{0,2}(?=[ \t\n]|$))/g, "$1\n\n$2")
+        .replace(/([.:?!)])[ \t]+(\*{0,2}\d{1,2}\.\*{0,2}(?=[ \t\n]|$))/g, "$1\n\n$2")
         // Put "**a)**", "**b)**"... after colon, punctuation, or points onto its own line
-        .replace(/([:.?!)])[ \t]*(\*{0,2}[a-h]\)\*{0,2}[ \t]+)/gi, "$1\n  $2")
+        .replace(/([:.?!)])[ \t]*(\*{0,2}[a-h]\)\*{0,2}(?=[ \t\n]|$))/gi, "$1\n  $2")
         // Put bold "**2)**" / "**b)**" on its own line even after inline math ($...$ **b)**)
         .replace(/(\*{2}\d{1,2}\)\*{2}[ \t]+)/g, (m, g, offset, full) => {
           const before = full.slice(0, offset);
@@ -220,7 +235,7 @@ export function splitInlineQuestions(text: string): string {
           return `\n  ${g}`;
         })
         // Put "*(1.5 pt)*" followed immediately by next question onto its own line
-        .replace(/(\*\(\s*\d+(?:[.,]\d+)?\s*pts?(?:\s+[^)]*)?\s*\)\*)[ \t]+(\*{0,2}(?:\d{1,2}|[a-h])\)\*{0,2}[ \t]+)/gi, "$1\n\n$2");
+        .replace(/(\*\(\s*\d+(?:[.,]\d+)?\s*pts?(?:\s+[^)]*)?\s*\)\*\.?)[ \t]+(\*{0,2}(?:\d{1,2}[.)]|[a-h]\))\*{0,2}[ \t]+)/gi, "$1\n\n$2");
     }
     out.push(chunk);
   }
@@ -270,8 +285,9 @@ export function parseExerciseIntoParts(problem: string): DevoirPartGroup[] {
 
   let currentQ: DevoirQuestion | null = null;
   let currentSub: DevoirSubQuestion | null = null;
+  let letterOnlyMode = false;
 
-  const partStartRe = /^\*{0,2}(Partie\s+(?:[IVX]+|\d+)\b[^*\n]*)\*{0,2}$/i;
+  const partStartRe = /^\*{0,2}(Partie\s+(?:[IVX]+|\d+|[A-D])\b[^*\n]*)\*{0,2}$/i;
   const qStartRe = /^(?:\*\*(\d+)\)\*\*|(\d+)\)|\*\*(\d+)\.\*\*|(\d+)\.)\s*(.*)$/;
   const subStartRe = /^(?:\*\*([a-h])\)\*\*|([a-h])\)|\*\*([a-h])\.\*\*|([a-h])\.)\s*(.*)$/i;
   const standalonePtsRe = /^(?:\*\(\s*(\d+(?:[.,]\d+)?)\s*pts?(?:\s+[^)]*)?\s*\)\*|\(\s*(\d+(?:[.,]\d+)?)\s*pts?\s*\))\.?$/i;
@@ -316,21 +332,39 @@ export function parseExerciseIntoParts(problem: string): DevoirPartGroup[] {
         continue;
       }
 
-      // Detect "Partie I : ...", "Partie II : ..." and start a clean section group
+      // Detect "Partie I : ...", "Partie II : ...", "Partie A : ..." and start a clean section group
       const partMatch = cleanLine.replace(/^\*\*|\*\*$/g, "").trim().match(partStartRe);
       if (partMatch) {
         ensureGroup();
         currentGroup.partTitle = partMatch[1].replace(/\*\*/g, "").trim();
         currentQ = null;
         currentSub = null;
+        letterOnlyMode = false;
         continue;
       }
 
       const subMatch = cleanLine.match(subStartRe);
-      if (subMatch && currentQ) {
+      if (subMatch) {
         const badge = (subMatch[1] || subMatch[2] || subMatch[3] || subMatch[4]).toLowerCase();
         const rest = subMatch[5] || "";
         const extracted = extractTrailingPoints(rest);
+        // Support top-level letter-only questions (a), b), c)...) when no numeric question exists in this part
+        if (!currentQ || letterOnlyMode) {
+          letterOnlyMode = true;
+          currentQ = {
+            badge,
+            body: extracted.text,
+            displayMath: [],
+            figures: [],
+            pointsText: extracted.pointsText,
+            pointsValue: extracted.pointsValue,
+            trailingEquals: hasTrailingEquals(extracted.text),
+            subQuestions: [],
+          };
+          currentSub = null;
+          currentGroup.questions.push(currentQ);
+          continue;
+        }
         currentSub = {
           badge,
           body: extracted.text,
@@ -347,7 +381,27 @@ export function parseExerciseIntoParts(problem: string): DevoirPartGroup[] {
       const qMatch = cleanLine.match(qStartRe);
       if (qMatch) {
         const badge = qMatch[1] || qMatch[2] || qMatch[3] || qMatch[4];
-        const rest = qMatch[5] || "";
+        const rest = (qMatch[5] || "").trim();
+        // In letter-only mode (e.g. "d) ... \n 1. ... \n 2. ..."), numbered items are sub-questions
+        if (letterOnlyMode && currentQ) {
+          const extracted = extractTrailingPoints(rest);
+          currentSub = {
+            badge,
+            body: extracted.text,
+            displayMath: [],
+            figures: [],
+            pointsText: extracted.pointsText,
+            pointsValue: extracted.pointsValue,
+            trailingEquals: hasTrailingEquals(extracted.text),
+          };
+          currentQ.subQuestions.push(currentSub);
+          continue;
+        }
+        // Reuse current question when a repeated bare number precedes sub-questions ("1. a) ... 1. b) ...")
+        if (currentQ && currentQ.badge === badge && !rest) {
+          currentSub = null;
+          continue;
+        }
         const extracted = extractTrailingPoints(rest);
         currentQ = {
           badge,
@@ -494,13 +548,15 @@ export function parseSolutionByQuestion(solution: string): ParsedSolutionMap {
     segments.push({ type: "text", value: normalized.slice(lastIdx) });
   }
 
-  const partStartRe = /^\*{0,2}(Partie\s+(?:[IVX]+|\d+)\b[^*\n]*)\*{0,2}$/i;
+  const partStartRe = /^\*{0,2}(Partie\s+(?:[IVX]+|\d+|[A-D])\b[^*\n]*)\*{0,2}$/i;
+  const solHeaderRe = /^\*{0,2}(?:corrig[ée](?:\s+d[ée]taill[ée])?(?:\s+de\s+l['’]exercice\s+\d+)?|solution(?:\s+de\s+l['’]exercice\s+\d+)?|correction(?:\s+de\s+l['’]exercice\s+\d+)?)\s*:?\*{0,2}$/i;
   const qStartRe = /^(?:\*\*(\d+)\)\*\*|(\d+)\)|\*\*(\d+)\.\*\*|(\d+)\.)\s*(.*)$/;
   const subStartRe = /^(?:\*\*([a-h])\)\*\*|([a-h])\)|\*\*([a-h])\.\*\*|([a-h])\.)\s*(.*)$/i;
 
   let partIdx = -1;
   let currentQ: string | null = null;
   let currentSub: string | null = null;
+  let letterOnlyMode = false;
   const buckets = new Map<string, string[]>();
   const standaloneKeys = new Set<string>();
 
@@ -532,30 +588,52 @@ export function parseSolutionByQuestion(solution: string): ParsedSolutionMap {
         continue;
       }
 
+      if (solHeaderRe.test(trimmed)) {
+        continue;
+      }
+
       const partMatch = trimmed.replace(/^\*\*|\*\*$/g, "").trim().match(partStartRe);
       if (partMatch) {
         partIdx += 1;
         currentQ = null;
         currentSub = null;
+        letterOnlyMode = false;
+        continue;
+      }
+
+      const subMatch = trimmed.match(subStartRe);
+      if (subMatch) {
+        const badge = (subMatch[1] || subMatch[2] || subMatch[3] || subMatch[4]).toLowerCase();
+        const rest = (subMatch[5] || "").trim();
+        if (!currentQ || letterOnlyMode) {
+          letterOnlyMode = true;
+          currentQ = badge;
+          currentSub = null;
+          const k = activeKey()!;
+          standaloneKeys.add(k);
+          if (rest) pushToBucket(k, rest);
+          continue;
+        }
+        currentSub = badge;
+        const k = activeKey()!;
+        if (rest) pushToBucket(k, rest);
         continue;
       }
 
       const qMatch = trimmed.match(qStartRe);
       if (qMatch) {
-        currentQ = qMatch[1] || qMatch[2] || qMatch[3] || qMatch[4];
-        currentSub = null;
+        const badge = qMatch[1] || qMatch[2] || qMatch[3] || qMatch[4];
         const rest = (qMatch[5] || "").trim();
+        if (letterOnlyMode && currentQ) {
+          currentSub = badge;
+          const k = activeKey()!;
+          if (rest) pushToBucket(k, rest);
+          continue;
+        }
+        currentQ = badge;
+        currentSub = null;
         const k = activeKey()!;
         standaloneKeys.add(k);
-        if (rest) pushToBucket(k, rest);
-        continue;
-      }
-
-      const subMatch = trimmed.match(subStartRe);
-      if (subMatch && currentQ) {
-        currentSub = (subMatch[1] || subMatch[2] || subMatch[3] || subMatch[4]).toLowerCase();
-        const rest = (subMatch[5] || "").trim();
-        const k = activeKey()!;
         if (rest) pushToBucket(k, rest);
         continue;
       }
