@@ -385,7 +385,7 @@ Donc $u_n \\to 0$ dans $(\\mathbb{R}^2, \\|\\cdot\\|_\\infty)$.
 export const SERIES_EXAMPLE_JSON = `[
   {
     "problemTextFr": "Soit $f$ la fonction définie sur $\\\\mathbb{R}$ par $f(x) = x^2 - 4x + 3$.\\n\\n1. Déterminer les racines de $f$.\\n2. Étudier le signe de $f(x)$.\\n3. Tracer le tableau de variations de $f$.",
-    "solutionFr": "**1. Racines de f**\\n\\nOn résout $f(x) = 0$ :$$x^2 - 4x + 3 = 0$$\\n\\nDiscriminant : $\\\\Delta = 16 - 12 = 4$\\n\\nRacines : $x_1 = \\\\frac{4 - 2}{2} = 1$ et $x_2 = \\\\frac{4 + 2}{2} = 3$\\n\\n**2. Signe de f**\\n\\nComme $a = 1 > 0$, le trinôme est :\n- Positif pour $x < 1$ ou $x > 3$\n- Négatif pour $1 < x < 3$\n- Nul pour $x = 1$ ou $x = 3$\\n\\n**3. Tableau de variations**\\n\\nSommet : $x_S = -\\\\frac{b}{2a} = 2$, $f(2) = 4 - 8 + 3 = -1$\\n\\n$$\\\\begin{array}{|c|c|c|c|}\\n\\\\hline\\nx & -\\\\infty & 2 & +\\\\infty \\\\\\\\\\n\\\\hline\\nf'(x) & - & 0 & + \\\\\\\\\\n\\\\hline\\nf(x) & +\\\\infty & \\\\searrow & -1 & \\\\nearrow & +\\\\infty \\\\\\\\\\n\\\\hline\\n\\\\end{array}$$",
+    "solutionFr": "**1. Racines de f**\\n\\nOn résout $f(x) = 0$ :$$x^2 - 4x + 3 = 0$$\\n\\nDiscriminant : $\\\\Delta = 16 - 12 = 4$\\n\\nRacines : $x_1 = \\\\frac{4 - 2}{2} = 1$ et $x_2 = \\\\frac{4 + 2}{2} = 3$\\n\\n**2. Signe de f**\\n\\nComme $a = 1 > 0$, le trinôme est :\n- Positif pour $x < 1$ ou $x > 3$\n- Négatif pour $1 < x < 3$\n- Nul pour $x = 1$ ou $x = 3$\\n\\n**3. Tableau de variations**\\n\\nSommet : $x_S = -\\\\frac{b}{2a} = 2$, $f(2) = 4 - 8 + 3 = -1$\\n\\n$$\\n\\\\begin{array}{|c|ccccc|}\\n\\\\hline\\nx & -\\\\infty & & 2 & & +\\\\infty \\\\\\\\\\n\\\\hline\\nf'(x) & & - & 0 & + & \\\\\\\\\\n\\\\hline\\nf(x) & +\\\\infty & \\\\searrow & -1 & \\\\nearrow & +\\\\infty \\\\\\\\\\n\\\\hline\\n\\\\end{array}\\n$$",
     "hints": ["Calculer le discriminant", "Utiliser la formule $x_S = -\\\\frac{b}{2a}$"],
     "difficulty": "EASY"
   },
@@ -397,7 +397,7 @@ export const SERIES_EXAMPLE_JSON = `[
   },
   {
     "problemTextFr": "Soit $f$ la fonction définie sur $]0, +\\\\infty[$ par $f(x) = x - 1 - \\\\ln(x)$.\\n\\n1. Étudier les variations de $f$.\\n2. En déduire le signe de $f(x)$.\\n3. Montrer que pour tout $x > 0$, $x \\\\geq 1 + \\\\ln(x)$.",
-    "solutionFr": "**1. Variations de f**\\n\\nDérivée : $f'(x) = 1 - \\\\frac{1}{x} = \\\\frac{x - 1}{x}$\\n\\nSigne de $f'(x)$ :\n- $f'(x) < 0$ pour $0 < x < 1$\n- $f'(x) = 0$ pour $x = 1$\n- $f'(x) > 0$ pour $x > 1$\\n\\nTableau de variations :\\n\\n$$\\\\begin{array}{|c|c|c|c|}\\n\\\\hline\\nx & 0 & 1 & +\\\\infty \\\\\\\\\\n\\\\hline\\nf'(x) & & - & 0 & + & \\\\\\\\\\n\\\\hline\\nf(x) & +\\\\infty & \\\\searrow & 0 & \\\\nearrow & +\\\\infty \\\\\\\\\\n\\\\hline\\n\\\\end{array}$$\\n\\n**2. Signe de f**\\n\\nComme $f$ admet un minimum en $x = 1$ avec $f(1) = 0$, on a $f(x) \\\\geq 0$ pour tout $x > 0$.\\n\\n**3. Inégalité**\\n\\n$f(x) \\\\geq 0 \\\\iff x - 1 - \\\\ln(x) \\\\geq 0 \\\\iff x \\\\geq 1 + \\\\ln(x)$",
+    "solutionFr": "**1. Variations de f**\\n\\nDérivée : $f'(x) = 1 - \\\\frac{1}{x} = \\\\frac{x - 1}{x}$\\n\\nSigne de $f'(x)$ :\n- $f'(x) < 0$ pour $0 < x < 1$\n- $f'(x) = 0$ pour $x = 1$\n- $f'(x) > 0$ pour $x > 1$\\n\\nTableau de variations :\\n\\n$$\\n\\\\begin{array}{|c|ccccc|}\\n\\\\hline\\nx & 0 & & 1 & & +\\\\infty \\\\\\\\\\n\\\\hline\\nf'(x) & \\\\Vert & - & 0 & + & \\\\\\\\\\n\\\\hline\\nf(x) & +\\\\infty & \\\\searrow & 0 & \\\\nearrow & +\\\\infty \\\\\\\\\\n\\\\hline\\n\\\\end{array}\\n$$\\n\\n**2. Signe de f**\\n\\nComme $f$ admet un minimum en $x = 1$ avec $f(1) = 0$, on a $f(x) \\\\geq 0$ pour tout $x > 0$.\\n\\n**3. Inégalité**\\n\\n$f(x) \\\\geq 0 \\\\iff x - 1 - \\\\ln(x) \\\\geq 0 \\\\iff x \\\\geq 1 + \\\\ln(x)$",
     "hints": ["Calculer la dérivée", "Trouver le minimum de $f$", "Utiliser $f(x) \\\\geq f(1)$"],
     "difficulty": "HARD"
   }
@@ -433,8 +433,18 @@ $$f(x) = x^3 - 3x + 1$$
    Signe : $f'(x) < 0$ pour $x \\in ]-1, 1[$, $f'(x) > 0$ sinon
 
 2. Tableau de variations :
-   - $f(-1) = -1 + 3 + 1 = 3$ (maximum local)
-   - $f(1) = 1 - 3 + 1 = -1$ (minimum local)
+
+$$
+\\begin{array}{|c|ccccccc|}
+\\hline
+x & -\\infty & & -1 & & 1 & & +\\infty \\\\
+\\hline
+f'(x) & & + & 0 & - & 0 & + & \\\\
+\\hline
+f(x) & -\\infty & \\nearrow & 3 & \\searrow & -1 & \\nearrow & +\\infty \\\\
+\\hline
+\\end{array}
+$$
 
 3. $f$ est continue, $f(-2) < 0$, $f(-1) > 0$, $f(1) < 0$, $f(2) > 0$
    

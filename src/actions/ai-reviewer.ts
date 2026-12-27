@@ -2,7 +2,7 @@
 
 import { googleGenAIAdmin, parseGoogleAIError, getRotatedAdminClient, getAdminKeyCount } from "@/lib/google-ai"
 import { fixLatexJsonEscapes } from "@/lib/ai-utils"
-import { LATEX_VERIFICATION_AND_FIX_PROTOCOL, MOROCCAN_OP_BOUNDARIES_CHECK } from "@/lib/ai-prompts"
+import { LATEX_VERIFICATION_AND_FIX_PROTOCOL, MOROCCAN_OP_BOUNDARIES_CHECK, VARIATION_AND_SIGN_TABLE_PROTOCOL } from "@/lib/ai-prompts"
 import { prisma } from "@/lib/prisma"
 
 // Define the interface for the review request
@@ -592,7 +592,7 @@ FORMAT JSON DE SORTIE EXCLUSIF :
 
         while (retryCount < maxRetries) {
           try {
-            const systemPrompt = `${LATEX_VERIFICATION_AND_FIX_PROTOCOL}\n${MOROCCAN_OP_BOUNDARIES_CHECK}\nTu es un Inspecteur Pédagogique Expert du Ministère de l'Éducation Nationale du Maroc.
+            const systemPrompt = `${LATEX_VERIFICATION_AND_FIX_PROTOCOL}\n${VARIATION_AND_SIGN_TABLE_PROTOCOL}\n${MOROCCAN_OP_BOUNDARIES_CHECK}\nTu es un Inspecteur Pédagogique Expert du Ministère de l'Éducation Nationale du Maroc.
 Ta mission est de RÉVISER ET COMPLÉTER cette leçon pour qu'elle soit PARFAITEMENT CONFORME aux Orientations Pédagogiques Officielles du Système Marocain.
 
 CONSTRUCTS DE BLOCS ET TITRES EXPLICITES :

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import katex from "katex";
 import { FICHE_KATEX_MACROS } from "@/lib/katex-macros";
 import {
@@ -250,7 +251,13 @@ export function VariationTable({
     ro?.observe(outer);
     ro?.observe(inner);
 
-    const onPrintChange = () => measureFit();
+    const onPrintChange = () => {
+      try {
+        flushSync(() => measureFit());
+      } catch {
+        measureFit();
+      }
+    };
     window.addEventListener("beforeprint", onPrintChange);
     window.addEventListener("afterprint", onPrintChange);
     const printMql = typeof window.matchMedia === "function" ? window.matchMedia("print") : null;
@@ -330,17 +337,17 @@ export function VariationTable({
       ref={outerRef}
       role="region"
       aria-label={data.ariaSummary}
-      className={`my-3.5 mx-auto w-full max-w-full overflow-hidden print:overflow-visible break-inside-avoid [break-inside:avoid] ${className}`}
+      className={`variation-table-root my-3.5 mx-auto w-full max-w-full overflow-hidden print:overflow-visible break-inside-avoid [break-inside:avoid] [page-break-inside:avoid] not-italic ${className}`}
       style={fit.height !== null ? { height: `${fit.height}px` } : undefined}
     >
       <span className="sr-only">{data.ariaSummary}</span>
 
       <div
         ref={innerRef}
-        className={`${surfaceCls} ${fontSizeCls}`}
+        className={`${surfaceCls} ${fontSizeCls} print:text-[0.8em]`}
         style={{
           minWidth: "100%",
-          width: "max-content",
+          width: fit.scale < 1 ? "max-content" : "100%",
           transform: fit.scale < 1 ? `scale(${fit.scale})` : undefined,
           transformOrigin: "top left",
         }}

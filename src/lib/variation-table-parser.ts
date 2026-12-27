@@ -698,10 +698,14 @@ export function parseLatexVariationTable(rawLatex: string): VariationTableData |
       }
     }
 
-    // Attach signs from last sign row (f'(x))
+    // Attach signs from the first-derivative row (f'(x)), falling back to the last sign row
+    // so tables that also include f''(x) never attach concavity signs to f(x) arrows.
+    const primarySignRow =
+      signRows.find((r) => r.labelLatex.includes("'") && !r.labelLatex.includes("''")) ||
+      signRows[signRows.length - 1];
     for (let i = 0; i < N - 1; i++) {
-      if (signRows.length > 0) {
-        intervals[i].sign = signRows[signRows.length - 1].intervalSigns[i] || "";
+      if (primarySignRow) {
+        intervals[i].sign = primarySignRow.intervalSigns[i] || "";
       }
       // Recover missing arrow ONLY if row had sign +/- AND no arrow parsed in this interval
       if (intervals[i].arrow === "none" && intervals[i].sign) {

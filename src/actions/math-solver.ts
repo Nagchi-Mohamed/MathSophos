@@ -2,7 +2,7 @@
 
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import { resolveFigureTriggersInText } from "@/lib/ai-figure-architect"
-import { LATEX_VERIFICATION_AND_FIX_PROTOCOL } from "@/lib/ai-prompts"
+import { LATEX_VERIFICATION_AND_FIX_PROTOCOL, VARIATION_AND_SIGN_TABLE_PROTOCOL } from "@/lib/ai-prompts"
 
 // Import pdf2json for Node.js-compatible PDF parsing (CommonJS module)
 const PDFParser = require("pdf2json")
@@ -53,8 +53,9 @@ FIGURES MATHÉMATIQUES, COURBES GEOGEBRA & TABLEAUX :
 - **Construction géométrique** : choisis \`"type":"geometry"\` et décris les données exactes, noms des points, dimensions, intersections et légendes en t'appuyant uniquement sur l'énoncé.
 - Place le marqueur JUSTE APRÈS la balise fermante \`</div>\` de la réponse à laquelle la figure se rapporte (jamais à l'intérieur de \`<div class="nagchi-answer">\`). N'écris jamais toi-même un bloc \`mathfigure\` ou des commandes GeoGebra.
 - **Tableaux de variations / tableaux de signes (OBLIGATOIRE)** :
-  - Dès qu'une question demande de *"dresser le tableau de variations"*, *"étudier les variations"*, *"étudier le signe"* ou *"dresser le tableau de signes"*, tu DOIS tracer le **vrai tableau** en KaTeX \`$$\\begin{array}{|c|...|}\\hline ... \\end{array}$$\` (avec lignes \`x\`, signe de \`f'(x)\`, flèches \`\\nearrow\`/\`\\searrow\`, limites et valeurs aux extremums).
-  - INTERDICTION absolue de remplacer un tableau par du texte seul du type *"Tableau : f croissante sur ]0, 1/e], décroissante sur [1/e, e]..."*.
+  - Dès qu'une question demande de *"dresser le tableau de variations"*, *"étudier les variations"*, *"étudier le signe"* ou *"dresser le tableau de signes"*, tu DOIS tracer le **vrai tableau canonique intercalé** en bloc display \`$$\\begin{array}{|c|...|}\\hline ... \\end{array}$$\` (avec $2N$ colonnes exactement, UNE seule ligne \`f(x)\`, 100 % des limites et extremums renseignés, \`-\\infty \\;\\Vert\\; +\\infty\` aux asymptotes verticales, \`\\nearrow\`/\`\\searrow\`/\`\\rightarrow\`, \`0\`, \`|\`, \`\\Vert\`).
+  - INTERDICTION absolue de remplacer un tableau par du texte seul ou de laisser une borne/limite/asymptote vide.
+${VARIATION_AND_SIGN_TABLE_PROTOCOL}
 - N'ajoute aucun marqueur de figure pour les exercices purement algébriques où une figure n'apporte rien.`;
 
 const NAGCHI_STYLE_INSTRUCTIONS = `
@@ -145,13 +146,13 @@ Exemple C (tableau de variations + courbe GeoGebra) :
 <div class="nagchi-answer">
 
 $$
-\\begin{array}{|c|cccccc|}
+\\begin{array}{|c|ccccccc|}
 \\hline
-x & 0 & & 1/e & & e & +\\infty \\\\
+x & 0 & & \\frac{1}{e} & & e & & +\\infty \\\\
 \\hline
-f'(x) & \\Vert & + & 0 & - & 0 & + \\\\
+f'(x) & \\Vert & + & 0 & - & 0 & + & \\\\
 \\hline
-f(x) & 0 & \\nearrow & 4/e & \\searrow & 0 & \\nearrow +\\infty \\\\
+f(x) & 0 & \\nearrow & \\frac{4}{e} & \\searrow & 0 & \\nearrow & +\\infty \\\\
 \\hline
 \\end{array}
 $$

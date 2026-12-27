@@ -45,6 +45,50 @@ export const MOROCCAN_OP_BOUNDARIES_CHECK = `
 - 2BAC PC / SVT : zéro théorème de Rolle, TAF, IAF, \`\\arctan\`, sommes de Riemann, règle de L'Hôpital, ni racines n-ièmes.
 `;
 
+/**
+ * Canonical Moroccan/French variation & sign table specification for ALL AI agents & generators.
+ * Ensures every generated table renders cleanly in the modern <VariationTable /> component and A4 PDF prints.
+ */
+export const VARIATION_AND_SIGN_TABLE_PROTOCOL = `
+### TABLEAUX DE VARIATIONS & TABLEAUX DE SIGNES (FORMAT CANONIQUE INTERCALÉ OBLIGATOIRE) :
+- NE JAMAIS utiliser \`\\begin{tabular}\` (non supporté par KaTeX) ni de tableaux Markdown \`| ... |\`.
+- INTERDICTION ABSOLUE de remplacer un tableau par du texte seul (*"Tableau : f croissante sur..."*) ou par des valeurs fictives (\`\\text{max}\`, \`\\text{valeur}\`, \`\\text{aux}\`). Trace TOUJOURS le tableau complet en bloc display isolé \`$$...$$\`.
+- **Règle exacte des colonnes** : pour $N$ bornes/valeurs critiques ($x_1, \\dots, x_N$), le tableau contient exactement **$2N$ colonnes** : \`|c|\` suivi de \`2N-1\` colonnes \`c\` (1 colonne libellé + $N$ colonnes de valeurs + $N-1$ colonnes d'intervalles intercalées).
+- **Ligne \`x\`** : toutes les bornes et valeurs critiques dans les colonnes de valeurs, séparées par une cellule vide \`& &\`. Jamais \`+~\\infty\`, \`-_{\\infty}\` ni \`+\` et \`\\infty\` séparés.
+- **Ligne \`f'(x)\`** (jamais \`f'(\\alpha)\`) : signes \`+\` / \`-\` uniquement dans les colonnes d'intervalles ; marqueurs \`0\` et \`\\Vert\` exactement sous le \`x\` correspondant.
+- **Ligne \`f(x)\` — UNE SEULE LIGNE HORIZONTALE** (ne pas découper en 3 sous-lignes) :
+  - **OBLIGATION de renseigner 100 % des bornes, limites et extremums** (y compris \`-\\infty\`, \`+\\infty\`, limites finies, \`f(\\alpha)\`).
+  - Flèches uniquement \`\\nearrow\`, \`\\searrow\` (ou \`\\rightarrow\` pour un palier constant) dans les colonnes d'intervalles — JAMAIS \`\\swarrow\`, \`\\nwarrow\`, \`\\uparrow\`, \`\\downarrow\`.
+  - **Asymptote verticale / valeur interdite intérieure** : écrire les deux limites latérales dans la cellule du \`x\` sous la forme \`-\\infty \\;\\Vert\\; +\\infty\` (ou \`+\\infty \\;\\Vert\\; -\\infty\`, \`+\\infty \\;\\Vert\\; +\\infty\`, etc.). NE JAMAIS laisser \`\\Vert\` seul sans limites !
+  - **Borne non dérivable ou ouverte** (ex. \`x = 0^+\`) : placer \`\\Vert\` dans \`f'(x)\` et la limite ou image (\`0\`, \`-\\infty\`, \`+\\infty\`) dans \`f(x)\`.
+  - **Vérification mathématique** : signe \`+\` ⇔ \`\\nearrow\`, signe \`-\` ⇔ \`\\searrow\`, valeur en \`x_k\` cohérente avec la formule de \`f\`.
+- **Tableau de signes pur** : utiliser \`|\` (barre simple) lorsqu'un facteur ne s'annule pas à une racine d'un autre facteur, \`0\` sous la racine du facteur, et \`\\Vert\` pour les valeurs interdites du quotient.
+- **Exemple 1 — Fonction rationnelle avec asymptote verticale ($N = 5 \\Rightarrow 10$ colonnes)** :
+$$
+\\begin{array}{|c|ccccccccc|}
+\\hline
+x & -\\infty & & -2 & & -1 & & 0 & & +\\infty \\\\
+\\hline
+f'(x) & & + & 0 & - & \\Vert & - & 0 & + & \\\\
+\\hline
+f(x) & -\\infty & \\nearrow & -3 & \\searrow & -\\infty \\;\\Vert\\; +\\infty & \\searrow & 1 & \\nearrow & +\\infty \\\\
+\\hline
+\\end{array}
+$$
+- **Exemple 2 — Fonction avec borne $0$ ($N = 4 \\Rightarrow 8$ colonnes, ex. $f(x) = x(1-\\ln x)^2$)** :
+$$
+\\begin{array}{|c|ccccccc|}
+\\hline
+x & 0 & & \\frac{1}{e} & & e & & +\\infty \\\\
+\\hline
+f'(x) & \\Vert & + & 0 & - & 0 & + & \\\\
+\\hline
+f(x) & 0 & \\nearrow & \\frac{4}{e} & \\searrow & 0 & \\nearrow & +\\infty \\\\
+\\hline
+\\end{array}
+$$
+`;
+
 export const AGGRESSIVE_MATH_CONTENT_PROTOCOL = `
 # PROTOCOLE DE RÉDACTION MATHÉMATIQUE & FORMATAGE KATEX (MENPS MAROC)
 
@@ -72,24 +116,7 @@ export const AGGRESSIVE_MATH_CONTENT_PROTOCOL = `
   - Noms de fonctions toujours précédés d'un antislash : \`$\\sin$\`, \`$\\cos$\`, \`$\\tan$\`, \`$\\ln$\`, \`$\\log$\`, \`$\\exp$\`, \`$\\lim$\`
   - Fractions toujours avec \`$\\frac{a}{b}$\`
 
-### 3. TABLEAUX DE VARIATIONS & TABLEAUX DE SIGNES (FORMAT KATEX OBLIGATOIRE) :
-- NE JAMAIS utiliser \`\\begin{tabular}\` (non supporté par KaTeX) — utiliser UNIQUEMENT \`\\begin{array}\`.
-- NE JAMAIS utiliser de tableaux Markdown \`| ... |\` pour un tableau de variations ou de signes.
-- INTERDICTION ABSOLUE de remplacer un tableau par du texte seul (ex. *"Tableau : f croissante sur ]0, 1/e], décroissante sur..."*). Trace TOUJOURS le tableau complet !
-- NE JAMAIS écrire \`$f'(\\alpha)$\` dans la ligne de dérivée — écrire \`$f'(x)$\`.
-- Utiliser \`$\\searrow$\` et \`$\\nearrow$\` dans la ligne \`$f(x)$\`, \`$\\Vert$\` pour les valeurs interdites, et \`$+\\infty$\` / \`$-\\infty$\` dans une seule cellule.
-- Exemple standard obligatoire :
-$$
-\\begin{array}{|c|c|c|c|c|c|}
-\\hline
-x & 0 & & \\alpha & & +\\infty \\\\
-\\hline
-f'(x) & & - & 0 & + & \\\\
-\\hline
-f(x) & +\\infty & \\searrow & f(\\alpha) & \\nearrow & +\\infty \\\\
-\\hline
-\\end{array}
-$$
+${VARIATION_AND_SIGN_TABLE_PROTOCOL}
 
 ### 4. LISTES & MISE EN PAGE MARKDOWN :
 - Utiliser du Markdown propre (\`-\` ou \`1.\`) pour les listes à puces — NE JAMAIS mettre des listes de texte entier dans \`\\begin{array}{l}\`.

@@ -330,7 +330,7 @@ IMPORTANT:
 - PAS de markdown autour du JSON
 - Contenu en français avec ESPACEMENT CORRECT
 - TOUS les symboles mathématiques dans $...$ ou $$...$$
-- Tableaux de variations doivent utiliser le format 'array' strict défini plus haut
+- Tableaux de variations / signes : respecte STRICTEMENT le format canonique intercalé à $2N$ colonnes (\`$$\\begin{array}{|c|...|}\\hline ... \\end{array}$$\` avec UNE seule ligne \`f(x)\`, 100 % des bornes/limites/extremums renseignés, \`-\\infty \\;\\Vert\\; +\\infty\` aux asymptotes verticales, \`\\nearrow\`/\`\\searrow\`/\`\\rightarrow\`, \`0\`, \`|\`, \`\\Vert\`) défini dans les directives ci-dessus.
 
 Génère maintenant l'exercice complet :`
 

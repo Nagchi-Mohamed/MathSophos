@@ -87,16 +87,24 @@ $g'(x) = 3x^2 - 6x = 3x(x - 2)$
 **b)** Étude du signe de $g'(x)$ :
 $g'(x) = 3x(x - 2)$
 
-| $x$ | $-\\infty$ | | $0$ | | $2$ | | $+\\infty$ |
-|-----|-----------|---|-----|---|-----|---|-----------|
-| $3x$ | $-$ | | $0$ | $+$ | | $+$ | |
-| $x-2$ | $-$ | | $-$ | | $0$ | $+$ | |
-| $g'(x)$ | $+$ | | $0$ | $-$ | $0$ | $+$ | |
+$$
+\\begin{array}{|c|ccccccc|}
+\\hline
+x & -\\infty & & 0 & & 2 & & +\\infty \\\\
+\\hline
+3x & & - & 0 & + & | & + & \\\\
+\\hline
+x-2 & & - & | & - & 0 & + & \\\\
+\\hline
+g'(x) & & + & 0 & - & 0 & + & \\\\
+\\hline
+\\end{array}
+$$
 
 **c)** Tableau de variations :
 
 $$
-\\begin{array}{|c|c|c|c|c|c|}
+\\begin{array}{|c|ccccccc|}
 \\hline
 x & -\\infty & & 0 & & 2 & & +\\infty \\\\
 \\hline

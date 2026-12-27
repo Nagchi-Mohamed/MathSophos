@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma"
 import { latexPreprocessor } from "@/lib/latex-preprocessor"
 import { googleGenAIAdmin, parseGoogleAIError, getRotatedAdminClient, getAdminKeyCount } from "@/lib/google-ai"
 import { buildMinisterialPromptContext } from "@/lib/moroccan-curriculum-op"
+import { VARIATION_AND_SIGN_TABLE_PROTOCOL } from "@/lib/ai-prompts"
 import { generateAIReply as realGenerateAIReply } from "@/actions/ai-generate"
 
 // Configure Google Gemini provider (Vercel AI SDK - kept for compatibility)
@@ -176,50 +177,8 @@ Tu es un professeur de mathématiques expert pour le système éducatif marocain
     5. Échappe correctement les backslashes en JSON (ex: "\\\\frac{1}{2}")
     6. Le contenu doit être en FRANÇAIS.
     
-    RÈGLES CRITIQUES POUR LES TABLEAUX DE VARIATIONS (OBLIGATOIRE) :
-    🚫 INTERDICTIONS ABSOLUES :
-    - N'utilise JAMAIS l'environnement 'tabular' - utilise UNIQUEMENT 'array'
-    - N'utilise JAMAIS de tableaux Markdown (pas de | ... | ... |) pour les tableaux de variations
-    - N'utilise JAMAIS f'(α) ou f'(\\alpha) - utilise TOUJOURS f'(x)
-    - N'utilise JAMAIS α seul dans la ligne f(x) - utilise TOUJOURS f(α) ou f(\\alpha)
-    - N'utilise JAMAIS ∞ et + dans des colonnes séparées - utilise TOUJOURS +∞ dans une seule colonne
-    - N'oublie JAMAIS les flèches de variation (\\\\searrow et \\\\nearrow)
-    
-    ✅ FORMAT STANDARD OBLIGATOIRE pour les tableaux de variations :
-    Utilise EXCLUSIVEMENT ce format dans un bloc $$...$$ :
-    
-    $$
-    \\\\begin{array}{|c|c|c|c|c|c|}
-    \\\\hline
-    x & 0 & & \\\\alpha & & +\\\\infty \\\\
-    \\\\hline
-    f'(x) & & - & 0 & + & \\\\
-    \\\\hline
-    f(x) & +\\\\infty & \\\\searrow & f(\\\\alpha) & \\\\nearrow & +\\\\infty \\\\
-    \\\\hline
-    \\\\end{array}
-    $$
-    
-    STRUCTURE OBLIGATOIRE :
-    - Environnement : \\\\begin{array}{|c|c|c|c|c|c|} ... \\\\end{array}
-    - Lignes horizontales : \\\\hline après chaque ligne de données
-    - Colonnes : 6 colonnes (x, 0, vide, α, vide, +∞)
-    - Ligne f'(x) : Doit avoir f'(x) (JAMAIS f'(α)), puis -, 0, + dans les bonnes colonnes
-    - Ligne f(x) : Doit avoir +∞, \\\\searrow, f(\\\\alpha), \\\\nearrow, +∞
-    - Cellules vides : Utilise & & pour créer des cellules vides entre les valeurs importantes
-    
-    EXEMPLE COMPLET CORRECT pour f(x) = (x-1)(ln x - 1) :
-    $$
-    \\\\begin{array}{|c|c|c|c|c|c|}
-    \\\\hline
-    x & 0 & & \\\\alpha & & +\\\\infty \\\\
-    \\\\hline
-    f'(x) & & - & 0 & + & \\\\
-    \\\\hline
-    f(x) & +\\\\infty & \\\\searrow & f(\\\\alpha) & \\\\nearrow & +\\\\infty \\\\
-    \\\\hline
-    \\\\end{array}
-    $$
+    ${VARIATION_AND_SIGN_TABLE_PROTOCOL}
+    (En sortie JSON, double chaque antislash LaTeX, ex: "\\\\begin{array}", "\\\\nearrow", "\\\\Vert", "\\\\infty".)
 
     ${contentType === "exercise" ? `
     RÈGLES SPÉCIFIQUES POUR LES EXERCICES :

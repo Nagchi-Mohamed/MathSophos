@@ -1485,6 +1485,21 @@ const DEVOIR_PRINT_CSS = `
     font-style: normal;
   }
 
+  /* Keep modern VariationTable crisp, upright, and semantically colored inside blue italic solutions */
+  .devoir-document-root .variation-table-root {
+    margin: 4px auto;
+    font-style: normal;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .devoir-document-root .nagchi-answer .variation-table-root .katex,
+  .devoir-document-root .nagchi-answer .variation-table-root .katex * {
+    color: #0f172a !important;
+    font-style: normal !important;
+  }
+
   .devoir-ans-table-wrap {
     margin: 4px 0;
     overflow: visible;

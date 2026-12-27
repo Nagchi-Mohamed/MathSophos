@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache"
 import { EducationalLevel, Stream, Prisma } from "@prisma/client"
 import { googleGenAIAdmin, parseGoogleAIError } from "@/lib/google-ai"
 import { getChapterById } from "@/actions/chapters"
+import { VARIATION_AND_SIGN_TABLE_PROTOCOL } from "@/lib/ai-prompts"
 import JSON5 from 'json5'
 
 export type ExamType = "NATIONAL" | "REGIONAL" | "LOCAL"
@@ -259,37 +260,7 @@ Tu es un professeur de mathématiques expert pour le système éducatif marocain
        - Vecteurs: $\\vec{u}$, $\\overrightarrow{AB}$
        - Ensembles: $\\mathbb{R}$, $\\mathbb{N}$, $\\mathbb{Z}$
     
-    3.1. RÈGLES CRITIQUES POUR LES TABLEAUX DE VARIATIONS (OBLIGATOIRE) :
-       🚫 INTERDICTIONS ABSOLUES :
-       - N'utilise JAMAIS l'environnement 'tabular' - utilise UNIQUEMENT 'array'
-       - N'utilise JAMAIS de tableaux Markdown (pas de | ... | ... |) pour les tableaux de variations
-       - N'utilise JAMAIS f'(α) ou f'(\\alpha) - utilise TOUJOURS f'(x)
-       - N'utilise JAMAIS α seul dans la ligne f(x) - utilise TOUJOURS f(α) ou f(\\alpha)
-       - N'utilise JAMAIS ∞ et + dans des colonnes séparées - utilise TOUJOURS +∞ dans une seule colonne
-       - N'oublie JAMAIS les flèches de variation (\\searrow et \\nearrow)
-       
-       ✅ FORMAT STANDARD OBLIGATOIRE pour les tableaux de variations :
-       Utilise EXCLUSIVEMENT ce format dans un bloc $$...$$ :
-       
-       $$
-       \\begin{array}{|c|c|c|c|c|c|}
-       \\hline
-       x & 0 & & \\alpha & & +\\infty \\\\
-       \\hline
-       f'(x) & & - & 0 & + & \\\\
-       \\hline
-       f(x) & +\\infty & \\searrow & f(\\alpha) & \\nearrow & +\\infty \\\\
-       \\hline
-       \\end{array}
-       $$
-       
-       STRUCTURE OBLIGATOIRE :
-       - Environnement : \\begin{array}{|c|c|c|c|c|c|} ... \\end{array}
-       - Lignes horizontales : \\hline après chaque ligne de données
-       - Colonnes : 6 colonnes (x, 0, vide, α, vide, +∞)
-       - Ligne f'(x) : Doit avoir f'(x) (JAMAIS f'(α)), puis -, 0, + dans les bonnes colonnes
-       - Ligne f(x) : Doit avoir +∞, \\searrow, f(\\alpha), \\nearrow, +∞
-       - Cellules vides : Utilise & & pour créer des cellules vides entre les valeurs importantes
+    3.1. ${VARIATION_AND_SIGN_TABLE_PROTOCOL}
     
     4. TYPES DE PROBLÈMES (Selon le niveau ${level}) :
        ${level.includes("COLLEGE") ? `

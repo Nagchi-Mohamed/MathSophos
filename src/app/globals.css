@@ -824,3 +824,38 @@ iframe[class*="VIpgJd"],
   border: none;
   background: transparent;
 }
+
+@media print {
+  .variation-table-root {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    overflow: visible !important;
+    max-width: 100% !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .katex-display:has(.hline):has(.vertical-separator),
+  .katex:has(.hline):has(.vertical-separator) {
+    background: #ffffff !important;
+    border-color: #334155 !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+    max-width: 100% !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    padding: 0.45rem 0.7rem !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .katex-display:has(.hline):has(.vertical-separator) > .katex {
+    font-size: 0.88em !important;
+    color: #0f172a !important;
+  }
+
+  .katex-display:has(.hline):has(.vertical-separator) .arraycolsep {
+    width: 0.55em !important;
+  }
+}

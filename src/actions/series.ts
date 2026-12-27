@@ -8,6 +8,7 @@ import JSON5 from 'json5'
 import { latexPreprocessor } from "@/lib/latex-preprocessor"
 import { googleGenAIAdmin, parseGoogleAIError, getRotatedAdminClient, getAdminKeyCount } from "@/lib/google-ai"
 import { fixLatexJsonEscapes } from "@/lib/ai-utils"
+import { VARIATION_AND_SIGN_TABLE_PROTOCOL } from "@/lib/ai-prompts"
 
 export interface SeriesFilters {
   cycle?: string
@@ -305,38 +306,7 @@ export async function generateSeriesWithAI(params: {
       -   **Structure des questions** : Dans "problemTextFr", numérote clairement les questions (1., 2., a), b)...) et assure-toi qu'il y en a au moins 5.
       -   **Contexte** : Adapte le contenu au programme marocain (${params.level}).
       
-      📊 RÈGLES CRITIQUES POUR LES TABLEAUX DE VARIATIONS (OBLIGATOIRE) :
-      🚫 INTERDICTIONS ABSOLUES :
-      - N'utilise JAMAIS l'environnement 'tabular' - utilise UNIQUEMENT 'array'
-      - N'utilise JAMAIS de tableaux Markdown (pas de | ... | ... |) pour les tableaux de variations
-      - N'utilise JAMAIS f'(α) ou f'(\\alpha) - utilise TOUJOURS f'(x)
-      - N'utilise JAMAIS α seul dans la ligne f(x) - utilise TOUJOURS f(α) ou f(\\alpha)
-      - N'utilise JAMAIS ∞ et + dans des colonnes séparées - utilise TOUJOURS +∞ dans une seule colonne
-      - N'oublie JAMAIS les flèches de variation (\\searrow et \\nearrow)
-      
-      ✅ FORMAT STANDARD OBLIGATOIRE pour les tableaux de variations :
-      Utilise EXCLUSIVEMENT ce format dans un bloc $$...$$ :
-      
-      $$
-      \\begin{array}{|c|c|c|c|c|c|}
-      \\hline
-      x & 0 & & \\alpha & & +\\infty \\\\
-      \\hline
-      f'(x) & & - & 0 & + & \\\\
-      \\hline
-      f(x) & +\\infty & \\searrow & f(\\alpha) & \\nearrow & +\\infty \\\\
-      \\hline
-      \\end{array}
-      $$
-      
-      STRUCTURE OBLIGATOIRE :
-      - Environnement : \\begin{array}{|c|c|c|c|c|c|} ... \\end{array}
-      - Lignes horizontales : \\hline après chaque ligne de données
-      - Colonnes : 6 colonnes (x, 0, vide, α, vide, +∞)
-      - Ligne f'(x) : Doit avoir f'(x) (JAMAIS f'(α)), puis -, 0, + dans les bonnes colonnes
-      - Ligne f(x) : Doit avoir +∞, \\searrow, f(\\alpha), \\nearrow, +∞
-      - Cellules vides : Utilise & & pour créer des cellules vides entre les valeurs importantes
-
+      ${VARIATION_AND_SIGN_TABLE_PROTOCOL}
       FORMAT DE SORTIE (JSON STRICT) :
       Réponds UNIQUEMENT avec un tableau JSON valide contenant exactement ${count} objets.
       NE PAS utiliser de blocs de code Markdown (pas de \`\`\`json).
