@@ -130,7 +130,7 @@ export function FicheContentRenderer({ content }: FicheContentRendererProps) {
             })
             .join("");
 
-          return `<div style="overflow-x:auto; margin: 8px 0;"><table style="border-collapse: collapse; width: 100%; border: 1px solid var(--border); border-radius: 6px; overflow: hidden;"><tbody>${htmlRows}</tbody></table></div>`;
+          return `<div class="fiche-inline-table-wrap" style="overflow: visible; max-width: 100%; margin: 6px 0;"><table style="border-collapse: collapse; width: 100%; table-layout: auto; border: 1px solid var(--border); border-radius: 6px; overflow: hidden;"><tbody>${htmlRows}</tbody></table></div>`;
         }
       );
 

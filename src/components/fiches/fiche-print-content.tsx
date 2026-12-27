@@ -270,6 +270,30 @@ function takeRowsForBudget(
   return idx;
 }
 
+function fitOverflowingFicheContent(root: ParentNode) {
+  const candidates = root.querySelectorAll<HTMLElement>(
+    ".katex-display > .katex, .fiche-inline-table-wrap > table"
+  );
+  candidates.forEach((el) => {
+    const parent = el.parentElement;
+    if (!parent) return;
+    el.style.removeProperty("font-size");
+    const cell = parent.closest<HTMLElement>("td, th");
+    const cellStyle = cell ? getComputedStyle(cell) : null;
+    const padL = cellStyle ? parseFloat(cellStyle.paddingLeft || "0") || 0 : 0;
+    const padR = cellStyle ? parseFloat(cellStyle.paddingRight || "0") || 0 : 0;
+    const availW = cell
+      ? Math.max(40, cell.clientWidth - padL - padR - 4)
+      : Math.max(40, parent.clientWidth - 4);
+    const contentW = el.scrollWidth;
+    if (contentW > availW + 1) {
+      const currentPx = parseFloat(getComputedStyle(el).fontSize || "10") || 10;
+      const ratio = Math.max(0.58, Math.min(1, (availW / contentW) * 0.96));
+      el.style.fontSize = `${(currentPx * ratio).toFixed(2)}px`;
+    }
+  });
+}
+
 function isModernSession(item: any): boolean {
   return Boolean(
     item &&
@@ -443,6 +467,13 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
 
     const measureAndPack = () => {
       if (cancelled) return;
+
+      // Ensure long formulas or wide embedded tables inside the measurement layer wrap or
+      // shrink proportionally to fit their column width before we measure row/page heights.
+      const measureLayerEl = document.querySelector<HTMLElement>(".fiche-measure-layer");
+      if (measureLayerEl) {
+        fitOverflowingFicheContent(measureLayerEl);
+      }
 
       // Measure usable height inside a landscape A4 sheet (exact height minus padding, header, footer).
       const probeSheet = document.querySelector<HTMLElement>(
@@ -852,6 +883,23 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
     };
   }, [mounted, modernBlocks, modernBlockAtoms, legacySessions]);
 
+  // After packed pages render, guarantee every display equation and embedded table fits
+  // cleanly inside its column (zero horizontal scrollbars, zero print cutoff, zero overlap).
+  useEffect(() => {
+    if (!mounted || !paginationReady) return;
+    const root = document.querySelector<HTMLElement>(".fiche-document-root");
+    if (!root) return;
+    const apply = () => fitOverflowingFicheContent(root);
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(apply);
+    });
+    window.addEventListener("beforeprint", apply);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("beforeprint", apply);
+    };
+  }, [mounted, paginationReady, packedLandscapePages, legacyChunks]);
+
   if (!mounted) return null;
 
   const teacherNameClean = fiche.teacherName || "";
@@ -1164,6 +1212,67 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           color: inherit !important;
         }
 
+        /* Never show horizontal scrollbars or clip display math in narrow fiche columns!
+           Allow KaTeX display formulas to wrap cleanly between .base spans (at =, +, -, etc.),
+           and preserve zero overflow into neighboring columns on both screen and print. */
+        .fiche-document-root .katex-display {
+          overflow: visible !important;
+          overflow-x: visible !important;
+          overflow-y: visible !important;
+          max-width: 100% !important;
+          margin: 3px 0 !important;
+          padding: 1px 0 !important;
+          text-align: center !important;
+        }
+
+        .fiche-document-root .katex-display > .katex {
+          white-space: normal !important;
+          max-width: 100% !important;
+          font-size: 0.94em;
+          line-height: 1.35;
+          text-align: center !important;
+        }
+
+        .fiche-document-root .katex-display > .katex > .katex-html {
+          white-space: normal !important;
+        }
+
+        .fiche-document-root .katex-display > .katex > .katex-html > .base {
+          margin-top: 2px;
+          margin-bottom: 2px;
+        }
+
+        .fiche-document-root .katex-display:has(.hline):has(.vertical-separator),
+        .fiche-document-root .katex:has(.hline):has(.vertical-separator) {
+          overflow: visible !important;
+          overflow-x: visible !important;
+          overflow-y: visible !important;
+          max-width: 100% !important;
+          padding: 4px 6px !important;
+          margin: 4px auto !important;
+          box-shadow: none !important;
+        }
+
+        .fiche-document-root .katex-display:has(.hline):has(.vertical-separator) > .katex {
+          white-space: nowrap !important;
+          font-size: 0.88em;
+        }
+
+        .fiche-document-root .katex-display:has(.hline):has(.vertical-separator) .arraycolsep {
+          width: 0.45em !important;
+        }
+
+        .fiche-document-root .fiche-inline-table-wrap {
+          overflow: visible !important;
+          max-width: 100% !important;
+        }
+
+        .fiche-document-root .moroccan-fiche-body-cell {
+          min-width: 0;
+          overflow-wrap: break-word;
+          word-break: normal;
+        }
+
         /* Semantic pedagogical highlights matching Moroccan fiches */
         .fiche-document-root .a4-page-sheet .fiche-red,
         .fiche-document-root .a4-page-sheet .fiche-content .fiche-red,
@@ -1464,7 +1573,14 @@ export function FichePrintContent({ fiche }: FichePrintContentProps) {
           border-color: #b8c2ce;
         }
 
-        .fiche-document-root table {
+        .fiche-document-root .fiche-content table {
+          border-collapse: collapse;
+          table-layout: auto;
+          width: 100%;
+          max-width: 100%;
+        }
+
+        .fiche-document-root table:not(.fiche-content table) {
           border-collapse: collapse;
           table-layout: fixed;
           width: 100%;
