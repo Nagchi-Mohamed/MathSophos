@@ -13,6 +13,8 @@ import { normalizeNagchiAnswerBlocks } from "@/lib/nagchi-answer-format";
 import { FICHE_KATEX_MACROS } from "@/lib/katex-macros";
 import { renderMathFigureSvg, tryParseMathFigureSpec } from "@/lib/math-figure-svg";
 import { renderMathCaptionHtml } from "@/lib/math-caption";
+import { VariationTable } from "@/components/text/variation-table";
+import { convertVariationTablesToFences } from "@/lib/variation-table-parser";
 import {
   DevoirQuestion,
   DevoirSubQuestion,
@@ -94,7 +96,7 @@ function DevoirFigure({ rawSpec }: { rawSpec: string }) {
 
 function DevoirInlineMath({ content }: { content: string }) {
   const processed = useMemo(
-    () => latexPreprocessor.normalizeDelimiters(content || ""),
+    () => convertVariationTablesToFences(latexPreprocessor.normalizeDelimiters(content || "")),
     [content],
   );
   if (!processed.trim()) return null;
@@ -117,11 +119,14 @@ function DevoirInlineMath({ content }: { content: string }) {
             if (lang === "mathfigure" || lang === "figure") {
               return <DevoirFigure rawSpec={raw} />;
             }
+            if (lang === "variationtable") {
+              return <VariationTable spec={raw} compact theme="light" />;
+            }
             return <code>{children}</code>;
           },
           pre: ({ node, children, ...props }: any) => {
             const childClass = String(node?.children?.[0]?.properties?.className || "");
-            if (childClass.includes("language-mathfigure") || childClass.includes("language-figure")) {
+            if (childClass.includes("language-mathfigure") || childClass.includes("language-figure") || childClass.includes("language-variationtable")) {
               return <>{children}</>;
             }
             return <pre {...props}>{children}</pre>;
@@ -161,7 +166,7 @@ function DevoirSolverAnswer({ content }: { content: string }) {
       .replace(/^[ \t]*\.[ \t]+(?=[A-ZÉÈÊÀÇÎÔÙ])/gm, "")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
-    return normalizeNagchiAnswerBlocks(cleaned);
+    return convertVariationTablesToFences(normalizeNagchiAnswerBlocks(cleaned));
   }, [content]);
 
   return (
@@ -182,11 +187,14 @@ function DevoirSolverAnswer({ content }: { content: string }) {
             if (lang === "mathfigure" || lang === "figure") {
               return <DevoirFigure rawSpec={raw} />;
             }
+            if (lang === "variationtable") {
+              return <VariationTable spec={raw} compact theme="light" />;
+            }
             return <code>{children}</code>;
           },
           pre: ({ node, children, ...props }: any) => {
             const childClass = String(node?.children?.[0]?.properties?.className || "");
-            if (childClass.includes("language-mathfigure") || childClass.includes("language-figure")) {
+            if (childClass.includes("language-mathfigure") || childClass.includes("language-figure") || childClass.includes("language-variationtable")) {
               return <>{children}</>;
             }
             return <pre {...props}>{children}</pre>;

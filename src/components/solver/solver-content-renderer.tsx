@@ -11,6 +11,8 @@ import { latexPreprocessor } from "@/lib/latex-preprocessor";
 import { normalizeNagchiAnswerBlocks } from "@/lib/nagchi-answer-format";
 import { cn } from "@/lib/utils";
 import { MathFigure } from "@/components/text/math-figure";
+import { VariationTable } from "@/components/text/variation-table";
+import { convertVariationTablesToFences } from "@/lib/variation-table-parser";
 import "katex/dist/katex.min.css";
 
 interface SolverContentRendererProps {
@@ -30,7 +32,9 @@ export function SolverContentRenderer({ content }: SolverContentRendererProps) {
     const visibleContent = content
       .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:[\s\S]*?\]\](?:\s*-->)?/gi, "")
       .replace(/\n{3,}/g, "\n\n");
-    return normalizeNagchiAnswerBlocks(latexPreprocessor.normalizeDelimiters(visibleContent));
+    return convertVariationTablesToFences(
+      normalizeNagchiAnswerBlocks(latexPreprocessor.normalizeDelimiters(visibleContent))
+    );
   }, [content]);
 
   return (
@@ -115,6 +119,9 @@ export function SolverContentRenderer({ content }: SolverContentRendererProps) {
             if (lang === "mathfigure" || lang === "figure") {
               return <MathFigure spec={rawCode} />;
             }
+            if (lang === "variationtable") {
+              return <VariationTable spec={rawCode} />;
+            }
             const isInline = !match;
             return isInline ? (
               <code
@@ -142,7 +149,7 @@ export function SolverContentRenderer({ content }: SolverContentRendererProps) {
 
           pre: ({ node, children, ...props }: any) => {
             const childClass = String(node?.children?.[0]?.properties?.className || "");
-            if (childClass.includes("language-mathfigure") || childClass.includes("language-figure")) {
+            if (childClass.includes("language-mathfigure") || childClass.includes("language-figure") || childClass.includes("language-variationtable")) {
               return <>{children}</>;
             }
             return <pre {...props}>{children}</pre>;

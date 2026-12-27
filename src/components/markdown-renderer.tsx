@@ -15,6 +15,8 @@ import { remarkSectionize } from "@/lib/remark-sectionize";
 import { remarkLatexImages } from "@/lib/remark-latex-images";
 import { VideoPlayerTrigger } from "@/components/content/video-player-trigger";
 import { MathFigure } from "@/components/text/math-figure";
+import { VariationTable } from "@/components/text/variation-table";
+import { convertVariationTablesToFences } from "@/lib/variation-table-parser";
 import { Copy, Check } from "lucide-react";
 
 function CodeCopyButton({ code }: { code: string }) {
@@ -132,6 +134,9 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
     // Step 2: Normalize math delimiters
     processed = latexPreprocessor.normalizeDelimiters(processed)
 
+    // Step 3: Upgrade French variation & sign tables to modern React/SVG VariationTable
+    processed = convertVariationTablesToFences(processed)
+
     return processed
   }, [content])
 
@@ -238,7 +243,7 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
           // Code block styling
           pre: ({ node, children, ...props }: any) => {
             const childClass = String((node as any)?.children?.[0]?.properties?.className || '');
-            if (childClass.includes('language-mathfigure') || childClass.includes('language-figure')) {
+            if (childClass.includes('language-mathfigure') || childClass.includes('language-figure') || childClass.includes('language-variationtable')) {
               return <div data-source-line={node?.position?.start?.line}>{children}</div>;
             }
             return <pre className="bg-transparent p-0 m-0 print:whitespace-pre-wrap break-inside-avoid" data-source-line={node?.position?.start?.line} {...props}>{children}</pre>;
@@ -249,6 +254,9 @@ export function MarkdownRenderer({ content, className, hideVideoLinks = false }:
             const rawCode = (Array.isArray(children) ? children.join('') : String(children ?? '')).replace(/\n$/, '')
             if (lang === 'mathfigure' || lang === 'figure') {
               return <MathFigure spec={rawCode} />
+            }
+            if (lang === 'variationtable') {
+              return <VariationTable spec={rawCode} />
             }
             const isInline = !match
             return isInline ? (
