@@ -4,36 +4,32 @@ import { useEffect } from "react"
 
 export function PrintOptimizer() {
   useEffect(() => {
-    // Force open all details elements
     const openDetails = () => {
       const details = document.querySelectorAll("details")
       details.forEach((detail) => {
         detail.open = true
-        // Trigger a toggle event so any listeners know it changed
         detail.dispatchEvent(new Event("toggle"))
       })
     }
 
     const signalReady = () => {
-      if (!document.getElementById('print-ready')) {
-        const readyDiv = document.createElement('div')
-        readyDiv.id = 'print-ready'
+      if (!document.getElementById("print-ready")) {
+        const readyDiv = document.createElement("div")
+        readyDiv.id = "print-ready"
         document.body.appendChild(readyDiv)
-        console.log("Print ready signal dispatched")
       }
     }
 
     const prepareContent = async () => {
       openDetails()
 
-      // Give a moment for any initial React rendering/effects to settle
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      // Wait for fonts (KaTeX webfonts) so math glyphs and table widths are exact before printing
+      const fontsReady = (document as Document & { fonts?: { ready?: Promise<unknown> } }).fonts?.ready
+      if (fontsReady) {
+        await Promise.race([fontsReady, new Promise((r) => setTimeout(r, 3500))]).catch(() => {})
+      }
 
-      // Wait for KaTeX if it's present (it should be auto-rendering)
-      // layout.tsx sets up auto-render on DOMContentLoaded
-      // We'll give it a bit more time to be safe, or check for rendered elements
-
-      // If we are using MathJax (legacy support or specific pages)
+      // Legacy MathJax support if present
       if ((window as any).MathJax && (window as any).MathJax.typesetPromise) {
         try {
           await (window as any).MathJax.typesetPromise()
@@ -42,28 +38,28 @@ export function PrintOptimizer() {
         }
       }
 
-      // Additional safety delay for images/layout to stabilize
+      // Wait for all images/SVG embeds
       const images = Array.from(document.images)
-      await Promise.all(images.map(img => {
-        if (img.complete) return Promise.resolve()
-        return new Promise(resolve => {
-          img.onload = resolve
-          img.onerror = resolve
-        })
-      }))
+      await Promise.all(
+        images.map((img) => {
+          if (img.complete) return Promise.resolve()
+          return new Promise((resolve) => {
+            img.onload = resolve
+            img.onerror = resolve
+          })
+        }),
+      )
 
-      setTimeout(signalReady, 1000)
+      // Allow one brief layout settle tick for VariationTable ResizeObserver scaling
+      setTimeout(signalReady, 220)
     }
 
-    // Run sequence
     if (document.readyState === "complete") {
       prepareContent()
     } else {
-      window.addEventListener("load", prepareContent)
+      window.addEventListener("load", prepareContent, { once: true })
       return () => window.removeEventListener("load", prepareContent)
     }
-
-    return () => { }
   }, [])
 
   return null

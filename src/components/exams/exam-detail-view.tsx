@@ -25,7 +25,7 @@ import { ExerciseContentRenderer } from "@/components/exercises/exercise-content
 import { ExamCard } from "@/components/ui/exam-card";
 import { ExamPdfDownloadButton } from "@/components/exams/exam-pdf-download-button";
 import { ExamHeaderVideoButton } from "@/components/exams/exam-header-video-button";
-import { splitInlineQuestions } from "@/lib/pdf/devoir-format";
+import { formatSolutionForPdf, splitInlineQuestions } from "@/lib/pdf/devoir-format";
 import { formatLevel, formatStream } from "@/utils/formatters";
 
 interface ExamExerciseItem {
@@ -485,7 +485,7 @@ export function ExamDetailView({ exam, relatedExams }: ExamDetailViewProps) {
                               Corrigé officiel détaillé ({exercise.points} pts)
                             </h3>
                             <div className="font-serif text-base leading-relaxed">
-                              <ExerciseContentRenderer content={splitInlineQuestions(exercise.solution || "")} />
+                              <ExerciseContentRenderer content={formatSolutionForPdf(exercise.solution || "")} />
                             </div>
                           </div>
                         </>

@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
-import { Checkbox } from "@/components/ui/checkbox"
 import { TeacherPdfDialog } from "@/components/pdf/teacher-pdf-dialog"
 import { formatLevel, formatStream } from "@/utils/formatters"
 import {
@@ -12,6 +11,9 @@ import {
   isCollegeLevel,
   isHomeworkExam,
 } from "@/lib/pdf/devoir-format"
+
+type PdfContentMode = "sujet" | "both" | "corrige"
+type PdfDensityMode = "auto" | "compact" | "normal" | "comfortable"
 
 interface ExamPdfDownloadButtonProps {
   examId: string
@@ -43,12 +45,16 @@ export function ExamPdfDownloadButton({
   size = "default",
 }: ExamPdfDownloadButtonProps) {
   const [open, setOpen] = useState(false)
-  const [includeSolutions, setIncludeSolutions] = useState(false)
+  const [contentMode, setContentMode] = useState<PdfContentMode>("sujet")
   const [columns, setColumns] = useState<"auto" | "1" | "2">("auto")
+  const [density, setDensity] = useState<PdfDensityMode>("auto")
+
+  const includeExercises = contentMode !== "corrige"
+  const includeSolutions = contentMode !== "sujet"
 
   const isCollege = isCollegeLevel(level)
   const isHomework = isHomeworkExam({ examType, title: examTitle })
-  const showCollegeLayoutControls = isCollege && !isHomework && !includeSolutions
+  const showCollegeLayoutControls = isCollege && !isHomework && contentMode === "sujet"
 
   const formattedLevel = level ? formatLevel(level) : ""
   const formattedStream = stream && stream !== "NONE" ? (formatStream(stream) || "") : ""
@@ -58,9 +64,15 @@ export function ExamPdfDownloadButton({
     controlNumber,
     title: examTitle,
   })
-  const mode = includeSolutions ? "corrige" : "sujet"
   const prefix = isHomework ? "devoir-maison" : type === "EXAM" ? "examen" : "devoir-surveille"
-  const safeFilename = `${prefix}-${mode}-${examTitle.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.pdf`
+  const safeFilename = `${prefix}-${contentMode}-${examTitle.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.pdf`
+
+  const pillCls = (active: boolean) =>
+    `px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors whitespace-nowrap ${
+      active
+        ? "bg-primary text-primary-foreground border-primary shadow-xs"
+        : "bg-background text-foreground border-border hover:bg-muted"
+    }`
 
   return (
     <>
@@ -80,7 +92,7 @@ export function ExamPdfDownloadButton({
         dialogTitle={
           isHomework
             ? "Télécharger le devoir à la maison (PDF)"
-            : "Personnaliser et télécharger le devoir (PDF)"
+            : "Personnaliser et imprimer le devoir (PDF)"
         }
         showClassField={isCollege && !isHomework}
         initialFields={{
@@ -95,46 +107,84 @@ export function ExamPdfDownloadButton({
           className: isCollege && !isHomework ? getDefaultClassPrefix(level) : "",
         }}
         optionsSlot={
-          <div className="flex flex-wrap items-center justify-between gap-4 py-1">
-            <label className="flex items-center gap-2 text-xs cursor-pointer font-medium">
-              <Checkbox
-                checked={includeSolutions}
-                onCheckedChange={(checked) => setIncludeSolutions(checked === true)}
-              />
-              <span>Inclure les réponses (corrigé style Solveur IA)</span>
-            </label>
+          <div className="flex flex-wrap items-center justify-between gap-3 py-1">
+            {/* Segmented Content Mode */}
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-muted-foreground font-medium mr-0.5">Contenu :</span>
+              {(
+                [
+                  { value: "sujet", label: "Sujet (élève)" },
+                  { value: "both", label: "Sujet + Corrigé" },
+                  { value: "corrige", label: "Corrigé seul" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setContentMode(opt.value)}
+                  className={pillCls(contentMode === opt.value)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
 
-            {showCollegeLayoutControls && (
-              <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-muted-foreground font-medium">Mise en page :</span>
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Density Control */}
+              <div className="flex items-center gap-1 text-xs">
+                <span className="text-muted-foreground font-medium mr-0.5">Densité :</span>
                 {(
                   [
-                    { value: "auto", label: "Auto (1–2 p.)" },
-                    { value: "1", label: "1 colonne" },
-                    { value: "2", label: "2 colonnes" },
+                    { value: "auto", label: "Auto" },
+                    { value: "compact", label: "Compacte" },
+                    { value: "normal", label: "Normale" },
+                    { value: "comfortable", label: "Aérée" },
                   ] as const
                 ).map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
-                    onClick={() => setColumns(opt.value)}
-                    className={`px-2 py-0.5 rounded border text-[11px] font-medium transition-colors ${
-                      columns === opt.value
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background text-foreground border-border hover:bg-muted"
-                    }`}
+                    onClick={() => setDensity(opt.value)}
+                    className={pillCls(density === opt.value)}
                   >
                     {opt.label}
                   </button>
                 ))}
               </div>
-            )}
+
+              {/* Collège 1/2 col layout */}
+              {showCollegeLayoutControls && (
+                <div className="flex items-center gap-1 text-xs">
+                  <span className="text-muted-foreground font-medium mr-0.5">Colonnes :</span>
+                  {(
+                    [
+                      { value: "auto", label: "Auto" },
+                      { value: "1", label: "1 col." },
+                      { value: "2", label: "2 col." },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setColumns(opt.value)}
+                      className={pillCls(columns === opt.value)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         }
         buildPreviewUrl={(fields) => {
           const sp = new URLSearchParams()
-          sp.set("include", includeSolutions ? "exercises,solutions" : "exercises")
+          const inc: string[] = []
+          if (includeExercises) inc.push("exercises")
+          if (includeSolutions) inc.push("solutions")
+          sp.set("include", inc.join(","))
           sp.set("columns", columns)
+          if (density !== "auto") sp.set("density", density)
           if (fields.teacherName) sp.set("teacherName", fields.teacherName)
           if (fields.schoolName) sp.set("schoolName", fields.schoolName)
           if (fields.schoolYear) sp.set("schoolYear", fields.schoolYear)
@@ -155,8 +205,10 @@ export function ExamPdfDownloadButton({
               type: "exam",
               id: examId,
               title: fields.title || defaultHeaderTitle,
+              includeExercises,
               includeCorrection: includeSolutions,
               columns,
+              density,
               metadata: {
                 teacherName: fields.teacherName,
                 schoolName: fields.schoolName,

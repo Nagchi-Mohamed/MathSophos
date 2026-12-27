@@ -488,8 +488,14 @@ export async function POST(req: NextRequest) {
       const origin = host ? `${protocol}://${host}` : (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000");
 
       const sp = new URLSearchParams();
-      sp.set("include", body.includeCorrection ? "exercises,solutions" : "exercises");
+      const incEx = body.includeExercises !== false;
+      const incSol = Boolean(body.includeCorrection);
+      const incParts: string[] = [];
+      if (incEx || !incSol) incParts.push("exercises");
+      if (incSol) incParts.push("solutions");
+      sp.set("include", incParts.join(","));
       sp.set("columns", body.columns === "2" ? "2" : body.columns === "1" ? "1" : "auto");
+      if (body.density && body.density !== "auto") sp.set("density", String(body.density));
       if (customOverrides.teacherName) sp.set("teacherName", String(customOverrides.teacherName));
       if (customOverrides.schoolName) sp.set("schoolName", String(customOverrides.schoolName));
       if (customOverrides.schoolYear) sp.set("schoolYear", String(customOverrides.schoolYear));

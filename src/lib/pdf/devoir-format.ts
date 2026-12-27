@@ -243,6 +243,37 @@ export function splitInlineQuestions(text: string): string {
 }
 
 /**
+ * Structures exam/exercise solutions cleanly for PDF overview and printing:
+ * - Breaks inline `Partie I/II`, `1.`, `1)`, `2.`, `a)`, `b)`... onto their own lines
+ *   (including right after closing `$` math tokens like `$0$. 2) a) ...`)
+ * - Bolds question/sub-question markers (`**1)**`, `**a)**`) for instant scannability
+ * - Never touches `$...$`, `$$...$$`, ```` ```mathfigure ````, or ```` ```variationtable ```` blocks.
+ */
+export function formatSolutionForPdf(text: string): string {
+  const split = splitInlineQuestions(text);
+  const parts = split.split(/(```[\s\S]*?```|\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g);
+  const out = parts.map((chunk, idx) => {
+    if (idx % 2 === 1) return chunk;
+    return chunk
+      // Handle question markers that directly follow punctuation/spaces after a math block (`$0$. 2) a)`)
+      .replace(/([.:;!?])\s+(\*{0,2}(?:Partie\s+(?:[IVX]+|\d+|[A-D])\s*:))/gi, "$1\n\n$2")
+      .replace(/([.:;!?])\s+(\d{1,2}[.)])\s+(?=[a-h]\)|[A-ZÉÈÊÀÇÎÔÙ$]|$)/gi, "$1\n\n$2 ")
+      .replace(/([.:;!?])\s+([a-h]\))\s+(?=[A-ZÉÈÊÀÇÎÔÙ$a-z(]|$)/g, "$1\n\n$2 ")
+      // Split combined line-start `1. a)` -> `1.\n\na)`
+      .replace(/^([ \t]*\*{0,2}\d{1,2}[.)]\*{0,2})[ \t]+(\*{0,2}[a-h]\)\*{0,2}[ \t]+)/gm, "$1\n\n$2")
+      // Bold bare leading `1)`, `1.`, `2)` or `a)`, `b)` markers (with trailing space OR end-of-line)
+      .replace(/^([ \t]*)(\d{1,2}[.)])([ \t]+|$)/gm, "$1**$2**$3")
+      .replace(/^([ \t]*)([a-h]\))([ \t]+|$)/gm, "$1**$2**$3")
+      // Keep `**1.**` tightly paired above `**a)**` without extra huge vertical gap
+      .replace(/^(\*\*\d{1,2}[.)]\*\*)\n+[ \t]*(\*\*[a-h]\)\*\*)/gm, "$1\n$2");
+  });
+  return out
+    .join("")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
  * Parses an exam exercise markdown string into structured parts (`Partie I`, `Partie II`),
  * intro blocks, level-1 questions (cyan square badges), and level-2 sub-questions (yellow square badges).
  */

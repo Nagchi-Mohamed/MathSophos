@@ -22,6 +22,7 @@ import {
   formatExerciseTotalPoints,
   formatMoroccanShortLevel,
   formatSchoolDisplay,
+  formatSolutionForPdf,
   formatTeacherDisplay,
   getDefaultClassPrefix,
   getDevoirHeaderTitle,
@@ -68,6 +69,7 @@ interface DevoirPrintDocumentProps {
   showExercises: boolean;
   showSolutions: boolean;
   layoutMode: "auto" | "1" | "2";
+  densityOverride?: "auto" | "compact" | "normal" | "comfortable";
 }
 
 function DevoirFigure({ rawSpec }: { rawSpec: string }) {
@@ -156,16 +158,18 @@ function DevoirBlockMath({ latex }: { latex: string }) {
 function DevoirSolverAnswer({ content }: { content: string }) {
   const processed = useMemo(() => {
     if (!content) return "";
-    const cleaned = normalizeBreaksAndSeparators(
-      latexPreprocessor
-        .normalizeDelimiters(content)
-        .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:[\s\S]*?\]\](?:\s*-->)?/gi, "")
-    )
-      // Remove orphan leading periods left after display math blocks (e.g. "$$ ... $$\n. Donc")
-      .replace(/^[ \t]*\.[ \t]*$/gm, "")
-      .replace(/^[ \t]*\.[ \t]+(?=[A-ZÉÈÊÀÇÎÔÙ])/gm, "")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
+    const cleaned = formatSolutionForPdf(
+      normalizeBreaksAndSeparators(
+        latexPreprocessor
+          .normalizeDelimiters(content)
+          .replace(/(?:<!--\s*)?\[\[(?:FIGURE_TRIGGER|FIGURE_REQUEST)\s*:[\s\S]*?\]\](?:\s*-->)?/gi, "")
+      )
+        // Remove orphan leading periods left after display math blocks (e.g. "$$ ... $$\n. Donc")
+        .replace(/^[ \t]*\.[ \t]*$/gm, "")
+        .replace(/^[ \t]*\.[ \t]+(?=[A-ZÉÈÊÀÇÎÔÙ])/gm, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim(),
+    );
     return convertVariationTablesToFences(normalizeNagchiAnswerBlocks(cleaned));
   }, [content]);
 
@@ -305,6 +309,7 @@ export function DevoirPrintDocument({
   showExercises,
   showSolutions,
   layoutMode,
+  densityOverride = "auto",
 }: DevoirPrintDocumentProps) {
   const isCollege = isCollegeLevel(exam.level);
   const isHomework = isHomeworkExam(exam);
@@ -495,11 +500,19 @@ export function DevoirPrintDocument({
     if (!needsAutoFit) {
       setFitState({
         columns: layoutMode === "2" ? 2 : 1,
-        density: "normal",
+        density: densityOverride === "compact" ? "compact" : "normal",
         ready: true,
       });
-      const t = setTimeout(signalReady, 450);
-      return () => clearTimeout(t);
+      let cancelled = false;
+      const fontsReady = (document as Document & { fonts?: { ready?: Promise<unknown> } }).fonts?.ready;
+      Promise.resolve(fontsReady)
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setTimeout(signalReady, 180);
+        });
+      return () => {
+        cancelled = true;
+      };
     }
 
     // Reset measurement cycle when props change
@@ -555,7 +568,16 @@ export function DevoirPrintDocument({
   }, [needsAutoFit, fitState, layoutMode]);
 
   const effectiveCols = layoutMode === "2" ? 2 : layoutMode === "1" ? 1 : fitState.columns;
-  const effectiveDensity = fitState.density;
+  const effectiveDensity =
+    densityOverride === "compact"
+      ? "compact"
+      : densityOverride === "comfortable"
+        ? "comfortable"
+        : densityOverride === "normal"
+          ? "normal"
+          : fitState.density;
+  const dotDensity: "normal" | "compact" | "tight" =
+    effectiveDensity === "comfortable" ? "normal" : effectiveDensity;
 
   const renderSubQuestion = (
     sq: DevoirSubQuestion,
@@ -563,7 +585,7 @@ export function DevoirPrintDocument({
     inlineAnswer?: string,
   ) => {
     const dotCount = showDottedSpace
-      ? estimateDottedLines(sq.body, sq.pointsValue, sq.displayMath.length > 0, effectiveDensity)
+      ? estimateDottedLines(sq.body, sq.pointsValue, sq.displayMath.length > 0, dotDensity)
       : 0;
     return (
       <div key={key} className="devoir-subq">
@@ -588,7 +610,7 @@ export function DevoirPrintDocument({
               <DevoirFigure key={fi} rawSpec={f} />
             ))}
             {isInlineAnswerOnDots && inlineAnswer ? (
-              <InlineSolutionBlock content={inlineAnswer} density={effectiveDensity} />
+              <InlineSolutionBlock content={inlineAnswer} density={dotDensity} />
             ) : dotCount > 0 ? (
               <DottedLines count={dotCount} />
             ) : null}
@@ -606,7 +628,7 @@ export function DevoirPrintDocument({
   ) => {
     const hasSubs = q.subQuestions.length > 0;
     const dotCount = showDottedSpace && !hasSubs
-      ? estimateDottedLines(q.body, q.pointsValue, q.displayMath.length > 0, effectiveDensity)
+      ? estimateDottedLines(q.body, q.pointsValue, q.displayMath.length > 0, dotDensity)
       : 0;
     const qInlineAnswer = !hasSubs && isInlineAnswerOnDots ? matchedAnswers.get(`p${partIdx}:${q.badge}`) : undefined;
 
@@ -635,7 +657,7 @@ export function DevoirPrintDocument({
               <DevoirFigure key={fi} rawSpec={f} />
             ))}
             {isInlineAnswerOnDots && qInlineAnswer ? (
-              <InlineSolutionBlock content={qInlineAnswer} density={effectiveDensity} />
+              <InlineSolutionBlock content={qInlineAnswer} density={dotDensity} />
             ) : dotCount > 0 ? (
               <DottedLines count={dotCount} />
             ) : null}
@@ -844,6 +866,7 @@ const DEVOIR_PRINT_CSS = `
     }
     .devoir-print-shell {
       width: 210mm;
+      max-width: 210mm;
       min-height: 297mm;
       margin: 0 auto;
       background: #ffffff;
@@ -852,9 +875,15 @@ const DEVOIR_PRINT_CSS = `
       border: 2px solid #000000;
       outline: 2px solid #e11d1d;
       outline-offset: -5mm;
+      overflow-x: hidden;
     }
     .devoir-content-cell {
       padding: 12mm 16mm 14mm 16mm;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
     .devoir-page-spacer-top,
     .devoir-page-spacer-bottom {
@@ -877,11 +906,13 @@ const DEVOIR_PRINT_CSS = `
     }
     .devoir-print-shell {
       width: 210mm;
+      max-width: 210mm;
       margin: 0;
       padding: 0;
       box-shadow: none;
       border: none;
       outline: none;
+      overflow: visible;
     }
     .devoir-border-fixed {
       display: block;
@@ -902,6 +933,11 @@ const DEVOIR_PRINT_CSS = `
     .devoir-content-cell {
       padding: 0 16.5mm;
       vertical-align: top;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
   }
 
@@ -1428,17 +1464,37 @@ const DEVOIR_PRINT_CSS = `
     font-family: Georgia, "Cambria", "Times New Roman", serif;
     font-style: italic;
     font-size: 9.8pt;
-    line-height: 1.72;
-    margin: 0 0 8px 2px;
+    line-height: 1.62;
+    margin: 0 0 8px 0;
     padding: 0;
     border: none;
     background: transparent;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 
   .devoir-document-root .nagchi-answer .devoir-ans-p {
     color: #1546b8;
     margin: 0 0 5px 0;
     text-align: left;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  .devoir-document-root[data-devoir-density="comfortable"] .nagchi-answer,
+  .devoir-document-root[data-devoir-density="comfortable"] .devoir-solver-answer {
+    font-size: 10.6pt;
+    line-height: 1.72;
+  }
+  .devoir-document-root[data-devoir-density="comfortable"] .devoir-q-text,
+  .devoir-document-root[data-devoir-density="comfortable"] .devoir-intro-p {
+    font-size: 11pt;
+    line-height: 1.48;
+  }
+  .devoir-document-root[data-devoir-density="compact"] .devoir-solver-answer {
+    font-size: 9pt;
+    line-height: 1.44;
   }
   .devoir-document-root .nagchi-answer .devoir-ans-ul {
     color: #1546b8;
@@ -1471,13 +1527,28 @@ const DEVOIR_PRINT_CSS = `
     color: #1546b8 !important;
   }
   .devoir-document-root .nagchi-answer .katex-display {
-    margin: 3px 0;
+    margin: 4px 0;
     padding: 1px 0;
     text-align: left;
     overflow: visible;
+    max-width: 100%;
+    font-size: 0.94em;
   }
   .devoir-document-root .nagchi-answer .katex-display > .katex {
     text-align: left;
+    white-space: normal;
+  }
+  .devoir-document-root .nagchi-answer .katex {
+    overflow-wrap: break-word;
+  }
+  .devoir-document-root .devoir-q-text,
+  .devoir-document-root .devoir-intro-p,
+  .devoir-document-root .devoir-q-content,
+  .devoir-document-root .devoir-inline-solution,
+  .devoir-document-root .devoir-solution-block {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: break-word;
   }
   .devoir-document-root .nagchi-answer .devoir-figure-svg svg,
   .devoir-document-root .nagchi-answer .devoir-figure-caption {

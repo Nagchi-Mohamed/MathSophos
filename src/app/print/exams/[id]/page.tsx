@@ -38,6 +38,16 @@ export default async function PrintExamPage({ params, searchParams }: PageProps)
   const layoutMode: "auto" | "1" | "2" =
     rawLayout === "2" ? "2" : rawLayout === "1" ? "1" : "auto";
 
+  const rawDensity = str("density") || "auto";
+  const densityOverride: "auto" | "compact" | "normal" | "comfortable" =
+    rawDensity === "compact"
+      ? "compact"
+      : rawDensity === "normal"
+        ? "normal"
+        : rawDensity === "comfortable"
+          ? "comfortable"
+          : "auto";
+
   return (
     <DevoirPrintDocument
       exam={{
@@ -63,6 +73,7 @@ export default async function PrintExamPage({ params, searchParams }: PageProps)
       showExercises={showExercises}
       showSolutions={showSolutions}
       layoutMode={layoutMode}
+      densityOverride={densityOverride}
     />
   );
 }
